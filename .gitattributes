@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.zip binary
+contracts/*/upstream/** -text
+*.crate binary
