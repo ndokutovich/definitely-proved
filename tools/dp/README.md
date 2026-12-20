@@ -1,0 +1,56 @@
+# definitely-proved
+
+The Definitely Proved CLI (`dp`) for validating, generating and checking machine-checked
+contracts for Rust libraries with Rattle.
+
+**Like DefinitelyTyped, but for machine-checked proofs.**
+
+## Install
+
+```sh
+cargo install definitely-proved --locked
+```
+
+Or from a checkout of the repository:
+
+```sh
+cargo install --path tools/dp --locked
+```
+
+The crate installs the `dp` binary. Supported release targets: Linux x86-64, Windows x86-64 and
+macOS arm64 (see the project's GitHub Releases with `SHA256SUMS`). Build toolchain: Rust `1.93.1`
+(pinned by `rust-toolchain.toml` in the repository).
+
+## Commands
+
+```text
+dp validate <package-dir> | --all
+dp generate <package-dir> | --all
+dp index [--check]
+dp verify --package <dir> --rattle-dir <dir> [--target NAME]
+dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|rest-demo|all> --rattle-dir <dir>
+dp build-demo
+dp check-public <dir>
+dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
+    [--instantiation T=u32] [--specs FILE] [--meaning "..."]
+    [--archive FILE] [--out DIR] [--force]
+```
+
+- `validate` checks contract schema, archive/source/manifest hashes and pins.
+- `generate` adapts the pinned source, regenerates Rattle sources and bounded reports, and marks
+  results stale when the source pin no longer matches.
+- `index` builds the static registry index from contract packages and reports.
+- `verify` installs a package into a Rattle checkout, builds it with Bazel and writes
+  `out/verify.json`.
+- `check` runs ProofSlop-style mutants and negative checks with Rattle, writing `out/rattle.json`
+  or `out/e2e.json`.
+- `add` onboards a crate from crates.io (or `--archive`), verifies the checksum and scaffolds a
+  contract package for the restricted AST subset.
+
+Rattle verification requires Linux x86-64 (WSL2 works), a pinned Rattle checkout, Bazel `9.3.1`
+via Bazelisk `1.31.0`, and the checksum-verified Rattle compiler release asset (or full bootstrap
+with Rust nightly `2026-08-15`).
+
+## License
+
+Apache-2.0. See `LICENSE` and `NOTICE`.

@@ -12,15 +12,16 @@ License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
 | Task | Required tools |
 |---|---|
-| Build/use `dp` CLI | Rust `1.93.1` (pinned in `rust-toolchain.toml`) and Cargo |
+| Build/use `dp` CLI | Rust `1.93.1` (pinned in `rust-toolchain.toml`) and Cargo; package `definitely-proved`, binary `dp` |
 | Validate/generate/index locally | `dp` and Bash (Git Bash on Windows) |
 | Re-check proofs with Rattle | Linux x86-64 (or WSL2), pinned Rattle checkout, Bazel `9.3.1` via Bazelisk `1.31.0`, verified `build/rattle` release asset (or full bootstrap with Rust nightly `2026-08-15`) |
 | Browser demo model/UI check | Node 22+ and local Chrome/Chromium/Edge (no npm packages) |
 
-Install the CLI once from the repository root:
+Install the CLI once:
 
 ```sh
-cargo install --path tools/dp --locked
+cargo install definitely-proved --locked   # from crates.io
+cargo install --path tools/dp --locked    # or from this repository
 ```
 
 Source, `Cargo.lock` and `rust-toolchain.toml` are committed; compiled binaries are not stored in git.
@@ -31,7 +32,7 @@ Release with those assets; `workflow_dispatch` produces the same files as workfl
 publishing. Local packaging equivalent:
 
 ```sh
-cargo build --release -p dp --locked
+cargo build --release -p definitely-proved --locked
 bash scripts/package-dp.sh dist
 ```
 
@@ -57,7 +58,7 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 
 ## Local checks (no Rattle needed)
 
-Requirements: Rust `1.93.1` (`rust-toolchain.toml`), `dp` installed with `cargo install --path tools/dp --locked`, Node 22+ for the browser demo tests
+Requirements: Rust `1.93.1` (`rust-toolchain.toml`), `dp` installed with `cargo install definitely-proved --locked` (or `cargo install --path tools/dp --locked`), Node 22+ for the browser demo tests
 and UI check, a local Chrome/Chromium/Edge (or `CHROME_PATH`), Cargo for native `agent_days` tests.
 No npm packages are used.
 

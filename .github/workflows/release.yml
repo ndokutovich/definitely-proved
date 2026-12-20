@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
       - name: Build dp
-        run: cargo build --release -p dp --locked
+        run: cargo build --release -p definitely-proved --locked
       - name: Package release archive
         shell: bash
         run: bash scripts/package-dp.sh dist

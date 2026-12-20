@@ -15,7 +15,7 @@ elif [ -f target/release/dp ]; then
   bin="target/release/dp"
   name="dp"
 else
-  echo "missing target/release/dp; run: cargo build --release -p dp --locked" >&2
+  echo "missing target/release/dp; run: cargo build --release -p definitely-proved --locked" >&2
   exit 1
 fi
 

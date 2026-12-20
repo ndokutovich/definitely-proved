@@ -1,10 +1,12 @@
 [package]
-name = "dp"
+name = "definitely-proved"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Definitely Proved contract validation, generation, onboarding and Rattle check CLI"
 repository = "https://github.com/ndokutovich/definitely-proved"
+readme = "README.md"
+include = ["src/**", "README.md", "LICENSE", "NOTICE"]
 
 [[bin]]
 name = "dp"

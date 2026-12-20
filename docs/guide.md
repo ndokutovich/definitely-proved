@@ -8,7 +8,7 @@ This guide has three parts:
 
 ## 0. Prerequisites
 
-- **Local checks**: Rust `1.93.1` (pinned in `rust-toolchain.toml`; `dp` is a Cargo workspace member at `tools/dp`), Bash (Git Bash on Windows), Cargo for native tests. Install the CLI once with `cargo install --path tools/dp --locked`, or download a release archive (`dp-v*` GitHub Releases, verified with `SHA256SUMS`). Node 22+ with a local Chrome/Chromium/Edge is needed only for the browser demo model test and the print/mobile UI check; no npm packages are used.
+- **Local checks**: Rust `1.93.1` (pinned in `rust-toolchain.toml`; `dp` is a Cargo workspace member at `tools/dp`), Bash (Git Bash on Windows), Cargo for native tests. Install the CLI once with `cargo install definitely-proved --locked` (or `cargo install --path tools/dp --locked`), or download a release archive (`dp-v*` GitHub Releases, verified with `SHA256SUMS`). Node 22+ with a local Chrome/Chromium/Edge is needed only for the browser demo model test and the print/mobile UI check; no npm packages are used.
 - **Rattle checks**: Linux x86-64 (WSL2 works), checkout of
   `anthropics/rattle` at `3237c1496bb7566637d2bacf51c67d8c984d4e56`, `build/rattle` from the
   checksum-verified `rattle-3237c14` release asset (or full stages 0–5 bootstrap via
