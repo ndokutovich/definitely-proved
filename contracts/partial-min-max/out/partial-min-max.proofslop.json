@@ -1,0 +1,302 @@
+{
+  "backend": "bounded-enumeration",
+  "cases": 16,
+  "claim": "result ≡ specs.min a b",
+  "contract": {
+    "crate": "partial-min-max",
+    "crate_sha256": "6448add382c60bbbc64f9dab41309a12ec530c05191601042f911356ac09758c",
+    "license": "MIT/Apache-2.0",
+    "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760",
+    "version": "0.4.0"
+  },
+  "domain_values": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "failure": null,
+  "limits": [
+    3,
+    3
+  ],
+  "policy": "ast",
+  "rattle": "unchecked",
+  "rows": [
+    {
+      "code": "a",
+      "difference": {
+        "inputs": [
+          1,
+          0
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "body-a",
+      "rejected": {
+        "inputs": [
+          1,
+          0
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "b",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "body-b",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "0",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "id": "body-0",
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a < b { b } else { a }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-swap-branches",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a <= b { a } else { b }",
+      "id": "root-op-le",
+      "status": "equivalent"
+    },
+    {
+      "code": "if a > b { a } else { b }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-op-gt",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a >= b { a } else { b }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-op-ge",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a == b { a } else { b }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-op-eq",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a != b { a } else { b }",
+      "difference": {
+        "inputs": [
+          1,
+          0
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-op-ne",
+      "rejected": {
+        "inputs": [
+          1,
+          0
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if b < a { a } else { b }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-swap-operands",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a < b { b } else { b }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-then-to-b",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a < b { 0 } else { b }",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "id": "root-then-to-0",
+      "rejected": {
+        "inputs": [
+          1,
+          2
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a < b { a } else { a }",
+      "difference": {
+        "inputs": [
+          1,
+          0
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "root-else-to-a",
+      "rejected": {
+        "inputs": [
+          1,
+          0
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if a < b { a } else { 0 }",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "id": "root-else-to-0",
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    }
+  ],
+  "scope": {
+    "instantiation": {
+      "T": "u32"
+    },
+    "kind": "function",
+    "note": "Checked: min instantiated at T=u32. Other instantiations are not verified.",
+    "symbol": "min",
+    "whole_crate": false
+  },
+  "sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760"
+}

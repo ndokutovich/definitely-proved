@@ -441,7 +441,9 @@ pub fn generate_contract(dir: &Path) -> Result<Vec<PathBuf>, String> {
             let report = if crate_name == "clamp" {
                 Some(report_from_contract(&contract, "clamp", json!([3,4,3]), audit_clamp()))
             } else {
-                None
+                let audit = crate::ast_audit::audit_ast(&ast, &contract, dir)?;
+                let limits = audit.get("limits").cloned().unwrap_or(json!([]));
+                Some(report_from_contract(&contract, "ast", limits, audit))
             };
             (rt, report)
         }

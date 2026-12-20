@@ -1,0 +1,727 @@
+{
+  "assumptions": [
+    "Inputs are u32 satisfying contract.requires; the bounded domain is finite and only provides concrete witnesses.",
+    "The contract formula was chosen by a human: result ≡ specs.min a b.",
+    "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "bounded_enumeration": {
+    "baseline_failure": null,
+    "cases": 16,
+    "domain": "[0, 1, 2, 3] per parameter (16 valid cases)",
+    "equivalent": 1,
+    "killed": 13,
+    "mutants_total": 14,
+    "report": "out/partial-min-max.proofslop.json",
+    "survived": 0,
+    "tool": "bounded-enumeration"
+  },
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
+  },
+  "contract": {
+    "adaptation": {
+      "kind": "source-port",
+      "rules": [
+        "The function body is parsed by the restricted AST parser and copied verbatim.",
+        "No debug_assert statements were present.",
+        "Generic parameters are specialized according to scope.instantiation."
+      ]
+    },
+    "crate": "partial-min-max",
+    "crate_sha256": "6448add382c60bbbc64f9dab41309a12ec530c05191601042f911356ac09758c",
+    "ensures": "result ≡ specs.min a b",
+    "license": "MIT/Apache-2.0",
+    "requires": "",
+    "scope": {
+      "instantiation": {
+        "T": "u32"
+      },
+      "kind": "function",
+      "note": "Checked: min instantiated at T=u32. Other instantiations are not verified.",
+      "symbol": "min",
+      "whole_crate": false
+    },
+    "source": "upstream/partial-min-max-0.4.0/src/lib.rs",
+    "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760",
+    "symbol": "min",
+    "version": "0.4.0"
+  },
+  "mutation_results": [
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            0
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "a",
+      "id": "body-a",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/body-a/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/body-a:partial_min_max_body_a failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/body-a:partial_min_max_body_a) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_body_a --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/body-a/partial_min_max_body_a.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/body-a/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = args.a\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_body_a.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.args.a`\n      -- at `Rattle.partial_min_max_body_a.specs.min known.args.a known.args.b` = `0`, `known.args.a` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`, `known.args.b` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_body_a.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/body-a:partial_min_max_body_a failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/body-a:partial_min_max_body_a",
+        "rt": "out/variants/body-a.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            0
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "b",
+      "id": "body-b",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/body-b/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/body-b:partial_min_max_body_b failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/body-b:partial_min_max_body_b) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_body_b --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/body-b/partial_min_max_body_b.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/body-b/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = args.b\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_body_b.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.args.b`\n      -- at `Rattle.partial_min_max_body_b.specs.min known.args.a known.args.b` = `0`, `known.args.b` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.lt`\n      -- `native.Bool.ltb known.args.a known.args.b` = `std.Bool.true`, `known.args.a` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_body_b.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/body-b:partial_min_max_body_b failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/body-b:partial_min_max_body_b",
+        "rt": "out/variants/body-b.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "0",
+      "id": "body-0",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/body-0/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/body-0:partial_min_max_body_0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/body-0:partial_min_max_body_0) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_body_0 --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/body-0/partial_min_max_body_0.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/body-0/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_body_0.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b 0`\n      -- at `Rattle.partial_min_max_body_0.specs.min known.args.a known.args.b` = `1`, `known.args.a` = `1`, `known.args.b` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b`\n      -- = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.true`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_body_0.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/body-0:partial_min_max_body_0 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/body-0:partial_min_max_body_0",
+        "rt": "out/variants/body-0.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a < b { b } else { a }",
+      "id": "root-swap-branches",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-swap-branches/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-swap-branches:partial_min_max_root_swap_branches failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-swap-branches:partial_min_max_root_swap_branches) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_swap_branches --output ... (remaining 113 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-swap-branches/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : args.a < args.b; }\n        value-is : if-a-b.value ≡ args.b\n      | inr way\n        if-a-b : { is : args.b ≤ args.a; }\n        value-is : if-a-b.value ≡ args.a\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_swap_branches.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_swap_branches.specs.min known.args.a known.args.b` = `0`, `known.if-a-b.value` = `2`, `known.args.b` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.true`, `known.args.a` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_swap_branches.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-swap-branches:partial_min_max_root_swap_branches failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-swap-branches:partial_min_max_root_swap_branches",
+        "rt": "out/variants/root-swap-branches.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": null,
+        "rejected": null,
+        "status": "equivalent"
+      },
+      "code": "if a <= b { a } else { b }",
+      "id": "root-op-le",
+      "rattle": {
+        "category": "theorem_verified",
+        "diagnostics": "",
+        "exit_code": 0,
+        "label": "//proofslop/partial-min-max/root-op-le:partial_min_max_root_op_le",
+        "rt": "out/variants/root-op-le.rt",
+        "status": "accepted"
+      },
+      "witness": {
+        "contract_violation": null,
+        "difference": null
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a > b { a } else { b }",
+      "id": "root-op-gt",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-op-gt/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-op-gt:partial_min_max_root_op_gt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-op-gt:partial_min_max_root_op_gt) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_op_gt --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-op-gt/partial_min_max_root_op_gt.theorem --threads ... (remaining 111 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-op-gt/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : args.b < args.a; }\n        value-is : if-a-b.value ≡ args.a\n      | inr way\n        if-a-b : { is : args.a ≤ args.b; }\n        value-is : if-a-b.value ≡ args.b\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_op_gt.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_op_gt.specs.min known.args.a known.args.b` = `0`, `known.if-a-b.value` = `1`, `known.args.a` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`, `known.args.b` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_op_gt.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-op-gt:partial_min_max_root_op_gt failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-op-gt:partial_min_max_root_op_gt",
+        "rt": "out/variants/root-op-gt.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a >= b { a } else { b }",
+      "id": "root-op-ge",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-op-ge/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-op-ge:partial_min_max_root_op_ge failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-op-ge:partial_min_max_root_op_ge) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_op_ge --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-op-ge/partial_min_max_root_op_ge.theorem --threads ... (remaining 111 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-op-ge/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : args.b ≤ args.a; }\n        value-is : if-a-b.value ≡ args.a\n      | inr way\n        if-a-b : { is : args.a < args.b; }\n        value-is : if-a-b.value ≡ args.b\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_op_ge.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_op_ge.specs.min known.args.a known.args.b` = `0`, `known.if-a-b.value` = `1`, `known.args.a` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`, `known.args.b` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_op_ge.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-op-ge:partial_min_max_root_op_ge failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-op-ge:partial_min_max_root_op_ge",
+        "rt": "out/variants/root-op-ge.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a == b { a } else { b }",
+      "id": "root-op-eq",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-op-eq/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-op-eq:partial_min_max_root_op_eq failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-op-eq:partial_min_max_root_op_eq) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_op_eq --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-op-eq/partial_min_max_root_op_eq.theorem --threads ... (remaining 111 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-op-eq/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : args.a ≡ args.b; }\n        value-is : if-a-b.value ≡ args.a\n      | inr way\n        if-a-b : { is : ¬ (args.a ≡ args.b); }\n        value-is : if-a-b.value ≡ args.b\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_op_eq.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_op_eq.specs.min known.args.a known.args.b` = `0`, `known.if-a-b.value` = `2`, `known.args.b` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.true`, `known.args.a` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_op_eq.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-op-eq:partial_min_max_root_op_eq failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-op-eq:partial_min_max_root_op_eq",
+        "rt": "out/variants/root-op-eq.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            0
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a != b { a } else { b }",
+      "id": "root-op-ne",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-op-ne/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-op-ne:partial_min_max_root_op_ne failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-op-ne:partial_min_max_root_op_ne) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_op_ne --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-op-ne/partial_min_max_root_op_ne.theorem --threads ... (remaining 111 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-op-ne/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : ¬ (args.a ≡ args.b); }\n        value-is : if-a-b.value ≡ args.a\n      | inr way\n        if-a-b : { is : args.a ≡ args.b; }\n        value-is : if-a-b.value ≡ args.b\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_op_ne.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_op_ne.specs.min known.args.a known.args.b` = `0`, `known.if-a-b.value` = `1`, `known.args.a` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`, `known.args.b` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_op_ne.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-op-ne:partial_min_max_root_op_ne failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-op-ne:partial_min_max_root_op_ne",
+        "rt": "out/variants/root-op-ne.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            0
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if b < a { a } else { b }",
+      "id": "root-swap-operands",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-swap-operands/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-swap-operands:partial_min_max_root_swap_operands failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-swap-operands:partial_min_max_root_swap_operands) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_swap_operands --output ... (remaining 113 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-swap-operands/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-b-a : { value : ℕ; branch :\n      | inl way\n        if-b-a : { is : args.b < args.a; }\n        value-is : if-b-a.value ≡ args.a\n      | inr way\n        if-b-a : { is : args.a ≤ args.b; }\n        value-is : if-b-a.value ≡ args.b\n      }\n      ranges-if-b-a : { value : if-b-a.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-b-a.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_swap_operands.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-b-a.value`\n      -- at `Rattle.partial_min_max_root_swap_operands.specs.min known.args.a known.args.b` = `0`, `known.if-b-a.value` = `1`, `known.args.a` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`, `known.args.b` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_swap_operands.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-swap-operands:partial_min_max_root_swap_operands failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-swap-operands:partial_min_max_root_swap_operands",
+        "rt": "out/variants/root-swap-operands.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a < b { b } else { b }",
+      "id": "root-then-to-b",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-then-to-b/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-then-to-b:partial_min_max_root_then_to_b failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-then-to-b:partial_min_max_root_then_to_b) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_then_to_b --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-then-to-b/partial_min_max_root_then_to_b.theorem ... (remaining 112 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-then-to-b/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { branch :\n      | inl way\n        if-a-b : { is : args.a < args.b; }\n      | inr way\n        if-a-b : { is : args.b ≤ args.a; }\n      }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = args.b\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_then_to_b.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.args.b`\n      -- at `Rattle.partial_min_max_root_then_to_b.specs.min known.args.a known.args.b` = `0`, `known.args.b` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b`\n      -- = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.true`, `known.args.a` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_then_to_b.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-then-to-b:partial_min_max_root_then_to_b failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-then-to-b:partial_min_max_root_then_to_b",
+        "rt": "out/variants/root-then-to-b.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "if a < b { 0 } else { b }",
+      "id": "root-then-to-0",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-then-to-0/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-then-to-0:partial_min_max_root_then_to_0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-then-to-0:partial_min_max_root_then_to_0) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_then_to_0 --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-then-to-0/partial_min_max_root_then_to_0.theorem ... (remaining 112 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-then-to-0/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : args.a < args.b; }\n        value-is : if-a-b.value ≡ 0\n      | inr way\n        if-a-b : { is : args.b ≤ args.a; }\n        value-is : if-a-b.value ≡ args.b\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_then_to_0.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_then_to_0.specs.min known.args.a known.args.b` = `1`, `known.if-a-b.value` = `0`, `known.args.a` = `1`, `known.args.b` = `3`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.true`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_then_to_0.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-then-to-0:partial_min_max_root_then_to_0 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-then-to-0:partial_min_max_root_then_to_0",
+        "rt": "out/variants/root-then-to-0.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            0
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "if a < b { a } else { a }",
+      "id": "root-else-to-a",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-else-to-a/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-else-to-a:partial_min_max_root_else_to_a failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-else-to-a:partial_min_max_root_else_to_a) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_else_to_a --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-else-to-a/partial_min_max_root_else_to_a.theorem ... (remaining 112 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-else-to-a/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { branch :\n      | inl way\n        if-a-b : { is : args.a < args.b; }\n      | inr way\n        if-a-b : { is : args.b ≤ args.a; }\n      }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = args.a\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_else_to_a.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.args.a`\n      -- at `Rattle.partial_min_max_root_else_to_a.specs.min known.args.a known.args.b` = `0`, `known.args.a` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`, `known.args.b` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_else_to_a.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-else-to-a:partial_min_max_root_else_to_a failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-else-to-a:partial_min_max_root_else_to_a",
+        "rt": "out/variants/root-else-to-a.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            0
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "if a < b { a } else { 0 }",
+      "id": "root-else-to-0",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/partial-min-max/root-else-to-0/BUILD.bazel:3:15: Checking the theorem of //proofslop/partial-min-max/root-else-to-0:partial_min_max_root_else_to_0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/partial-min-max/root-else-to-0:partial_min_max_root_else_to_0) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name partial_min_max_root_else_to_0 --output bazel-out/k8-fastbuild/bin/proofslop/partial-min-max/root-else-to-0/partial_min_max_root_else_to_0.theorem ... (remaining 112 arguments skipped)\n\nerror: `min` has goals that its tactic doesn't prove\n --> proofslop/partial-min-max/root-else-to-0/src/lib.rt:2:1\n  |\n2 | pub fn min(a: u32, b: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 32); b : args.b < (2 ^ 32); }\n      if-a-b : { value : ℕ; branch :\n      | inl way\n        if-a-b : { is : args.a < args.b; }\n        value-is : if-a-b.value ≡ args.a\n      | inr way\n        if-a-b : { is : args.b ≤ args.a; }\n        value-is : if-a-b.value ≡ 0\n      }\n      ranges-if-a-b : { value : if-a-b.value < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ specs.min a b⟧ where a = args.a, b = args.b, result = if-a-b.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.partial_min_max_root_else_to_0.contracts.min-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.if-a-b.value`\n      -- at `Rattle.partial_min_max_root_else_to_0.specs.min known.args.a known.args.b` = `1`, `known.if-a-b.value` = `0`, `known.args.a` = `1`, `known.args.b` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.a) known.args.b` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.a known.args.b` = `std.Bool.false`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.partial_min_max_root_else_to_0.crate.needs use min-returns-goal\n      pub min-returns {𝓁} : min-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      min-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/partial-min-max/root-else-to-0:partial_min_max_root_else_to_0 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/partial-min-max/root-else-to-0:partial_min_max_root_else_to_0",
+        "rt": "out/variants/root-else-to-0.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    }
+  ],
+  "native_tests": {
+    "exit_code": 0,
+    "note": "Native tests exercise the unmodified Rust crate only; body mutants exist as separate Rattle .rt variants.",
+    "source": "upstream/partial-min-max-0.4.0 (unmodified copy)",
+    "status": "passed",
+    "summaries": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s"
+    ],
+    "tool": "cargo test --offline",
+    "toolchain": null
+  },
+  "rattle_check": {
+    "original": {
+      "category": "theorem_verified",
+      "diagnostics": "",
+      "label": "//proofslop/partial-min-max/original:partial_min_max_original",
+      "rt": "out/variants/original.rt",
+      "status": "accepted"
+    },
+    "summary": {
+      "accepted": 2,
+      "build_or_tool_errors": 0,
+      "proof_failures": 13,
+      "rejected": 13,
+      "tool_errors": 0,
+      "variants_total": 15
+    },
+    "tool": "bazel + build/rattle"
+  },
+  "schema": "definitely-proved.verification.v1",
+  "trust_boundaries": [
+    "Source-port: the Rust function is adapted to Rattle by the restricted AST parser; Rattle frontend lowering to MIR is trusted.",
+    "Scope: Checked: min instantiated at T=u32. Other instantiations are not verified.",
+    "Rattle proofs are about MIR; the verified backend and the x86/Linux model assumptions apply.",
+    "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ]
+}

@@ -71,7 +71,12 @@ fn generate_all_keeps_sources_in_sync() {
     let (ok, _, stderr) = run(&["generate", "--all"]);
     assert!(ok, "generate failed: {stderr}");
     let root = repo_root();
-    for package in ["contracts/clamp", "contracts/integer-sqrt", "contracts/checked-int-cast"] {
+    for package in [
+        "contracts/clamp",
+        "contracts/integer-sqrt",
+        "contracts/checked-int-cast",
+        "contracts/partial-min-max",
+    ] {
         let src = fs::read_to_string(root.join(package).join("src").join("lib.rt")).unwrap();
         let rt = fs::read_to_string(root.join(package).join("out").join(format!(
             "{}.rt",
@@ -80,6 +85,64 @@ fn generate_all_keeps_sources_in_sync() {
         .unwrap();
         assert_eq!(src, rt, "{package} generated source mismatch");
     }
+}
+
+#[test]
+fn generic_ast_audit_generates_mutants() {
+    let (ok, _, stderr) = run(&["generate", "contracts/partial-min-max"]);
+    assert!(ok, "generate generic ast failed: {stderr}");
+    let report_path = repo_root()
+        .join("contracts")
+        .join("partial-min-max")
+        .join("out")
+        .join("partial-min-max.proofslop.json");
+    let report: Value = serde_json::from_str(&fs::read_to_string(report_path).unwrap()).unwrap();
+    assert_eq!(report["policy"], Value::String("ast".into()));
+    assert!(report["failure"].is_null());
+    let rows = report["rows"].as_array().unwrap();
+    assert!(rows.len() >= 10);
+    assert!(rows.iter().any(|row| row["status"] == "killed"));
+    assert!(rows.iter().any(|row| row["id"] == "root-op-le" && row["status"] == "equivalent"));
+}
+
+#[test]
+fn add_contract_offline_generates_generic_ast_report() {
+    let tmp = temp_dir("dp-add-ast");
+    let out = tmp.join("contracts");
+    let root = repo_root();
+    let package = root.join("contracts").join("partial-min-max");
+    let (ok, _, stderr) = run(&[
+        "add",
+        "partial-min-max@0.4.0",
+        "--symbol",
+        "min",
+        "--instantiation",
+        "T=u32",
+        "--ensures",
+        "result ≡ specs.min a b",
+        "--specs",
+        package.join("specs").join("Lib.antt").to_str().unwrap(),
+        "--archive",
+        package
+            .join("upstream")
+            .join("partial-min-max-0.4.0.crate")
+            .to_str()
+            .unwrap(),
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(ok, "add generic ast failed: {stderr}");
+    let generated = out.join("partial-min-max");
+    assert!(generated.join("out").join("partial-min-max.proofslop.json").is_file());
+    let report: Value = serde_json::from_str(
+        &fs::read_to_string(generated.join("out").join("partial-min-max.proofslop.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(report["rows"].as_array().unwrap().len() >= 10);
+    let expected = fs::read_to_string(package.join("src").join("lib.rt")).unwrap();
+    let actual = fs::read_to_string(generated.join("src").join("lib.rt")).unwrap();
+    assert_eq!(expected, actual);
+    let _ = fs::remove_dir_all(&tmp);
 }
 
 #[test]

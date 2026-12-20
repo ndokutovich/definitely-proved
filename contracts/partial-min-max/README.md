@@ -29,22 +29,33 @@ The package was scaffolded live from crates.io by `dp add`. `contract.json` reco
 `min<T: PartialOrd>` is specialized to `T = u32`; the `if a < b { a } else { b }` body is copied
 verbatim. The proof is closed by the stock `auto` tactic in `proofs/Lib.antt`.
 
-## Checks
+## Generic AST mutations
+
+`dp generate` evaluates the contract predicate and the AST over the bounded domain
+`{0, 1, 2, 3}` (including literal boundaries) and generates 14 mutants from the body: parameter and
+constant replacements, branch replacements and swap, comparison-operator mutations, and operand
+swap. `dp check partial-min-max` materializes every mutant as a separate `.rt` crate under the same
+contract and checks it with Rattle.
 
 ```sh
 dp generate contracts/partial-min-max
 dp validate contracts/partial-min-max
 dp verify --package contracts/partial-min-max --rattle-dir /path/to/rattle
+dp check partial-min-max --rattle-dir /path/to/rattle
 ```
 
 Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap):
 
 - `//contracts/partial-min-max:partial_min_max` — `accepted / theorem_verified`.
-- `out/verify.json` records build status, compiler and trust boundaries; no bounded enumeration or
-  mutant set is defined for this scaffolded package.
+- Bounded enumeration: 16 valid cases, 14 mutants — 13 killed, 0 survived, 1 equivalent
+  (`if a <= b { a } else { b }` is extensionally equal to `min` on `u32`).
+- Rattle: original accepted; 13 non-equivalent mutants rejected as `proof_failure`; the equivalent
+  mutant accepted as `theorem_verified`; 0 build/tool errors.
+- Native `cargo test --offline` on the unmodified upstream crate: 3 tests passed.
 
 ## Boundaries
 
 Source-port with generic specialization; only `min` for `T = u32`; proofs are about MIR with the usual
-trusted frontend/backend/model and compiler assumptions; the contract formula and scope were chosen by
+trusted frontend/backend/model and compiler assumptions; bounded cases are concrete witnesses only,
+while Rattle checks are universal under the contract. The contract formula and scope were chosen by
 a human.

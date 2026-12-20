@@ -128,13 +128,17 @@ What it does:
 - finds `pub fn <symbol>` in `src/**/*.rs`, parses it with the restricted AST parser in `tools/dp/src/ast.rs`; **unsupported shapes fail
   explicitly** (e.g. `impl` methods, loops, slices, macros are rejected);
 - writes `contract.json` (pin, scope, contract, adaptation rules with `adapter: "ast"`), `src/lib.rt`,
-  `proofs/Lib.antt`, `BUILD.bazel`, `README.md`, and copies `--specs` to `specs/Lib.antt` when given.
+  `proofs/Lib.antt`, `BUILD.bazel`, `README.md`, and copies `--specs` to `specs/Lib.antt` when given;
+- runs generation immediately, producing `out/<crate>.rt` and `out/<crate>.proofslop.json` with the
+  bounded enumeration and AST-derived mutant suite.
 
 Human input stays human: the command requires `--ensures` (and optionally `--requires`) because the
-property is a decision, not something inferred from code. Bounded ProofSlop reports are produced for
-the built-in adapters (`clamp`, `integer-sqrt`, `checked-int-cast`); a newly scaffolded AST package
-gets generated Rattle source and Rattle proof checking, and you can add a bounded model in
-`tools/dp` if you want bounded mutation evidence too.
+property is a decision, not something inferred from code. For any AST package, `dp generate`
+parses `contract.requires`/`contract.ensures` and `specs/Lib.antt`, enumerates a small finite domain
+including literal boundaries, and generates mutants from the AST (`tools/dp/src/ast_audit.rs`);
+`dp check <package>` builds every mutant as a separate Rattle variant. The older specialized
+adapters (`clamp`, `integer-sqrt`, `checked-int-cast`) keep their dedicated bounded models and
+mutant sets.
 
 Then verify it:
 
@@ -142,7 +146,8 @@ Then verify it:
 dp generate contracts/<crate>
 dp validate contracts/<crate>
 dp verify --package contracts/<crate> --rattle-dir "$RATTLE"
-# writes contracts/<crate>/out/verify.json with build/app results, compiler and boundaries
+dp check <crate> --rattle-dir "$RATTLE"
+# verify writes out/verify.json; check writes out/rattle.json with bounded and Rattle mutation results
 ```
 
 ### Manual path (loops, invariants, normalization)
@@ -155,7 +160,8 @@ If the function needs more than the restricted subset, follow the existing packa
 - `contracts/checked-int-cast/` — `Option`-returning function: `specs/Lib.antt` defines
   `as_u8 : ℕ → Option ℕ`; `dp check checked-int-cast` checks 6 mutants.
 - `contracts/partial-min-max/` — a live `dp add` example from crates.io (generic `min<T: PartialOrd>`
-  specialized to `u32`, specs + auto proof, `dp verify`).
+  specialized to `u32`, specs + auto proof, generic AST bounded enumeration and 14 Rattle-checked
+  mutants via `dp check partial-min-max`).
 - `contracts/resume/` and `dp-demo/` — generated from the two-argument `+`/`*` shape.
 
 Checklist:

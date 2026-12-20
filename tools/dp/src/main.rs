@@ -1,4 +1,5 @@
 mod ast;
+mod ast_audit;
 mod checks;
 mod contract;
 mod rattle;
@@ -22,7 +23,7 @@ fn usage() -> &'static str {
        generate <package-dir> | --all\n\
        index [--check]\n\
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
-       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|rest-demo|all> --rattle-dir <dir>\n\
+       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|rest-demo|package|all> --rattle-dir <dir>\n\
        build-demo\n\
        check-public <dir>\n\
        add crate@version --symbol NAME --ensures \"...\" [--requires \"...\"]\n\
@@ -371,6 +372,7 @@ fn cmd_add(args: &[String]) -> Result<(), String> {
             fs::remove_dir_all(&target_dir).map_err(|e| e.to_string())?;
         }
         copy_tree(&staging, &target_dir)?;
+        generate_package(&target_dir)?;
         println!("created contracts/{crate_name}: {symbol}@{version}, license {license}");
         Ok(())
     })();
@@ -531,7 +533,7 @@ fn main() {
                         "integer-sqrt" => checks::check_integer_sqrt(&root, rattle_path),
                         "checked-int-cast" => checks::check_checked_int_cast(&root, rattle_path),
                         "rest-demo" => checks::check_rest_demo(&root, rattle_path),
-                        other => Err(format!("unknown check: {other}")),
+                        other => checks::check_ast_contract(&root, other, rattle_path),
                     }
                 }
                 Err(e) => Err(e),

@@ -454,22 +454,223 @@
       },
       "crate": "partial-min-max",
       "evidence": {
-        "bounded_enumeration": null,
+        "bounded_enumeration": {
+          "cases": 16,
+          "equivalent": 1,
+          "killed": 13,
+          "survived": 0
+        },
         "compiler": {
           "bazel": "bazel 9.3.1",
           "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
           "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
         },
-        "mutants": [],
-        "native_tests": null,
+        "mutants": [
+          {
+            "bounded": "killed",
+            "id": "body-a",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                0
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "body-b",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "body-0",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-swap-branches",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "equivalent",
+            "id": "root-op-le",
+            "rattle_category": "theorem_verified",
+            "rattle_status": "accepted",
+            "witness": null
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-gt",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-ge",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-eq",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-ne",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                0
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-swap-operands",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-then-to-b",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-then-to-0",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-to-a",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                0
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-to-0",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          }
+        ],
+        "native_tests": "passed",
         "rattle": {
           "negative_category": null,
           "negative_status": null,
-          "original_category": "theorem_verified",
           "original_status": "accepted",
-          "summary": null
+          "summary": {
+            "accepted": 2,
+            "build_or_tool_errors": 0,
+            "proof_failures": 13,
+            "rejected": 13,
+            "tool_errors": 0,
+            "variants_total": 15
+          }
         },
-        "report": "contracts/partial-min-max/out/verify.json"
+        "report": "contracts/partial-min-max/out/rattle.json"
       },
       "license": "MIT/Apache-2.0",
       "package": "contracts/partial-min-max",

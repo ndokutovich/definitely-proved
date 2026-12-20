@@ -1,4 +1,5 @@
 use crate::ast::{compile_function, parse_function, Condition, Expr, FunctionAst, Operand};
+use crate::ast_audit::generate_ast_mutants;
 use crate::rattle::{
     build_index, compiler_info, copy_dir_excluding, output_of, run_bazel, run_bazel_binary,
     verify_package,
@@ -925,6 +926,235 @@ pub fn check_rest_demo(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
+pub fn check_ast_contract(root: &Path, package_arg: &str, rattle_dir: &Path) -> Result<(), String> {
+    let trimmed = package_arg.trim_end_matches('/');
+    let (package_name, relative) = if trimmed.starts_with("contracts/") {
+        let name = Path::new(trimmed)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or_else(|| format!("bad package path: {package_arg}"))?
+            .to_string();
+        (name, trimmed.to_string())
+    } else {
+        (trimmed.to_string(), format!("contracts/{}", trimmed))
+    };
+    let contract_dir = root.join(&relative);
+    let contract: Value = serde_json::from_str(&read_text(&contract_dir.join("contract.json"))?)
+        .map_err(|e| e.to_string())?;
+    let source_path = contract_dir.join(
+        contract["source"]
+            .as_str()
+            .ok_or_else(|| "contract.json: source is missing".to_string())?,
+    );
+    let source = read_text(&source_path)?;
+    let symbol = contract["symbol"]
+        .as_str()
+        .ok_or_else(|| "contract.json: symbol is missing".to_string())?;
+    let ast = parse_function(&source, symbol)?;
+
+    let proofslop_path = contract_dir.join("out").join(format!("{package_name}.proofslop.json"));
+    if !proofslop_path.is_file() {
+        return Err(format!(
+            "missing contracts/{package_name}/out/{package_name}.proofslop.json; run dp generate {relative}"
+        ));
+    }
+    let proofslop: Value = serde_json::from_str(&read_text(&proofslop_path)?)
+        .map_err(|e| e.to_string())?;
+    if proofslop["sha256"].as_str() != contract["source_sha256"].as_str() {
+        return Err(format!(
+            "bounded report for {package_name} is stale relative to contract.json source_sha256; run dp generate {relative}"
+        ));
+    }
+    let rows = proofslop["rows"].as_array().cloned().unwrap_or_default();
+    let mutants = generate_ast_mutants(&ast);
+    if mutants.is_empty() {
+        return Err(format!("no mutants generated for {package_name}"));
+    }
+    for mutant in &mutants {
+        if !rows.iter().any(|row| row["code"] == mutant.code.as_str()) {
+            return Err(format!(
+                "bounded report for {package_name} lacks mutant {}; run dp generate {relative}",
+                mutant.id
+            ));
+        }
+    }
+
+    let checkout_dir = install(root, rattle_dir, &relative)?;
+    let variants_dir = contract_dir.join("out").join("variants");
+    if variants_dir.exists() {
+        fs::remove_dir_all(&variants_dir).map_err(|e| e.to_string())?;
+    }
+    fs::create_dir_all(&variants_dir).map_err(|e| e.to_string())?;
+    let original_rt = compile_function(&ast, &contract)?;
+    write_text(&variants_dir.join("original.rt"), &original_rt)?;
+    let mut entries: Vec<(String, String)> = vec![("original".into(), original_rt)];
+    for mutant in &mutants {
+        let mutated = FunctionAst {
+            body: mutant.body.clone(),
+            ..ast.clone()
+        };
+        let rt = compile_function(&mutated, &contract)?;
+        write_text(&variants_dir.join(format!("{}.rt", mutant.id)), &rt)?;
+        entries.push((mutant.id.clone(), rt));
+    }
+
+    let specs_path = contract_dir.join("specs").join("Lib.antt");
+    let specs_opt = if specs_path.is_file() {
+        Some(specs_path)
+    } else {
+        None
+    };
+    let mut proof_paths: Vec<PathBuf> = Vec::new();
+    let proofs_dir = contract_dir.join("proofs");
+    if proofs_dir.is_dir() {
+        for entry in fs::read_dir(&proofs_dir)
+            .map_err(|e| e.to_string())?
+            .flatten()
+        {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) == Some("antt") {
+                proof_paths.push(path);
+            }
+        }
+        proof_paths.sort();
+    }
+    let proof_refs: Vec<&Path> = proof_paths.iter().map(|p| p.as_path()).collect();
+
+    let pkg_root = rattle_dir.join("proofslop").join(&package_name);
+    if pkg_root.exists() {
+        fs::remove_dir_all(&pkg_root).map_err(|e| e.to_string())?;
+    }
+    let target_base = package_name.replace('-', "_");
+    let mut results: Vec<(String, Value)> = Vec::new();
+    for (id, rt) in &entries {
+        let target = format!("{target_base}_{}", id.replace('-', "_"));
+        let dir = pkg_root.join(id);
+        write_variant_package(&dir, &target, rt, specs_opt.as_deref(), &proof_refs)?;
+        let label = format!("//proofslop/{package_name}/{id}:{target}");
+        let mut result = run_bazel(rattle_dir, &label);
+        result["label"] = Value::String(label);
+        println!(
+            "rattle {id} {} {}",
+            result["status"].as_str().unwrap_or(""),
+            result["category"].as_str().unwrap_or("")
+        );
+        results.push((id.clone(), result));
+    }
+    let original = &results[0].1;
+    if original["status"] != "accepted" || original["category"] != "theorem_verified" {
+        return Err(format!(
+            "original contract for {package_name} was {} / {}",
+            original["status"], original["category"]
+        ));
+    }
+
+    let variant_pairs: Vec<(String, String)> = mutants
+        .iter()
+        .map(|m| (m.id.clone(), m.code.clone()))
+        .collect();
+    let deletions = mutation_results(&rows, &variant_pairs, &results);
+    for (index, item) in deletions.iter().enumerate() {
+        let bounded = rows[index]["status"].as_str().unwrap_or("");
+        let rattle_status = item.pointer("/rattle/status").and_then(|v| v.as_str()).unwrap_or("");
+        let rattle_category = item
+            .pointer("/rattle/category")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if bounded == "killed" {
+            if rattle_status != "rejected" || rattle_category != "proof_failure" {
+                return Err(format!(
+                    "mutant {}: bounded killed but Rattle is {} / {}",
+                    item["id"], rattle_status, rattle_category
+                ));
+            }
+        } else if rattle_status != "accepted" || rattle_category != "theorem_verified" {
+            return Err(format!(
+                "mutant {}: bounded {} but Rattle is {} / {}",
+                item["id"], bounded, rattle_status, rattle_category
+            ));
+        }
+    }
+
+    let manifest_rel = contract["manifest"].as_str().unwrap_or("");
+    let manifest_path = contract_dir.join(manifest_rel);
+    let crate_root = manifest_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| contract_dir.clone());
+    let native_label = format!(
+        "upstream/{} (unmodified copy)",
+        crate_root
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("crate")
+    );
+    let native_tests = if crate_root.join("Cargo.toml").is_file() {
+        cargo_test(&crate_root, &native_label)
+    } else {
+        json!({
+            "tool":"cargo test --offline","source":native_label,"status":"not_run","exit_code":Value::Null,
+            "summaries":[],"note":"No upstream Cargo.toml next to the manifest."
+        })
+    };
+    let domain_values: Vec<u64> = proofslop["domain_values"]
+        .as_array()
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|v| v.as_u64())
+                .collect::<Vec<u64>>()
+        })
+        .unwrap_or_default();
+    let domain_desc = format!(
+        "{:?} per parameter ({} valid cases)",
+        domain_values, proofslop["cases"]
+    );
+    let scope_note = contract
+        .pointer("/scope/note")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let ensures = contract
+        .pointer("/contract/ensures")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let report = json!({
+        "schema":"definitely-proved.verification.v1",
+        "contract":{
+            "crate":contract["crate"],"version":contract["version"],"license":contract["license"],
+            "symbol":contract["symbol"],"source":contract["source"],"source_sha256":contract["source_sha256"],
+            "crate_sha256":contract["crate_sha256"],"scope":contract["scope"],
+            "requires":contract["contract"]["requires"],"ensures":contract["contract"]["ensures"],
+            "adaptation":contract["adaptation"]
+        },
+        "compiler":compiler_info(rattle_dir),
+        "trust_boundaries":[
+            "Source-port: the Rust function is adapted to Rattle by the restricted AST parser; Rattle frontend lowering to MIR is trusted.",
+            format!("Scope: {scope_note}"),
+            "Rattle proofs are about MIR; the verified backend and the x86/Linux model assumptions apply.",
+            "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+        ],
+        "assumptions":[
+            format!("Inputs are u32 satisfying contract.requires; the bounded domain is finite and only provides concrete witnesses."),
+            format!("The contract formula was chosen by a human: {ensures}."),
+            "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+        ],
+        "native_tests":native_tests,
+        "bounded_enumeration":bounded_summary(&proofslop,&format!("out/{package_name}.proofslop.json"),&domain_desc,mutants.len()),
+        "rattle_check":{
+            "tool":"bazel + build/rattle",
+            "original":{
+                "status":original["status"],"category":original["category"],
+                "label":results[0].1["label"],"rt":"out/variants/original.rt",
+                "diagnostics":original["diagnostics"]
+            },
+            "summary":summarize_rattle(&results)
+        },
+        "mutation_results":deletions
+    });
+    println!("rattle_check {}", report["rattle_check"]["summary"]);
+    write_report(&contract_dir, &checkout_dir, &report)
+}
+
 pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_clamp(root, rattle_dir)?;
     check_resume(root, rattle_dir)?;
@@ -932,6 +1162,25 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_integer_sqrt(root, rattle_dir)?;
     check_checked_int_cast(root, rattle_dir)?;
     check_rest_demo(root, rattle_dir)?;
+    let mut ast_packages: Vec<String> = Vec::new();
+    if let Ok(entries) = fs::read_dir(root.join("contracts")) {
+        for entry in entries.flatten() {
+            let dir = entry.path();
+            let Ok(raw) = fs::read_to_string(dir.join("contract.json")) else { continue };
+            let Ok(contract) = serde_json::from_str::<Value>(&raw) else { continue };
+            if contract.get("adapter").and_then(|v| v.as_str()) == Some("ast") {
+                if let Some(name) = entry.file_name().to_str() {
+                    if name != "clamp" {
+                        ast_packages.push(name.to_string());
+                    }
+                }
+            }
+        }
+    }
+    ast_packages.sort();
+    for name in ast_packages {
+        check_ast_contract(root, &name, rattle_dir)?;
+    }
     for package in [
         "contracts/clamp",
         "contracts/integer-sqrt",
