@@ -35,9 +35,9 @@ parameters, `if/else if/else` and comparisons; unsupported syntax is rejected ex
 ## Checks
 
 ```sh
-cargo run --quiet --bin dp -- generate contracts/clamp   # -> out/clamp.rt, out/clamp.proofslop.json; copied to src/lib.rt
-cargo run --quiet --bin dp -- validate contracts/clamp   # pin, source and manifest checks
-cargo run --quiet --bin dp -- check clamp --rattle-dir /path/to/rattle
+dp generate contracts/clamp   # -> out/clamp.rt, out/clamp.proofslop.json; copied to src/lib.rt
+dp validate contracts/clamp   # pin, source and manifest checks
+dp check clamp --rattle-dir /path/to/rattle
 bash contracts/clamp/run.sh                              # bazel build/run //contracts/clamp/app:clamp_app in a Rattle checkout
 ```
 
@@ -66,7 +66,7 @@ recorded separately in `out/rattle.json`.
 ## M3: ProofSlop with real Rattle
 
 ```sh
-cargo run --quiet --bin dp -- check clamp --rattle-dir /path/to/rattle
+dp check clamp --rattle-dir /path/to/rattle
 ```
 
 The command writes each variant as a separate `.rt` crate (`out/variants/*.rt`, original + 6 body

@@ -32,10 +32,10 @@ returns `None` or `Some(value as u8)`. The `as u8` cast is proved safe under the
 ## Proofs and checks
 
 ```sh
-cargo run --quiet --bin dp -- generate contracts/checked-int-cast
-cargo run --quiet --bin dp -- validate contracts/checked-int-cast
-cargo run --quiet --bin dp -- verify --package contracts/checked-int-cast --rattle-dir /path/to/rattle
-cargo run --quiet --bin dp -- check checked-int-cast --rattle-dir /path/to/rattle
+dp generate contracts/checked-int-cast
+dp validate contracts/checked-int-cast
+dp verify --package contracts/checked-int-cast --rattle-dir /path/to/rattle
+dp check checked-int-cast --rattle-dir /path/to/rattle
 ```
 
 Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap):

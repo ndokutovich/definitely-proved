@@ -32,9 +32,9 @@ verbatim. The proof is closed by the stock `auto` tactic in `proofs/Lib.antt`.
 ## Checks
 
 ```sh
-cargo run --quiet --bin dp -- generate contracts/partial-min-max
-cargo run --quiet --bin dp -- validate contracts/partial-min-max
-cargo run --quiet --bin dp -- verify --package contracts/partial-min-max --rattle-dir /path/to/rattle
+dp generate contracts/partial-min-max
+dp validate contracts/partial-min-max
+dp verify --package contracts/partial-min-max --rattle-dir /path/to/rattle
 ```
 
 Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap):

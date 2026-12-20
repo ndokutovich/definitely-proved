@@ -10,7 +10,7 @@ mkdir -p "$dest"
 find "$dest" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
 items=(.gitattributes .gitignore .github LICENSE NOTICE README.md index.json
-  docs/guide.md docs/contract-schema.md Cargo.toml Cargo.lock tools/dp
+  docs/guide.md docs/contract-schema.md Cargo.toml Cargo.lock rust-toolchain.toml tools/dp
   resume-demo dp-demo rest-demo contracts scripts)
 
 for item in "${items[@]}"; do

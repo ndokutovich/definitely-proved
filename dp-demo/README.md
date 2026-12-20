@@ -8,9 +8,9 @@ One local Cargo crate, one external contract, one Rattle consumer.
 From the repository root run:
 
 ```sh
-cargo run --quiet --bin dp -- generate dp-demo
-cargo run --quiet --bin dp -- validate dp-demo
-cargo run --quiet --bin dp -- check dp-demo --rattle-dir /path/to/rattle
+dp generate dp-demo
+dp validate dp-demo
+dp check dp-demo --rattle-dir /path/to/rattle
 ```
 
 Generation output and the report are already in the repository.
@@ -47,7 +47,7 @@ bash scripts/export-standalone.sh /tmp/dp-standalone
 ## Full verification report
 
 ```sh
-cargo run --quiet --bin dp -- check dp-demo --rattle-dir /path/to/rattle
+dp check dp-demo --rattle-dir /path/to/rattle
 ```
 
 The command builds the original and 6 body mutants of `combine` as separate `.rt` variants

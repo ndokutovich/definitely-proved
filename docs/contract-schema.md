@@ -34,9 +34,9 @@ A loop proof adds `proofs/Invariants.antt` (see `contracts/integer-sqrt/proofs/I
 
 ## Static index (`index.json`)
 
-`cargo run --quiet --bin dp -- index` scans `contracts/*/contract.json`, reads each `out/rattle.json`
+`dp index` scans `contracts/*/contract.json`, reads each `out/rattle.json`
 (if present), and writes the deterministic `index.json` at the repository root.
-`cargo run --quiet --bin dp -- index --check` fails if the committed index is stale.
+`dp index --check` fails if the committed index is stale.
 
 Index entry fields: `crate`, `version`, `license`, `repository`, `symbol`, `scope`, `contract`, `pin`,
 `package`, `readme`, and `evidence` (compiler commit and `build/rattle` SHA-256, Rattle status and

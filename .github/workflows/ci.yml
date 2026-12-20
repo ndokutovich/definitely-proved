@@ -10,8 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.24.0'
-      - name: Ensure stable Rust
-        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+      - name: Ensure pinned Rust
+        run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
       - name: Rust tests and gate checks
         run: |
           cargo test --workspace

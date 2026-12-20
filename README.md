@@ -8,6 +8,25 @@ are re-checked whenever the upstream source changes.
 Start with [docs/guide.md](docs/guide.md): how to use a contract, add a new one, and read the evidence.
 License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
+## Toolchain and CLI
+
+| Task | Required tools |
+|---|---|
+| Build/use `dp` CLI | Rust `1.93.1` (pinned in `rust-toolchain.toml`) and Cargo |
+| Validate/generate/index locally | `dp` and Bash (Git Bash on Windows) |
+| Re-check proofs with Rattle | Linux x86-64 (or WSL2), pinned Rattle checkout, Bazel `9.3.1` via Bazelisk `1.31.0`, verified `build/rattle` release asset (or full bootstrap with Rust nightly `2026-08-15`) |
+| Browser demo model/UI check | Node 22+ and local Chrome/Chromium/Edge (no npm packages) |
+
+Install the CLI once from the repository root:
+
+```sh
+cargo install --path tools/dp --locked
+```
+
+Source, `Cargo.lock` and `rust-toolchain.toml` are committed; compiled binaries are not stored in git.
+When `dp` binaries are released, they belong to GitHub Releases with SHA-256 checksums. The pinned
+Rattle compiler is already distributed as a checksum-verified release asset.
+
 ## Layout
 
 | Path | Contents |
@@ -28,16 +47,16 @@ License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
 ## Local checks (no Rattle needed)
 
-Requirements: Rust (stable or newer; workspace root builds `dp`), Node 22+ for the browser demo tests
+Requirements: Rust `1.93.1` (`rust-toolchain.toml`), `dp` installed with `cargo install --path tools/dp --locked`, Node 22+ for the browser demo tests
 and UI check, a local Chrome/Chromium/Edge (or `CHROME_PATH`), Cargo for native `agent_days` tests.
 No npm packages are used.
 
 ```sh
 cargo test --workspace
-cargo run --quiet --bin dp -- validate --all
-cargo run --quiet --bin dp -- generate --all
-cargo run --quiet --bin dp -- build-demo
-cargo run --quiet --bin dp -- index --check
+dp validate --all
+dp generate --all
+dp build-demo
+dp index --check
 node resume-demo/test.js
 node scripts/check-resume-ui.js
 cargo test --offline --manifest-path dp-demo/rust/agent-days/Cargo.toml
@@ -50,9 +69,9 @@ stale. The UI check writes `contracts/resume/out/ui.json`, screenshots and `ui-p
 One-command onboarding for the restricted AST subset (pin, checksum, scaffold):
 
 ```sh
-cargo run --quiet --bin dp -- add crate@version --symbol fn --ensures "..." \
+dp add crate@version --symbol fn --ensures "..." \
   [--requires "..."] [--instantiation T=u32] [--specs path/to/Lib.antt]
-cargo run --quiet --bin dp -- verify --package contracts/<name> --rattle-dir /path/to/rattle-repo/rattle
+dp verify --package contracts/<name> --rattle-dir /path/to/rattle-repo/rattle
 ```
 
 See [docs/guide.md](docs/guide.md) for the package format, manual loop-proof path, and evidence fields.
@@ -68,9 +87,9 @@ From the repository root:
 
 ```sh
 # all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, rest-demo e2e, package verifies, index
-cargo run --quiet --bin dp -- check all --rattle-dir /path/to/rattle-repo/rattle
+dp check all --rattle-dir /path/to/rattle-repo/rattle
 # single check
-cargo run --quiet --bin dp -- check clamp --rattle-dir /path/to/rattle-repo/rattle
+dp check clamp --rattle-dir /path/to/rattle-repo/rattle
 ```
 
 Each check writes separate `.rt` variants (original + 6/8 body mutants under the same contract) to

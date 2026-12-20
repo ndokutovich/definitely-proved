@@ -19,15 +19,15 @@ trusted.
 ## Checks
 
 ```sh
-cargo run --quiet --bin dp -- generate contracts/resume   # out/product.rt, out/product.proofslop.json -> src/lib.rt
-cargo run --quiet --bin dp -- validate contracts/resume
+dp generate contracts/resume   # out/product.rt, out/product.proofslop.json -> src/lib.rt
+dp validate contracts/resume
 bash contracts/resume/run.sh                             # in a Rattle checkout: bazel build/run //contracts/resume/app:resume_app
 ```
 
 Rattle verification record (positive + negative + mutants) and UI checks:
 
 ```sh
-cargo run --quiet --bin dp -- check resume --rattle-dir /path/to/rattle
+dp check resume --rattle-dir /path/to/rattle
 # -> out/rattle.json
 node scripts/check-resume-ui.js   # Chrome DevTools Protocol; -> out/ui.json, out/ui-*.png, out/ui-print.pdf
 ```
@@ -47,7 +47,7 @@ Results (Rattle `3237c149…`, `build/rattle` SHA-256 `f33002fb…` — full sta
 
 ## Web demo
 
-`resume-demo/resume.html` is built by `cargo run --quiet --bin dp -- build-demo` and embeds `out/rattle.json`: it shows
+`resume-demo/resume.html` is built by `dp build-demo` and embeds `out/rattle.json`: it shows
 downloadable `resume.rs`, the generated contract, limits and reproducible output next to the joke.
 `out/ui.json`: desktop 1280, mobile 375 (single column, no horizontal scroll), print A4
 (header/aside/section hidden, certificate fits, PDF generated).

@@ -30,7 +30,7 @@ a bounded byte buffer until `Content-Length` bytes arrive, served sequentially o
 ## Run the check
 
 ```sh
-cargo run --quiet --bin dp -- check rest-demo --rattle-dir /path/to/rattle-repo/rattle
+dp check rest-demo --rattle-dir /path/to/rattle-repo/rattle
 ```
 
 The command installs `dp-demo/`, `contracts/clamp/`, `contracts/resume/` and `rest-demo/` into the

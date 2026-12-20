@@ -54,9 +54,9 @@ measure, overflow, and return goals. `proofs/Lib.antt` sets `auto` as the defaul
 ## Checks
 
 ```sh
-cargo run --quiet --bin dp -- generate contracts/integer-sqrt   # -> out/integer-sqrt.rt, out/integer-sqrt.proofslop.json; copied to src/lib.rt
-cargo run --quiet --bin dp -- validate contracts/integer-sqrt   # pin, source and manifest checks
-cargo run --quiet --bin dp -- check integer-sqrt --rattle-dir /path/to/rattle
+dp generate contracts/integer-sqrt   # -> out/integer-sqrt.rt, out/integer-sqrt.proofslop.json; copied to src/lib.rt
+dp validate contracts/integer-sqrt   # pin, source and manifest checks
+dp check integer-sqrt --rattle-dir /path/to/rattle
 # -> out/rattle.json (build, app, variants, bounded_enumeration, mutation_results, compiler, trust, assumptions)
 ```
 
