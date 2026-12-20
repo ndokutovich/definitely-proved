@@ -28,7 +28,8 @@ Source, `Cargo.lock` and `rust-toolchain.toml` are committed; compiled binaries 
 The release workflow (`.github/workflows/release.yml`) builds `dp` on Linux, Windows and macOS and
 packages `dp-<version>-<host-triple>.tar.gz` (binary + `LICENSE` + `NOTICE`) with a combined
 `SHA256SUMS` file. Pushing a tag `dp-v<version>` matching `tools/dp/Cargo.toml` publishes a GitHub
-Release with those assets; `workflow_dispatch` produces the same files as workflow artifacts without
+Release with those assets and publishes the crate `definitely-proved` to crates.io
+(using the `CARGO_REGISTRY_TOKEN` repository secret; skipped if that version is already published); `workflow_dispatch` produces the same files as workflow artifacts without
 publishing. Local packaging equivalent:
 
 ```sh
