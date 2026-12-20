@@ -150,6 +150,8 @@ If the function needs more than the restricted subset, follow the existing packa
 - `contracts/clamp/` — AST parsing, generic specialization, specs (`specs/Lib.antt`), app + negative test.
 - `contracts/integer-sqrt/` — loop function: adapted `src/lib.rt`, `proofs/Invariants.antt` with
   `loop-<var>` and `loop-<var>-measure`, and `scripts/integer-sqrt-check.js` for original + 8 mutants.
+- `contracts/checked-int-cast/` — `Option`-returning function: `specs/Lib.antt` defines
+  `as_u8 : ℕ → Option ℕ`; `scripts/checked-int-cast-check.js` checks 6 mutants.
 - `contracts/resume/` and `dp-demo/` — generated from the two-argument `+`/`*` shape.
 
 Checklist:
