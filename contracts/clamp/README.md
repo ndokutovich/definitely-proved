@@ -16,7 +16,7 @@ archive ships no license files).
 | Scope | **one function**: `clamp<T: PartialOrd>` at `T = u32`; not the whole crate |
 
 All pinning and adaptation details live in [`contract.json`](contract.json).
-`lib/contract.js` verifies the archive, source and `Cargo.toml` fields; the test fails on any mismatch.
+`dp validate` verifies the archive, source and `Cargo.toml` fields; it fails on any mismatch.
 
 ## Contract and adaptation
 
@@ -29,15 +29,16 @@ All pinning and adaptation details live in [`contract.json`](contract.json).
 The adaptation is a source port: `T` is specialized to `u32`, `debug_assert!(low < high, ...)` is
 dropped as a debug-only precondition (release behavior for `low == high` matches the specification,
 so `requires` allows `low ≤ high`), and the `if / else if / else` body is copied verbatim.
-Parsing is done by the restricted AST parser in `lib/core.js` (`parseFunction`): function, generics,
+Parsing is done by the restricted AST parser in `tools/dp/src/ast.rs`: function, generics,
 parameters, `if/else if/else` and comparisons; unsupported syntax is rejected explicitly.
 
 ## Checks
 
 ```sh
-bash generate.sh        # node lib/dp.js -> out/clamp.rt, out/clamp.proofslop.json; copied to src/lib.rt
-node --test test.js     # pin, generation, report, syntax rejection, staleness
-bash run.sh             # the above + bazel build/run //contracts/clamp/app:clamp_app in a Rattle checkout
+cargo run --quiet --bin dp -- generate contracts/clamp   # -> out/clamp.rt, out/clamp.proofslop.json; copied to src/lib.rt
+cargo run --quiet --bin dp -- validate contracts/clamp   # pin, source and manifest checks
+cargo run --quiet --bin dp -- check clamp --rattle-dir /path/to/rattle
+bash contracts/clamp/run.sh                              # bazel build/run //contracts/clamp/app:clamp_app in a Rattle checkout
 ```
 
 Rattle result (Ubuntu 24.04 WSL, checkout `anthropics/rattle` `3237c149…`, `build/rattle`
@@ -51,24 +52,24 @@ SHA-256 `f33002fb…` — full stages 0–5 bootstrap, `stage4 == stage5`):
 
 ## Staleness
 
-`lib/dp.js` compares the source SHA-256 with `contract.json.source_sha256`. If the source changes,
+`dp generate` compares the source SHA-256 with `contract.json.source_sha256`. If the source changes,
 no new result is written: the previous `out/*.proofslop.json` is marked `"stale": true` with a reason
 and the command exits with code 1. Test `a changed source marks previous results stale` covers this.
 
 ## ProofSlop report
 
-`out/clamp.proofslop.json` — JS model enumeration (50 triples `0 ≤ low ≤ high ≤ 3`, `0 ≤ value ≤ 4`):
+`out/clamp.proofslop.json` — bounded enumeration computed by `dp` (50 triples `0 ≤ low ≤ high ≤ 3`, `0 ≤ value ≤ 4`):
 6 body mutants (`0`, `low`, `value`, `high`, `min(value, high)`, `max(value, low)`), all killed.
-Fields `backend: bounded-js`, `rattle: unchecked` refer to this JS enumeration; Rattle verification is
+Fields `backend: bounded-enumeration`, `rattle: unchecked` refer to this finite-domain enumeration; Rattle verification is
 recorded separately in `out/rattle.json`.
 
 ## M3: ProofSlop with real Rattle
 
 ```sh
-node scripts/rattle-proofslop.js --rattle-dir /path/to/rattle
+cargo run --quiet --bin dp -- check clamp --rattle-dir /path/to/rattle
 ```
 
-The script writes each variant as a separate `.rt` crate (`out/variants/*.rt`, original + 6 body
+The command writes each variant as a separate `.rt` crate (`out/variants/*.rt`, original + 6 body
 mutants) under the same contract, builds them in the checkout as
 `//proofslop/clamp/<id>:clamp_<id>`, classifies every Bazel result
 (`accepted` / `rejected:proof_failure` / `rejected:build_or_tool_error` / `tool_error`), runs
@@ -77,5 +78,5 @@ with separate `native_tests`, `bounded_enumeration`, `rattle_check`, `mutation_r
 `compiler`, `trust_boundaries`, `assumptions`.
 
 Result: original — `accepted / theorem_verified`; all 6 mutants — `rejected / proof_failure`;
-0 build/tool errors. Concrete difference witnesses come from the bounded JS enumeration
+0 build/tool errors. Concrete difference witnesses come from the bounded finite-domain enumeration
 (`witness.difference` and `witness.contract_violation`); Rattle rejection is universal under the contract.

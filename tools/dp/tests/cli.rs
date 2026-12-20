@@ -1,0 +1,191 @@
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn binary() -> &'static str {
+    env!("CARGO_BIN_EXE_dp")
+}
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf()
+}
+
+fn run(args: &[&str]) -> (bool, String, String) {
+    let output = Command::new(binary())
+        .args(args)
+        .current_dir(repo_root())
+        .output()
+        .expect("run dp");
+    (
+        output.status.success(),
+        String::from_utf8_lossy(&output.stdout).to_string(),
+        String::from_utf8_lossy(&output.stderr).to_string(),
+    )
+}
+
+fn temp_dir(prefix: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "{prefix}-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn copy_dir(src: &Path, dst: &Path) {
+    fs::create_dir_all(dst).unwrap();
+    for entry in fs::read_dir(src).unwrap() {
+        let entry = entry.unwrap();
+        let from = entry.path();
+        let to = dst.join(entry.file_name());
+        if from.is_dir() {
+            copy_dir(&from, &to);
+        } else {
+            fs::copy(&from, &to).unwrap();
+        }
+    }
+}
+
+#[test]
+fn validate_and_index_are_clean() {
+    let (ok, stdout, stderr) = run(&["validate", "--all"]);
+    assert!(ok, "validate failed: {stderr}");
+    assert!(stdout.contains("VALID"));
+    let (ok, stdout, stderr) = run(&["index", "--check"]);
+    assert!(ok, "index --check failed: {stderr}");
+    assert!(stdout.contains("INDEX_OK"));
+}
+
+#[test]
+fn generate_all_keeps_sources_in_sync() {
+    let (ok, _, stderr) = run(&["generate", "--all"]);
+    assert!(ok, "generate failed: {stderr}");
+    let root = repo_root();
+    for package in ["contracts/clamp", "contracts/integer-sqrt", "contracts/checked-int-cast"] {
+        let src = fs::read_to_string(root.join(package).join("src").join("lib.rt")).unwrap();
+        let rt = fs::read_to_string(root.join(package).join("out").join(format!(
+            "{}.rt",
+            package.split('/').nth(1).unwrap()
+        )))
+        .unwrap();
+        assert_eq!(src, rt, "{package} generated source mismatch");
+    }
+}
+
+#[test]
+fn changed_source_marks_report_stale() {
+    let tmp = temp_dir("dp-stale");
+    let pkg = tmp.join("clamp");
+    copy_dir(&repo_root().join("contracts").join("clamp"), &pkg);
+    let source = pkg.join("upstream").join("clamp-0.1.0").join("src").join("lib.rs");
+    let mut text = fs::read_to_string(&source).unwrap();
+    text.push_str("\n// changed\n");
+    fs::write(&source, text).unwrap();
+    let output = Command::new(binary())
+        .args(["generate", pkg.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let report: Value = serde_json::from_str(
+        &fs::read_to_string(pkg.join("out").join("clamp.proofslop.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(report["stale"], Value::Bool(true));
+    assert!(report["stale_reason"].as_str().unwrap().contains("differs from pinned"));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn add_contract_offline_generates_clamp() {
+    let tmp = temp_dir("dp-add");
+    let out = tmp.join("contracts");
+    let root = repo_root();
+    let (ok, stdout, stderr) = run(&[
+        "add",
+        "clamp@0.1.0",
+        "--symbol",
+        "clamp",
+        "--requires",
+        "low ≤ high",
+        "--ensures",
+        "result ≡ specs.clamp low value high",
+        "--instantiation",
+        "T=u32",
+        "--specs",
+        root.join("contracts/clamp/specs/Lib.antt").to_str().unwrap(),
+        "--archive",
+        root.join("contracts/clamp/upstream/clamp-0.1.0.crate").to_str().unwrap(),
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(ok, "add failed: {stderr}");
+    assert!(stdout.contains("created contracts/clamp"));
+    let package = out.join("clamp");
+    let (ok, _, stderr) = run(&["validate", package.to_str().unwrap()]);
+    assert!(ok, "validate generated: {stderr}");
+    let (ok, _, stderr) = run(&["generate", package.to_str().unwrap()]);
+    assert!(ok, "generate generated: {stderr}");
+    let expected = fs::read_to_string(root.join("contracts/clamp/src/lib.rt")).unwrap();
+    let actual = fs::read_to_string(package.join("src/lib.rt")).unwrap();
+    assert_eq!(expected, actual);
+
+    let again = Command::new(binary())
+        .args([
+            "add",
+            "clamp@0.1.0",
+            "--symbol",
+            "clamp",
+            "--ensures",
+            "result ≡ value",
+            "--archive",
+            root.join("contracts/clamp/upstream/clamp-0.1.0.crate").to_str().unwrap(),
+            "--out",
+            out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(!again.status.success(), "existing package must need --force");
+
+    let unsupported = Command::new(binary())
+        .args([
+            "add",
+            "integer-sqrt@0.1.5",
+            "--symbol",
+            "does_not_exist",
+            "--ensures",
+            "true",
+            "--archive",
+            root.join("contracts/integer-sqrt/upstream/integer-sqrt-0.1.5.crate").to_str().unwrap(),
+            "--out",
+            out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(!unsupported.status.success());
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn check_public_detects_cyrillic_and_clean_tree_passes() {
+    let tmp = temp_dir("dp-public");
+    fs::write(tmp.join("clean.md"), "English only text\n").unwrap();
+    let (ok, stdout, _) = run(&["check-public", tmp.to_str().unwrap()]);
+    assert!(ok);
+    assert!(stdout.contains("PUBLIC_TREE_OK"));
+    let cyr = String::from_utf8(vec![0xD0, 0x90]).unwrap();
+    fs::write(tmp.join("bad.md"), format!("text {cyr}\n")).unwrap();
+    let (ok, _, stderr) = run(&["check-public", tmp.to_str().unwrap()]);
+    assert!(!ok);
+    assert!(stderr.contains("Cyrillic"));
+    let _ = fs::remove_dir_all(&tmp);
+}

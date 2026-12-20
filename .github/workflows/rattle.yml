@@ -10,8 +10,9 @@ on:
       - 'contracts/**'
       - 'dp-demo/**'
       - 'rest-demo/**'
-      - 'lib/**'
-      - 'scripts/**'
+      - 'tools/dp/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - '.github/workflows/rattle.yml'
 jobs:
   rattle:
@@ -21,9 +22,6 @@ jobs:
       RUSTUP_TOOLCHAIN: nightly-2026-08-15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.24.0'
       - name: Checkout pinned Rattle source
         uses: actions/checkout@v4
         with:
@@ -44,14 +42,7 @@ jobs:
         run: |
           rustup toolchain install nightly-2026-08-15 --profile minimal --no-self-update
           rustup default nightly-2026-08-15
+      - name: Build dp tool
+        run: cargo build --release --workspace
       - name: Rattle checks
-        run: |
-          node scripts/rattle-proofslop.js --rattle-dir rattle-repo/rattle
-          node scripts/resume-rattle-check.js --rattle-dir rattle-repo/rattle
-          node scripts/dp-demo-rattle-check.js --rattle-dir rattle-repo/rattle
-          node scripts/integer-sqrt-check.js --rattle-dir rattle-repo/rattle
-          node scripts/checked-int-cast-check.js --rattle-dir rattle-repo/rattle
-          node scripts/rest-demo-check.js --rattle-dir rattle-repo/rattle
-          node scripts/verify-package.js --package contracts/clamp --rattle-dir rattle-repo/rattle
-          node scripts/verify-package.js --package contracts/integer-sqrt --rattle-dir rattle-repo/rattle
-          node scripts/verify-package.js --package contracts/checked-int-cast --rattle-dir rattle-repo/rattle
+        run: ./target/release/dp check all --rattle-dir rattle-repo/rattle

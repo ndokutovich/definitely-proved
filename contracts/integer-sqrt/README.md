@@ -37,8 +37,8 @@ i.e. `result = floor(sqrt(value))`. No precondition; the signed types (which may
    becomes the final `if`. The returned value is unchanged.
 
 The normalization equivalence is trusted (documented in `contract.json`); the adapted program itself is
-fully checked by Rattle. Unsupported changes to the upstream source shape are rejected by
-`dp.config.js`.
+fully checked by Rattle. Unsupported changes to the upstream source shape are rejected by the
+adaptation code in `tools/dp/src/contract.rs`.
 
 ## Proof
 
@@ -54,9 +54,9 @@ measure, overflow, and return goals. `proofs/Lib.antt` sets `auto` as the defaul
 ## Checks
 
 ```sh
-bash generate.sh          # adapts pinned source -> out/integer-sqrt.rt, out/integer-sqrt.proofslop.json; copies to src/lib.rt
-node --test test.js       # pin, generation, bounded report, upstream-shape rejection, staleness
-node scripts/integer-sqrt-check.js --rattle-dir /path/to/rattle
+cargo run --quiet --bin dp -- generate contracts/integer-sqrt   # -> out/integer-sqrt.rt, out/integer-sqrt.proofslop.json; copied to src/lib.rt
+cargo run --quiet --bin dp -- validate contracts/integer-sqrt   # pin, source and manifest checks
+cargo run --quiet --bin dp -- check integer-sqrt --rattle-dir /path/to/rattle
 # -> out/rattle.json (build, app, variants, bounded_enumeration, mutation_results, compiler, trust, assumptions)
 ```
 
@@ -66,11 +66,11 @@ Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap)
 - `//contracts/integer-sqrt/app:isqrt_app` — `accepted`; prints `isqrt: 0 1 3 10 65535`.
 - 8 body mutants (`zero`, `value`, `off-by-one-low`, `off-by-one-high`, `gt-condition`,
   `bad-q-step`, `bit-halving`, `swap-final`) — all `rejected / proof_failure`.
-- Bounded JS enumeration: 274 inputs (0..=256 + squares/boundaries/large u32), 8/8 mutants killed.
+- Bounded enumeration (`dp`): 274 inputs (0..=256 + squares/boundaries/large u32), 8/8 mutants killed.
 
 ## Boundaries
 
 - Source-port with associated normalization; not literal upstream text and not Cargo linking.
 - Only `Self = u32`; signed/other widths are not covered.
 - Upstream `cargo test` depends on `num-traits` and is not run offline here (`native_tests.status = not_run`).
-- Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is universal.
+- Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is universal.

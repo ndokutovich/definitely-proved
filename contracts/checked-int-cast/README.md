@@ -32,9 +32,10 @@ returns `None` or `Some(value as u8)`. The `as u8` cast is proved safe under the
 ## Proofs and checks
 
 ```sh
-bash generate.sh
-node --test test.js
-node scripts/checked-int-cast-check.js --rattle-dir /path/to/rattle
+cargo run --quiet --bin dp -- generate contracts/checked-int-cast
+cargo run --quiet --bin dp -- validate contracts/checked-int-cast
+cargo run --quiet --bin dp -- verify --package contracts/checked-int-cast --rattle-dir /path/to/rattle
+cargo run --quiet --bin dp -- check checked-int-cast --rattle-dir /path/to/rattle
 ```
 
 Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap):
@@ -43,11 +44,11 @@ Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap)
 - `//contracts/checked-int-cast/app:checked_int_cast_app` — `accepted`, stdout `checked-int-cast: 42 true`.
 - 6 mutants (`always-none`, `always-some`, `threshold-254`, `threshold-256`, `wrong-value`,
   `off-by-one-low`) — all `rejected / proof_failure`; 0 build/tool errors.
-- Bounded JS: 307 inputs (`0..=300` + boundaries), 6/6 killed.
+- Bounded enumeration (`dp`): 307 inputs (`0..=300` + boundaries), 6/6 killed.
 - Native Cargo tests: not applicable (upstream has no test target).
 
 ## Boundaries
 
 Source-port with macro specialization; only `Self = u32 -> Option<u8>`; proofs about MIR with the
-usual trusted frontend/backend/model and compiler assumptions; bounded witnesses come from JS;
+usual trusted frontend/backend/model and compiler assumptions; bounded witnesses come from the finite-domain enumeration;
 Rattle rejection is universal under the contract.

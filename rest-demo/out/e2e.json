@@ -1,293 +1,292 @@
 {
-  "schema": "definitely-proved.rest-demo-e2e.v1",
+  "assumptions": [
+    "Requests fit in a single 4096-byte read and use plain HTTP/1.1 with Content-Length bodies; no TLS, keep-alive or chunked encoding.",
+    "The server handles one request per connection and serves sequentially on loopback 127.0.0.1:8097.",
+    "Domain bounds are enforced by explicit guards in the dialect layer before calls into verified functions."
+  ],
+  "build": {
+    "category": "theorem_verified",
+    "exit_code": 0,
+    "status": "accepted",
+    "target": "//rest-demo/server:server"
+  },
+  "cases": [
+    {
+      "actual": {
+        "body": "ok",
+        "status": 200
+      },
+      "expected": {
+        "body": "ok",
+        "status": 200
+      },
+      "name": "health",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/health"
+      }
+    },
+    {
+      "actual": {
+        "body": "1826",
+        "status": 200
+      },
+      "expected": {
+        "body": "1826",
+        "status": 200
+      },
+      "name": "agent-days",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/agent-days?days=2&agents=913"
+      }
+    },
+    {
+      "actual": {
+        "body": "5000",
+        "status": 200
+      },
+      "expected": {
+        "body": "5000",
+        "status": 200
+      },
+      "name": "agent-days-max",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/agent-days?days=5&agents=1000"
+      }
+    },
+    {
+      "actual": {
+        "body": "days in 1..=5 and agents in 1..=1000",
+        "status": 400
+      },
+      "expected": {
+        "body": "days in 1..=5 and agents in 1..=1000",
+        "status": 400
+      },
+      "name": "agent-days-bad-days",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/agent-days?days=0&agents=913"
+      }
+    },
+    {
+      "actual": {
+        "body": "days in 1..=5 and agents in 1..=1000",
+        "status": 400
+      },
+      "expected": {
+        "body": "days in 1..=5 and agents in 1..=1000",
+        "status": 400
+      },
+      "name": "agent-days-bad-agents",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/agent-days?days=2&agents=1001"
+      }
+    },
+    {
+      "actual": {
+        "body": "1826",
+        "status": 200
+      },
+      "expected": {
+        "body": "1826",
+        "status": 200
+      },
+      "name": "sum",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/sum?first=913&second=913"
+      }
+    },
+    {
+      "actual": {
+        "body": "first and second in 1..=1000",
+        "status": 400
+      },
+      "expected": {
+        "body": "first and second in 1..=1000",
+        "status": 400
+      },
+      "name": "sum-missing",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/sum?first=913"
+      }
+    },
+    {
+      "actual": {
+        "body": "1",
+        "status": 200
+      },
+      "expected": {
+        "body": "1",
+        "status": 200
+      },
+      "name": "clamp-low",
+      "passed": true,
+      "request": {
+        "body": "low=1&value=0&high=10",
+        "method": "POST",
+        "path": "/clamp"
+      }
+    },
+    {
+      "actual": {
+        "body": "5",
+        "status": 200
+      },
+      "expected": {
+        "body": "5",
+        "status": 200
+      },
+      "name": "clamp-middle",
+      "passed": true,
+      "request": {
+        "body": "low=1&value=5&high=10",
+        "method": "POST",
+        "path": "/clamp"
+      }
+    },
+    {
+      "actual": {
+        "body": "10",
+        "status": 200
+      },
+      "expected": {
+        "body": "10",
+        "status": 200
+      },
+      "name": "clamp-high",
+      "passed": true,
+      "request": {
+        "body": "low=1&value=20&high=10",
+        "method": "POST",
+        "path": "/clamp"
+      }
+    },
+    {
+      "actual": {
+        "body": "low must be <= high",
+        "status": 400
+      },
+      "expected": {
+        "body": "low must be <= high",
+        "status": 400
+      },
+      "name": "clamp-bad-bounds",
+      "passed": true,
+      "request": {
+        "body": "low=2&value=20&high=1",
+        "method": "POST",
+        "path": "/clamp"
+      }
+    },
+    {
+      "actual": {
+        "body": "expected low, value, high",
+        "status": 400
+      },
+      "expected": {
+        "body": "expected low, value, high",
+        "status": 400
+      },
+      "name": "clamp-missing",
+      "passed": true,
+      "request": {
+        "body": "low=1&value=5",
+        "method": "POST",
+        "path": "/clamp"
+      }
+    },
+    {
+      "actual": {
+        "body": "not found",
+        "status": 404
+      },
+      "expected": {
+        "body": "not found",
+        "status": 404
+      },
+      "name": "not-found",
+      "passed": true,
+      "request": {
+        "body": null,
+        "method": "GET",
+        "path": "/missing"
+      }
+    },
+    {
+      "actual": {
+        "body": "not found",
+        "status": 404
+      },
+      "expected": {
+        "body": "not found",
+        "status": 404
+      },
+      "name": "wrong-method",
+      "passed": true,
+      "request": {
+        "body": "",
+        "method": "POST",
+        "path": "/sum?first=1&second=2"
+      }
+    }
+  ],
   "compiler": {
-    "rattle_repo": "https://github.com/anthropics/rattle",
-    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
     "rattle_binary": "build/rattle",
     "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
-    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
-    "bazel": "bazel 9.3.1",
-    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
-    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
-    "node": "v22.24.0"
-  },
-  "build": {
-    "target": "//rest-demo/server:server",
-    "status": "accepted",
-    "category": "theorem_verified",
-    "exit_code": 0
-  },
-  "negative_contract": {
-    "target": "//rest-demo/api-neg:api_neg",
-    "change": "agent_days ensures result ≡ days instead of result ≡ days * agents",
-    "status": "rejected",
-    "category": "proof_failure",
-    "diagnostics": "ERROR: rest-demo/api-neg/BUILD.bazel:3:15: Checking the theorem of //rest-demo/api-neg:api_neg failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //rest-demo/api-neg:api_neg) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name api_neg --output bazel-out/k8-fastbuild/bin/rest-demo/api-neg/api_neg.theorem --threads 12 --logic-hashes ... (remaining 121 arguments skipped)\n\nerror: `agent_days` has goals that its tactic doesn't prove\n --> rest-demo/api-neg/src/lib.rt:5:1\n  |\n5 | pub fn agent_days(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n      experience : { result : ℕ; ensures : { value : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = experience.result; }; range : experience.result < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ days⟧ where days = args.days, result = experience.result\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.api_neg.crate.needs use agent_days-returns-goal\n      pub agent_days-returns {𝓁} : agent_days-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      agent_days-returns known = grind_qf\n\nfound 1 error\nTarget //rest-demo/api-neg:api_neg failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
   },
   "contracts_used": [
     "//contracts/resume:experience (experience ≡ days * agents, domain 1..=5 x 1..=1000)",
     "//contracts/clamp:clamp (clamp<T> at T=u32, requires low <= high)",
     "//dp-demo/bridge:agent_days (combine ≡ first + second, domain 1..=1000 x 1..=1000)"
   ],
+  "negative_contract": {
+    "category": "proof_failure",
+    "change": "agent_days ensures result ≡ days instead of result ≡ days * agents",
+    "diagnostics": "ERROR: rest-demo/api-neg/BUILD.bazel:3:15: Checking the theorem of //rest-demo/api-neg:api_neg failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //rest-demo/api-neg:api_neg) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name api_neg --output bazel-out/k8-fastbuild/bin/rest-demo/api-neg/api_neg.theorem --threads 12 --logic-hashes ... (remaining 121 arguments skipped)\n\nerror: `agent_days` has goals that its tactic doesn't prove\n --> rest-demo/api-neg/src/lib.rt:5:1\n  |\n5 | pub fn agent_days(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n      experience : { result : ℕ; ensures : { value : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = experience.result; }; range : experience.result < (2 ^ 32); }\n    goal returns, line 9 : ⟦result ≡ days⟧ where days = args.days, result = experience.result\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.api_neg.crate.needs use agent_days-returns-goal\n      pub agent_days-returns {𝓁} : agent_days-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      agent_days-returns known = grind_qf\n\nfound 1 error\nTarget //rest-demo/api-neg:api_neg failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+    "status": "rejected",
+    "target": "//rest-demo/api-neg:api_neg"
+  },
+  "schema": "definitely-proved.rest-demo-e2e.v1",
   "server": {
     "address": "127.0.0.1:8097",
-    "listening": "rest-demo listening on 127.0.0.1:8097"
+    "listening": true
   },
-  "cases": [
-    {
-      "name": "health",
-      "request": {
-        "method": "GET",
-        "path": "/health",
-        "body": null
-      },
-      "expected": {
-        "status": 200,
-        "body": "ok"
-      },
-      "actual": {
-        "status": 200,
-        "body": "ok"
-      },
-      "passed": true
-    },
-    {
-      "name": "agent-days",
-      "request": {
-        "method": "GET",
-        "path": "/agent-days?days=2&agents=913",
-        "body": null
-      },
-      "expected": {
-        "status": 200,
-        "body": "1826"
-      },
-      "actual": {
-        "status": 200,
-        "body": "1826"
-      },
-      "passed": true
-    },
-    {
-      "name": "agent-days-max",
-      "request": {
-        "method": "GET",
-        "path": "/agent-days?days=5&agents=1000",
-        "body": null
-      },
-      "expected": {
-        "status": 200,
-        "body": "5000"
-      },
-      "actual": {
-        "status": 200,
-        "body": "5000"
-      },
-      "passed": true
-    },
-    {
-      "name": "agent-days-bad-days",
-      "request": {
-        "method": "GET",
-        "path": "/agent-days?days=0&agents=913",
-        "body": null
-      },
-      "expected": {
-        "status": 400,
-        "body": "days in 1..=5 and agents in 1..=1000"
-      },
-      "actual": {
-        "status": 400,
-        "body": "days in 1..=5 and agents in 1..=1000"
-      },
-      "passed": true
-    },
-    {
-      "name": "agent-days-bad-agents",
-      "request": {
-        "method": "GET",
-        "path": "/agent-days?days=2&agents=1001",
-        "body": null
-      },
-      "expected": {
-        "status": 400,
-        "body": "days in 1..=5 and agents in 1..=1000"
-      },
-      "actual": {
-        "status": 400,
-        "body": "days in 1..=5 and agents in 1..=1000"
-      },
-      "passed": true
-    },
-    {
-      "name": "sum",
-      "request": {
-        "method": "GET",
-        "path": "/sum?first=913&second=913",
-        "body": null
-      },
-      "expected": {
-        "status": 200,
-        "body": "1826"
-      },
-      "actual": {
-        "status": 200,
-        "body": "1826"
-      },
-      "passed": true
-    },
-    {
-      "name": "sum-missing",
-      "request": {
-        "method": "GET",
-        "path": "/sum?first=913",
-        "body": null
-      },
-      "expected": {
-        "status": 400,
-        "body": "first and second in 1..=1000"
-      },
-      "actual": {
-        "status": 400,
-        "body": "first and second in 1..=1000"
-      },
-      "passed": true
-    },
-    {
-      "name": "clamp-low",
-      "request": {
-        "method": "POST",
-        "path": "/clamp",
-        "body": "low=1&value=0&high=10"
-      },
-      "expected": {
-        "status": 200,
-        "body": "1"
-      },
-      "actual": {
-        "status": 200,
-        "body": "1"
-      },
-      "passed": true
-    },
-    {
-      "name": "clamp-middle",
-      "request": {
-        "method": "POST",
-        "path": "/clamp",
-        "body": "low=1&value=5&high=10"
-      },
-      "expected": {
-        "status": 200,
-        "body": "5"
-      },
-      "actual": {
-        "status": 200,
-        "body": "5"
-      },
-      "passed": true
-    },
-    {
-      "name": "clamp-high",
-      "request": {
-        "method": "POST",
-        "path": "/clamp",
-        "body": "low=1&value=20&high=10"
-      },
-      "expected": {
-        "status": 200,
-        "body": "10"
-      },
-      "actual": {
-        "status": 200,
-        "body": "10"
-      },
-      "passed": true
-    },
-    {
-      "name": "clamp-bad-bounds",
-      "request": {
-        "method": "POST",
-        "path": "/clamp",
-        "body": "low=2&value=20&high=1"
-      },
-      "expected": {
-        "status": 400,
-        "body": "low must be <= high"
-      },
-      "actual": {
-        "status": 400,
-        "body": "low must be <= high"
-      },
-      "passed": true
-    },
-    {
-      "name": "clamp-missing",
-      "request": {
-        "method": "POST",
-        "path": "/clamp",
-        "body": "low=1&value=5"
-      },
-      "expected": {
-        "status": 400,
-        "body": "expected low, value, high"
-      },
-      "actual": {
-        "status": 400,
-        "body": "expected low, value, high"
-      },
-      "passed": true
-    },
-    {
-      "name": "not-found",
-      "request": {
-        "method": "GET",
-        "path": "/missing",
-        "body": null
-      },
-      "expected": {
-        "status": 404,
-        "body": "not found"
-      },
-      "actual": {
-        "status": 404,
-        "body": "not found"
-      },
-      "passed": true
-    },
-    {
-      "name": "wrong-method",
-      "request": {
-        "method": "POST",
-        "path": "/sum?first=1&second=2",
-        "body": ""
-      },
-      "expected": {
-        "status": 404,
-        "body": "not found"
-      },
-      "actual": {
-        "status": 404,
-        "body": "not found"
-      },
-      "passed": true
-    }
-  ],
   "summary": {
+    "all_passed": true,
     "cases_total": 14,
-    "passed": 14,
     "failed": 0,
-    "all_passed": true
+    "passed": 14
   },
   "trust_boundaries": [
     "HTTP/1.1 parsing, socket IO and response formatting live in #![dialect(Rust)]; Rattle proves memory safety of the whole binary, not HTTP RFC compliance.",
     "Business logic is in rest-demo/api with requires/ensures and calls verified external contracts; caller range guards are proved by the Rattle prover.",
     "std has no functional contracts for net/IO; x86/Linux model, trusted frontend and linked AnTT apply.",
     "build/rattle itself is unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
-  ],
-  "assumptions": [
-    "Requests fit in a single 4096-byte read and use plain HTTP/1.1 with Content-Length bodies; no TLS, keep-alive or chunked encoding.",
-    "The server handles one request per connection and serves sequentially on loopback 127.0.0.1:8097.",
-    "Domain bounds are enforced by explicit guards in the dialect layer before calls into verified functions."
   ]
 }

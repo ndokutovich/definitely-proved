@@ -23,19 +23,20 @@ archive/source checksums before any generation or verification runs.
 | `scope` | `{ kind: "function" \| "crate", symbol, instantiation: { T: "u32", ... }, whole_crate: bool, note }` |
 | `contract` | `{ requires, ensures, meaning }` — AnTT propositions and a plain-language meaning |
 | `adaptation` | `{ kind, rules: [string, ...] }` — every specialization, dropped statement or algebraic normalization |
+| `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`; absent means inferred |
 
-Packages created by `scripts/add-contract.js` additionally carry `generate.sh`, `dp.config.js`,
-`engine.js`, `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`, `test.js`, `README.md`, optional
-`specs/Lib.antt`, and after verification `out/verify.json`.
+Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
+`README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after
+verification `out/verify.json` and `out/rattle.json`.
 
 A loop proof adds `proofs/Invariants.antt` (see `contracts/integer-sqrt/proofs/Invariants.antt` for
 `loop-<var>` and `loop-<var>-measure`).
 
 ## Static index (`index.json`)
 
-`node scripts/build-index.js` scans `contracts/*/contract.json`, reads each `out/rattle.json` (if
-present), and writes the deterministic `index.json` at the repository root. `node scripts/build-index.js --check`
-fails if the committed index is stale; `npm test` runs this check.
+`cargo run --quiet --bin dp -- index` scans `contracts/*/contract.json`, reads each `out/rattle.json`
+(if present), and writes the deterministic `index.json` at the repository root.
+`cargo run --quiet --bin dp -- index --check` fails if the committed index is stale.
 
 Index entry fields: `crate`, `version`, `license`, `repository`, `symbol`, `scope`, `contract`, `pin`,
 `package`, `readme`, and `evidence` (compiler commit and `build/rattle` SHA-256, Rattle status and
@@ -46,7 +47,7 @@ are covered, the same entries can be published as a registry without changing th
 
 ## Version and staleness rules
 
-- `source_sha256` in `contract.json` is the pin. When the upstream file changes, `lib/dp.js` marks
+- `source_sha256` in `contract.json` is the pin. When the upstream file changes, `dp generate` marks
   existing `out/*.proofslop.json` as `"stale": true`, explains why, and exits with code 1; it does not
   silently reuse old results.
 - A version bump means a new pin, new checksums, updated adaptation and contract notes, regeneration,

@@ -1,0 +1,391 @@
+use crate::util::{project_root, read_text, sha256_file, write_text};
+use serde_json::{json, Map, Value};
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+pub fn classify_rattle_output(exit_code: i32, output: &str) -> (String, String) {
+    if exit_code == 0 {
+        return ("accepted".into(), "theorem_verified".into());
+    }
+    let proof_failure = [
+        "has goals that its tactic doesn't prove",
+        "has goals that proofs/ doesn't answer",
+        "the goal does not follow",
+        "goal fails",
+    ]
+    .iter()
+    .any(|needle| output.contains(needle));
+    if proof_failure {
+        return ("rejected".into(), "proof_failure".into());
+    }
+    if output.contains("error") {
+        return ("rejected".into(), "build_or_tool_error".into());
+    }
+    ("error".into(), "tool_error".into())
+}
+
+fn extract_diagnostics(output: &str) -> String {
+    let lines: Vec<&str> = output.lines().collect();
+    let start = lines
+        .iter()
+        .position(|line| line.starts_with("error:") || line.starts_with("ERROR:"))
+        .unwrap_or(0);
+    lines[start..]
+        .iter()
+        .copied()
+        .filter(|line| {
+            !(line.starts_with('[')
+                || line.starts_with("INFO:")
+                || line.starts_with("Loading:")
+                || line.starts_with("Computing main repo mapping")
+                || line.starts_with("Analyzing:")
+                || line.starts_with("Use --sandbox_debug"))
+        })
+        .take(45)
+        .collect::<Vec<&str>>()
+        .join("\n")
+        .chars()
+        .take(6000)
+        .collect()
+}
+
+pub fn sanitize_diagnostics(text: &str, rattle_dir: &Path) -> String {
+    if text.is_empty() {
+        return String::new();
+    }
+    let root = rattle_dir.to_string_lossy().replace('\\', "/");
+    let prefix = if root.ends_with('/') { root.clone() } else { format!("{root}/") };
+    let mut out = text.replace(&prefix, "").replace(&root, ".");
+    // Remove any user home prefix left by Bazel paths.
+    let home_marker: String = ['/', 'h', 'o', 'm', 'e', '/'].iter().collect();
+    let mut result = String::new();
+    let mut rest = out.as_str();
+    while let Some(idx) = rest.find(&home_marker) {
+        result.push_str(&rest[..idx]);
+        let after = &rest[idx + home_marker.len()..];
+        if let Some(slash) = after.find('/') {
+            let user = &after[..slash];
+            let candidate = format!("{home_marker}{user}/rattle-repo/rattle/");
+            if rest[idx..].starts_with(&candidate) {
+                rest = &rest[idx + candidate.len()..];
+                continue;
+            }
+        }
+        result.push_str(&home_marker);
+        rest = after;
+        if let Some(slash) = rest.find('/') {
+            result.push_str(&rest[..slash]);
+            rest = &rest[slash..];
+        }
+    }
+    result.push_str(rest);
+    out = result;
+    out
+}
+
+pub fn output_of(output: &std::process::Output) -> String {
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    )
+}
+
+pub fn tool_version(command: &str, args: &[&str], cwd: Option<&Path>) -> Option<String> {
+    let mut cmd = Command::new(command);
+    cmd.args(args);
+    if let Some(cwd) = cwd {
+        cmd.current_dir(cwd);
+    }
+    let output = cmd.output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let text = output_of(&output).trim().to_string();
+    if text.is_empty() { None } else { Some(text) }
+}
+
+pub fn compiler_info(rattle_dir: &Path) -> Value {
+    let commit = Command::new("git")
+        .args(["-C", &rattle_dir.to_string_lossy(), "rev-parse", "HEAD"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let binary = rattle_dir.join("build").join("rattle");
+    let binary_sha = sha256_file(&binary).ok();
+    json!({
+        "rattle_repo":"https://github.com/anthropics/rattle",
+        "rattle_commit":commit,
+        "rattle_binary":"build/rattle",
+        "rattle_binary_sha256":binary_sha,
+        "bootstrap":"full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+        "bazel":tool_version("bazel", &["--version"], Some(rattle_dir)),
+        "rustc":tool_version("rustc", &["--version"], None),
+        "cargo":tool_version("cargo", &["--version"], None)
+    })
+}
+
+pub fn run_bazel(rattle_dir: &Path, label: &str) -> Value {
+    let output = Command::new("bazel")
+        .args(["build", label])
+        .current_dir(rattle_dir)
+        .output();
+    match output {
+        Ok(output) => {
+            let code = output.status.code().unwrap_or(-1);
+            let text = output_of(&output);
+            let (status, category) = classify_rattle_output(code, &text);
+            let diagnostics = if code == 0 {
+                String::new()
+            } else {
+                sanitize_diagnostics(&extract_diagnostics(&text), rattle_dir)
+            };
+            json!({
+                "status":status,"category":category,"exit_code":code,"label":label,"diagnostics":diagnostics
+            })
+        }
+        Err(error) => json!({
+            "status":"error","category":"tool_error","exit_code":Value::Null,"label":label,
+            "diagnostics":"","error":error.to_string()
+        }),
+    }
+}
+
+pub fn run_bazel_binary(rattle_dir: &Path, bin_rel: &str) -> (String, i32) {
+    let binary = rattle_dir.join(bin_rel);
+    match Command::new(&binary).output() {
+        Ok(output) => (
+            String::from_utf8_lossy(&output.stdout).trim().to_string(),
+            output.status.code().unwrap_or(-1),
+        ),
+        Err(_) => (String::new(), -1),
+    }
+}
+
+pub fn copy_dir_excluding(src: &Path, dst: &Path, excludes: &[&str]) -> Result<(), String> {
+    if dst.exists() {
+        fs::remove_dir_all(dst).map_err(|e| format!("remove {}: {e}", dst.display()))?;
+    }
+    copy_recursive(src, dst, excludes)
+}
+
+fn copy_recursive(src: &Path, dst: &Path, excludes: &[&str]) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| format!("mkdir {}: {e}", dst.display()))?;
+    let entries = fs::read_dir(src).map_err(|e| format!("read {}: {e}", src.display()))?;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        if excludes.contains(&name_str.as_ref()) {
+            continue;
+        }
+        let from = entry.path();
+        let to = dst.join(&name);
+        if from.is_dir() {
+            copy_recursive(&from, &to, excludes)?;
+        } else {
+            if let Some(parent) = to.parent() {
+                fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+            }
+            fs::copy(&from, &to).map_err(|e| format!("copy {}: {e}", from.display()))?;
+        }
+    }
+    Ok(())
+}
+
+fn parse_build_name(file: &Path, kind: &str) -> Result<String, String> {
+    let text = read_text(file)?;
+    let marker = format!("{kind}(");
+    let start = text
+        .find(&marker)
+        .ok_or_else(|| format!("no {kind} in {}", file.display()))?;
+    let rest = &text[start..];
+    let name_pos = rest.find("name").ok_or_else(|| "no name field".to_string())?;
+    let after = &rest[name_pos..];
+    let quote_start = after.find('"').ok_or_else(|| "no name string".to_string())? + 1;
+    let after_quote = &after[quote_start..];
+    let quote_end = after_quote.find('"').ok_or_else(|| "unterminated name".to_string())?;
+    Ok(after_quote[..quote_end].to_string())
+}
+
+pub fn verify_package(package_arg: &str, rattle_dir: &Path, target_override: Option<&str>) -> Result<(), String> {
+    let root = project_root();
+    let package_dir = if Path::new(package_arg).exists() {
+        Path::new(package_arg).canonicalize().map_err(|e| e.to_string())?
+    } else {
+        root.join(package_arg).canonicalize().map_err(|e| format!("package not found: {package_arg}: {e}"))?
+    };
+    let rel = package_dir
+        .strip_prefix(&root)
+        .map_err(|_| "package must live inside the repository".to_string())?;
+    let rel_str = rel.to_string_lossy().replace('\\', "/");
+    let target = match target_override {
+        Some(t) => t.to_string(),
+        None => parse_build_name(&package_dir.join("BUILD.bazel"), "rattle_library")?,
+    };
+    let contract: Option<Value> = fs::read_to_string(package_dir.join("contract.json"))
+        .ok()
+        .and_then(|raw| serde_json::from_str(&raw).ok());
+    let checkout_package = rattle_dir.join(rel);
+    copy_dir_excluding(&package_dir, &checkout_package, &["tools", "out", "node_modules"])?;
+    let label = format!("//{rel_str}:{target}");
+    let build = run_bazel(rattle_dir, &label);
+    println!("build {label} {} {}", build["status"], build["category"]);
+    let mut app = Value::Null;
+    let app_build = package_dir.join("app").join("BUILD.bazel");
+    if build["status"] == "accepted" && app_build.is_file() {
+        if let Ok(app_name) = parse_build_name(&app_build, "rattle_binary") {
+            let app_label = format!("//{rel_str}/app:{app_name}");
+            let mut result = run_bazel(rattle_dir, &app_label);
+            if let Some(obj) = result.as_object_mut() {
+                obj.insert("target".into(), Value::String(app_label.clone()));
+            }
+            println!("app {app_label} {} {}", result["status"], result["category"]);
+            app = result;
+        }
+    }
+    let contract_summary = contract.as_ref().map(|c| {
+        json!({
+            "crate":c["crate"],"version":c["version"],"license":c["license"],"symbol":c["symbol"],
+            "scope":c["scope"],"requires":c["contract"]["requires"],"ensures":c["contract"]["ensures"]
+        })
+    });
+    let report = json!({
+        "schema":"definitely-proved.package-verification.v1",
+        "package":rel_str,
+        "target":label,
+        "build":build,
+        "app":app,
+        "contract":contract_summary,
+        "compiler":compiler_info(rattle_dir),
+        "trust_boundaries":[
+            "Source-port adapted from the pinned upstream source; Rattle checks the generated crate and its proofs, not source equivalence.",
+            "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply.",
+            "build/rattle itself is unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+        ],
+        "assumptions":[
+            "The contract formula and scope were chosen by a human and recorded in contract.json.",
+            "No axioms were added; open goals must be answered in proofs/ or reported as failure."
+        ]
+    });
+    let text = serde_json::to_string_pretty(&report).unwrap() + "\n";
+    write_text(&package_dir.join("out").join("verify.json"), &text)?;
+    write_text(&checkout_package.join("out").join("verify.json"), &text)?;
+    println!("wrote {}/out/verify.json", rel_str);
+    let ok = build["status"] == "accepted" && (app.is_null() || app["status"] == "accepted");
+    if ok { Ok(()) } else { Err("verification failed".into()) }
+}
+
+pub fn build_index(check_only: bool) -> Result<(), String> {
+    let root = project_root();
+    let contracts_dir = root.join("contracts");
+    let mut entries: Vec<(String, String, Value)> = Vec::new();
+    let read_dir = fs::read_dir(&contracts_dir).map_err(|e| e.to_string())?;
+    for entry in read_dir.flatten() {
+        let dir = entry.path();
+        if !dir.is_dir() || !dir.join("contract.json").is_file() {
+            continue;
+        }
+        let contract: Value = serde_json::from_str(&read_text(&dir.join("contract.json"))?)
+            .map_err(|e| e.to_string())?;
+        let name = entry.file_name().to_string_lossy().to_string();
+        let relative = format!("contracts/{name}");
+        let report_path = dir.join("out").join("rattle.json");
+        let evidence = if report_path.is_file() {
+            let report: Value = serde_json::from_str(&read_text(&report_path)?)
+                .map_err(|e| e.to_string())?;
+            let check = report.get("rattle_check").cloned().unwrap_or(json!({}));
+            let original_status = check
+                .pointer("/original/status")
+                .or_else(|| check.pointer("/library/status"))
+                .or_else(|| check.pointer("/positive/status"))
+                .cloned()
+                .unwrap_or(Value::Null);
+            let mutants: Vec<Value> = report
+                .get("mutation_results")
+                .and_then(|v| v.as_array())
+                .map(|items| {
+                    items
+                        .iter()
+                        .map(|item| {
+                            json!({
+                                "id":item["id"],
+                                "bounded":item.pointer("/bounded_enumeration/status"),
+                                "rattle_status":item.pointer("/rattle/status"),
+                                "rattle_category":item.pointer("/rattle/category"),
+                                "witness":item.pointer("/witness/difference")
+                            })
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            Some(json!({
+                "report":format!("{relative}/out/rattle.json"),
+                "compiler":{
+                    "rattle_commit":report.pointer("/compiler/rattle_commit"),
+                    "rattle_binary_sha256":report.pointer("/compiler/rattle_binary_sha256"),
+                    "bazel":report.pointer("/compiler/bazel")
+                },
+                "rattle":{
+                    "original_status":original_status,
+                    "negative_status":check.pointer("/negative/status"),
+                    "negative_category":check.pointer("/negative/category"),
+                    "summary":check.get("summary").cloned().unwrap_or(Value::Null)
+                },
+                "native_tests":report.pointer("/native_tests/status"),
+                "bounded_enumeration":report.get("bounded_enumeration").map(|b| json!({
+                    "cases":b["cases"],"killed":b["killed"],"survived":b["survived"],"equivalent":b["equivalent"]
+                })),
+                "mutants":mutants
+            }))
+        } else {
+            None
+        };
+        let mut map = Map::new();
+        map.insert("crate".into(), contract["crate"].clone());
+        map.insert("version".into(), contract["version"].clone());
+        map.insert("license".into(), contract["license"].clone());
+        map.insert("repository".into(), contract.get("repository").cloned().unwrap_or(Value::Null));
+        map.insert("symbol".into(), contract["symbol"].clone());
+        map.insert("scope".into(), contract["scope"].clone());
+        map.insert("contract".into(), json!({
+            "requires":contract.pointer("/contract/requires").cloned().unwrap_or(json!("")),
+            "ensures":contract.pointer("/contract/ensures").cloned().unwrap_or(Value::Null),
+            "meaning":contract.pointer("/contract/meaning").cloned().unwrap_or(Value::Null)
+        }));
+        map.insert("pin".into(), json!({
+            "crate_sha256":contract["crate_sha256"],
+            "source_sha256":contract["source_sha256"],
+            "source":contract["source"]
+        }));
+        map.insert("package".into(), Value::String(relative.clone()));
+        map.insert("readme".into(), if dir.join("README.md").is_file() {
+            Value::String(format!("{relative}/README.md"))
+        } else { Value::Null });
+        map.insert("evidence".into(), evidence.unwrap_or(Value::Null));
+        let crate_name = contract["crate"].as_str().unwrap_or("").to_string();
+        let version = contract["version"].as_str().unwrap_or("").to_string();
+        entries.push((crate_name, version, Value::Object(map)));
+    }
+    entries.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+    let index = json!({
+        "schema":"definitely-proved.index.v1",
+        "contracts":entries.into_iter().map(|(_,_,v)| v).collect::<Vec<_>>()
+    });
+    let text = serde_json::to_string_pretty(&index).unwrap() + "\n";
+    let path = root.join("index.json");
+    if check_only {
+        let current = read_text(&path).map_err(|_| "index.json is missing; run dp index".to_string())?;
+        if current != text {
+            return Err("index.json is out of date; run dp index".into());
+        }
+        println!("INDEX_OK");
+        Ok(())
+    } else {
+        write_text(&path, &text)?;
+        let count = index["contracts"].as_array().map(|a| a.len()).unwrap_or(0);
+        println!("wrote index.json ({count} contracts)");
+        Ok(())
+    }
+}

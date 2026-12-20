@@ -1,14 +1,13 @@
 {
-  "sha256": "f568330b15592793c8a4e7b185424ff2441db8875751c7582cddc20bb157a213",
-  "policy": "product",
+  "backend": "bounded-enumeration",
+  "cases": 5000,
+  "claim": "result ≡ days * agents",
   "limits": [
     5,
     1000
   ],
-  "backend": "bounded-js",
+  "policy": "product",
   "rattle": "unchecked",
-  "claim": "result ≡ days * agents",
-  "cases": 5000,
   "rows": [
     {
       "code": "0",
@@ -124,5 +123,6 @@
       },
       "status": "killed"
     }
-  ]
+  ],
+  "sha256": "f568330b15592793c8a4e7b185424ff2441db8875751c7582cddc20bb157a213"
 }

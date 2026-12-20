@@ -1,5 +1,5 @@
 {
-  "tool": "playwright chromium 159.0.8154.6",
+  "tool": "chrome devtools protocol",
   "file": "resume-demo/resume.html",
   "failures": [],
   "desktop": {
@@ -57,7 +57,7 @@
     },
     "screenshot": "out/ui-print.png",
     "pdf": "out/ui-print.pdf",
-    "pdf_bytes": 61653,
+    "pdf_bytes": 64228,
     "pdf_header_ok": true
   },
   "console_errors": [],

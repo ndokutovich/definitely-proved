@@ -1,0 +1,4 @@
+[workspace]
+members = ["tools/dp"]
+exclude = ["dp-demo/rust/agent-days"]
+resolver = "2"

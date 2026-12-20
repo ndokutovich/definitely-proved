@@ -5,14 +5,15 @@ One local Cargo crate, one external contract, one Rattle consumer.
 
 ## Quick test
 
-In `dp-demo` with Node.js 20+ run:
+From the repository root run:
 
 ```sh
-bash generate.sh
-node --test test.js
+cargo run --quiet --bin dp -- generate dp-demo
+cargo run --quiet --bin dp -- validate dp-demo
+cargo run --quiet --bin dp -- check dp-demo --rattle-dir /path/to/rattle
 ```
 
-No npm install is needed. Generation output and the report are already in the repository.
+Generation output and the report are already in the repository.
 For the standalone Rust test with Cargo run:
 
 ```sh
@@ -31,27 +32,25 @@ Keep the name `dp-demo`; it is part of the Bazel labels. From the directory cont
 bash dp-demo/run.sh
 ```
 
-The script repeats generation, runs Node tests, then `bazel build` and `bazel run`.
+The script runs `bazel build` and `bazel run`.
 Expected program output: `Agent-days: 1826`. The script fails on a build error or any other output.
 To build just the library after generation run `bazel build //dp-demo/bridge:agent_days`.
 
-The shared engine lives in `../lib` (`core.js`, `dp.js`, `contract.js`).
-For copying into a Rattle checkout, build a standalone copy with the engine bundled in `tools/`:
+The generator and checks live in the workspace crate `tools/dp`. For copying into a Rattle checkout,
+build a standalone copy of the generated packages:
 
 ```sh
 bash scripts/export-standalone.sh /tmp/dp-standalone
 # copy /tmp/dp-standalone/dp-demo into rattle/dp-demo
 ```
 
-`engine.js` uses `tools/core.js` when present, otherwise `../lib/core.js`; `generate.sh` picks the CLI the same way.
-
 ## Full verification report
 
 ```sh
-node scripts/dp-demo-rattle-check.js --rattle-dir /path/to/rattle
+cargo run --quiet --bin dp -- check dp-demo --rattle-dir /path/to/rattle
 ```
 
-The script builds the original and 6 body mutants of `combine` as separate `.rt` variants
+The command builds the original and 6 body mutants of `combine` as separate `.rt` variants
 (`out/variants/` and `//proofslop/dp-demo/<id>:combine_<id>`), checks the positive
 (`Agent-days: 1826`) and negative (`ensures 1827`) scenarios, runs native `cargo test --offline`,
 and writes `out/rattle.json` with separate fields `native_tests`, `bounded_enumeration`,
@@ -60,10 +59,10 @@ and writes `out/rattle.json` with separate fields `native_tests`, `bounded_enume
 ## What is checked
 
 1. `rust/agent-days/src/lib.rs` contains an ordinary Rust function without annotations.
-2. `dp.config.js` defines the `sum` contract and the range 1..=1000 for both arguments.
-3. `lib/dp.js` (or `tools/dp.js` in a standalone copy) parses the expression, generates code and runs ProofSlop.
+2. `contract.json` defines the `sum` contract and the range 1..=1000 for both arguments.
+3. `dp generate` parses the expression, generates code and runs bounded enumeration.
    `out/sum.proofslop.json` records the source SHA-256 and counterexamples.
-   After a successful check `generate.sh` copies `out/sum.rt` into `bridge/src/lib.rt`.
+   After a successful check it copies `out/sum.rt` into `bridge/src/lib.rt`.
 4. `app/src/main.rt` calls `agent_days::combine` through a separate `rattle_library` target.
    `two_days` requires result 1826. `main` prints it.
    The `overflow_add-result` and `returns` goals in `bridge`, and the arithmetic in `app`, are closed
@@ -74,8 +73,8 @@ and writes `out/rattle.json` with separate fields `native_tests`, `bounded_enume
 
 This is a source port. Cargo is not involved in Rattle linking.
 The parser supports one function of the given shape over two `u32` values with `+` or `*`.
-The JS enumeration does not check the compiler, language equivalence or machine code.
+The bounded enumeration does not check the compiler, language equivalence or machine code.
 The generator does not write hand-written AnTT proofs; where goals remain open, the stock `auto`
-tactic closes them, and `out/rattle.json` records the Rattle result separately from bounded JS.
+tactic closes them, and `out/rattle.json` records the Rattle result separately from bounded enumeration.
 
 [Rattle build rules](https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md)

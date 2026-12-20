@@ -24,16 +24,16 @@ contract crates in this repository.
 
 The network layer is intentionally outside functional proof: Rattle `std` has no functional
 contracts for sockets/IO, and HTTP parsing lives in the Rust dialect (memory safe only).
-There is no TLS, HTTP/2, keep-alive, chunked encoding or async runtime; requests are read once
-into a 4096-byte buffer, served sequentially on `127.0.0.1:8097`.
+There is no TLS, HTTP/2, keep-alive, chunked encoding or async runtime; requests are read into
+a bounded byte buffer until `Content-Length` bytes arrive, served sequentially on `127.0.0.1:8097`.
 
 ## Run the check
 
 ```sh
-node scripts/rest-demo-check.js --rattle-dir /path/to/rattle-repo/rattle
+cargo run --quiet --bin dp -- check rest-demo --rattle-dir /path/to/rattle-repo/rattle
 ```
 
-The driver installs `dp-demo/`, `contracts/clamp/`, `contracts/resume/` and `rest-demo/` into the
+The command installs `dp-demo/`, `contracts/clamp/`, `contracts/resume/` and `rest-demo/` into the
 checkout, builds `//rest-demo/server:server` (theorem + verdict), builds the negative contract,
 starts the binary, runs 14 HTTP requests against `127.0.0.1:8097`, and writes `out/e2e.json`
 with separate build, negative-contract, cases, `compiler`, `trust_boundaries` and `assumptions`

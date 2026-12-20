@@ -1,14 +1,13 @@
 {
-  "sha256": "31692a8942cf40391409215fb636f79c3ee5a1d0e643d2adb29abf26978ef804",
-  "policy": "sum",
+  "backend": "bounded-enumeration",
+  "cases": 1000000,
+  "claim": "result ≡ first + second",
   "limits": [
     1000,
     1000
   ],
-  "backend": "bounded-js",
+  "policy": "sum",
   "rattle": "unchecked",
-  "claim": "result ≡ first + second",
-  "cases": 1000000,
   "rows": [
     {
       "code": "0",
@@ -124,5 +123,6 @@
       },
       "status": "killed"
     }
-  ]
+  ],
+  "sha256": "31692a8942cf40391409215fb636f79c3ee5a1d0e643d2adb29abf26978ef804"
 }

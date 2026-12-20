@@ -1,428 +1,428 @@
 {
-  "schema": "definitely-proved.integer-sqrt-rattle.v1",
-  "contract": {
-    "crate": "integer-sqrt",
-    "version": "0.1.5",
-    "license": "Apache-2.0/MIT",
-    "symbol": "IntegerSquareRoot::integer_sqrt",
-    "instantiation": "Self = u32",
-    "source": "upstream/integer-sqrt-0.1.5/src/lib.rs",
-    "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
-    "crate_sha256": "276ec31bcb4a9ee45f58bec6f9ec700ae4cf4f4f8f2fa7e06cb406bd5ffdd770",
-    "requires": "",
-    "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
-    "scope": "function IntegerSquareRoot::integer_sqrt at Self=u32, all u32 inputs",
-    "adaptation": "source-port with algebraic normalization (see contract.json)"
+  "assumptions": [
+    "Value < 2^32 from the u32 range; intermediate products stay below 2^32 on the invariant.",
+    "bit starts at 4^15; extra iterations above the highest power of four <= value are no-ops with q = 0.",
+    "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "bounded_enumeration": {
+    "baseline_failure": null,
+    "cases": 274,
+    "domain": "0..=256 plus squares, boundaries and large u32 values (274 inputs)",
+    "equivalent": 0,
+    "killed": 8,
+    "mutants_total": 8,
+    "report": "out/integer-sqrt.proofslop.json",
+    "survived": 0,
+    "tool": "bounded-enumeration"
   },
   "compiler": {
-    "rattle_repo": "https://github.com/anthropics/rattle",
-    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
     "rattle_binary": "build/rattle",
     "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
-    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
-    "bazel": "bazel 9.3.1",
-    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
-    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
-    "node": "v22.24.0"
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
   },
+  "contract": {
+    "adaptation": "source-port with algebraic normalization (see contract.json)",
+    "crate": "integer-sqrt",
+    "crate_sha256": "276ec31bcb4a9ee45f58bec6f9ec700ae4cf4f4f8f2fa7e06cb406bd5ffdd770",
+    "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
+    "instantiation": "Self = u32",
+    "license": "Apache-2.0/MIT",
+    "requires": "",
+    "scope": "function IntegerSquareRoot::integer_sqrt at Self=u32, all u32 inputs",
+    "source": "upstream/integer-sqrt-0.1.5/src/lib.rs",
+    "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
+    "symbol": "IntegerSquareRoot::integer_sqrt",
+    "version": "0.1.5"
+  },
+  "mutation_results": [
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "zero",
+      "id": "zero",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/zero:isqrt_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/zero:isqrt_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_zero --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/zero/isqrt_zero.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/zero/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n    goal returns, line 17 : ⟦result * result ≤ value × value < (result + 1) * (result + 1)⟧ where value = args.value, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.value (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ 0 1) (Prim.Native.Nat.◌+◌ 0 1))`\n      -- at `known.args.value` = `1`, `known.loop-bit.bit` = `1`, `known.loop-bit.rest` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `4`, `known.loop-bit.q` = `0`, `Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q` = `0`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q) known.loop-bit.bit`\n      -- = `0`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q` = `0`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q) known.loop-bit.q` = `0`",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/zero:isqrt_zero",
+        "rt": "out/variants/zero.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            2
+          ],
+          "original": 1,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            2
+          ],
+          "result": 2
+        },
+        "status": "killed"
+      },
+      "code": "value",
+      "id": "value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/value/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/value:isqrt_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/value:isqrt_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_value --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/value/isqrt_value.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/value/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; value : ℕ; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n    goal returns, line 17 : ⟦result * result ≤ value × value < (result + 1) * (result + 1)⟧ where value = args.value, result = args.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ (Prim.Native.Nat.◌*◌ known.args.value known.args.value) known.args.value`\n      -- at `Prim.Native.Nat.◌*◌ known.args.value known.args.value` = `4`, `known.args.value` = `2`, `known.loop-bit.bit` = `1`, `known.loop-bit.rest` = `1`, `known.loop-bit.q` = `1`, `Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q) known.loop-bit.bit`\n      -- = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit` = `8`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q`\n      -- = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q) known.loop-bit.q` = `1`",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/value:isqrt_value",
+        "rt": "out/variants/value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            2
+          ],
+          "result": 2
+        },
+        "difference": {
+          "inputs": [
+            2
+          ],
+          "original": 1,
+          "result": 2
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "off-by-one-low",
+      "id": "off-by-one-low",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/off-by-one-low/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/off-by-one-low:isqrt_off_by_one_low failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/off-by-one-low:isqrt_off_by_one_low) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_off_by_one_low --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/off-by-one-low/isqrt_off_by_one_low.theorem --threads 12 ... (remaining 112 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/off-by-one-low/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n      if-rest-q : { is : ((2 * loop-bit.q) + 1) ≤ loop-bit.rest; }\n      -- no longer known: if-rest-q\n      if-rest-q : { is : loop-bit.rest < ((2 * loop-bit.q) + 1); }\n      if-q-gt0 : { is : 0 < loop-bit.q; }\n      -- no longer known: if-rest-q, if-q-gt0\n      if-rest-q : { value : ℕ; branch :",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/off-by-one-low:isqrt_off_by_one_low",
+        "rt": "out/variants/off-by-one-low.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            0
+          ],
+          "result": 2
+        },
+        "status": "killed"
+      },
+      "code": "off-by-one-high",
+      "id": "off-by-one-high",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/off-by-one-high/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/off-by-one-high:isqrt_off_by_one_high failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/off-by-one-high:isqrt_off_by_one_high) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_off_by_one_high --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/off-by-one-high/isqrt_off_by_one_high.theorem --threads 12 ... (remaining 112 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/off-by-one-high/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n      if-rest-q : { is : ((2 * loop-bit.q) + 1) ≤ loop-bit.rest; }\n      -- no longer known: if-rest-q\n      if-rest-q : { is : loop-bit.rest < ((2 * loop-bit.q) + 1); }\n      -- no longer known: if-rest-q\n      if-rest-q : { value : ℕ; branch :\n      | inl way",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/off-by-one-high:isqrt_off_by_one_high",
+        "rt": "out/variants/off-by-one-high.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0
+          ],
+          "result": 2
+        },
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": 2
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            4
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            4
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "gt-condition",
+      "id": "gt-condition",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/gt-condition/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/gt-condition:isqrt_gt_condition failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/gt-condition:isqrt_gt_condition) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_gt_condition --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/gt-condition/isqrt_gt_condition.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/gt-condition/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) < loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest ≤ (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) < loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest ≤ (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n    goal loop-bit-preserved, line 8 : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = if-rest-bit.rest; q = if-rest-bit.q; bit = bit.result; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.if-rest-bit.rest (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.if-rest-bit.q) 4) known.bit.result)`\n      -- at `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.if-rest-bit.q) 4) known.bit.result` = `4`, `known.if-rest-bit.rest` = `4`, `known.if-rest-bit.q` = `0`\n      -- `known.bit.result` = `1`, `known.args.value` = `4`, `known.loop-bit.bit` = `4`, `Prim.Native.Nat.◌/◌ known.loop-bit.bit 4` = `1`, `known.loop-bit.rest` = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `16`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 2 known.loop-bit.q) 1)` = `4`, `Prim.Native.Nat.◌%◌ known.loop-bit.bit 4` = `0`\n      -- `known.loop-bit.q` = `0`, and 19 more terms\n    if a goal is false, fix the code, its contract or an invariant",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/gt-condition:isqrt_gt_condition",
+        "rt": "out/variants/gt-condition.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            4
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            4
+          ],
+          "original": 2,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            4
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            4
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "bad-q-step",
+      "id": "bad-q-step",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/bad-q-step/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/bad-q-step:isqrt_bad_q_step failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/bad-q-step:isqrt_bad_q_step) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_bad_q_step --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/bad-q-step/isqrt_bad_q_step.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/bad-q-step/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 1; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n    goal loop-bit-preserved, line 8 : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = if-rest-bit.rest; q = if-rest-bit.q; bit = bit.result; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.value (Prim.Native.Nat.◌+◌ known.if-rest-bit.rest (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result))`\n      -- at `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result` = `1`, `Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q` = `1`\n      -- `known.args.value` = `4`, `known.if-rest-bit.q` = `1`, `known.if-rest-bit.rest` = `0`, `known.bit.result` = `1`, `known.loop-bit.bit` = `4`, `Prim.Native.Nat.◌/◌ known.loop-bit.bit 4` = `1`, `known.loop-bit.rest` = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `16`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 2 known.loop-bit.q) 1)` = `4`, `Prim.Native.Nat.◌%◌ known.loop-bit.bit 4` = `0`\n      -- and 6 more terms\n    if a goal is false, fix the code, its contract or an invariant",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/bad-q-step:isqrt_bad_q_step",
+        "rt": "out/variants/bad-q-step.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            4
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            4
+          ],
+          "original": 2,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            2
+          ],
+          "original": 1,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            2
+          ],
+          "result": 2
+        },
+        "status": "killed"
+      },
+      "code": "bit-halving",
+      "id": "bit-halving",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/bit-halving/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/bit-halving:isqrt_bit_halving failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/bit-halving:isqrt_bit_halving) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_bit_halving --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/bit-halving/isqrt_bit_halving.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/bit-halving/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 2; range : bit.result < (2 ^ 32); }\n    goal loop-bit-preserved, line 8 : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = if-rest-bit.rest; q = if-rest-bit.q; bit = bit.result; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.value (Prim.Native.Nat.◌+◌ known.if-rest-bit.rest (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result))`\n      -- at `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result` = `8`, `Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q` = `4`\n      -- `known.args.value` = `4`, `known.if-rest-bit.q` = `2`, `known.if-rest-bit.rest` = `0`, `known.bit.result` = `2`, `known.loop-bit.bit` = `4`, `Prim.Native.Nat.◌/◌ known.loop-bit.bit 2` = `2`, `known.loop-bit.rest` = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `16`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 2 known.loop-bit.q) 1)` = `4`, `Prim.Native.Nat.◌%◌ known.loop-bit.bit 2` = `0`\n      -- and 6 more terms\n    if a goal is false, fix the code, its contract or an invariant",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/bit-halving:isqrt_bit_halving",
+        "rt": "out/variants/bit-halving.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            2
+          ],
+          "result": 2
+        },
+        "difference": {
+          "inputs": [
+            2
+          ],
+          "original": 1,
+          "result": 2
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "swap-final",
+      "id": "swap-final",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/integer-sqrt/swap-final/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/swap-final:isqrt_swap_final failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/swap-final:isqrt_swap_final) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_swap_final --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/swap-final/isqrt_swap_final.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/swap-final/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n      if-rest-q : { is : loop-bit.rest < ((2 * loop-bit.q) + 1); }\n      -- no longer known: if-rest-q\n      if-rest-q : { value : ℕ; branch :\n      | inl way\n        if-rest-q : { is : ((2 * loop-bit.q) + 1) ≤ loop-bit.rest; }\n        value-is : if-rest-q.value ≡ loop-bit.q",
+        "exit_code": 1,
+        "label": "//proofslop/integer-sqrt/swap-final:isqrt_swap_final",
+        "rt": "out/variants/swap-final.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    }
+  ],
+  "native_tests": {
+    "note": "Upstream tests depend on num-traits, which is not vendored; native tests of this crate are not part of the local offline check.",
+    "status": "not_run",
+    "tool": "cargo test --offline"
+  },
+  "rattle_check": {
+    "app": {
+      "category": "theorem_verified",
+      "diagnostics": "",
+      "exit_code": 0,
+      "label": "//contracts/integer-sqrt/app:isqrt_app",
+      "status": "accepted",
+      "stdout": "isqrt: 0 1 3 10 65535",
+      "target": "//contracts/integer-sqrt/app:isqrt_app"
+    },
+    "library": {
+      "category": "theorem_verified",
+      "diagnostics": "",
+      "exit_code": 0,
+      "label": "//contracts/integer-sqrt:isqrt",
+      "status": "accepted",
+      "target": "//contracts/integer-sqrt:isqrt"
+    },
+    "summary": {
+      "accepted": 0,
+      "build_or_tool_errors": 0,
+      "proof_failures": 8,
+      "rejected": 8,
+      "tool_errors": 0,
+      "variants_total": 8
+    },
+    "tool": "bazel + build/rattle"
+  },
+  "schema": "definitely-proved.integer-sqrt-rattle.v1",
   "trust_boundaries": [
     "Source-port with documented algebraic normalization: original (result, bit) loop is rewritten to the equivalent q = result/(2*bit) form; equivalence of the normalizations is trusted, while the adapted program is fully checked by Rattle.",
     "Only Self=u32 is covered; signed types and other widths are not verified.",
     "Loop invariant in proofs/Invariants.antt records value = rest + q^2*bit, rest < (4q+4)*bit and the sixteen powers of four; overflow and return goals are discharged by auto.",
     "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply."
-  ],
-  "assumptions": [
-    "Value < 2^32 from the u32 range; intermediate products stay below 2^32 on the invariant.",
-    "bit starts at 4^15; extra iterations above the highest power of four <= value are no-ops with q = 0.",
-    "Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is a universal proof failure under the contract."
-  ],
-  "native_tests": {
-    "tool": "cargo test --offline",
-    "status": "not_run",
-    "note": "Upstream tests depend on num-traits, which is not vendored; native tests of this crate are not part of the local offline check."
-  },
-  "bounded_enumeration": {
-    "tool": "bounded-js",
-    "report": "out/integer-sqrt.proofslop.json",
-    "cases": 274,
-    "mutants_total": 8,
-    "killed": 8,
-    "survived": 0,
-    "equivalent": 0,
-    "domain": "0..=256 plus squares, boundaries and large u32 values (274 inputs)"
-  },
-  "rattle_check": {
-    "tool": "bazel + build/rattle",
-    "library": {
-      "target": "//contracts/integer-sqrt:isqrt",
-      "status": "accepted",
-      "category": "theorem_verified",
-      "exit_code": 0,
-      "label": "//contracts/integer-sqrt:isqrt",
-      "diagnostics": ""
-    },
-    "app": {
-      "target": "//contracts/integer-sqrt/app:isqrt_app",
-      "status": "accepted",
-      "category": "theorem_verified",
-      "exit_code": 0,
-      "label": "//contracts/integer-sqrt/app:isqrt_app",
-      "diagnostics": "",
-      "stdout": "isqrt: 0 1 3 10 65535"
-    },
-    "summary": {
-      "variants_total": 8,
-      "accepted": 0,
-      "rejected": 8,
-      "proof_failures": 8,
-      "build_or_tool_errors": 0,
-      "tool_errors": 0
-    }
-  },
-  "mutation_results": [
-    {
-      "id": "zero",
-      "code": "zero",
-      "witness": {
-        "difference": {
-          "inputs": [
-            1
-          ],
-          "original": 1,
-          "result": 0
-        },
-        "contract_violation": {
-          "inputs": [
-            1
-          ],
-          "result": 0
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            1
-          ],
-          "original": 1,
-          "result": 0
-        },
-        "rejected": {
-          "inputs": [
-            1
-          ],
-          "result": 0
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/zero:isqrt_zero",
-        "rt": "out/variants/zero.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/zero:isqrt_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/zero:isqrt_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_zero --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/zero/isqrt_zero.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/zero/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n    goal returns, line 17 : ⟦result * result ≤ value × value < (result + 1) * (result + 1)⟧ where value = args.value, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.value (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ 0 1) (Prim.Native.Nat.◌+◌ 0 1))`\n      -- at `known.args.value` = `1`, `known.loop-bit.bit` = `1`, `known.loop-bit.rest` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `4`, `known.loop-bit.q` = `0`, `Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q` = `0`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q) known.loop-bit.bit`\n      -- = `0`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q` = `0`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q) known.loop-bit.q` = `0`"
-      }
-    },
-    {
-      "id": "value",
-      "code": "value",
-      "witness": {
-        "difference": {
-          "inputs": [
-            2
-          ],
-          "original": 1,
-          "result": 2
-        },
-        "contract_violation": {
-          "inputs": [
-            2
-          ],
-          "result": 2
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            2
-          ],
-          "original": 1,
-          "result": 2
-        },
-        "rejected": {
-          "inputs": [
-            2
-          ],
-          "result": 2
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/value:isqrt_value",
-        "rt": "out/variants/value.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/value/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/value:isqrt_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/value:isqrt_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_value --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/value/isqrt_value.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/value/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; value : ℕ; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n    goal returns, line 17 : ⟦result * result ≤ value × value < (result + 1) * (result + 1)⟧ where value = args.value, result = args.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ (Prim.Native.Nat.◌*◌ known.args.value known.args.value) known.args.value`\n      -- at `Prim.Native.Nat.◌*◌ known.args.value known.args.value` = `4`, `known.args.value` = `2`, `known.loop-bit.bit` = `1`, `known.loop-bit.rest` = `1`, `known.loop-bit.q` = `1`, `Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.q known.loop-bit.q) known.loop-bit.bit`\n      -- = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit` = `8`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q`\n      -- = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.loop-bit.bit known.loop-bit.q) known.loop-bit.q` = `1`"
-      }
-    },
-    {
-      "id": "off-by-one-low",
-      "code": "off-by-one-low",
-      "witness": {
-        "difference": {
-          "inputs": [
-            1
-          ],
-          "original": 1,
-          "result": 0
-        },
-        "contract_violation": {
-          "inputs": [
-            1
-          ],
-          "result": 0
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            1
-          ],
-          "original": 1,
-          "result": 0
-        },
-        "rejected": {
-          "inputs": [
-            1
-          ],
-          "result": 0
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/off-by-one-low:isqrt_off_by_one_low",
-        "rt": "out/variants/off-by-one-low.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/off-by-one-low/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/off-by-one-low:isqrt_off_by_one_low failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/off-by-one-low:isqrt_off_by_one_low) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_off_by_one_low --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/off-by-one-low/isqrt_off_by_one_low.theorem --threads 12 ... (remaining 112 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/off-by-one-low/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n      if-rest-q : { is : ((2 * loop-bit.q) + 1) ≤ loop-bit.rest; }\n      -- no longer known: if-rest-q\n      if-rest-q : { is : loop-bit.rest < ((2 * loop-bit.q) + 1); }\n      if-q-gt0 : { is : 0 < loop-bit.q; }\n      -- no longer known: if-rest-q, if-q-gt0\n      if-rest-q : { value : ℕ; branch :"
-      }
-    },
-    {
-      "id": "off-by-one-high",
-      "code": "off-by-one-high",
-      "witness": {
-        "difference": {
-          "inputs": [
-            0
-          ],
-          "original": 0,
-          "result": 2
-        },
-        "contract_violation": {
-          "inputs": [
-            0
-          ],
-          "result": 2
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            0
-          ],
-          "original": 0,
-          "result": 2
-        },
-        "rejected": {
-          "inputs": [
-            0
-          ],
-          "result": 2
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/off-by-one-high:isqrt_off_by_one_high",
-        "rt": "out/variants/off-by-one-high.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/off-by-one-high/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/off-by-one-high:isqrt_off_by_one_high failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/off-by-one-high:isqrt_off_by_one_high) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_off_by_one_high --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/off-by-one-high/isqrt_off_by_one_high.theorem --threads 12 ... (remaining 112 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/off-by-one-high/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n      if-rest-q : { is : ((2 * loop-bit.q) + 1) ≤ loop-bit.rest; }\n      -- no longer known: if-rest-q\n      if-rest-q : { is : loop-bit.rest < ((2 * loop-bit.q) + 1); }\n      -- no longer known: if-rest-q\n      if-rest-q : { value : ℕ; branch :\n      | inl way"
-      }
-    },
-    {
-      "id": "gt-condition",
-      "code": "gt-condition",
-      "witness": {
-        "difference": {
-          "inputs": [
-            4
-          ],
-          "original": 2,
-          "result": 1
-        },
-        "contract_violation": {
-          "inputs": [
-            4
-          ],
-          "result": 1
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            4
-          ],
-          "original": 2,
-          "result": 1
-        },
-        "rejected": {
-          "inputs": [
-            4
-          ],
-          "result": 1
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/gt-condition:isqrt_gt_condition",
-        "rt": "out/variants/gt-condition.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/gt-condition/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/gt-condition:isqrt_gt_condition failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/gt-condition:isqrt_gt_condition) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_gt_condition --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/gt-condition/isqrt_gt_condition.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/gt-condition/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) < loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest ≤ (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) < loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest ≤ (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n    goal loop-bit-preserved, line 8 : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = if-rest-bit.rest; q = if-rest-bit.q; bit = bit.result; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.if-rest-bit.rest (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.if-rest-bit.q) 4) known.bit.result)`\n      -- at `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.if-rest-bit.q) 4) known.bit.result` = `4`, `known.if-rest-bit.rest` = `4`, `known.if-rest-bit.q` = `0`\n      -- `known.bit.result` = `1`, `known.args.value` = `4`, `known.loop-bit.bit` = `4`, `Prim.Native.Nat.◌/◌ known.loop-bit.bit 4` = `1`, `known.loop-bit.rest` = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `16`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 2 known.loop-bit.q) 1)` = `4`, `Prim.Native.Nat.◌%◌ known.loop-bit.bit 4` = `0`\n      -- `known.loop-bit.q` = `0`, and 19 more terms\n    if a goal is false, fix the code, its contract or an invariant"
-      }
-    },
-    {
-      "id": "bad-q-step",
-      "code": "bad-q-step",
-      "witness": {
-        "difference": {
-          "inputs": [
-            4
-          ],
-          "original": 2,
-          "result": 1
-        },
-        "contract_violation": {
-          "inputs": [
-            4
-          ],
-          "result": 1
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            4
-          ],
-          "original": 2,
-          "result": 1
-        },
-        "rejected": {
-          "inputs": [
-            4
-          ],
-          "result": 1
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/bad-q-step:isqrt_bad_q_step",
-        "rt": "out/variants/bad-q-step.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/bad-q-step/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/bad-q-step:isqrt_bad_q_step failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/bad-q-step:isqrt_bad_q_step) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_bad_q_step --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/bad-q-step/isqrt_bad_q_step.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/bad-q-step/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 1; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n    goal loop-bit-preserved, line 8 : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = if-rest-bit.rest; q = if-rest-bit.q; bit = bit.result; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.value (Prim.Native.Nat.◌+◌ known.if-rest-bit.rest (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result))`\n      -- at `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result` = `1`, `Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q` = `1`\n      -- `known.args.value` = `4`, `known.if-rest-bit.q` = `1`, `known.if-rest-bit.rest` = `0`, `known.bit.result` = `1`, `known.loop-bit.bit` = `4`, `Prim.Native.Nat.◌/◌ known.loop-bit.bit 4` = `1`, `known.loop-bit.rest` = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `16`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 2 known.loop-bit.q) 1)` = `4`, `Prim.Native.Nat.◌%◌ known.loop-bit.bit 4` = `0`\n      -- and 6 more terms\n    if a goal is false, fix the code, its contract or an invariant"
-      }
-    },
-    {
-      "id": "bit-halving",
-      "code": "bit-halving",
-      "witness": {
-        "difference": {
-          "inputs": [
-            2
-          ],
-          "original": 1,
-          "result": 2
-        },
-        "contract_violation": {
-          "inputs": [
-            2
-          ],
-          "result": 2
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            2
-          ],
-          "original": 1,
-          "result": 2
-        },
-        "rejected": {
-          "inputs": [
-            2
-          ],
-          "result": 2
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/bit-halving:isqrt_bit_halving",
-        "rt": "out/variants/bit-halving.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/bit-halving/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/bit-halving:isqrt_bit_halving failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/bit-halving:isqrt_bit_halving) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_bit_halving --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/bit-halving/isqrt_bit_halving.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/bit-halving/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 2; range : bit.result < (2 ^ 32); }\n    goal loop-bit-preserved, line 8 : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = if-rest-bit.rest; q = if-rest-bit.q; bit = bit.result; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.value (Prim.Native.Nat.◌+◌ known.if-rest-bit.rest (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result))`\n      -- at `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q) known.bit.result` = `8`, `Prim.Native.Nat.◌*◌ known.if-rest-bit.q known.if-rest-bit.q` = `4`\n      -- `known.args.value` = `4`, `known.if-rest-bit.q` = `2`, `known.if-rest-bit.rest` = `0`, `known.bit.result` = `2`, `known.loop-bit.bit` = `4`, `Prim.Native.Nat.◌/◌ known.loop-bit.bit 2` = `2`, `known.loop-bit.rest` = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 4 known.loop-bit.q) 4) known.loop-bit.bit`\n      -- = `16`, `Prim.Native.Nat.◌*◌ known.loop-bit.bit (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ 2 known.loop-bit.q) 1)` = `4`, `Prim.Native.Nat.◌%◌ known.loop-bit.bit 2` = `0`\n      -- and 6 more terms\n    if a goal is false, fix the code, its contract or an invariant"
-      }
-    },
-    {
-      "id": "swap-final",
-      "code": "swap-final",
-      "witness": {
-        "difference": {
-          "inputs": [
-            0
-          ],
-          "original": 0,
-          "result": 1
-        },
-        "contract_violation": {
-          "inputs": [
-            0
-          ],
-          "result": 1
-        }
-      },
-      "bounded_enumeration": {
-        "status": "killed",
-        "difference": {
-          "inputs": [
-            0
-          ],
-          "original": 0,
-          "result": 1
-        },
-        "rejected": {
-          "inputs": [
-            0
-          ],
-          "result": 1
-        }
-      },
-      "rattle": {
-        "status": "rejected",
-        "category": "proof_failure",
-        "exit_code": 1,
-        "label": "//proofslop/integer-sqrt/swap-final:isqrt_swap_final",
-        "rt": "out/variants/swap-final.rt",
-        "diagnostics": "ERROR: proofslop/integer-sqrt/swap-final/BUILD.bazel:3:15: Checking the theorem of //proofslop/integer-sqrt/swap-final:isqrt_swap_final failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/integer-sqrt/swap-final:isqrt_swap_final) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name isqrt_swap_final --output bazel-out/k8-fastbuild/bin/proofslop/integer-sqrt/swap-final/isqrt_swap_final.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `integer_sqrt` has goals that its tactic doesn't prove\n --> proofslop/integer-sqrt/swap-final/src/lib.rt:2:1\n  |\n2 | pub fn integer_sqrt(value: u32) -> u32\n  | ^\n    given loop-bit : integer_sqrt-loop-bit → Type κ\n    given loop-bit-measure : integer_sqrt-loop-bit-measure → ℕ\n      -- integer_sqrt-loop-bit is { this-call : ThisCall; args : { value : ℕ; }; value : ℕ; rest : ℕ; rest-initial : ℕ; q : ℕ; q-initial : ℕ; bit : ℕ; bit-initial : ℕ; }\n      -- integer_sqrt-loop-bit-measure is { args : { value : ℕ; }; rest : ℕ; q : ℕ; bit : ℕ; }\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      loop-bit : { rest : ℕ; q : ℕ; bit : ℕ; invariant : integer_sqrt.loop-bit { this-call = this-call; args = args; value = args.value; rest = loop-bit.rest; q = loop-bit.q; bit = loop-bit.bit; rest-initial = args.value; q-initial = 0; bit-initial = 1073741824; }; }\n      ranges-loop-bit : { rest : loop-bit.rest < (2 ^ 32); q : loop-bit.q < (2 ^ 32); bit : loop-bit.bit < (2 ^ 32); }\n      loop-bit-test : { is : 1 < loop-bit.bit; }\n      if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n      rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n      -- no longer known: if-rest-bit, rest\n      if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n      -- no longer known: if-rest-bit\n      if-rest-bit : { rest : ℕ; q : ℕ; branch :\n      | inl way\n        if-rest-bit : { is : (loop-bit.bit * ((2 * loop-bit.q) + 1)) ≤ loop-bit.rest; }\n        rest : { result : ℕ; is : rest.result ≡ loop-bit.rest - (loop-bit.bit * ((2 * loop-bit.q) + 1)); range : rest.result < (2 ^ 32); }\n        q : { result : ℕ; is : q.result ≡ (2 * loop-bit.q) + 2; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ rest.result\n        q-is : if-rest-bit.q ≡ q.result\n      | inr way\n        if-rest-bit : { is : loop-bit.rest < (loop-bit.bit * ((2 * loop-bit.q) + 1)); }\n        q : { result : ℕ; is : q.result ≡ 2 * loop-bit.q; range : q.result < (2 ^ 32); }\n        rest-is : if-rest-bit.rest ≡ loop-bit.rest\n        q-is : if-rest-bit.q ≡ q.result\n      }\n      ranges-if-rest-bit : { rest; q; }\n      bit : { result : ℕ; is : bit.result ≡ loop-bit.bit / 4; range : bit.result < (2 ^ 32); }\n      -- no longer known: loop-bit-test, if-rest-bit, ranges-if-rest-bit, bit\n      loop-bit-test : { is : loop-bit.bit ≤ 1; }\n      if-rest-q : { is : loop-bit.rest < ((2 * loop-bit.q) + 1); }\n      -- no longer known: if-rest-q\n      if-rest-q : { value : ℕ; branch :\n      | inl way\n        if-rest-q : { is : ((2 * loop-bit.q) + 1) ≤ loop-bit.rest; }\n        value-is : if-rest-q.value ≡ loop-bit.q"
-      }
-    }
   ]
 }

@@ -1,31 +1,21 @@
 {
-  "sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
-  "policy": "clamp",
+  "backend": "bounded-enumeration",
+  "cases": 50,
+  "claim": "result ≡ specs.clamp low value high",
+  "contract": {
+    "crate": "clamp",
+    "crate_sha256": "b0113a8ae379a061c89a71d57a809439f5ce550b6a76063ab5ba2b1cb180971f",
+    "license": "MIT/Apache-2.0",
+    "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
+    "version": "0.1.0"
+  },
   "limits": [
     3,
     4,
     3
   ],
-  "backend": "bounded-js",
+  "policy": "clamp",
   "rattle": "unchecked",
-  "scope": {
-    "kind": "function",
-    "symbol": "clamp",
-    "instantiation": {
-      "T": "u32"
-    },
-    "whole_crate": false,
-    "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified."
-  },
-  "contract": {
-    "crate": "clamp",
-    "version": "0.1.0",
-    "license": "MIT/Apache-2.0",
-    "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
-    "crate_sha256": "b0113a8ae379a061c89a71d57a809439f5ce550b6a76063ab5ba2b1cb180971f"
-  },
-  "claim": "result ≡ specs.clamp low value high",
-  "cases": 50,
   "rows": [
     {
       "code": "0",
@@ -153,5 +143,15 @@
       },
       "status": "killed"
     }
-  ]
+  ],
+  "scope": {
+    "instantiation": {
+      "T": "u32"
+    },
+    "kind": "function",
+    "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified.",
+    "symbol": "clamp",
+    "whole_crate": false
+  },
+  "sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48"
 }

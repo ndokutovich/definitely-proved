@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the curated English-only public tree in DEST (an existing checkout or
 # empty directory of the public repository). Internal docs (SPEC.md, AGENTS.md,
-# CLAUDE.md, in/ archives) are never copied. The destination .git is preserved.
+# CLAUDE.md, in/ archives, internal/) are never copied. Destination .git is preserved.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dest="${1:?usage: export-public.sh DEST}"
@@ -9,8 +9,9 @@ mkdir -p "$dest"
 
 find "$dest" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
-items=(.gitattributes .gitignore .github LICENSE NOTICE README.md index.json docs/guide.md docs/contract-schema.md
-  package.json package-lock.json lib resume-demo dp-demo rest-demo contracts scripts)
+items=(.gitattributes .gitignore .github LICENSE NOTICE README.md index.json
+  docs/guide.md docs/contract-schema.md Cargo.toml Cargo.lock tools/dp
+  resume-demo dp-demo rest-demo contracts scripts)
 
 for item in "${items[@]}"; do
   [ -e "$root/$item" ] || { echo "missing public item: $item" >&2; exit 1; }
@@ -19,5 +20,5 @@ done
 tar -C "$root" --exclude='*/tools' --exclude='*/target' --exclude='*/Cargo.lock' \
   --exclude='*/node_modules' -cf - "${items[@]}" | tar -C "$dest" -xf -
 
-node "$root/scripts/check-public-tree.js" "$dest"
+(cd "$root" && cargo run --quiet --bin dp -- check-public "$dest")
 echo "exported public tree to $dest"

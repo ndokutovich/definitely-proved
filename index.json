@@ -1,66 +1,30 @@
 {
-  "schema": "definitely-proved.index.v1",
   "contracts": [
     {
-      "crate": "checked_int_cast",
-      "version": "1.0.0",
-      "license": "MIT",
-      "repository": "https://github.com/PeterReid/checked_int_cast",
-      "symbol": "CheckedIntCast::as_u8_checked",
-      "scope": {
-        "kind": "function",
-        "symbol": "CheckedIntCast::as_u8_checked",
-        "instantiation": {
-          "Self": "u32"
-        },
-        "whole_crate": false,
-        "note": "Checked: as_u8_checked for Self=u32 only, for every u32 input. Other source/target integer pairs and the generic trait surface are not verified."
-      },
       "contract": {
-        "requires": "",
         "ensures": "result ≡ specs.as_u8 value",
-        "meaning": "Some(value as u8) when value fits in u8 (0..=255), otherwise None"
+        "meaning": "Some(value as u8) when value fits in u8 (0..=255), otherwise None",
+        "requires": ""
       },
-      "pin": {
-        "crate_sha256": "17cc5e6b5ab06331c33589842070416baa137e8b0eb912b008cfd4a78ada7919",
-        "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
-        "source": "upstream/checked_int_cast-1.0.0/src/lib.rs"
-      },
-      "package": "contracts/checked-int-cast",
-      "readme": "contracts/checked-int-cast/README.md",
+      "crate": "checked_int_cast",
       "evidence": {
-        "report": "contracts/checked-int-cast/out/rattle.json",
-        "compiler": {
-          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
-          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
-          "bazel": "bazel 9.3.1"
-        },
-        "rattle": {
-          "original_status": "accepted",
-          "negative_status": null,
-          "negative_category": null,
-          "summary": {
-            "variants_total": 6,
-            "accepted": 0,
-            "rejected": 6,
-            "proof_failures": 6,
-            "build_or_tool_errors": 0,
-            "tool_errors": 0
-          }
-        },
-        "native_tests": "not_run",
         "bounded_enumeration": {
           "cases": 307,
+          "equivalent": 0,
           "killed": 6,
-          "survived": 0,
-          "equivalent": 0
+          "survived": 0
+        },
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
         },
         "mutants": [
           {
-            "id": "always-none",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "always-none",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 0
@@ -70,10 +34,10 @@
             }
           },
           {
-            "id": "always-some",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "always-some",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 256
@@ -83,10 +47,10 @@
             }
           },
           {
-            "id": "threshold-254",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "threshold-254",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 255
@@ -96,10 +60,10 @@
             }
           },
           {
-            "id": "threshold-256",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "threshold-256",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 256
@@ -109,10 +73,10 @@
             }
           },
           {
+            "bounded": "killed",
             "id": "wrong-value",
-            "bounded": "killed",
-            "rattle_status": "rejected",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 1
@@ -122,10 +86,10 @@
             }
           },
           {
+            "bounded": "killed",
             "id": "off-by-one-low",
-            "bounded": "killed",
-            "rattle_status": "rejected",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 0
@@ -134,217 +98,217 @@
               "result": 1
             }
           }
-        ]
-      }
-    },
-    {
-      "crate": "clamp",
-      "version": "0.1.0",
-      "license": "MIT/Apache-2.0",
-      "repository": "https://github.com/TyOverby/clamp",
-      "symbol": "clamp",
-      "scope": {
-        "kind": "function",
-        "symbol": "clamp",
-        "instantiation": {
-          "T": "u32"
-        },
-        "whole_crate": false,
-        "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified."
-      },
-      "contract": {
-        "requires": "low ≤ high",
-        "ensures": "result ≡ specs.clamp low value high",
-        "meaning": "result is value clamped to the inclusive interval [low, high]"
-      },
-      "pin": {
-        "crate_sha256": "b0113a8ae379a061c89a71d57a809439f5ce550b6a76063ab5ba2b1cb180971f",
-        "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
-        "source": "upstream/clamp-0.1.0/src/lib.rs"
-      },
-      "package": "contracts/clamp",
-      "readme": "contracts/clamp/README.md",
-      "evidence": {
-        "report": "contracts/clamp/out/rattle.json",
-        "compiler": {
-          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
-          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
-          "bazel": "bazel 9.3.1"
-        },
+        ],
+        "native_tests": "not_run",
         "rattle": {
-          "original_status": "accepted",
-          "negative_status": null,
           "negative_category": null,
+          "negative_status": null,
+          "original_status": "accepted",
           "summary": {
-            "variants_total": 7,
-            "accepted": 1,
-            "rejected": 6,
-            "proof_failures": 6,
+            "accepted": 0,
             "build_or_tool_errors": 0,
-            "tool_errors": 0
+            "proof_failures": 6,
+            "rejected": 6,
+            "tool_errors": 0,
+            "variants_total": 6
           }
         },
-        "native_tests": "passed",
-        "bounded_enumeration": {
-          "cases": 50,
-          "killed": 6,
-          "survived": 0,
-          "equivalent": 0
-        },
-        "mutants": [
-          {
-            "id": "zero",
-            "bounded": "killed",
-            "rattle_status": "rejected",
-            "rattle_category": "proof_failure",
-            "witness": {
-              "inputs": [
-                0,
-                1,
-                1
-              ],
-              "original": 1,
-              "result": 0
-            }
-          },
-          {
-            "id": "low",
-            "bounded": "killed",
-            "rattle_status": "rejected",
-            "rattle_category": "proof_failure",
-            "witness": {
-              "inputs": [
-                0,
-                1,
-                1
-              ],
-              "original": 1,
-              "result": 0
-            }
-          },
-          {
-            "id": "value",
-            "bounded": "killed",
-            "rattle_status": "rejected",
-            "rattle_category": "proof_failure",
-            "witness": {
-              "inputs": [
-                0,
-                1,
-                0
-              ],
-              "original": 0,
-              "result": 1
-            }
-          },
-          {
-            "id": "high",
-            "bounded": "killed",
-            "rattle_status": "rejected",
-            "rattle_category": "proof_failure",
-            "witness": {
-              "inputs": [
-                0,
-                0,
-                1
-              ],
-              "original": 0,
-              "result": 1
-            }
-          },
-          {
-            "id": "min-value-high",
-            "bounded": "killed",
-            "rattle_status": "rejected",
-            "rattle_category": "proof_failure",
-            "witness": {
-              "inputs": [
-                1,
-                0,
-                1
-              ],
-              "original": 1,
-              "result": 0
-            }
-          },
-          {
-            "id": "max-value-low",
-            "bounded": "killed",
-            "rattle_status": "rejected",
-            "rattle_category": "proof_failure",
-            "witness": {
-              "inputs": [
-                0,
-                1,
-                0
-              ],
-              "original": 0,
-              "result": 1
-            }
-          }
-        ]
-      }
-    },
-    {
-      "crate": "integer-sqrt",
-      "version": "0.1.5",
-      "license": "Apache-2.0/MIT",
-      "repository": "https://github.com/derekdreery/integer-sqrt-rs",
-      "symbol": "IntegerSquareRoot::integer_sqrt",
+        "report": "contracts/checked-int-cast/out/rattle.json"
+      },
+      "license": "MIT",
+      "package": "contracts/checked-int-cast",
+      "pin": {
+        "crate_sha256": "17cc5e6b5ab06331c33589842070416baa137e8b0eb912b008cfd4a78ada7919",
+        "source": "upstream/checked_int_cast-1.0.0/src/lib.rs",
+        "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda"
+      },
+      "readme": "contracts/checked-int-cast/README.md",
+      "repository": "https://github.com/PeterReid/checked_int_cast",
       "scope": {
-        "kind": "function",
-        "symbol": "IntegerSquareRoot::integer_sqrt",
         "instantiation": {
           "Self": "u32"
         },
-        "whole_crate": false,
-        "note": "Checked: the integer_sqrt method for u32 only, for every u32 input (0..=4294967295). Signed types, which may panic or return None, and other integer widths are not verified."
+        "kind": "function",
+        "note": "Checked: as_u8_checked for Self=u32 only, for every u32 input. Other source/target integer pairs and the generic trait surface are not verified.",
+        "symbol": "CheckedIntCast::as_u8_checked",
+        "whole_crate": false
       },
+      "symbol": "CheckedIntCast::as_u8_checked",
+      "version": "1.0.0"
+    },
+    {
       "contract": {
-        "requires": "",
-        "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
-        "meaning": "result is floor(sqrt(value)) for every u32 value"
+        "ensures": "result ≡ specs.clamp low value high",
+        "meaning": "result is value clamped to the inclusive interval [low, high]",
+        "requires": "low ≤ high"
       },
-      "pin": {
-        "crate_sha256": "276ec31bcb4a9ee45f58bec6f9ec700ae4cf4f4f8f2fa7e06cb406bd5ffdd770",
-        "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
-        "source": "upstream/integer-sqrt-0.1.5/src/lib.rs"
-      },
-      "package": "contracts/integer-sqrt",
-      "readme": "contracts/integer-sqrt/README.md",
+      "crate": "clamp",
       "evidence": {
-        "report": "contracts/integer-sqrt/out/rattle.json",
-        "compiler": {
-          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
-          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
-          "bazel": "bazel 9.3.1"
-        },
-        "rattle": {
-          "original_status": "accepted",
-          "negative_status": null,
-          "negative_category": null,
-          "summary": {
-            "variants_total": 8,
-            "accepted": 0,
-            "rejected": 8,
-            "proof_failures": 8,
-            "build_or_tool_errors": 0,
-            "tool_errors": 0
-          }
-        },
-        "native_tests": "not_run",
         "bounded_enumeration": {
-          "cases": 274,
-          "killed": 8,
-          "survived": 0,
-          "equivalent": 0
+          "cases": 50,
+          "equivalent": 0,
+          "killed": 6,
+          "survived": 0
+        },
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
         },
         "mutants": [
           {
-            "id": "zero",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "zero",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "low",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1,
+                0
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "high",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "min-value-high",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                0,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "max-value-low",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1,
+                0
+              ],
+              "original": 0,
+              "result": 1
+            }
+          }
+        ],
+        "native_tests": "passed",
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_status": "accepted",
+          "summary": {
+            "accepted": 1,
+            "build_or_tool_errors": 0,
+            "proof_failures": 6,
+            "rejected": 6,
+            "tool_errors": 0,
+            "variants_total": 7
+          }
+        },
+        "report": "contracts/clamp/out/rattle.json"
+      },
+      "license": "MIT/Apache-2.0",
+      "package": "contracts/clamp",
+      "pin": {
+        "crate_sha256": "b0113a8ae379a061c89a71d57a809439f5ce550b6a76063ab5ba2b1cb180971f",
+        "source": "upstream/clamp-0.1.0/src/lib.rs",
+        "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48"
+      },
+      "readme": "contracts/clamp/README.md",
+      "repository": "https://github.com/TyOverby/clamp",
+      "scope": {
+        "instantiation": {
+          "T": "u32"
+        },
+        "kind": "function",
+        "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified.",
+        "symbol": "clamp",
+        "whole_crate": false
+      },
+      "symbol": "clamp",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
+        "meaning": "result is floor(sqrt(value)) for every u32 value",
+        "requires": ""
+      },
+      "crate": "integer-sqrt",
+      "evidence": {
+        "bounded_enumeration": {
+          "cases": 274,
+          "equivalent": 0,
+          "killed": 8,
+          "survived": 0
+        },
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [
+          {
+            "bounded": "killed",
+            "id": "zero",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 1
@@ -354,10 +318,10 @@
             }
           },
           {
-            "id": "value",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "value",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 2
@@ -367,10 +331,10 @@
             }
           },
           {
-            "id": "off-by-one-low",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "off-by-one-low",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 1
@@ -380,10 +344,10 @@
             }
           },
           {
-            "id": "off-by-one-high",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "off-by-one-high",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 0
@@ -393,10 +357,10 @@
             }
           },
           {
+            "bounded": "killed",
             "id": "gt-condition",
-            "bounded": "killed",
-            "rattle_status": "rejected",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 4
@@ -406,10 +370,10 @@
             }
           },
           {
+            "bounded": "killed",
             "id": "bad-q-step",
-            "bounded": "killed",
-            "rattle_status": "rejected",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 4
@@ -419,10 +383,10 @@
             }
           },
           {
-            "id": "bit-halving",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "bit-halving",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 2
@@ -432,10 +396,10 @@
             }
           },
           {
-            "id": "swap-final",
             "bounded": "killed",
-            "rattle_status": "rejected",
+            "id": "swap-final",
             "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 0
@@ -444,8 +408,44 @@
               "result": 1
             }
           }
-        ]
-      }
+        ],
+        "native_tests": "not_run",
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_status": "accepted",
+          "summary": {
+            "accepted": 0,
+            "build_or_tool_errors": 0,
+            "proof_failures": 8,
+            "rejected": 8,
+            "tool_errors": 0,
+            "variants_total": 8
+          }
+        },
+        "report": "contracts/integer-sqrt/out/rattle.json"
+      },
+      "license": "Apache-2.0/MIT",
+      "package": "contracts/integer-sqrt",
+      "pin": {
+        "crate_sha256": "276ec31bcb4a9ee45f58bec6f9ec700ae4cf4f4f8f2fa7e06cb406bd5ffdd770",
+        "source": "upstream/integer-sqrt-0.1.5/src/lib.rs",
+        "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012"
+      },
+      "readme": "contracts/integer-sqrt/README.md",
+      "repository": "https://github.com/derekdreery/integer-sqrt-rs",
+      "scope": {
+        "instantiation": {
+          "Self": "u32"
+        },
+        "kind": "function",
+        "note": "Checked: the integer_sqrt method for u32 only, for every u32 input (0..=4294967295). Signed types, which may panic or return None, and other integer widths are not verified.",
+        "symbol": "IntegerSquareRoot::integer_sqrt",
+        "whole_crate": false
+      },
+      "symbol": "IntegerSquareRoot::integer_sqrt",
+      "version": "0.1.5"
     }
-  ]
+  ],
+  "schema": "definitely-proved.index.v1"
 }
