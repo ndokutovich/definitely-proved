@@ -6,6 +6,8 @@
   "description": "Like DefinitelyTyped, but for machine-checked proofs. External contracts for Rust libraries, verified with Rattle.",
   "scripts": {
     "test": "node scripts/test-all.js",
+    "dp:add": "node scripts/add-contract.js add",
+    "dp:verify": "node scripts/verify-package.js",
     "test:ui": "node scripts/check-resume-ui.js"
   },
   "devDependencies": {

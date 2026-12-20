@@ -1,0 +1,197 @@
+# Guide: using and adding verified contracts
+
+This guide has three parts:
+
+1. [Use an existing contract](#1-use-an-existing-contract)
+2. [Add a new contract](#2-add-a-new-contract)
+3. [Read the evidence and trust boundaries](#3-read-the-evidence-and-trust-boundaries)
+
+## 0. Prerequisites
+
+- **Local checks**: Node.js 20+, Bash (Git Bash on Windows), Cargo (native tests). No npm install is required for `npm test`.
+- **Rattle checks**: Linux x86-64 (WSL2 works), checkout of
+  `anthropics/rattle` at `3237c1496bb7566637d2bacf51c67d8c984d4e56`, full stages 0–5 bootstrap
+  (`scripts/rattle-bootstrap.sh /path/to/rattle-repo` produces `build/rattle`, stages 4 and 5 equal),
+  Bazel 9.3.1 via bazelisk, Rust nightly-2026-08-15 with target `x86_64-unknown-linux-musl`.
+  Inside WSL, export `RUSTUP_TOOLCHAIN=nightly-2026-08-15` if that nightly is not the default.
+- **UI checks** (optional): `npm ci && npx playwright install chromium && npm run test:ui`.
+
+Rattle checks are recorded with the compiler commit and `build/rattle` SHA-256 under `compiler` in
+every `out/rattle.json`.
+
+## 1. Use an existing contract
+
+Contracts are plain Rattle crates (`src/lib.rt`, `specs/`, `proofs/`) plus Bazel targets. There is no
+package registry yet; use the standalone export to bring the packages into a Rattle checkout.
+
+```sh
+# from this repository root
+bash scripts/export-standalone.sh /tmp/dp-export
+
+RATTLE=/path/to/rattle-repo/rattle
+cp -r /tmp/dp-export/contracts/clamp         "$RATTLE/contracts/clamp"
+cp -r /tmp/dp-export/contracts/resume        "$RATTLE/contracts/resume"
+cp -r /tmp/dp-export/contracts/integer-sqrt  "$RATTLE/contracts/integer-sqrt"
+cp -r /tmp/dp-export/dp-demo                 "$RATTLE/dp-demo"
+cp -r /tmp/dp-export/rest-demo               "$RATTLE/rest-demo"
+```
+
+The export bundles the shared engine into each package's `tools/` so `generate.sh`, tests and `run.sh`
+work standalone.
+
+Depend on a contract crate in a `BUILD.bazel`:
+
+```starlark
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "my_app",
+    deps = [
+        "//contracts/clamp:clamp",
+        "//contracts/resume:experience",
+        "//contracts/integer-sqrt:isqrt",
+        "//library/std",
+    ],
+)
+```
+
+Call the function from plain Rattle. The callee's `requires` becomes a proof obligation for the
+caller; guard inputs or pass constants the prover can check:
+
+```rattle
+#[total]
+fn clamped_middle() -> u32
+    ensures { result ≡ 5 }
+{
+    clamp::clamp(1, 5, 10)
+}
+
+#[total]
+fn sample_days() -> u32
+    ensures { result ≡ 1826 }
+{
+    experience::experience(2, 913)
+}
+
+#[unconfined]
+fn main() {
+    println!("{} {}", clamped_middle(), sample_days());
+    println!("{}", isqrt::integer_sqrt(15)); // 3
+}
+```
+
+Add `proofs/Lib.antt` with `pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic` if the
+caller leaves arithmetic goals to the stock tactic. From a dialect file (`#![dialect(Rust)]`) calls with
+`requires` are still checked; guard them and keep the same `proofs/Lib.antt` line (see `rest-demo/server`).
+
+Run the packaged examples inside the checkout:
+
+```sh
+cd "$RATTLE"
+bash contracts/clamp/run.sh    # clamp: 16
+bash contracts/resume/run.sh   # Agent-days: 1826
+bash rest-demo/run.sh          # HTTP controller on 127.0.0.1:8097
+```
+
+What is guaranteed for each package is in its `README.md` and `contract.json`; what is not is in
+`trust_boundaries` and `assumptions` of `out/rattle.json`.
+
+## 2. Add a new contract
+
+### One-command path (restricted AST subset)
+
+For a public function whose body fits the restricted AST subset (optional generics, parameters,
+`if / else if / else`, comparisons, literals), the onboarding command does the pin, metadata check,
+extraction, source parse and package scaffold in one step:
+
+```sh
+node scripts/add-contract.js add midpoint@0.1.5 \
+  --symbol naive_midpoint \
+  --requires "0 < a" \
+  --ensures "..." \
+  --instantiation T=u32 \
+  [--specs path/to/Lib.antt] \
+  [--meaning "one sentence"] \
+  [--archive local.crate]   # offline mode; otherwise crates.io is queried
+```
+
+What it does:
+
+- fetches crate metadata from crates.io (or reads a local `.crate` archive with `--archive`) and
+  verifies the `.crate` SHA-256 against crates.io's checksum;
+- copies the archive and extracted upstream files into `contracts/<crate>/upstream/`;
+- reads `Cargo.toml` for name/version/license/repository and records SHA-256 of `Cargo.toml` and the
+  source file;
+- finds `pub fn <symbol>` in `src/**/*.rs`, parses it with `lib/core.js`; **unsupported shapes fail
+  explicitly** (e.g. `impl` methods, loops, slices, macros are rejected);
+- writes `contract.json` (pin, scope, contract, adaptation rules), `src/lib.rt`, `proofs/Lib.antt`,
+  `BUILD.bazel`, `engine.js`, `dp.config.js`, `generate.sh`, `test.js`, `README.md`, and copies
+  `--specs` to `specs/Lib.antt` when given.
+
+Human input stays human: the command requires `--ensures` (and optionally `--requires`) because the
+property is a decision, not something inferred from code. Bounded ProofSlop is empty for a scaffolded
+package (`checks: {}`); add a JS model/audit or follow the existing contracts if you want bounded
+mutation evidence.
+
+Then verify it:
+
+```sh
+cd contracts/<crate>
+bash generate.sh && node --test test.js
+cd ../..
+node scripts/verify-package.js --package contracts/<crate> --rattle-dir "$RATTLE"
+# writes contracts/<crate>/out/verify.json with build/app results, compiler and boundaries
+```
+
+### Manual path (loops, invariants, normalization)
+
+If the function needs more than the restricted subset, follow the existing packages:
+
+- `contracts/clamp/` — AST parsing, generic specialization, specs (`specs/Lib.antt`), app + negative test.
+- `contracts/integer-sqrt/` — loop function: adapted `src/lib.rt`, `proofs/Invariants.antt` with
+  `loop-<var>` and `loop-<var>-measure`, and `scripts/integer-sqrt-check.js` for original + 8 mutants.
+- `contracts/resume/` and `dp-demo/` — generated from the two-argument `+`/`*` shape.
+
+Checklist:
+
+1. Pin `.crate`, `Cargo.toml`, source SHA-256 and license in `contract.json`; record `scope` as one
+   function/instantiation unless the whole crate is covered.
+2. Document every normalization or dropped statement in `contract.json.adaptation.rules`; do not hide
+   trusted transformations.
+3. Put specifications in `specs/Lib.antt`; proofs in `proofs/Lib.antt` (default tactic) and loop
+   invariants/measures in `proofs/Invariants.antt`. Do not add axioms or narrow the domain to make a
+   proof pass.
+4. Add a consumer with positive and negative postconditions (see `app/` in `clamp`, `resume`, `dp-demo`).
+5. Generate separate `.rt` mutants under the same contract and classify results
+   (`accepted` / `proof_failure` / `build_or_tool_error` / `tool_error`) as in `scripts/rattle-proofslop.js`.
+6. Write `out/rattle.json` with separate `native_tests`, `bounded_enumeration`, `rattle_check`,
+   `mutation_results`, `compiler`, `trust_boundaries`, `assumptions`.
+7. Add the package to `scripts/export-standalone.sh`, `scripts/test-all.js`, and the public export list
+   if it is publishable.
+
+### Version updates and staleness
+
+`contract.json.source_sha256` is the pin. `lib/dp.js` compares it with the current source before
+writing anything: on a mismatch it marks existing `out/*.proofslop.json` as `"stale": true`, prints a
+reason and exits with code 1. To move a package to a new version, repeat the onboarding/pin steps,
+update the contract and adaptation notes, regenerate and re-run the Rattle checks; never reuse old
+proofs silently.
+
+## 3. Read the evidence and trust boundaries
+
+Every `out/rattle.json` keeps methods separate; do not collapse them into one green badge:
+
+| Field | Meaning | Limits |
+|---|---|---|
+| `native_tests` | `cargo test --offline` on the unmodified upstream crate | not mutants; may be `not_run` if dependencies are not vendored |
+| `bounded_enumeration` | JS enumeration over a finite domain + body mutants | only the listed domain; concrete witnesses come from here |
+| `rattle_check` / `build` | Bazel + `build/rattle` theorem and verdict | source-port, trusted frontend, MIR proofs, x86/Linux model |
+| `mutation_results` | per-mutant JS witness and Rattle classification | fixed list of body mutants |
+| `compiler` | Rattle commit, binary SHA-256, bootstrap mode, Bazel/rustc/cargo/Node versions | `build/rattle` itself links AnTT and is unverified |
+| `trust_boundaries` / `assumptions` | what was trusted, not proved, or assumed | read before citing a result |
+
+Statuses: `accepted / theorem_verified` means Rattle proved the verdict; `rejected / proof_failure`
+means a proof obligation did not follow (a logical failure under the contract);
+`rejected / build_or_tool_error` means syntax/type/build trouble; `error / tool_error` means the tool
+itself failed. A weak contract can still be proved — ProofSlop and the three-contract demo exist to
+show that the statement, not the proof, is the human responsibility.

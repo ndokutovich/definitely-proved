@@ -5,6 +5,7 @@
 The library source is left untouched: the contract, the adaptation and the proof live separately and
 are re-checked whenever the upstream source changes.
 
+Start with [docs/guide.md](docs/guide.md): how to use a contract, add a new one, and read the evidence.
 License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
 ## Layout
@@ -18,7 +19,8 @@ License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 | `contracts/resume/` | the résumé multiplication formula: contract, consumer, `out/rattle.json`, `out/ui.json` |
 | `contracts/integer-sqrt/` | third-party crate `integer-sqrt` 0.1.5: loop contract `result² ≤ value < (result+1)²` for `u32`, loop invariant, 8 mutants |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
-| `scripts/` | `test-all.js`, `rattle-proofslop.js`, `resume-rattle-check.js`, `dp-demo-rattle-check.js`, `integer-sqrt-check.js`, `rest-demo-check.js`, `check-resume-ui.js`, `export-standalone.sh`, `rattle-bootstrap.sh` |
+| `scripts/` | `add-contract.js`, `verify-package.js`, `rattle-proofslop.js`, `resume-rattle-check.js`, `dp-demo-rattle-check.js`, `integer-sqrt-check.js`, `rest-demo-check.js`, `check-resume-ui.js`, `test-all.js`, `export-standalone.sh`, `rattle-bootstrap.sh` |
+| `docs/guide.md` | user guide: consuming contracts, adding a contract, reading evidence and trust boundaries |
 
 ## Local checks (no Rattle needed)
 
@@ -42,6 +44,15 @@ npm run test:ui
 
 Playwright is pinned in `package.json` / `package-lock.json` (1.65.2). The script writes
 `contracts/resume/out/ui.json`, screenshots and `ui-print.pdf`.
+
+One-command onboarding for the restricted AST subset (pin, checksum, scaffold, Rattle check):
+
+```sh
+npm run dp:add -- crate@version --symbol fn --ensures "..." [--requires "..."] [--instantiation T=u32]
+npm run dp:verify -- --package contracts/<name> --rattle-dir /path/to/rattle-repo/rattle
+```
+
+See [docs/guide.md](docs/guide.md) for the package format, manual loop-proof path, and evidence fields.
 
 ## Checks with Rattle (Linux x86-64; WSL2 works)
 
