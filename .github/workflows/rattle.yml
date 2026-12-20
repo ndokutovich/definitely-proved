@@ -1,4 +1,7 @@
 name: rattle
+concurrency:
+  group: rattle-${{ github.ref }}
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
@@ -47,6 +50,8 @@ jobs:
           node scripts/resume-rattle-check.js --rattle-dir rattle-repo/rattle
           node scripts/dp-demo-rattle-check.js --rattle-dir rattle-repo/rattle
           node scripts/integer-sqrt-check.js --rattle-dir rattle-repo/rattle
+          node scripts/checked-int-cast-check.js --rattle-dir rattle-repo/rattle
           node scripts/rest-demo-check.js --rattle-dir rattle-repo/rattle
           node scripts/verify-package.js --package contracts/clamp --rattle-dir rattle-repo/rattle
           node scripts/verify-package.js --package contracts/integer-sqrt --rattle-dir rattle-repo/rattle
+          node scripts/verify-package.js --package contracts/checked-int-cast --rattle-dir rattle-repo/rattle

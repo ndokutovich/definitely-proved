@@ -30,6 +30,8 @@ step('resume generate','contracts/resume','bash',['generate.sh'])
 step('resume tests','contracts/resume',node,['--test','test.js'])
 step('integer-sqrt generate','contracts/integer-sqrt','bash',['generate.sh'])
 step('integer-sqrt tests','contracts/integer-sqrt',node,['--test','test.js'])
+step('checked-int-cast generate','contracts/checked-int-cast','bash',['generate.sh'])
+step('checked-int-cast tests','contracts/checked-int-cast',node,['--test','test.js'])
 step('add-contract smoke test','.', node,['scripts/test-add-contract.js'])
 step('index check','.', node,['scripts/build-index.js','--check'])
 step('agent_days native Cargo test','.', 'cargo',['test','--offline','--manifest-path','dp-demo/rust/agent-days/Cargo.toml'])
@@ -37,7 +39,7 @@ step('agent_days native Cargo test','.', 'cargo',['test','--offline','--manifest
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'dp-export-'))
 try {
   step('standalone export','scripts','bash',['export-standalone.sh',tmp])
-  for(const dir of ['dp-demo','contracts/clamp','contracts/resume','contracts/integer-sqrt']){
+  for(const dir of ['dp-demo','contracts/clamp','contracts/resume','contracts/integer-sqrt','contracts/checked-int-cast']){
     step(`exported ${dir} generate`,path.join(tmp,dir),'bash',['generate.sh'])
     step(`exported ${dir} tests`,path.join(tmp,dir),node,['--test','test.js'])
   }

@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use leb
+from std.Bool use cond
+from std.Option use Option, none, some
+
+abbrev pub as_u8 : ℕ → Option ℕ
+as_u8 value = cond (leb value 255) (some value) none

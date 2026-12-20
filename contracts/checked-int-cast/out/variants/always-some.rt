@@ -1,0 +1,6 @@
+#[total]
+pub fn as_u8_checked(value: u32) -> Option<u8>
+    ensures { result ≡ specs.as_u8 value }
+{
+    Some(value as u8)
+}

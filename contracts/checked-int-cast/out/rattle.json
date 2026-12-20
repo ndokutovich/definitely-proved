@@ -1,0 +1,342 @@
+{
+  "schema": "definitely-proved.checked-int-cast-rattle.v1",
+  "contract": {
+    "crate": "checked_int_cast",
+    "version": "1.0.0",
+    "license": "MIT",
+    "symbol": "CheckedIntCast::as_u8_checked",
+    "instantiation": "Self = u32",
+    "source": "upstream/checked_int_cast-1.0.0/src/lib.rs",
+    "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+    "crate_sha256": "17cc5e6b5ab06331c33589842070416baa137e8b0eb912b008cfd4a78ada7919",
+    "requires": "",
+    "ensures": "result ≡ specs.as_u8 value",
+    "scope": "function CheckedIntCast::as_u8_checked at Self=u32, all u32 inputs",
+    "adaptation": "macro specialization u32 -> u8 (see contract.json)"
+  },
+  "compiler": {
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "bazel": "bazel 9.3.1",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "node": "v22.24.0"
+  },
+  "trust_boundaries": [
+    "Source-port with macro specialization: as_u8_checked for u32 -> u8 is instantiated from impl_unsigned_as_any!; the f64 range comparison is constant true for u32 -> u8 and folded by hand.",
+    "Only Self=u32 to Option<u8> is covered; other integer pairs, signed conversions and trait objects are not verified.",
+    "Specs.as_u8 is the AnTT definition in specs/Lib.antt; Option is compared as an Option natural.",
+    "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply."
+  ],
+  "assumptions": [
+    "u32 values above 255 return None; values 0..=255 return Some(value) without narrowing loss.",
+    "The `value as u8` cast is proved safe only under the branch guard value <= 255.",
+    "Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "native_tests": {
+    "tool": "cargo test --offline",
+    "status": "not_run",
+    "note": "Upstream crate has no test target; offline native tests are not applicable."
+  },
+  "bounded_enumeration": {
+    "tool": "bounded-js",
+    "report": "out/checked-int-cast.proofslop.json",
+    "cases": 307,
+    "mutants_total": 6,
+    "killed": 6,
+    "survived": 0,
+    "equivalent": 0,
+    "domain": "0..=300 plus 511/512/1000/65535/65536/4294967295 (307 inputs)"
+  },
+  "rattle_check": {
+    "tool": "bazel + build/rattle",
+    "library": {
+      "target": "//contracts/checked-int-cast:checked_int_cast",
+      "status": "accepted",
+      "category": "theorem_verified",
+      "exit_code": 0,
+      "label": "//contracts/checked-int-cast:checked_int_cast",
+      "diagnostics": ""
+    },
+    "app": {
+      "target": "//contracts/checked-int-cast/app:checked_int_cast_app",
+      "status": "accepted",
+      "category": "theorem_verified",
+      "exit_code": 0,
+      "label": "//contracts/checked-int-cast/app:checked_int_cast_app",
+      "diagnostics": "",
+      "stdout": "checked-int-cast: 42 true"
+    },
+    "summary": {
+      "variants_total": 6,
+      "accepted": 0,
+      "rejected": 6,
+      "proof_failures": 6,
+      "build_or_tool_errors": 0,
+      "tool_errors": 0
+    }
+  },
+  "mutation_results": [
+    {
+      "id": "always-none",
+      "code": "always-none",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": null
+        },
+        "contract_violation": {
+          "inputs": [
+            0
+          ],
+          "result": null
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0
+          ],
+          "result": null
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/checked-int-cast/always-none:checked_int_cast_always_none",
+        "rt": "out/variants/always-none.rt",
+        "diagnostics": "ERROR: proofslop/checked-int-cast/always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-int-cast/always-none:checked_int_cast_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-int-cast/always-none:checked_int_cast_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_int_cast_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-int-cast/always-none/checked_int_cast_always_none.theorem ... (remaining 112 arguments skipped)\n\nerror: `as_u8_checked` has goals that its tactic doesn't prove\n --> proofslop/checked-int-cast/always-none/src/lib.rt:2:1\n  |\n2 | pub fn as_u8_checked(value: u32) -> Option<u8>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ specs.as_u8 value⟧ where value = args.value, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_int_cast_always_none.contracts.as_u8_checked-ensures-as-written {𝓁} record {} known.this-call known.args.value (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_int_cast_always_none.specs.as_u8 known.args.value` = `std.Option.some 0`, `native.Bool.leb known.args.value 255` = `std.Bool.true`, `known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_int_cast_always_none.crate.needs use as_u8_checked-returns-goal\n      pub as_u8_checked-returns {𝓁} : as_u8_checked-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      as_u8_checked-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-int-cast/always-none:checked_int_cast_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "always-some",
+      "code": "always-some",
+      "witness": {
+        "difference": {
+          "inputs": [
+            256
+          ],
+          "original": null,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            256
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            256
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            256
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/checked-int-cast/always-some:checked_int_cast_always_some",
+        "rt": "out/variants/always-some.rt",
+        "diagnostics": "ERROR: proofslop/checked-int-cast/always-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-int-cast/always-some:checked_int_cast_always_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-int-cast/always-some:checked_int_cast_always_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_int_cast_always_some --output bazel-out/k8-fastbuild/bin/proofslop/checked-int-cast/always-some/checked_int_cast_always_some.theorem ... (remaining 112 arguments skipped)\n\nerror: `as_u8_checked` has goals that its tactic doesn't prove\n --> proofslop/checked-int-cast/always-some/src/lib.rt:2:1\n  |\n2 | pub fn as_u8_checked(value: u32) -> Option<u8>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n    goal cast-result, line 5 : args.value < (2 ^ 8)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.value (Prim.Native.Nat.◌^◌ 2 8)`, at `known.args.value` = `256`\n    goal returns, line 5 : ⟦result ≡ specs.as_u8 value⟧ where value = args.value, result = option-Option-make-Some ℕ args.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_int_cast_always_some.contracts.as_u8_checked-ensures-as-written {𝓁} record {} known.this-call known.args.value (Rattle.core.contracts.option-Option-make-Some {𝓁} Prim.Native.Nat.ℕ known.args.value)`\n      -- at `Rattle.checked_int_cast_always_some.specs.as_u8 known.args.value` = `std.Option.none`, `known.args.value` = `256`, `Prim.Native.Nat.compare known.args.value 255` = `Prim.Native.Nat.gt`\n      -- `native.Bool.leb known.args.value 255` = `std.Bool.false`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_int_cast_always_some.crate.needs use as_u8_checked-cast-result-goal\n      pub as_u8_checked-cast-result {𝓁} : as_u8_checked-cast-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      as_u8_checked-cast-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-int-cast/always-some:checked_int_cast_always_some failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "threshold-254",
+      "code": "threshold-254",
+      "witness": {
+        "difference": {
+          "inputs": [
+            255
+          ],
+          "original": 255,
+          "result": null
+        },
+        "contract_violation": {
+          "inputs": [
+            255
+          ],
+          "result": null
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            255
+          ],
+          "original": 255,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            255
+          ],
+          "result": null
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/checked-int-cast/threshold-254:checked_int_cast_threshold_254",
+        "rt": "out/variants/threshold-254.rt",
+        "diagnostics": "ERROR: proofslop/checked-int-cast/threshold-254/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-int-cast/threshold-254:checked_int_cast_threshold_254 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-int-cast/threshold-254:checked_int_cast_threshold_254) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_int_cast_threshold_254 --output bazel-out/k8-fastbuild/bin/proofslop/checked-int-cast/threshold-254/checked_int_cast_threshold_254.theorem ... (remaining 112 arguments skipped)\n\nerror: `as_u8_checked` has goals that its tactic doesn't prove\n --> proofslop/checked-int-cast/threshold-254/src/lib.rt:2:1\n  |\n2 | pub fn as_u8_checked(value: u32) -> Option<u8>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      if-value-gt254 : { is : args.value ≤ 254; }\n      -- no longer known: if-value-gt254\n      if-value-gt254 : { value : option-Option-Value ℕ; branch :\n      | inl way\n        if-value-gt254 : { is : 254 < args.value; }\n        value-is : if-value-gt254.value ≡ option-Option-make-None ℕ\n      | inr way\n        if-value-gt254 : { is : args.value ≤ 254; }\n        value-is : if-value-gt254.value ≡ option-Option-make-Some ℕ args.value\n      }\n      ranges-if-value-gt254 : { value-variants : { Some : (this-field-0 : ℕ) → (if-value-gt254.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 8); }; }\n    goal returns, line 9 : ⟦result ≡ specs.as_u8 value⟧ where value = args.value, result = if-value-gt254.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_int_cast_threshold_254.contracts.as_u8_checked-ensures-as-written {𝓁} record {} known.this-call known.args.value known.if-value-gt254.value`\n      -- at `Rattle.checked_int_cast_threshold_254.specs.as_u8 known.args.value` = `std.Option.some 255`, `known.if-value-gt254.value` = `std.Option.none`, `known.args.value` = `255`\n      -- `native.Bool.leb known.args.value 255` = `std.Bool.true`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_int_cast_threshold_254.crate.needs use as_u8_checked-returns-goal\n      pub as_u8_checked-returns {𝓁} : as_u8_checked-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      as_u8_checked-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-int-cast/threshold-254:checked_int_cast_threshold_254 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "threshold-256",
+      "code": "threshold-256",
+      "witness": {
+        "difference": {
+          "inputs": [
+            256
+          ],
+          "original": null,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            256
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            256
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            256
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/checked-int-cast/threshold-256:checked_int_cast_threshold_256",
+        "rt": "out/variants/threshold-256.rt",
+        "diagnostics": "ERROR: proofslop/checked-int-cast/threshold-256/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-int-cast/threshold-256:checked_int_cast_threshold_256 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-int-cast/threshold-256:checked_int_cast_threshold_256) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_int_cast_threshold_256 --output bazel-out/k8-fastbuild/bin/proofslop/checked-int-cast/threshold-256/checked_int_cast_threshold_256.theorem ... (remaining 112 arguments skipped)\n\nerror: `as_u8_checked` has goals that its tactic doesn't prove\n --> proofslop/checked-int-cast/threshold-256/src/lib.rt:2:1\n  |\n2 | pub fn as_u8_checked(value: u32) -> Option<u8>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      if-value-gt256 : { is : args.value ≤ 256; }\n    goal cast-result, line 8 : args.value < (2 ^ 8)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.value (Prim.Native.Nat.◌^◌ 2 8)`, at `known.args.value` = `256`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_int_cast_threshold_256.crate.needs use as_u8_checked-cast-result-goal\n      pub as_u8_checked-cast-result {𝓁} : as_u8_checked-cast-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      as_u8_checked-cast-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-int-cast/threshold-256:checked_int_cast_threshold_256 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "wrong-value",
+      "code": "wrong-value",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/checked-int-cast/wrong-value:checked_int_cast_wrong_value",
+        "rt": "out/variants/wrong-value.rt",
+        "diagnostics": "ERROR: proofslop/checked-int-cast/wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-int-cast/wrong-value:checked_int_cast_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-int-cast/wrong-value:checked_int_cast_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_int_cast_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-int-cast/wrong-value/checked_int_cast_wrong_value.theorem ... (remaining 112 arguments skipped)\n\nerror: `as_u8_checked` has goals that its tactic doesn't prove\n --> proofslop/checked-int-cast/wrong-value/src/lib.rt:2:1\n  |\n2 | pub fn as_u8_checked(value: u32) -> Option<u8>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      if-value-gt255 : { value : option-Option-Value ℕ; branch :\n      | inl way\n        if-value-gt255 : { is : 255 < args.value; }\n        value-is : if-value-gt255.value ≡ option-Option-make-None ℕ\n      | inr way\n        if-value-gt255 : { is : args.value ≤ 255; }\n        value-is : if-value-gt255.value ≡ option-Option-make-Some ℕ 0\n      }\n      ranges-if-value-gt255 : { value-variants : { Some : (this-field-0 : ℕ) → (if-value-gt255.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 8); }; }\n    goal returns, line 9 : ⟦result ≡ specs.as_u8 value⟧ where value = args.value, result = if-value-gt255.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_int_cast_wrong_value.contracts.as_u8_checked-ensures-as-written {𝓁} record {} known.this-call known.args.value known.if-value-gt255.value`\n      -- at `Rattle.checked_int_cast_wrong_value.specs.as_u8 known.args.value` = `std.Option.some 1`, `known.if-value-gt255.value` = `std.Option.some 0`, `known.args.value` = `1`\n      -- `native.Bool.leb known.args.value 255` = `std.Bool.true`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_int_cast_wrong_value.crate.needs use as_u8_checked-returns-goal\n      pub as_u8_checked-returns {𝓁} : as_u8_checked-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      as_u8_checked-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-int-cast/wrong-value:checked_int_cast_wrong_value failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "off-by-one-low",
+      "code": "off-by-one-low",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            0
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/checked-int-cast/off-by-one-low:checked_int_cast_off_by_one_low",
+        "rt": "out/variants/off-by-one-low.rt",
+        "diagnostics": "ERROR: proofslop/checked-int-cast/off-by-one-low/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-int-cast/off-by-one-low:checked_int_cast_off_by_one_low failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-int-cast/off-by-one-low:checked_int_cast_off_by_one_low) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_int_cast_off_by_one_low --output ... (remaining 113 arguments skipped)\n\nerror: `as_u8_checked` has goals that its tactic doesn't prove\n --> proofslop/checked-int-cast/off-by-one-low/src/lib.rt:2:1\n  |\n2 | pub fn as_u8_checked(value: u32) -> Option<u8>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; }\n      ranges : { value : args.value < (2 ^ 32); }\n      if-value-gt255 : { is : args.value ≤ 255; }\n    goal cast-result, line 8 : (args.value + 1) < (2 ^ 8)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.value 1) (Prim.Native.Nat.◌^◌ 2 8)`, at `known.args.value` = `255`\n      -- no longer known: if-value-gt255\n      if-value-gt255 : { value : option-Option-Value ℕ; branch :\n      | inl way\n        if-value-gt255 : { is : 255 < args.value; }\n        value-is : if-value-gt255.value ≡ option-Option-make-None ℕ\n      | inr way\n        if-value-gt255 : { is : args.value ≤ 255; }\n        value-is : if-value-gt255.value ≡ option-Option-make-Some ℕ (args.value + 1)\n      }\n      ranges-if-value-gt255 : { value-variants : { Some : (this-field-0 : ℕ) → (if-value-gt255.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 8); }; }\n    goal returns, line 9 : ⟦result ≡ specs.as_u8 value⟧ where value = args.value, result = if-value-gt255.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_int_cast_off_by_one_low.contracts.as_u8_checked-ensures-as-written {𝓁} record {} known.this-call known.args.value known.if-value-gt255.value`\n      -- at `Rattle.checked_int_cast_off_by_one_low.specs.as_u8 known.args.value` = `std.Option.some 0`, `known.if-value-gt255.value` = `std.Option.some 1`, `native.Bool.leb known.args.value 255`\n      -- = `std.Bool.true`, `known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_int_cast_off_by_one_low.crate.needs use as_u8_checked-cast-result-goal\n      pub as_u8_checked-cast-result {𝓁} : as_u8_checked-cast-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      as_u8_checked-cast-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-int-cast/off-by-one-low:checked_int_cast_off_by_one_low failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    }
+  ]
+}

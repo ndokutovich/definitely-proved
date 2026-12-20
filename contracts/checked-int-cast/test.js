@@ -1,0 +1,51 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const libDir=fs.existsSync('./tools/core.js')?'./tools':'../../lib'
+const {verifyContract}=require(path.resolve(libDir,'contract.js'))
+const config=require('./dp.config')
+
+test('pinned archive, source and metadata match contract.json',()=>{
+  const {checks}=verifyContract('.')
+  assert.ok(checks.includes('crate archive sha256'))
+  assert.ok(checks.includes('manifest name/version/license'))
+  assert.equal(config.contract.crate,'checked_int_cast')
+  assert.equal(config.contract.version,'1.0.0')
+  assert.equal(config.contract.license,'MIT')
+})
+
+test('generated Rattle matches the adapted template and report',()=>{
+  const source=fs.readFileSync(config.source,'utf8')
+  const task=config.transforms[0](source)
+  assert.equal(fs.readFileSync('src/lib.rt','utf8'),task.rt)
+  assert.equal(fs.readFileSync('out/checked-int-cast.rt','utf8'),task.rt)
+  assert.match(task.rt,/Some\(value as u8\)/)
+  const report=JSON.parse(fs.readFileSync('out/checked-int-cast.proofslop.json','utf8'))
+  assert.equal(report.sha256,config.contract.source_sha256)
+  assert.equal(report.cases,307)
+  assert.equal(report.rows.length,6)
+  assert.ok(report.rows.every(row=>row.status==='killed'))
+  assert.equal(task.run(42),42)
+  assert.equal(task.run(300),null)
+})
+
+test('adaptation rejects a changed upstream source shape',()=>{
+  assert.throws(()=>config.transforms[0]('pub fn other() -> Option<u8> { None }'),/Unsupported checked_int_cast source shape/)
+})
+
+test('rattle report separates bounded, rattle and mutation evidence',()=>{
+  const report=JSON.parse(fs.readFileSync('out/rattle.json','utf8'))
+  assert.match(report.compiler.rattle_commit,/^[0-9a-f]{40}$/)
+  assert.match(report.compiler.rattle_binary_sha256,/^[0-9a-f]{64}$/)
+  assert.match(report.compiler.bootstrap,/stages 0-5/)
+  assert.equal(report.rattle_check.library.status,'accepted')
+  assert.equal(report.rattle_check.app.status,'accepted')
+  assert.equal(report.rattle_check.app.stdout,'checked-int-cast: 42 true')
+  assert.equal(report.rattle_check.summary.proof_failures,6)
+  assert.equal(report.bounded_enumeration.cases,307)
+  assert.equal(report.bounded_enumeration.killed,6)
+  assert.equal(report.mutation_results.length,6)
+  assert.ok(report.mutation_results.every(m=>m.rattle.status==='rejected'&&m.rattle.category==='proof_failure'))
+  assert.ok(report.mutation_results.every(m=>m.bounded_enumeration.status==='killed'))
+})

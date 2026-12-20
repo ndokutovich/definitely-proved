@@ -2,6 +2,142 @@
   "schema": "definitely-proved.index.v1",
   "contracts": [
     {
+      "crate": "checked_int_cast",
+      "version": "1.0.0",
+      "license": "MIT",
+      "repository": "https://github.com/PeterReid/checked_int_cast",
+      "symbol": "CheckedIntCast::as_u8_checked",
+      "scope": {
+        "kind": "function",
+        "symbol": "CheckedIntCast::as_u8_checked",
+        "instantiation": {
+          "Self": "u32"
+        },
+        "whole_crate": false,
+        "note": "Checked: as_u8_checked for Self=u32 only, for every u32 input. Other source/target integer pairs and the generic trait surface are not verified."
+      },
+      "contract": {
+        "requires": "",
+        "ensures": "result ≡ specs.as_u8 value",
+        "meaning": "Some(value as u8) when value fits in u8 (0..=255), otherwise None"
+      },
+      "pin": {
+        "crate_sha256": "17cc5e6b5ab06331c33589842070416baa137e8b0eb912b008cfd4a78ada7919",
+        "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+        "source": "upstream/checked_int_cast-1.0.0/src/lib.rs"
+      },
+      "package": "contracts/checked-int-cast",
+      "readme": "contracts/checked-int-cast/README.md",
+      "evidence": {
+        "report": "contracts/checked-int-cast/out/rattle.json",
+        "compiler": {
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "bazel": "bazel 9.3.1"
+        },
+        "rattle": {
+          "original_status": "accepted",
+          "negative_status": null,
+          "negative_category": null,
+          "summary": {
+            "variants_total": 6,
+            "accepted": 0,
+            "rejected": 6,
+            "proof_failures": 6,
+            "build_or_tool_errors": 0,
+            "tool_errors": 0
+          }
+        },
+        "native_tests": "not_run",
+        "bounded_enumeration": {
+          "cases": 307,
+          "killed": 6,
+          "survived": 0,
+          "equivalent": 0
+        },
+        "mutants": [
+          {
+            "id": "always-none",
+            "bounded": "killed",
+            "rattle_status": "rejected",
+            "rattle_category": "proof_failure",
+            "witness": {
+              "inputs": [
+                0
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "id": "always-some",
+            "bounded": "killed",
+            "rattle_status": "rejected",
+            "rattle_category": "proof_failure",
+            "witness": {
+              "inputs": [
+                256
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "id": "threshold-254",
+            "bounded": "killed",
+            "rattle_status": "rejected",
+            "rattle_category": "proof_failure",
+            "witness": {
+              "inputs": [
+                255
+              ],
+              "original": 255,
+              "result": null
+            }
+          },
+          {
+            "id": "threshold-256",
+            "bounded": "killed",
+            "rattle_status": "rejected",
+            "rattle_category": "proof_failure",
+            "witness": {
+              "inputs": [
+                256
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "id": "wrong-value",
+            "bounded": "killed",
+            "rattle_status": "rejected",
+            "rattle_category": "proof_failure",
+            "witness": {
+              "inputs": [
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "id": "off-by-one-low",
+            "bounded": "killed",
+            "rattle_status": "rejected",
+            "rattle_category": "proof_failure",
+            "witness": {
+              "inputs": [
+                0
+              ],
+              "original": 0,
+              "result": 1
+            }
+          }
+        ]
+      }
+    },
+    {
       "crate": "clamp",
       "version": "0.1.0",
       "license": "MIT/Apache-2.0",

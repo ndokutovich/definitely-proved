@@ -1,0 +1,10 @@
+#[total]
+pub fn as_u8_checked(value: u32) -> Option<u8>
+    ensures { result ≡ specs.as_u8 value }
+{
+    if value > 255 {
+        None
+    } else {
+        Some(0)
+    }
+}

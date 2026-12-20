@@ -1,0 +1,6 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "checked_int_cast",
+    deps = ["//library/std"],
+)

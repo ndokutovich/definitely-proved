@@ -1,0 +1,132 @@
+{
+  "sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+  "policy": "checked-int-cast",
+  "limits": [
+    0,
+    4294967295
+  ],
+  "backend": "bounded-js",
+  "rattle": "unchecked",
+  "scope": {
+    "kind": "function",
+    "symbol": "CheckedIntCast::as_u8_checked",
+    "instantiation": {
+      "Self": "u32"
+    },
+    "whole_crate": false,
+    "note": "Checked: as_u8_checked for Self=u32 only, for every u32 input. Other source/target integer pairs and the generic trait surface are not verified."
+  },
+  "contract": {
+    "crate": "checked_int_cast",
+    "version": "1.0.0",
+    "license": "MIT",
+    "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+    "crate_sha256": "17cc5e6b5ab06331c33589842070416baa137e8b0eb912b008cfd4a78ada7919"
+  },
+  "claim": "result ≡ specs.as_u8 value",
+  "cases": 307,
+  "rows": [
+    {
+      "code": "always-none",
+      "difference": {
+        "inputs": [
+          0
+        ],
+        "original": 0,
+        "result": null
+      },
+      "rejected": {
+        "inputs": [
+          0
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "always-some",
+      "difference": {
+        "inputs": [
+          256
+        ],
+        "original": null,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          256
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "threshold-254",
+      "difference": {
+        "inputs": [
+          255
+        ],
+        "original": 255,
+        "result": null
+      },
+      "rejected": {
+        "inputs": [
+          255
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "threshold-256",
+      "difference": {
+        "inputs": [
+          256
+        ],
+        "original": null,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          256
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "wrong-value",
+      "difference": {
+        "inputs": [
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "off-by-one-low",
+      "difference": {
+        "inputs": [
+          0
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          0
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "crate": "checked_int_cast",
+  "version": "1.0.0",
+  "license": "MIT",
+  "license_note": "Declared in Cargo.toml and crates.io metadata; the crate archive ships LICENSE.",
+  "repository": "https://github.com/PeterReid/checked_int_cast",
+  "crate_sha256": "17cc5e6b5ab06331c33589842070416baa137e8b0eb912b008cfd4a78ada7919",
+  "archive": "upstream/checked_int_cast-1.0.0.crate",
+  "manifest": "upstream/checked_int_cast-1.0.0/Cargo.toml",
+  "source": "upstream/checked_int_cast-1.0.0/src/lib.rs",
+  "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+  "files": {
+    "Cargo.toml": "e642c969dd3a8f92d44cee3b6d912a573d1bb1b718ef23d9acde3330e3a65912",
+    "src/lib.rs": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+    "LICENSE": "4cfd27d150fb9f51c03d08a0b2ad026562256b69ea3d385cff850f5e44f837b0"
+  },
+  "symbol": "CheckedIntCast::as_u8_checked",
+  "scope": {
+    "kind": "function",
+    "symbol": "CheckedIntCast::as_u8_checked",
+    "instantiation": {
+      "Self": "u32"
+    },
+    "whole_crate": false,
+    "note": "Checked: as_u8_checked for Self=u32 only, for every u32 input. Other source/target integer pairs and the generic trait surface are not verified."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "result ≡ specs.as_u8 value",
+    "meaning": "Some(value as u8) when value fits in u8 (0..=255), otherwise None"
+  },
+  "adaptation": {
+    "kind": "source-port with macro specialization",
+    "rules": [
+      "Instantiate the impl_unsigned_as_any! macro for u32 -> u8.",
+      "For u32 -> u8 the compile-time comparison u32::MAX as f64 > u8::MAX as f64 is always true, so the guard is always active.",
+      "The guard self > u8::MAX as u32 becomes value > 255; the remaining body is the branch returning None or Some(value as u8).",
+      "The trait method is exposed as a free function as_u8_checked(value: u32) -> Option<u8>; the contract returns specs.as_u8 value, an Option natural."
+    ]
+  }
+}

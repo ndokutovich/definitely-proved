@@ -1,0 +1,12 @@
+#[unconfined]
+fn main() {
+    let ok = match checked_int_cast::as_u8_checked(42) {
+        Some(value) => value,
+        None => 99,
+    };
+    let none = match checked_int_cast::as_u8_checked(300) {
+        Some(_) => false,
+        None => true,
+    };
+    println!("checked-int-cast: {} {}", ok, none);
+}
