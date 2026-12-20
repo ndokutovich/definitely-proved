@@ -24,8 +24,18 @@ cargo install --path tools/dp --locked
 ```
 
 Source, `Cargo.lock` and `rust-toolchain.toml` are committed; compiled binaries are not stored in git.
-When `dp` binaries are released, they belong to GitHub Releases with SHA-256 checksums. The pinned
-Rattle compiler is already distributed as a checksum-verified release asset.
+The release workflow (`.github/workflows/release.yml`) builds `dp` on Linux, Windows and macOS and
+packages `dp-<version>-<host-triple>.tar.gz` (binary + `LICENSE` + `NOTICE`) with a combined
+`SHA256SUMS` file. Pushing a tag `dp-v<version>` matching `tools/dp/Cargo.toml` publishes a GitHub
+Release with those assets; `workflow_dispatch` produces the same files as workflow artifacts without
+publishing. Local packaging equivalent:
+
+```sh
+cargo build --release -p dp --locked
+bash scripts/package-dp.sh dist
+```
+
+The pinned Rattle compiler is already distributed as a checksum-verified release asset.
 
 ## Layout
 
