@@ -85,6 +85,12 @@ The committed reports were produced by the final compiler after the full bootstr
 - `build/rattle`: 111 869 920 bytes, SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`
 - stages 4 and 5 matched byte for byte (`diff --recursive --brief` is empty)
 
+Rattle revalidation in GitHub Actions: `.github/workflows/rattle.yml` checks out the pinned Rattle
+source, downloads the checksum-verified compiler asset from the `rattle-3237c14` prerelease, and runs
+all contract checks, loop proofs, REST e2e and `verify-package` for both external contracts. It runs on
+`workflow_dispatch` and on pushes touching `contracts/`, `dp-demo/`, `rest-demo/`, `lib/`, `scripts/`
+or the workflow itself.
+
 Standalone copies for `bazel` / `run.sh` inside a Rattle checkout:
 
 ```sh
