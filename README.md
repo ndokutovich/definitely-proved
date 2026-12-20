@@ -8,6 +8,16 @@ are re-checked whenever the upstream source changes.
 Start with [docs/guide.md](docs/guide.md): how to use a contract, add a new one, and read the evidence.
 License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
+## Two directions of proof
+
+Definitely Proved covers the **external-contract** direction: unmodified Rust libraries are adapted
+into Rattle and checked against contracts supplied from outside the crate. The **Rattle-native**
+direction checks libraries written directly in Rattle against their own contracts and proofs;
+community examples include [rattle-json](https://github.com/jtrefry/rattle-json) and
+[rattle-semver](https://github.com/Zdgsd/rattle-semver). Both directions use Rattle and AnTT and
+are complementary: one brings foreign Rust code under a contract, the other builds native Rattle
+code with its contract from the start.
+
 ## Toolchain and CLI
 
 | Task | Required tools |
@@ -29,8 +39,9 @@ The release workflow (`.github/workflows/release.yml`) builds `dp` on Linux, Win
 packages `dp-<version>-<host-triple>.tar.gz` (binary + `LICENSE` + `NOTICE`) with a combined
 `SHA256SUMS` file. Pushing a tag `dp-v<version>` matching `tools/dp/Cargo.toml` publishes a GitHub
 Release with those assets and publishes the crate `definitely-proved` to crates.io
-(using the `CARGO_REGISTRY_TOKEN` repository secret; skipped if that version is already published); `workflow_dispatch` produces the same files as workflow artifacts without
-publishing. Local packaging equivalent:
+(using the `CARGO_REGISTRY_TOKEN` repository secret; skipped if that version is already published).
+`workflow_dispatch` produces the same files as workflow artifacts without publishing. Local
+packaging equivalent:
 
 ```sh
 cargo build --release -p definitely-proved --locked
