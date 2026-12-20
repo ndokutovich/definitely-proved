@@ -1,0 +1,128 @@
+{
+  "sha256": "31692a8942cf40391409215fb636f79c3ee5a1d0e643d2adb29abf26978ef804",
+  "policy": "sum",
+  "limits": [
+    1000,
+    1000
+  ],
+  "backend": "bounded-js",
+  "rattle": "unchecked",
+  "claim": "result ≡ first + second",
+  "cases": 1000000,
+  "rows": [
+    {
+      "code": "0",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 2,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "first",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "second",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "first * second",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "max(first, second)",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "u32::MAX",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 2,
+        "result": 4294967295
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 4294967295
+      },
+      "status": "killed"
+    }
+  ]
+}

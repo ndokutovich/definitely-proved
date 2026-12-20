@@ -1,0 +1,14 @@
+{
+  "name": "definitely-proved",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Like DefinitelyTyped, but for machine-checked proofs. External contracts for Rust libraries, verified with Rattle.",
+  "scripts": {
+    "test": "node scripts/test-all.js",
+    "test:ui": "node scripts/check-resume-ui.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

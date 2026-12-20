@@ -1,0 +1,40 @@
+{
+  "crate": "clamp",
+  "version": "0.1.0",
+  "license": "MIT/Apache-2.0",
+  "license_note": "Declared in Cargo.toml and crates.io metadata. The published crate archive contains no LICENSE files.",
+  "repository": "https://github.com/TyOverby/clamp",
+  "crate_sha256": "b0113a8ae379a061c89a71d57a809439f5ce550b6a76063ab5ba2b1cb180971f",
+  "archive": "upstream/clamp-0.1.0.crate",
+  "manifest": "upstream/clamp-0.1.0/Cargo.toml",
+  "source": "upstream/clamp-0.1.0/src/lib.rs",
+  "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
+  "files": {
+    "Cargo.toml": "262c511f13df587e322027672bd196dc0171e3b77b960d2f3cb66d7abc383c95",
+    "src/lib.rs": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48"
+  },
+  "symbol": "clamp",
+  "scope": {
+    "kind": "function",
+    "symbol": "clamp",
+    "instantiation": {
+      "T": "u32"
+    },
+    "whole_crate": false,
+    "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified."
+  },
+  "contract": {
+    "requires": "low ≤ high",
+    "ensures": "result ≡ specs.clamp low value high",
+    "specs": "specs/Lib.antt",
+    "meaning": "result is value clamped to the inclusive interval [low, high]"
+  },
+  "adaptation": {
+    "kind": "source-port",
+    "rules": [
+      "Specialize the generic parameter T to u32.",
+      "Drop debug_assert!(low < high, ...): it is a debug-only precondition. Release behavior for low == high matches the spec, so the external requires allows low ≤ high.",
+      "Copy the if/else-if/else body verbatim and check the generated Rattle with the Rattle prover."
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+/dp-demo/rust/agent-days/target/
+/dp-demo/rust/agent-days/Cargo.lock
+/dp-demo/tools/
+/contracts/clamp/tools/
+/contracts/resume/tools/

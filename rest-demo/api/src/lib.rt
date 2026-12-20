@@ -1,0 +1,26 @@
+// Verified business logic behind the REST endpoints.
+// The HTTP/socket layer calls these functions only after checking their preconditions.
+
+#[total]
+pub fn agent_days(days: u32, agents: u32) -> u32
+    requires { (0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000) }
+    ensures { result ≡ days * agents }
+{
+    experience::experience(days, agents)
+}
+
+#[total]
+pub fn clamp_value(low: u32, value: u32, high: u32) -> u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    clamp::clamp(low, value, high)
+}
+
+#[total]
+pub fn sum_values(first: u32, second: u32) -> u32
+    requires { (0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000) }
+    ensures { result ≡ first + second }
+{
+    agent_days::combine(first, second)
+}

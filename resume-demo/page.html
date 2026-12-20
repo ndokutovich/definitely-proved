@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I got five years of Rattle experience in two days · Definitely Proved</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efeee7;color:#192825;font:16px/1.45 Arial,sans-serif}main{max-width:1100px;padding:24px;margin:auto}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:18px;border-bottom:1px solid}small,button,code,footer,label{font: bold 12px/1.5 monospace}small,footer{text-transform:uppercase;letter-spacing:1px}
+b.logo{font-size:21px;letter-spacing:-1px}b.logo:before{content:'∴';padding:4px 8px;background:#d2f772;color:#192825;margin-right:8px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin:32px 0}
+article{padding:32px;background:#153630;color:#faf7e8;position:relative;overflow:hidden}
+article:before{content:'';position:absolute;right:-135px;top:-130px;width:360px;height:360px;background:repeating-radial-gradient(ellipse,#94ac7955 0 1px,transparent 2px 9px);transform:skew(-22deg);border-radius:50%}
+h1{font:normal clamp(44px,5vw,72px)/.99 Georgia;letter-spacing:-.05em;margin:44px 0 28px;position:relative;overflow-wrap:anywhere}
+em{color:#d2f772}#owner{overflow-wrap:anywhere}article p{color:#dce5da}article .line{border-top:1px dashed #91a69d;padding-top:15px;margin-top:34px}
+aside{padding:12px 0 0 8px}h2{font-size:28px;letter-spacing:-1px;margin:8px 0 18px}input{width:100%;accent-color:#186153;margin:6px 0 18px}input[type=text]{padding:10px;border:1px solid #9caaa6;background:transparent;font:16px Georgia}button{border:1px solid #192825;padding:10px 14px;color:inherit;background:transparent;cursor:pointer}button:hover,button[aria-pressed=true],#print{background:#192825;color:white}
+nav{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid;padding:20px 0}
+#claim{display:block;font-size:16px;margin:20px 0 10px}#story{max-width:720px;margin:8px 0 18px}
+#rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row{padding:14px;background:#fffef8}.row span{display:block;font-size:13px;margin-top:5px}.survived,.failed{color:#a5361b}.killed{color:#166544}footer{border-top:1px solid;padding-top:14px;font-size:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.proof-grid h3{font-size:16px;margin:14px 0 6px}.proof-grid pre{background:#fffef8;padding:12px;border:1px solid #d9d6c9}.proof-grid a{display:inline-block;margin:2px 12px 8px 0;font:bold 12px/1.5 monospace;color:#186153}.facts{margin:8px 0;padding-left:18px;font-size:14px}
+@media(max-width:760px){.grid,.proof-grid,#rows{grid-template-columns:1fr}main{padding:15px}article{padding:22px}header small{font-size:9px}aside{padding:0}h1{font-size:44px}}
+@media print{aside,section,header{display:none}.grid{display:block}article{print-color-adjust:exact;-webkit-print-color-adjust:exact}article:before{display:none}}
+</style>
+<main><header><b class="logo">Definitely Proved</b><small>Rattle / résumé lab</small></header>
+<div class="grid"><article><small>Certificate of experience · satire</small>
+<h1><em id="years"></em><br>of Rattle<br>experience.</h1>
+<strong id="owner"></strong><p id="math"></p>
+<div class="line"><small>Parallel agent time</small><small>≠ human tenure</small></div>
+</article><aside><small>01 / The résumé</small><h2>Five years in two days?</h2>
+<label>Your name<input id="person" type="text" maxlength="42" value="Senior Rattle Engineer"></label>
+<label>Elapsed days <output id="d"></output><input id="days" type="range" min="1" value="2"></label>
+<label>Parallel agents <output id="n"></output><input id="agents" type="range" min="1" value="913"></label>
+<button id="print">Print certificate ↗</button>
+<p>Every agent works the entire interval. A year here is 365 days. Adding parallel work never makes your own calendar move faster.</p></aside></div>
+<section><small>02 / ProofSlop</small><h2>Which promise did we check?</h2>
+<nav><button data-p="floor">1 · Weak bound</button><button data-p="product">2 · Agent time</button><button data-p="personal">3 · Human time</button></nav>
+<code id="claim"></code><strong id="verdict" aria-live="polite"></strong><p id="story"></p><div id="rows"></div>
+<details><summary>Generated Rattle source · browser preview, unchecked</summary><pre id="rt"></pre></details></section>
+<section><small>03 / Rattle proof · resume.rs</small><h2>The multiplication formula, checked</h2>
+<div class="proof-grid">
+<div><h3>Source · resume.rs</h3><pre id="source-code"></pre>
+<a id="source-download" download="resume.rs">Download resume.rs</a>
+<a id="rattle-download" download="experience.rt">Download experience.rt</a>
+<h3>Limits</h3><ul class="facts" id="limits-list"></ul></div>
+<div><h3>Contract · generated Rattle</h3><pre id="rattle-code"></pre>
+<h3>Reproducible output</h3><pre id="rattle-output"></pre><small id="rattle-meta"></small></div>
+</div></section>
+<footer>Definitely Proved · local experiment <span>Finite enumeration + Rattle proof for product</span></footer></main>
+<script>
+/*CORE*/
+const input=/*INPUT*/
+const verification=/*VERIFY*/
+const el=id=>document.getElementById(id)
+el('days').max=input.limits[0]
+el('agents').max=input.limits[1]
+const model=parse(input.source)
+function refresh(){
+  const d=+el('days').value,n=+el('agents').value
+  const total=d*n, years=Math.floor(total/365)
+  el('d').value=d
+  el('n').value=n
+  el('owner').textContent=el('person').value
+  el('years').textContent=years?years+(years===1?' year':' years'):total+(total===1?' day':' days')
+  el('math').textContent=d+' × '+n+' = '+total+' agent-days. Human time: '+d+(d===1?' day.':' days.')
+}
+function select(policy){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===policy))
+  const task=compile(model,{...input,policy})
+  const {rows,cases,failure}=audit(task)
+  el('claim').textContent=task.claim+'  ·  days 1–'+task.a+', agents 1–'+task.b
+  el('rt').textContent=task.rt
+  el('rows').replaceChildren()
+  const survivors=rows.filter(r=>r.status==='survived').length
+  el('verdict').textContent=failure?'Failed at ('+failure.inputs.join(', ')+') → '+failure.result:'Passed '+cases+' pairs · '+survivors+' of '+rows.length+' mutants survived'
+  el('story').textContent=({floor:'Even a function that always returns the largest u32 passes. The bound says nothing about how much work actually happened.',product:'All six alternatives fail. The formula counts agent-days exactly. Calling that personal experience is still a joke.',personal:'One day with two agents returns two days. The original formula already fails, so mutation scoring is disabled. Personal tenure should return days.'})[policy]
+  for(const row of rows){
+    const box=document.createElement('div'),title=document.createElement('code'),info=document.createElement('span')
+    box.className='row '+row.status
+    title.textContent=row.code+' · '+row.status
+    const w=row.rejected||row.difference
+    info.textContent=w?'('+w.inputs.join(', ')+') → '+w.result+(row.rejected?' violates the claim':' instead of '+w.original):'Same on this domain'
+    box.append(title,info)
+    el('rows').append(box)
+  }
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.dataset.p))
+document.oninput=refresh
+el('print').onclick=()=>window.print()
+const product=compile(model,{...input,policy:'product'})
+el('source-code').textContent=input.source
+el('rattle-code').textContent=product.rt
+el('source-download').href='data:text/plain;charset=utf-8,'+encodeURIComponent(input.source)
+el('source-download').download='resume.rs'
+el('rattle-download').href='data:text/plain;charset=utf-8,'+encodeURIComponent(product.rt)
+el('rattle-download').download='experience.rt'
+el('limits-list').innerHTML='<li>days: 1–'+input.limits[0]+'</li><li>agents: 1–'+input.limits[1]+'</li><li>max days × agents = 5000 &lt; 2³² (no overflow)</li><li>scope: function experience on this domain only</li>'
+const positive=verification&&verification.rattle_check&&verification.rattle_check.positive
+const negative=verification&&verification.rattle_check&&verification.rattle_check.negative
+const compiler=verification&&verification.compiler||{}
+el('rattle-output').textContent='$ bash contracts/resume/run.sh\n'+(positive&&positive.stdout||'Agent-days: 1826')+
+  '\nproof: '+(positive&&positive.status||'unchecked')+
+  ' · negative (ensures 1827): '+(negative&&negative.status||'not run')+(negative?' ('+negative.category+')':'')+
+  '\nmutants: '+((verification&&verification.bounded_js&&verification.bounded_js.killed)||6)+'/6 killed on 5000 JS pairs'
+el('rattle-meta').textContent=compiler.rattle_commit?
+  'Rattle '+compiler.rattle_commit.slice(0,12)+' · build/rattle '+(compiler.rattle_binary_sha256||'').slice(0,12)+'… · '+compiler.bootstrap.split(':')[0]:
+  'Rattle verification report not embedded yet'
+refresh()
+select('floor')
+</script></html>

@@ -1,0 +1,7 @@
+#[total]
+pub fn experience(days: u32, agents: u32) -> u32
+    requires { (0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000) }
+    ensures { result ≡ days * agents }
+{
+    days * agents
+}

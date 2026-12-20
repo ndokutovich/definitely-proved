@@ -1,0 +1,20 @@
+{
+  "sha256": "f568330b15592793c8a4e7b185424ff2441db8875751c7582cddc20bb157a213",
+  "policy": "personal",
+  "limits": [
+    5,
+    1000
+  ],
+  "backend": "bounded-js",
+  "rattle": "unchecked",
+  "claim": "result ≡ days",
+  "cases": 5000,
+  "failure": {
+    "inputs": [
+      1,
+      2
+    ],
+    "result": 2
+  },
+  "rows": []
+}

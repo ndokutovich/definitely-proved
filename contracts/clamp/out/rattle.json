@@ -1,0 +1,403 @@
+{
+  "schema": "definitely-proved.verification.v1",
+  "contract": {
+    "crate": "clamp",
+    "version": "0.1.0",
+    "license": "MIT/Apache-2.0",
+    "symbol": "clamp",
+    "source": "upstream/clamp-0.1.0/src/lib.rs",
+    "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
+    "crate_sha256": "b0113a8ae379a061c89a71d57a809439f5ce550b6a76063ab5ba2b1cb180971f",
+    "scope": {
+      "kind": "function",
+      "symbol": "clamp",
+      "instantiation": {
+        "T": "u32"
+      },
+      "whole_crate": false,
+      "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified."
+    },
+    "requires": "low ≤ high",
+    "ensures": "result ≡ specs.clamp low value high",
+    "adaptation": {
+      "kind": "source-port",
+      "rules": [
+        "Specialize the generic parameter T to u32.",
+        "Drop debug_assert!(low < high, ...): it is a debug-only precondition. Release behavior for low == high matches the spec, so the external requires allows low ≤ high.",
+        "Copy the if/else-if/else body verbatim and check the generated Rattle with the Rattle prover."
+      ]
+    }
+  },
+  "compiler": {
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "bazel": "bazel 9.3.1",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "node": "v22.24.0"
+  },
+  "trust_boundaries": [
+    "Source-port: the Rust function is adapted to Rattle by the restricted AST parser; Rattle frontend lowering to MIR is trusted.",
+    "Only clamp<T: PartialOrd> instantiated at T=u32 is covered; other instantiations and the PartialOrd bound are not verified.",
+    "debug_assert!(low < high) is dropped; contract requires low <= high and describes release behavior.",
+    "Rattle proofs are about MIR; the verified backend and the x86/Linux model assumptions apply.",
+    "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ],
+  "assumptions": [
+    "Inputs are u32 with low <= high; no overflow occurs in the body.",
+    "Specs.clamp is the AnTT definition in specs/Lib.antt: value clamped to [low, high].",
+    "Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "native_tests": {
+    "tool": "cargo test --offline",
+    "toolchain": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "source": "upstream/clamp-0.1.0 (unmodified copy)",
+    "status": "passed",
+    "exit_code": 0,
+    "summaries": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "note": "Native tests exercise the unmodified Rust crate only; body mutants exist as separate Rattle .rt variants."
+  },
+  "bounded_enumeration": {
+    "tool": "bounded-js",
+    "report": "out/clamp.proofslop.json",
+    "cases": 50,
+    "mutants_total": 6,
+    "killed": 6,
+    "survived": 0,
+    "equivalent": 0,
+    "baseline_failure": null,
+    "domain": "0 <= low <= high <= 3, 0 <= value <= 4 (50 triples)"
+  },
+  "rattle_check": {
+    "tool": "bazel + build/rattle",
+    "original": {
+      "status": "accepted",
+      "category": "theorem_verified",
+      "label": "//proofslop/clamp/original:clamp_original",
+      "rt": "out/variants/original.rt",
+      "diagnostics": ""
+    },
+    "summary": {
+      "variants_total": 7,
+      "accepted": 1,
+      "rejected": 6,
+      "proof_failures": 6,
+      "build_or_tool_errors": 0,
+      "tool_errors": 0
+    }
+  },
+  "mutation_results": [
+    {
+      "id": "zero",
+      "code": "0",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/clamp/zero:clamp_zero",
+        "rt": "out/variants/zero.rt",
+        "diagnostics": "ERROR: proofslop/clamp/zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/clamp/zero:clamp_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/clamp/zero:clamp_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp_zero --output bazel-out/k8-fastbuild/bin/proofslop/clamp/zero/clamp_zero.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> proofslop/clamp/zero/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp_zero.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high 0`\n      -- at `Rattle.clamp_zero.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.args.value` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value`\n      -- = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp_zero.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/clamp/zero:clamp_zero failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "low",
+      "code": "low",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/clamp/low:clamp_low",
+        "rt": "out/variants/low.rt",
+        "diagnostics": "ERROR: proofslop/clamp/low/BUILD.bazel:3:15: Checking the theorem of //proofslop/clamp/low:clamp_low failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/clamp/low:clamp_low) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp_low --output bazel-out/k8-fastbuild/bin/proofslop/clamp/low/clamp_low.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> proofslop/clamp/low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = args.low\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp_low.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.args.low`\n      -- at `Rattle.clamp_low.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.args.value` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value`\n      -- = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp_low.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/clamp/low:clamp_low failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "value",
+      "code": "value",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/clamp/value:clamp_value",
+        "rt": "out/variants/value.rt",
+        "diagnostics": "ERROR: proofslop/clamp/value/BUILD.bazel:3:15: Checking the theorem of //proofslop/clamp/value:clamp_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/clamp/value:clamp_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp_value --output bazel-out/k8-fastbuild/bin/proofslop/clamp/value/clamp_value.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> proofslop/clamp/value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = args.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp_value.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.args.value`\n      -- at `Rattle.clamp_value.specs.clamp known.args.low known.args.value known.args.high` = `0`, `known.args.value` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `known.args.low` = `0`, `known.args.high` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp_value.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/clamp/value:clamp_value failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "high",
+      "code": "high",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0,
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            0,
+            0,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0,
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/clamp/high:clamp_high",
+        "rt": "out/variants/high.rt",
+        "diagnostics": "ERROR: proofslop/clamp/high/BUILD.bazel:3:15: Checking the theorem of //proofslop/clamp/high:clamp_high failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/clamp/high:clamp_high) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp_high --output bazel-out/k8-fastbuild/bin/proofslop/clamp/high/clamp_high.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> proofslop/clamp/high/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = args.high\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp_high.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.args.high`\n      -- at `Rattle.clamp_high.specs.clamp known.args.low known.args.value known.args.high` = `2`, `known.args.high` = `3`, `known.args.low` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.true`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value`\n      -- = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp_high.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/clamp/high:clamp_high failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "min-value-high",
+      "code": "min(value, high)",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            0,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            0,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            0,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            0,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/clamp/min-value-high:clamp_min_value_high",
+        "rt": "out/variants/min-value-high.rt",
+        "diagnostics": "ERROR: proofslop/clamp/min-value-high/BUILD.bazel:3:15: Checking the theorem of //proofslop/clamp/min-value-high:clamp_min_value_high failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/clamp/min-value-high:clamp_min_value_high) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp_min_value_high --output bazel-out/k8-fastbuild/bin/proofslop/clamp/min-value-high/clamp_min_value_high.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> proofslop/clamp/min-value-high/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-high : { value : ℕ; branch :\n      | inl way\n        if-value-high : { is : args.value < args.high; }\n        value-is : if-value-high.value ≡ args.value\n      | inr way\n        if-value-high : { is : args.high ≤ args.value; }\n        value-is : if-value-high.value ≡ args.high\n      }\n      ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n    goal returns, line 10 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-high.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp_min_value_high.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-high.value`\n      -- at `Rattle.clamp_min_value_high.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-high.value` = `0`, `known.args.low` = `1`\n      -- `native.Bool.ltb known.args.value known.args.low` = `std.Bool.true`, `known.args.high` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp_min_value_high.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/clamp/min-value-high:clamp_min_value_high failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "max-value-low",
+      "code": "max(value, low)",
+      "witness": {
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1,
+            0
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/clamp/max-value-low:clamp_max_value_low",
+        "rt": "out/variants/max-value-low.rt",
+        "diagnostics": "ERROR: proofslop/clamp/max-value-low/BUILD.bazel:3:15: Checking the theorem of //proofslop/clamp/max-value-low:clamp_max_value_low failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/clamp/max-value-low:clamp_max_value_low) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp_max_value_low --output bazel-out/k8-fastbuild/bin/proofslop/clamp/max-value-low/clamp_max_value_low.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> proofslop/clamp/max-value-low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.low < args.value; }\n        value-is : if-value-low.value ≡ args.value\n      | inr way\n        if-value-low : { is : args.value ≤ args.low; }\n        value-is : if-value-low.value ≡ args.low\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 10 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp_max_value_low.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp_max_value_low.specs.clamp known.args.low known.args.value known.args.high` = `0`, `known.if-value-low.value` = `2`, `known.args.value` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `known.args.low` = `0`\n      -- `known.args.high` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp_max_value_low.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/clamp/max-value-low:clamp_max_value_low failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    }
+  ]
+}

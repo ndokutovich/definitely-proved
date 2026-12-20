@@ -1,0 +1,100 @@
+{
+  "sha256": "f568330b15592793c8a4e7b185424ff2441db8875751c7582cddc20bb157a213",
+  "policy": "floor",
+  "limits": [
+    5,
+    1000
+  ],
+  "backend": "bounded-js",
+  "rattle": "unchecked",
+  "claim": "days ≤ result",
+  "cases": 5000,
+  "rows": [
+    {
+      "code": "0",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "days",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "status": "survived"
+    },
+    {
+      "code": "agents",
+      "difference": {
+        "inputs": [
+          2,
+          1
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          2,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "days + agents",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 2
+      },
+      "status": "survived"
+    },
+    {
+      "code": "max(days, agents)",
+      "difference": {
+        "inputs": [
+          2,
+          2
+        ],
+        "original": 4,
+        "result": 2
+      },
+      "status": "survived"
+    },
+    {
+      "code": "u32::MAX",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 4294967295
+      },
+      "status": "survived"
+    }
+  ]
+}

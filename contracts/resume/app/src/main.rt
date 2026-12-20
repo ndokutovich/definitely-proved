@@ -1,0 +1,11 @@
+#[total]
+fn agent_days() -> u32
+    ensures { result ≡ 1826 }
+{
+    experience::experience(2, 913)
+}
+
+#[unconfined]
+fn main() {
+    println!("Agent-days: {}", agent_days());
+}

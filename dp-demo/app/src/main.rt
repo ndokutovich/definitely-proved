@@ -1,0 +1,12 @@
+#[total]
+fn two_days() -> u32
+    ensures { result ≡ 1826 }
+{
+    agent_days::combine(913, 913)
+}
+
+#[unconfined]
+fn main() {
+    let total = two_days();
+    println!("Agent-days: {}", total);
+}

@@ -1,0 +1,7 @@
+#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -> u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    0
+}

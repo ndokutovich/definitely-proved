@@ -1,0 +1,106 @@
+#![dialect(Rust)]
+
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+
+const PORT: u16 = 8097;
+
+fn query_value<'a>(query: &'a str, key: &str) -> Option<&'a str> {
+    for pair in query.split('&') {
+        if let Some((name, value)) = pair.split_once('=') {
+            if name == key {
+                return Some(value);
+            }
+        }
+    }
+    None
+}
+
+fn param(query: &str, key: &str) -> Option<u32> {
+    query_value(query, key)?.parse::<u32>().ok()
+}
+
+fn body_of(request: &str) -> &str {
+    request.split_once("\r\n\r\n").map(|(_, body)| body).unwrap_or("")
+}
+
+fn respond(mut stream: TcpStream, status: &str, body: &str) -> std::io::Result<()> {
+    let response = format!(
+        "HTTP/1.1 {}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        status,
+        body.len(),
+        body
+    );
+    stream.write_all(response.as_bytes())
+}
+
+fn handle(mut stream: TcpStream) -> std::io::Result<()> {
+    let mut buffer = [0u8; 4096];
+    let count = stream.read(&mut buffer)?;
+    if count == 0 {
+        return Ok(());
+    }
+    let request = match std::str::from_utf8(&buffer[..count]) {
+        Ok(text) => text,
+        Err(_) => return respond(stream, "400 Bad Request", "invalid utf-8"),
+    };
+    let line = request.split("\r\n").next().unwrap_or("");
+    let mut parts = line.split(' ');
+    let method = parts.next().unwrap_or("");
+    let target = parts.next().unwrap_or("");
+    let (path, query) = match target.split_once('?') {
+        Some((path, query)) => (path, query),
+        None => (target, ""),
+    };
+
+    if method == "GET" && path == "/health" {
+        return respond(stream, "200 OK", "ok");
+    }
+
+    if method == "GET" && path == "/agent-days" {
+        if let (Some(days), Some(agents)) = (param(query, "days"), param(query, "agents")) {
+            if 0 < days && days <= 5 && 0 < agents && agents <= 1000 {
+                let result = api::agent_days(days, agents);
+                return respond(stream, "200 OK", &result.to_string());
+            }
+        }
+        return respond(stream, "400 Bad Request", "days in 1..=5 and agents in 1..=1000");
+    }
+
+    if method == "GET" && path == "/sum" {
+        if let (Some(first), Some(second)) = (param(query, "first"), param(query, "second")) {
+            if 0 < first && first <= 1000 && 0 < second && second <= 1000 {
+                let result = api::sum_values(first, second);
+                return respond(stream, "200 OK", &result.to_string());
+            }
+        }
+        return respond(stream, "400 Bad Request", "first and second in 1..=1000");
+    }
+
+    if method == "POST" && path == "/clamp" {
+        let form = body_of(request);
+        if let (Some(low), Some(value), Some(high)) =
+            (param(form, "low"), param(form, "value"), param(form, "high"))
+        {
+            if low <= high {
+                let result = api::clamp_value(low, value, high);
+                return respond(stream, "200 OK", &result.to_string());
+            }
+            return respond(stream, "400 Bad Request", "low must be <= high");
+        }
+        return respond(stream, "400 Bad Request", "expected low, value, high");
+    }
+
+    respond(stream, "404 Not Found", "not found")
+}
+
+fn main() -> std::io::Result<()> {
+    let listener = TcpListener::bind(("127.0.0.1", PORT))?;
+    println!("rest-demo listening on 127.0.0.1:{}", PORT);
+    for stream in listener.incoming() {
+        if let Ok(stream) = stream {
+            let _ = handle(stream);
+        }
+    }
+    Ok(())
+}

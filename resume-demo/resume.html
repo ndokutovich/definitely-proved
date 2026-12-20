@@ -1,0 +1,795 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I got five years of Rattle experience in two days · Definitely Proved</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efeee7;color:#192825;font:16px/1.45 Arial,sans-serif}main{max-width:1100px;padding:24px;margin:auto}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:18px;border-bottom:1px solid}small,button,code,footer,label{font: bold 12px/1.5 monospace}small,footer{text-transform:uppercase;letter-spacing:1px}
+b.logo{font-size:21px;letter-spacing:-1px}b.logo:before{content:'∴';padding:4px 8px;background:#d2f772;color:#192825;margin-right:8px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin:32px 0}
+article{padding:32px;background:#153630;color:#faf7e8;position:relative;overflow:hidden}
+article:before{content:'';position:absolute;right:-135px;top:-130px;width:360px;height:360px;background:repeating-radial-gradient(ellipse,#94ac7955 0 1px,transparent 2px 9px);transform:skew(-22deg);border-radius:50%}
+h1{font:normal clamp(44px,5vw,72px)/.99 Georgia;letter-spacing:-.05em;margin:44px 0 28px;position:relative;overflow-wrap:anywhere}
+em{color:#d2f772}#owner{overflow-wrap:anywhere}article p{color:#dce5da}article .line{border-top:1px dashed #91a69d;padding-top:15px;margin-top:34px}
+aside{padding:12px 0 0 8px}h2{font-size:28px;letter-spacing:-1px;margin:8px 0 18px}input{width:100%;accent-color:#186153;margin:6px 0 18px}input[type=text]{padding:10px;border:1px solid #9caaa6;background:transparent;font:16px Georgia}button{border:1px solid #192825;padding:10px 14px;color:inherit;background:transparent;cursor:pointer}button:hover,button[aria-pressed=true],#print{background:#192825;color:white}
+nav{display:flex;gap:6px;flex-wrap:wrap}section{border-top:1px solid;padding:20px 0}
+#claim{display:block;font-size:16px;margin:20px 0 10px}#story{max-width:720px;margin:8px 0 18px}
+#rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row{padding:14px;background:#fffef8}.row span{display:block;font-size:13px;margin-top:5px}.survived,.failed{color:#a5361b}.killed{color:#166544}footer{border-top:1px solid;padding-top:14px;font-size:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.proof-grid h3{font-size:16px;margin:14px 0 6px}.proof-grid pre{background:#fffef8;padding:12px;border:1px solid #d9d6c9}.proof-grid a{display:inline-block;margin:2px 12px 8px 0;font:bold 12px/1.5 monospace;color:#186153}.facts{margin:8px 0;padding-left:18px;font-size:14px}
+@media(max-width:760px){.grid,.proof-grid,#rows{grid-template-columns:1fr}main{padding:15px}article{padding:22px}header small{font-size:9px}aside{padding:0}h1{font-size:44px}}
+@media print{aside,section,header{display:none}.grid{display:block}article{print-color-adjust:exact;-webkit-print-color-adjust:exact}article:before{display:none}}
+</style>
+<main><header><b class="logo">Definitely Proved</b><small>Rattle / résumé lab</small></header>
+<div class="grid"><article><small>Certificate of experience · satire</small>
+<h1><em id="years"></em><br>of Rattle<br>experience.</h1>
+<strong id="owner"></strong><p id="math"></p>
+<div class="line"><small>Parallel agent time</small><small>≠ human tenure</small></div>
+</article><aside><small>01 / The résumé</small><h2>Five years in two days?</h2>
+<label>Your name<input id="person" type="text" maxlength="42" value="Senior Rattle Engineer"></label>
+<label>Elapsed days <output id="d"></output><input id="days" type="range" min="1" value="2"></label>
+<label>Parallel agents <output id="n"></output><input id="agents" type="range" min="1" value="913"></label>
+<button id="print">Print certificate ↗</button>
+<p>Every agent works the entire interval. A year here is 365 days. Adding parallel work never makes your own calendar move faster.</p></aside></div>
+<section><small>02 / ProofSlop</small><h2>Which promise did we check?</h2>
+<nav><button data-p="floor">1 · Weak bound</button><button data-p="product">2 · Agent time</button><button data-p="personal">3 · Human time</button></nav>
+<code id="claim"></code><strong id="verdict" aria-live="polite"></strong><p id="story"></p><div id="rows"></div>
+<details><summary>Generated Rattle source · browser preview, unchecked</summary><pre id="rt"></pre></details></section>
+<section><small>03 / Rattle proof · resume.rs</small><h2>The multiplication formula, checked</h2>
+<div class="proof-grid">
+<div><h3>Source · resume.rs</h3><pre id="source-code"></pre>
+<a id="source-download" download="resume.rs">Download resume.rs</a>
+<a id="rattle-download" download="experience.rt">Download experience.rt</a>
+<h3>Limits</h3><ul class="facts" id="limits-list"></ul></div>
+<div><h3>Contract · generated Rattle</h3><pre id="rattle-code"></pre>
+<h3>Reproducible output</h3><pre id="rattle-output"></pre><small id="rattle-meta"></small></div>
+</div></section>
+<footer>Definitely Proved · local experiment <span>Finite enumeration + Rattle proof for product</span></footer></main>
+<script>
+function parse(src) {
+  const match = /^pub\s+fn\s+(\w+)\s*\(\s*(\w+)\s*:\s*u32\s*,\s*(\w+)\s*:\s*u32\s*\)\s*->\s*u32\s*\{\s*(\w+)\s*([+*])\s*(\w+)\s*\}$/.exec(src.trim())
+  if (!match) throw Error('Expected one public binary u32 function with + or *')
+  const [,name,x,y,left,op,right] = match
+  if (x===y || left!==x || right!==y || [name,x,y].some(s=>!/^[_a-z]\w*$/.test(s) || s==='result')) throw Error('Unsupported identifiers or operand order')
+  return {name,x,y,op}
+}
+
+function compile(model, config) {
+  if (model.kind === 'fn-ast') return compileFunction(model, config)
+  const {x,y,name,op} = model
+  const [a,b] = config.limits
+  if (![a,b].every(n=>Number.isInteger(n) && n>0) || a*b>1000000) throw Error('Expected 1..1,000,000 input pairs')
+  const policies = {
+    floor: [x+' ≤ result', (i,j,r)=>r>=i],
+    product: ['result ≡ '+x+' * '+y, (i,j,r)=>r===i*j],
+    sum: ['result ≡ '+x+' + '+y, (i,j,r)=>r===i+j],
+    personal: ['result ≡ '+x, (i,j,r)=>r===i]
+  }
+  if (!Object.hasOwn(policies,config.policy)) throw Error('Unknown policy')
+  const [claim,accept] = policies[config.policy]
+  const bounds = (s,n)=>'(0 < '+s+') × ('+s+' ≤ '+n+')'
+  const rt = `#[total]
+pub fn ${name}(${x}: u32, ${y}: u32) -> u32
+    requires { ${bounds(x,a)} × ${bounds(y,b)} }
+    ensures { ${claim} }
+{
+    ${x} ${op} ${y}
+}
+`
+  return {...model,a,b,claim,accept,rt,run:op==='*'?(i,j)=>i*j:(i,j)=>i+j}
+}
+
+function mutations({x,y,op}) {
+  return [['0',()=>0],[x,i=>i],[y,(i,j)=>j],
+    op==='*'?[x+' + '+y,(i,j)=>i+j]:[x+' * '+y,(i,j)=>i*j],
+    ['max('+x+', '+y+')',Math.max],['u32::MAX',()=>4294967295]]
+}
+
+function audit(task, generate=mutations) {
+  const {a,b,run,accept,claim} = task
+  const variants = generate(task)
+  const rows = variants.map(([code])=>({code}))
+  let failure
+  for(let i=1;i<=a;i++) for(let j=1;j<=b;j++) {
+    const expected=run(i,j)
+    if(!failure && !accept(i,j,expected)) failure={inputs:[i,j],result:expected}
+    variants.forEach(([,fn],k)=>{
+      const row=rows[k]
+      const result=fn(i,j)
+      if(result!==expected && !row.difference) row.difference={inputs:[i,j],original:expected,result}
+      if(!row.rejected && !accept(i,j,result)) row.rejected={inputs:[i,j],result}
+    })
+  }
+  if(failure) return {claim,cases:a*b,failure,rows:[]}
+  for(const row of rows) row.status=row.rejected?'killed':row.difference?'survived':'equivalent'
+  return {claim,cases:a*b,rows}
+}
+
+// Restricted Rust AST parser for the adapted source function (if/comparison subset).
+function tokenizeRust(src) {
+  const tokens=[]
+  const ident=/^[A-Za-z_][A-Za-z0-9_]*/
+  let i=0
+  while(i<src.length){
+    const c=src[i]
+    if(/\s/.test(c)){i++;continue}
+    if(src.startsWith('//',i)){const n=src.indexOf('\n',i); i=n<0?src.length:n+1; continue}
+    if(src.startsWith('/*',i)){
+      const n=src.indexOf('*/',i+2)
+      if(n<0) throw Error('Unterminated block comment')
+      i=n+2; continue
+    }
+    if(c==='"'||c==="'"){
+      let j=i+1
+      while(j<src.length && src[j]!==c){ if(src[j]==='\\') j++; j++ }
+      if(j>=src.length) throw Error('Unterminated literal')
+      tokens.push({type:'literal',value:src.slice(i,j+1)}); i=j+1; continue
+    }
+    const word=ident.exec(src.slice(i))
+    if(word){tokens.push({type:'ident',value:word[0]}); i+=word[0].length; continue}
+    if(/[0-9]/.test(c)){
+      let j=i+1
+      while(j<src.length && /[0-9_]/.test(src[j])) j++
+      tokens.push({type:'number',value:Number(src.slice(i,j).replace(/_/g,''))}); i=j; continue
+    }
+    const two=src.slice(i,i+2)
+    if(['<=','>=','==','!=','&&','||','->','::'].includes(two)){tokens.push({type:'punct',value:two}); i+=2; continue}
+    if('(){}<>,;:+-*/%[]&!|.#=@$?^~'.includes(c)){tokens.push({type:'punct',value:c}); i++; continue}
+    throw Error('Unsupported character in Rust source: '+JSON.stringify(c))
+  }
+  return tokens
+}
+
+function parseFunction(src, {symbol}) {
+  const tokens=tokenizeRust(src)
+  let p=0
+  const peek=v=>tokens[p] && (v===undefined || tokens[p].value===v)
+  const next=()=>tokens[p++]
+  const expect=v=>{
+    const t=tokens[p]
+    if(!t || t.value!==v) throw Error(`Expected '${v}' but found ${t?JSON.stringify(t.value):'end of file'}`)
+    p++; return t
+  }
+  const expectIdent=()=>{
+    const t=tokens[p]
+    if(!t || t.type!=='ident') throw Error('Expected identifier')
+    p++; return t.value
+  }
+  const parseType=()=>{
+    let type=expectIdent()
+    while(peek('::')){p++; type+='::'+expectIdent()}
+    if(peek('<')){
+      let depth=0
+      do{const t=next(); if(!t) throw Error('Unterminated generic type'); if(t.value==='<')depth++; if(t.value==='>')depth--}while(depth>0)
+      type+='<...>'
+    }
+    return type
+  }
+  let found=false
+  while(p+2<tokens.length){
+    if(peek('pub') && tokens[p+1].value==='fn' && tokens[p+2].value===symbol){p+=3; found=true; break}
+    p++
+  }
+  if(!found) throw Error('Function not found: '+symbol)
+  const generics=[]
+  if(peek('<')){
+    p++
+    while(!peek('>') && p<tokens.length){
+      generics.push(expectIdent())
+      if(peek(':')){
+        p++
+        let depth=0
+        while(p<tokens.length){
+          if(depth===0 && (peek(',')||peek('>'))) break
+          if(peek('<')) depth++
+          if(peek('>')) depth--
+          p++
+        }
+      }
+      if(peek(',')) p++
+    }
+    expect('>')
+  }
+  expect('(')
+  const params=[]
+  while(!peek(')')){
+    const name=expectIdent()
+    expect(':')
+    params.push({name,type:parseType()})
+    if(peek(',')) p++
+  }
+  expect(')')
+  expect('->')
+  const returnType=parseType()
+  expect('{')
+  const parts=[]
+  const parseAtom=()=>{
+    const t=next()
+    if(!t) throw Error('Unexpected end of function body')
+    if(t.type==='number' && Number.isInteger(t.value)) return {type:'number',value:t.value}
+    if(t.type==='ident') return {type:'ident',name:t.value}
+    throw Error('Unsupported expression: '+JSON.stringify(t.value))
+  }
+  const parseCondition=()=>{
+    const left=parseAtom()
+    const op=next()
+    if(!op || !['<','<=','>','>=','==','!='].includes(op.value)) throw Error('Expected comparison operator')
+    const right=parseAtom()
+    return {left,op:op.value,right}
+  }
+  const parseValue=()=>{
+    if(!peek('if')) return parseAtom()
+    expect('if')
+    const cond=parseCondition()
+    expect('{'); const then=parseBlockValue(); expect('}')
+    let otherwise=null
+    if(peek('else')){
+      p++
+      if(peek('if')) otherwise=parseValue()
+      else {expect('{'); otherwise=parseBlockValue(); expect('}')}
+    }
+    return {type:'if',cond,then,else:otherwise}
+  }
+  const skipDebugAssert=()=>{
+    if(!peek('debug_assert')) return false
+    p++; expect('!'); expect('(')
+    let depth=1
+    while(depth>0){
+      const t=next()
+      if(!t) throw Error('Unterminated debug_assert')
+      if(t.value==='(') depth++
+      else if(t.value===')') depth--
+    }
+    if(peek(';')) p++
+    parts.push({type:'ignored',code:'debug_assert'})
+    return true
+  }
+  const parseBlockValue=()=>{
+    while(skipDebugAssert()){}
+    const value=parseValue()
+    if(peek(';')) p++
+    if(!peek('}')) throw Error('Only a single expression is supported in a block')
+    return value
+  }
+  while(!peek('}')){
+    if(peek(';')){p++; continue}
+    const before=parts.length
+    skipDebugAssert()
+    if(parts.length!==before) continue
+    parts.push(parseValue())
+    if(peek(';')) p++
+    else if(!peek('}')) throw Error('Unsupported statement in function body')
+  }
+  expect('}')
+  const exprs=parts.filter(part=>part.type!=='ignored')
+  if(exprs.length!==1) throw Error('Expected a single return expression')
+  return {kind:'fn-ast',name:symbol,generics,params,returnType,body:exprs[0],ignored:parts.filter(part=>part.type==='ignored')}
+}
+
+function validateExpr(expr, names) {
+  if(expr.type==='ident'){
+    if(!names.includes(expr.name)) throw Error('Unknown identifier: '+expr.name)
+    return
+  }
+  if(expr.type==='number') return
+  if(expr.type==='if'){
+    validateExpr(expr.cond.left,names)
+    validateExpr(expr.cond.right,names)
+    validateExpr(expr.then,names)
+    validateExpr(expr.else,names)
+    return
+  }
+  throw Error('Unsupported expression node: '+expr.type)
+}
+
+function evalExpr(expr, env) {
+  if(expr.type==='ident') return env[expr.name]
+  if(expr.type==='number') return expr.value
+  if(expr.type==='if'){
+    const l=evalExpr(expr.cond.left,env), r=evalExpr(expr.cond.right,env)
+    const ok=({ '<':l<r, '<=':l<=r, '>':l>r, '>=':l>=r, '==':l===r, '!=':l!==r })[expr.cond.op]
+    return evalExpr(ok?expr.then:expr.else,env)
+  }
+  throw Error('Unsupported expression node: '+expr.type)
+}
+
+function renderExpr(expr, depth=0) {
+  const pad='    '.repeat(depth)
+  if(expr.type==='ident') return pad+expr.name
+  if(expr.type==='number') return pad+String(expr.value)
+  if(expr.type==='if'){
+    const c=expr.cond
+    let out=`${pad}if ${renderExpr(c.left).trim()} ${c.op} ${renderExpr(c.right).trim()} {\n${renderExpr(expr.then,depth+1)}\n${pad}}`
+    if(expr.else?.type==='if') out+=' else '+renderExpr(expr.else,depth).trimStart()
+    else if(expr.else) out+=` else {\n${renderExpr(expr.else,depth+1)}\n${pad}}`
+    return out
+  }
+  throw Error('Unsupported expression node: '+expr.type)
+}
+
+function compileFunction(ast, config) {
+  const contract=config.contract
+  if(!contract || !contract.contract) throw Error('Function AST requires config.contract')
+  const inst=contract.scope?.instantiation || {}
+  const resolveType=type=>type==='u32'?'u32':inst[type]
+  if(ast.generics.some(g=>!Object.hasOwn(inst,g))) throw Error('Missing generic instantiation')
+  const params=ast.params.map(param=>({...param,type:resolveType(param.type)}))
+  if(params.length===0 || params.some(param=>param.type!=='u32')) throw Error('Only u32 parameters are supported')
+  if(resolveType(ast.returnType)!=='u32') throw Error('Only u32 return is supported')
+  const names=params.map(param=>param.name)
+  validateExpr(ast.body,names)
+  const requires=contract.contract.requires
+  const ensures=contract.contract.ensures
+  const header=`#[total]\npub fn ${ast.name}(${params.map(param=>`${param.name}: ${param.type}`).join(', ')}) -> u32\n`
+  const clauses=(requires?`    requires { ${requires} }\n`:'')+(ensures?`    ensures { ${ensures} }\n`:'')
+  const rt=`${header}${clauses}{\n${renderExpr(ast.body,1)}\n}\n`
+  const run=(...args)=>{
+    const env={}
+    names.forEach((name,i)=>env[name]=args[i])
+    return evalExpr(ast.body,env)
+  }
+  return {...ast,rt,claim:ensures||'none',run,accept:config.accept,limits:config.limits,policy:config.policy}
+}
+
+const clampVariants=[
+  {id:'zero',code:'0',body:{type:'number',value:0},js:()=>0},
+  {id:'low',code:'low',body:{type:'ident',name:'low'},js:low=>low},
+  {id:'value',code:'value',body:{type:'ident',name:'value'},js:(low,value)=>value},
+  {id:'high',code:'high',body:{type:'ident',name:'high'},js:(low,value,high)=>high},
+  {id:'min-value-high',code:'min(value, high)',body:{type:'if',cond:{left:{type:'ident',name:'value'},op:'<',right:{type:'ident',name:'high'}},then:{type:'ident',name:'value'},else:{type:'ident',name:'high'}},js:(low,value,high)=>Math.min(value,high)},
+  {id:'max-value-low',code:'max(value, low)',body:{type:'if',cond:{left:{type:'ident',name:'value'},op:'>',right:{type:'ident',name:'low'}},then:{type:'ident',name:'value'},else:{type:'ident',name:'low'}},js:(low,value,high)=>Math.max(value,low)}
+]
+const clampMutations=clampVariants.map(variant=>[variant.code,variant.js])
+
+function auditClamp(task) {
+  const [lowMax,valueMax,highMax]=task.limits
+  const {run,accept,claim}=task
+  const variants=clampMutations
+  const rows=variants.map(([code])=>({code}))
+  let failure, cases=0
+  for(let low=0;low<=lowMax;low++) for(let high=low;high<=highMax;high++) for(let value=0;value<=valueMax;value++){
+    cases++
+    const expected=run(low,value,high)
+    if(!failure && !accept(low,value,high,expected)) failure={inputs:[low,value,high],result:expected}
+    variants.forEach(([,fn],k)=>{
+      const row=rows[k], result=fn(low,value,high)
+      if(result!==expected && !row.difference) row.difference={inputs:[low,value,high],original:expected,result}
+      if(!row.rejected && !accept(low,value,high,result)) row.rejected={inputs:[low,value,high],result}
+    })
+  }
+  if(failure) return {claim,cases,failure,rows:[]}
+  for(const row of rows) row.status=row.rejected?'killed':row.difference?'survived':'equivalent'
+  return {claim,cases,rows}
+}
+
+if (typeof module!=='undefined') module.exports={parse,compile,compileFunction,audit,mutations,parseFunction,auditClamp,clampMutations,clampVariants,renderExpr,tokenizeRust}
+
+const input={"source":"pub fn experience(days: u32, agents: u32) -> u32 {\n    days * agents\n}\n","limits":[5,1000]}
+const verification={
+  "schema": "definitely-proved.resume-rattle.v2",
+  "source": {
+    "path": "source/resume.rs",
+    "sha256": "f568330b15592793c8a4e7b185424ff2441db8875751c7582cddc20bb157a213",
+    "rattle_rt": "src/lib.rt",
+    "rattle_rt_sha256": "faa83628d6a887537610bffd8a1be68efbcbc5a4a4ea50150a79505924d96cec"
+  },
+  "contract": {
+    "policy": "product",
+    "symbol": "experience",
+    "requires": "(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)",
+    "ensures": "result ≡ days * agents",
+    "limits": [
+      5,
+      1000
+    ],
+    "meaning": "Agent-days = days × parallel agents; this is aggregate work, not personal tenure"
+  },
+  "compiler": {
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "bazel": "bazel 9.3.1",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "node": "v22.24.0"
+  },
+  "trust_boundaries": [
+    "Source-port: examples/resume.rs is adapted to Rattle by the restricted parser; Rattle frontend lowering to MIR is trusted.",
+    "Contract is checked only on the stated domain 1<=days<=5 and 1<=agents<=1000; outside it there are no guarantees.",
+    "The proof is about MIR; verified backend and x86/Linux model assumptions apply.",
+    "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ],
+  "assumptions": [
+    "A year is 365 days and every agent works the whole interval (parody certificate).",
+    "days * agents stays below 2^32 on the stated domain (max 5000).",
+    "The product formula gives agent-days; it does not prove personal tenure.",
+    "Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "native_tests": {
+    "tool": "cargo test --offline",
+    "status": "not_applicable",
+    "note": "resume.rs is a two-line example without tests; native Rust test coverage is recorded in dp-demo/out/rattle.json."
+  },
+  "bounded_enumeration": {
+    "tool": "bounded-js",
+    "report": "out/product.proofslop.json",
+    "cases": 5000,
+    "mutants_total": 6,
+    "killed": 6,
+    "survived": 0,
+    "equivalent": 0,
+    "baseline_failure": null,
+    "domain": "days 1..=5, agents 1..=1000 (5000 pairs)"
+  },
+  "rattle_check": {
+    "tool": "bazel + build/rattle",
+    "positive": {
+      "status": "accepted",
+      "category": "theorem_verified",
+      "exit_code": 0,
+      "label": "//contracts/resume/app:resume_app",
+      "diagnostics": "",
+      "stdout": "Agent-days: 1826",
+      "stdout_exit_code": 0
+    },
+    "negative": {
+      "status": "rejected",
+      "category": "proof_failure",
+      "exit_code": 1,
+      "label": "//contracts/resume/app_neg:resume_app",
+      "diagnostics": "ERROR: contracts/resume/app_neg/BUILD.bazel:3:14: Checking the theorem of //contracts/resume/app_neg:resume_app failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //contracts/resume/app_neg:resume_app) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name resume_app --output bazel-out/k8-fastbuild/bin/contracts/resume/app_neg/resume_app.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `agent_days` has goals that its tactic doesn't prove\n --> contracts/resume/app_neg/src/main.rt:2:1\n  |\n2 | fn agent_days() -> u32\n  | ^\n      this-call : ThisCall\n      experience : { result : ℕ; ensures : { value : ⟦result ≡ days * agents⟧ where days = 2, agents = 913, result = experience.result; }; range : experience.result < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ 1827⟧ where result = experience.result\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.resume_app.crate.contracts.agent_days-ensures-as-written {𝓁} record {} known.this-call known.experience.result`\n      -- at `known.experience.result` = `1826`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.resume_app.crate.needs use agent_days-returns-goal\n      pub agent_days-returns {𝓁} : agent_days-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      agent_days-returns known = grind_qf\n\nfound 1 error\nTarget //contracts/resume/app_neg:resume_app failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n",
+      "change": "ensures { result ≡ 1827 } instead of 1826"
+    },
+    "summary": {
+      "positive": "accepted",
+      "negative": "rejected",
+      "negative_category": "proof_failure",
+      "variants_total": 7,
+      "accepted": 1,
+      "rejected": 6,
+      "proof_failures": 6,
+      "build_or_tool_errors": 0,
+      "tool_errors": 0
+    }
+  },
+  "mutation_results": [
+    {
+      "id": "zero",
+      "code": "0",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/zero:experience_zero",
+        "rt": "out/variants/zero.rt",
+        "diagnostics": "ERROR: proofslop/resume/zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/zero:experience_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/zero:experience_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_zero --output bazel-out/k8-fastbuild/bin/proofslop/resume/zero/experience_zero.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/zero/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.experience_zero.contracts.experience-ensures-as-written {𝓁} record {} known.this-call known.args.days known.args.agents 0`\n      -- at `Prim.Native.Nat.◌*◌ known.args.days known.args.agents` = `1`, `known.args.days` = `1`, `known.args.agents` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_zero.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/zero:experience_zero failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "days",
+      "code": "days",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/days:experience_days",
+        "rt": "out/variants/days.rt",
+        "diagnostics": "ERROR: proofslop/resume/days/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/days:experience_days failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/days:experience_days) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_days --output bazel-out/k8-fastbuild/bin/proofslop/resume/days/experience_days.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/days/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = args.days\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_days.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/days:experience_days failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "agents",
+      "code": "agents",
+      "witness": {
+        "difference": {
+          "inputs": [
+            2,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            2,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            2,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            2,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/agents:experience_agents",
+        "rt": "out/variants/agents.rt",
+        "diagnostics": "ERROR: proofslop/resume/agents/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/agents:experience_agents failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/agents:experience_agents) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_agents --output bazel-out/k8-fastbuild/bin/proofslop/resume/agents/experience_agents.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/agents/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = args.agents\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_agents.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/agents:experience_agents failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "sum",
+      "code": "days + agents",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 2
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 2
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 2
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/sum:experience_sum",
+        "rt": "out/variants/sum.rt",
+        "diagnostics": "ERROR: proofslop/resume/sum/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/sum:experience_sum failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/sum:experience_sum) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_sum --output bazel-out/k8-fastbuild/bin/proofslop/resume/sum/experience_sum.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/sum/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = args.days + args.agents\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.experience_sum.contracts.experience-ensures-as-written {𝓁} record {} known.this-call known.args.days known.args.agents (Prim.Native.Nat.◌+◌ known.args.days known.args.agents)`\n      -- at `Prim.Native.Nat.◌*◌ known.args.days known.args.agents` = `1`, `known.args.days` = `1`, `known.args.agents` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_sum.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/sum:experience_sum failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "max",
+      "code": "max(days, agents)",
+      "witness": {
+        "difference": {
+          "inputs": [
+            2,
+            2
+          ],
+          "original": 4,
+          "result": 2
+        },
+        "contract_violation": {
+          "inputs": [
+            2,
+            2
+          ],
+          "result": 2
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            2,
+            2
+          ],
+          "original": 4,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            2,
+            2
+          ],
+          "result": 2
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/max:experience_max",
+        "rt": "out/variants/max.rt",
+        "diagnostics": "ERROR: proofslop/resume/max/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/max:experience_max failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/max:experience_max) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_max --output bazel-out/k8-fastbuild/bin/proofslop/resume/max/experience_max.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/max/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n      if-days-agents : { value : ℕ; branch :\n      | inl way\n        if-days-agents : { is : args.agents < args.days; }\n        value-is : if-days-agents.value ≡ args.days\n      | inr way\n        if-days-agents : { is : args.days ≤ args.agents; }\n        value-is : if-days-agents.value ≡ args.agents\n      }\n      ranges-if-days-agents : { value : if-days-agents.value < (2 ^ 32); }\n    goal returns, line 10 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = if-days-agents.value\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_max.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/max:experience_max failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "u32-max",
+      "code": "u32::MAX",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 4294967295
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 4294967295
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 4294967295
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 4294967295
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/u32-max:experience_u32_max",
+        "rt": "out/variants/u32-max.rt",
+        "diagnostics": "ERROR: proofslop/resume/u32-max/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/u32-max:experience_u32_max failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/u32-max:experience_u32_max) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_u32_max --output bazel-out/k8-fastbuild/bin/proofslop/resume/u32-max/experience_u32_max.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/u32-max/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = 4294967295\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.experience_u32_max.contracts.experience-ensures-as-written {𝓁} record {} known.this-call known.args.days known.args.agents 4294967295`\n      -- at `Prim.Native.Nat.◌*◌ known.args.days known.args.agents` = `1`, `known.args.days` = `1`, `known.args.agents` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_u32_max.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/u32-max:experience_u32_max failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    }
+  ]
+}
+const el=id=>document.getElementById(id)
+el('days').max=input.limits[0]
+el('agents').max=input.limits[1]
+const model=parse(input.source)
+function refresh(){
+  const d=+el('days').value,n=+el('agents').value
+  const total=d*n, years=Math.floor(total/365)
+  el('d').value=d
+  el('n').value=n
+  el('owner').textContent=el('person').value
+  el('years').textContent=years?years+(years===1?' year':' years'):total+(total===1?' day':' days')
+  el('math').textContent=d+' × '+n+' = '+total+' agent-days. Human time: '+d+(d===1?' day.':' days.')
+}
+function select(policy){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===policy))
+  const task=compile(model,{...input,policy})
+  const {rows,cases,failure}=audit(task)
+  el('claim').textContent=task.claim+'  ·  days 1–'+task.a+', agents 1–'+task.b
+  el('rt').textContent=task.rt
+  el('rows').replaceChildren()
+  const survivors=rows.filter(r=>r.status==='survived').length
+  el('verdict').textContent=failure?'Failed at ('+failure.inputs.join(', ')+') → '+failure.result:'Passed '+cases+' pairs · '+survivors+' of '+rows.length+' mutants survived'
+  el('story').textContent=({floor:'Even a function that always returns the largest u32 passes. The bound says nothing about how much work actually happened.',product:'All six alternatives fail. The formula counts agent-days exactly. Calling that personal experience is still a joke.',personal:'One day with two agents returns two days. The original formula already fails, so mutation scoring is disabled. Personal tenure should return days.'})[policy]
+  for(const row of rows){
+    const box=document.createElement('div'),title=document.createElement('code'),info=document.createElement('span')
+    box.className='row '+row.status
+    title.textContent=row.code+' · '+row.status
+    const w=row.rejected||row.difference
+    info.textContent=w?'('+w.inputs.join(', ')+') → '+w.result+(row.rejected?' violates the claim':' instead of '+w.original):'Same on this domain'
+    box.append(title,info)
+    el('rows').append(box)
+  }
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.dataset.p))
+document.oninput=refresh
+el('print').onclick=()=>window.print()
+const product=compile(model,{...input,policy:'product'})
+el('source-code').textContent=input.source
+el('rattle-code').textContent=product.rt
+el('source-download').href='data:text/plain;charset=utf-8,'+encodeURIComponent(input.source)
+el('source-download').download='resume.rs'
+el('rattle-download').href='data:text/plain;charset=utf-8,'+encodeURIComponent(product.rt)
+el('rattle-download').download='experience.rt'
+el('limits-list').innerHTML='<li>days: 1–'+input.limits[0]+'</li><li>agents: 1–'+input.limits[1]+'</li><li>max days × agents = 5000 &lt; 2³² (no overflow)</li><li>scope: function experience on this domain only</li>'
+const positive=verification&&verification.rattle_check&&verification.rattle_check.positive
+const negative=verification&&verification.rattle_check&&verification.rattle_check.negative
+const compiler=verification&&verification.compiler||{}
+el('rattle-output').textContent='$ bash contracts/resume/run.sh\n'+(positive&&positive.stdout||'Agent-days: 1826')+
+  '\nproof: '+(positive&&positive.status||'unchecked')+
+  ' · negative (ensures 1827): '+(negative&&negative.status||'not run')+(negative?' ('+negative.category+')':'')+
+  '\nmutants: '+((verification&&verification.bounded_js&&verification.bounded_js.killed)||6)+'/6 killed on 5000 JS pairs'
+el('rattle-meta').textContent=compiler.rattle_commit?
+  'Rattle '+compiler.rattle_commit.slice(0,12)+' · build/rattle '+(compiler.rattle_binary_sha256||'').slice(0,12)+'… · '+compiler.bootstrap.split(':')[0]:
+  'Rattle verification report not embedded yet'
+refresh()
+select('floor')
+</script></html>

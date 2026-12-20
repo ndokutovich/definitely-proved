@@ -1,0 +1,381 @@
+{
+  "schema": "definitely-proved.dp-demo-rattle.v2",
+  "source": {
+    "path": "rust/agent-days/src/lib.rs",
+    "sha256": "31692a8942cf40391409215fb636f79c3ee5a1d0e643d2adb29abf26978ef804",
+    "rattle_rt": "bridge/src/lib.rt",
+    "rattle_rt_sha256": "87de684356f45a6c2a2616d3759e6a47efb4d5705620ab5c71827354cb595424"
+  },
+  "contract": {
+    "policy": "sum",
+    "symbol": "combine",
+    "requires": "(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)",
+    "ensures": "result ≡ first + second",
+    "limits": [
+      1000,
+      1000
+    ],
+    "meaning": "Agent-days for two days: combine(913, 913) = 1826; this is aggregate work, not personal tenure"
+  },
+  "compiler": {
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "bazel": "bazel 9.3.1",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "node": "v22.24.0"
+  },
+  "trust_boundaries": [
+    "Source-port: rust/agent-days/src/lib.rs is adapted to Rattle by the restricted parser; Rattle frontend lowering to MIR is trusted.",
+    "Contract is checked only on the stated domain 1<=first<=1000 and 1<=second<=1000; outside it there are no guarantees.",
+    "The proof is about MIR; verified backend and x86/Linux model assumptions apply.",
+    "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ],
+  "assumptions": [
+    "Inputs are u32 within 1..=1000 so first + second stays below 2^32 (max 2000).",
+    "Proofs of overflow_add-result and returns are closed by the stock auto tactic in proofs/Lib.antt.",
+    "Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "native_tests": {
+    "tool": "cargo test --offline",
+    "toolchain": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "source": "dp-demo/rust/agent-days (unmodified Cargo copy)",
+    "status": "passed",
+    "exit_code": 0,
+    "summaries": [
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "note": "Native tests exercise the unmodified Rust crate only; body mutants exist as separate Rattle .rt variants."
+  },
+  "bounded_enumeration": {
+    "tool": "bounded-js",
+    "report": "out/sum.proofslop.json",
+    "cases": 1000000,
+    "mutants_total": 6,
+    "killed": 6,
+    "survived": 0,
+    "equivalent": 0,
+    "baseline_failure": null,
+    "domain": "first 1..=1000, second 1..=1000 (1,000,000 pairs)"
+  },
+  "rattle_check": {
+    "tool": "bazel + build/rattle",
+    "positive": {
+      "status": "accepted",
+      "category": "theorem_verified",
+      "exit_code": 0,
+      "label": "//dp-demo/app:resume",
+      "diagnostics": "",
+      "stdout": "Agent-days: 1826",
+      "stdout_exit_code": 0
+    },
+    "negative": {
+      "status": "rejected",
+      "category": "proof_failure",
+      "exit_code": 1,
+      "label": "//dp-demo/app_neg:resume",
+      "diagnostics": "ERROR: dp-demo/app_neg/BUILD.bazel:3:14: Checking the theorem of //dp-demo/app_neg:resume failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //dp-demo/app_neg:resume) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name resume --output bazel-out/k8-fastbuild/bin/dp-demo/app_neg/resume.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `two_days` has goals that its tactic doesn't prove\n --> dp-demo/app_neg/src/main.rt:2:1\n  |\n2 | fn two_days() -> u32\n  | ^\n      this-call : ThisCall\n      combine : { result : ℕ; ensures : { value : ⟦result ≡ first + second⟧ where first = 913, second = 913, result = combine.result; }; range : combine.result < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ 1827⟧ where result = combine.result\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.resume.crate.contracts.two_days-ensures-as-written {𝓁} record {} known.this-call known.combine.result`\n      -- at `known.combine.result` = `1826`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.resume.crate.needs use two_days-returns-goal\n      pub two_days-returns {𝓁} : two_days-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      two_days-returns known = grind_qf\n\nfound 1 error\nTarget //dp-demo/app_neg:resume failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n",
+      "change": "ensures { result ≡ 1827 } instead of 1826"
+    },
+    "summary": {
+      "positive": "accepted",
+      "negative": "rejected",
+      "negative_category": "proof_failure",
+      "variants_total": 7,
+      "accepted": 1,
+      "rejected": 6,
+      "proof_failures": 6,
+      "build_or_tool_errors": 0,
+      "tool_errors": 0
+    }
+  },
+  "mutation_results": [
+    {
+      "id": "zero",
+      "code": "0",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/dp-demo/zero:combine_zero",
+        "rt": "out/variants/zero.rt",
+        "diagnostics": "ERROR: proofslop/dp-demo/zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/dp-demo/zero:combine_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/dp-demo/zero:combine_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name combine_zero --output bazel-out/k8-fastbuild/bin/proofslop/dp-demo/zero/combine_zero.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `combine` has goals that its tactic doesn't prove\n --> proofslop/dp-demo/zero/src/lib.rt:2:1\n  |\n2 | pub fn combine(first: u32, second: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { first : ℕ; second : ℕ; }\n      requires : ⟦(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)⟧ where first = args.first, second = args.second\n      ranges : { first : args.first < (2 ^ 32); second : args.second < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ first + second⟧ where first = args.first, second = args.second, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.combine_zero.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.first known.args.second 0`\n      -- at `known.args.first` = `1`, `known.args.second` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.combine_zero.crate.needs use combine-returns-goal\n      pub combine-returns {𝓁} : combine-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      combine-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/dp-demo/zero:combine_zero failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "first",
+      "code": "first",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/dp-demo/first:combine_first",
+        "rt": "out/variants/first.rt",
+        "diagnostics": "ERROR: proofslop/dp-demo/first/BUILD.bazel:3:15: Checking the theorem of //proofslop/dp-demo/first:combine_first failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/dp-demo/first:combine_first) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name combine_first --output bazel-out/k8-fastbuild/bin/proofslop/dp-demo/first/combine_first.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `combine` has goals that its tactic doesn't prove\n --> proofslop/dp-demo/first/src/lib.rt:2:1\n  |\n2 | pub fn combine(first: u32, second: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { first : ℕ; second : ℕ; }\n      requires : ⟦(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)⟧ where first = args.first, second = args.second\n      ranges : { first : args.first < (2 ^ 32); second : args.second < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ first + second⟧ where first = args.first, second = args.second, result = args.first\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.combine_first.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.first known.args.second known.args.first`\n      -- at `known.args.first` = `1`, `known.args.second` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.combine_first.crate.needs use combine-returns-goal\n      pub combine-returns {𝓁} : combine-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      combine-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/dp-demo/first:combine_first failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "second",
+      "code": "second",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/dp-demo/second:combine_second",
+        "rt": "out/variants/second.rt",
+        "diagnostics": "ERROR: proofslop/dp-demo/second/BUILD.bazel:3:15: Checking the theorem of //proofslop/dp-demo/second:combine_second failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/dp-demo/second:combine_second) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name combine_second --output bazel-out/k8-fastbuild/bin/proofslop/dp-demo/second/combine_second.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `combine` has goals that its tactic doesn't prove\n --> proofslop/dp-demo/second/src/lib.rt:2:1\n  |\n2 | pub fn combine(first: u32, second: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { first : ℕ; second : ℕ; }\n      requires : ⟦(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)⟧ where first = args.first, second = args.second\n      ranges : { first : args.first < (2 ^ 32); second : args.second < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ first + second⟧ where first = args.first, second = args.second, result = args.second\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.combine_second.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.first known.args.second known.args.second`\n      -- at `known.args.second` = `1`, `known.args.first` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.combine_second.crate.needs use combine-returns-goal\n      pub combine-returns {𝓁} : combine-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      combine-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/dp-demo/second:combine_second failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "product",
+      "code": "first * second",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/dp-demo/product:combine_product",
+        "rt": "out/variants/product.rt",
+        "diagnostics": "ERROR: proofslop/dp-demo/product/BUILD.bazel:3:15: Checking the theorem of //proofslop/dp-demo/product:combine_product failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/dp-demo/product:combine_product) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name combine_product --output bazel-out/k8-fastbuild/bin/proofslop/dp-demo/product/combine_product.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `combine` has goals that its tactic doesn't prove\n --> proofslop/dp-demo/product/src/lib.rt:2:1\n  |\n2 | pub fn combine(first: u32, second: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { first : ℕ; second : ℕ; }\n      requires : ⟦(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)⟧ where first = args.first, second = args.second\n      ranges : { first : args.first < (2 ^ 32); second : args.second < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ first + second⟧ where first = args.first, second = args.second, result = args.first * args.second\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.combine_product.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.first known.args.second (Prim.Native.Nat.◌*◌ known.args.first known.args.second)`\n      -- at `Prim.Native.Nat.◌*◌ known.args.first known.args.second` = `1`, `known.args.first` = `1`, `known.args.second` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.combine_product.crate.needs use combine-returns-goal\n      pub combine-returns {𝓁} : combine-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      combine-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/dp-demo/product:combine_product failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "max",
+      "code": "max(first, second)",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/dp-demo/max:combine_max",
+        "rt": "out/variants/max.rt",
+        "diagnostics": "ERROR: proofslop/dp-demo/max/BUILD.bazel:3:15: Checking the theorem of //proofslop/dp-demo/max:combine_max failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/dp-demo/max:combine_max) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name combine_max --output bazel-out/k8-fastbuild/bin/proofslop/dp-demo/max/combine_max.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `combine` has goals that its tactic doesn't prove\n --> proofslop/dp-demo/max/src/lib.rt:2:1\n  |\n2 | pub fn combine(first: u32, second: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { first : ℕ; second : ℕ; }\n      requires : ⟦(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)⟧ where first = args.first, second = args.second\n      ranges : { first : args.first < (2 ^ 32); second : args.second < (2 ^ 32); }\n      if-first-second : { value : ℕ; branch :\n      | inl way\n        if-first-second : { is : args.second < args.first; }\n        value-is : if-first-second.value ≡ args.first\n      | inr way\n        if-first-second : { is : args.first ≤ args.second; }\n        value-is : if-first-second.value ≡ args.second\n      }\n      ranges-if-first-second : { value : if-first-second.value < (2 ^ 32); }\n    goal returns, line 10 : ⟦result ≡ first + second⟧ where first = args.first, second = args.second, result = if-first-second.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.combine_max.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.first known.args.second known.if-first-second.value`\n      -- at `known.args.first` = `2`, `known.args.second` = `1`, `known.if-first-second.value` = `2`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.combine_max.crate.needs use combine-returns-goal\n      pub combine-returns {𝓁} : combine-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      combine-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/dp-demo/max:combine_max failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "u32-max",
+      "code": "u32::MAX",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 4294967295
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 4294967295
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 2,
+          "result": 4294967295
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 4294967295
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/dp-demo/u32-max:combine_u32_max",
+        "rt": "out/variants/u32-max.rt",
+        "diagnostics": "ERROR: proofslop/dp-demo/u32-max/BUILD.bazel:3:15: Checking the theorem of //proofslop/dp-demo/u32-max:combine_u32_max failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/dp-demo/u32-max:combine_u32_max) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name combine_u32_max --output bazel-out/k8-fastbuild/bin/proofslop/dp-demo/u32-max/combine_u32_max.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `combine` has goals that its tactic doesn't prove\n --> proofslop/dp-demo/u32-max/src/lib.rt:2:1\n  |\n2 | pub fn combine(first: u32, second: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { first : ℕ; second : ℕ; }\n      requires : ⟦(0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000)⟧ where first = args.first, second = args.second\n      ranges : { first : args.first < (2 ^ 32); second : args.second < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ first + second⟧ where first = args.first, second = args.second, result = 4294967295\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.combine_u32_max.contracts.combine-ensures-as-written {𝓁} record {} known.this-call known.args.first known.args.second 4294967295`\n      -- at `known.args.first` = `1`, `known.args.second` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.combine_u32_max.crate.needs use combine-returns-goal\n      pub combine-returns {𝓁} : combine-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      combine-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/dp-demo/u32-max:combine_u32_max failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    }
+  ]
+}

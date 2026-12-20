@@ -1,0 +1,7 @@
+#[total]
+pub fn combine(first: u32, second: u32) -> u32
+    requires { (0 < first) × (first ≤ 1000) × (0 < second) × (second ≤ 1000) }
+    ensures { result ≡ first + second }
+{
+    second
+}

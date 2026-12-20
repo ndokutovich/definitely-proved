@@ -1,0 +1,374 @@
+{
+  "schema": "definitely-proved.resume-rattle.v2",
+  "source": {
+    "path": "source/resume.rs",
+    "sha256": "f568330b15592793c8a4e7b185424ff2441db8875751c7582cddc20bb157a213",
+    "rattle_rt": "src/lib.rt",
+    "rattle_rt_sha256": "faa83628d6a887537610bffd8a1be68efbcbc5a4a4ea50150a79505924d96cec"
+  },
+  "contract": {
+    "policy": "product",
+    "symbol": "experience",
+    "requires": "(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)",
+    "ensures": "result ≡ days * agents",
+    "limits": [
+      5,
+      1000
+    ],
+    "meaning": "Agent-days = days × parallel agents; this is aggregate work, not personal tenure"
+  },
+  "compiler": {
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "bazel": "bazel 9.3.1",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "node": "v22.24.0"
+  },
+  "trust_boundaries": [
+    "Source-port: examples/resume.rs is adapted to Rattle by the restricted parser; Rattle frontend lowering to MIR is trusted.",
+    "Contract is checked only on the stated domain 1<=days<=5 and 1<=agents<=1000; outside it there are no guarantees.",
+    "The proof is about MIR; verified backend and x86/Linux model assumptions apply.",
+    "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ],
+  "assumptions": [
+    "A year is 365 days and every agent works the whole interval (parody certificate).",
+    "days * agents stays below 2^32 on the stated domain (max 5000).",
+    "The product formula gives agent-days; it does not prove personal tenure.",
+    "Concrete difference witnesses come from the bounded JS enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "native_tests": {
+    "tool": "cargo test --offline",
+    "status": "not_applicable",
+    "note": "resume.rs is a two-line example without tests; native Rust test coverage is recorded in dp-demo/out/rattle.json."
+  },
+  "bounded_enumeration": {
+    "tool": "bounded-js",
+    "report": "out/product.proofslop.json",
+    "cases": 5000,
+    "mutants_total": 6,
+    "killed": 6,
+    "survived": 0,
+    "equivalent": 0,
+    "baseline_failure": null,
+    "domain": "days 1..=5, agents 1..=1000 (5000 pairs)"
+  },
+  "rattle_check": {
+    "tool": "bazel + build/rattle",
+    "positive": {
+      "status": "accepted",
+      "category": "theorem_verified",
+      "exit_code": 0,
+      "label": "//contracts/resume/app:resume_app",
+      "diagnostics": "",
+      "stdout": "Agent-days: 1826",
+      "stdout_exit_code": 0
+    },
+    "negative": {
+      "status": "rejected",
+      "category": "proof_failure",
+      "exit_code": 1,
+      "label": "//contracts/resume/app_neg:resume_app",
+      "diagnostics": "ERROR: contracts/resume/app_neg/BUILD.bazel:3:14: Checking the theorem of //contracts/resume/app_neg:resume_app failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //contracts/resume/app_neg:resume_app) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name resume_app --output bazel-out/k8-fastbuild/bin/contracts/resume/app_neg/resume_app.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)\n\nerror: `agent_days` has goals that its tactic doesn't prove\n --> contracts/resume/app_neg/src/main.rt:2:1\n  |\n2 | fn agent_days() -> u32\n  | ^\n      this-call : ThisCall\n      experience : { result : ℕ; ensures : { value : ⟦result ≡ days * agents⟧ where days = 2, agents = 913, result = experience.result; }; range : experience.result < (2 ^ 32); }\n    goal returns, line 5 : ⟦result ≡ 1827⟧ where result = experience.result\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.resume_app.crate.contracts.agent_days-ensures-as-written {𝓁} record {} known.this-call known.experience.result`\n      -- at `known.experience.result` = `1826`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.resume_app.crate.needs use agent_days-returns-goal\n      pub agent_days-returns {𝓁} : agent_days-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      agent_days-returns known = grind_qf\n\nfound 1 error\nTarget //contracts/resume/app_neg:resume_app failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n",
+      "change": "ensures { result ≡ 1827 } instead of 1826"
+    },
+    "summary": {
+      "positive": "accepted",
+      "negative": "rejected",
+      "negative_category": "proof_failure",
+      "variants_total": 7,
+      "accepted": 1,
+      "rejected": 6,
+      "proof_failures": 6,
+      "build_or_tool_errors": 0,
+      "tool_errors": 0
+    }
+  },
+  "mutation_results": [
+    {
+      "id": "zero",
+      "code": "0",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/zero:experience_zero",
+        "rt": "out/variants/zero.rt",
+        "diagnostics": "ERROR: proofslop/resume/zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/zero:experience_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/zero:experience_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_zero --output bazel-out/k8-fastbuild/bin/proofslop/resume/zero/experience_zero.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/zero/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.experience_zero.contracts.experience-ensures-as-written {𝓁} record {} known.this-call known.args.days known.args.agents 0`\n      -- at `Prim.Native.Nat.◌*◌ known.args.days known.args.agents` = `1`, `known.args.days` = `1`, `known.args.agents` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_zero.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/zero:experience_zero failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "days",
+      "code": "days",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/days:experience_days",
+        "rt": "out/variants/days.rt",
+        "diagnostics": "ERROR: proofslop/resume/days/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/days:experience_days failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/days:experience_days) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_days --output bazel-out/k8-fastbuild/bin/proofslop/resume/days/experience_days.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/days/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = args.days\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_days.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/days:experience_days failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "agents",
+      "code": "agents",
+      "witness": {
+        "difference": {
+          "inputs": [
+            2,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "contract_violation": {
+          "inputs": [
+            2,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            2,
+            1
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            2,
+            1
+          ],
+          "result": 1
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/agents:experience_agents",
+        "rt": "out/variants/agents.rt",
+        "diagnostics": "ERROR: proofslop/resume/agents/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/agents:experience_agents failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/agents:experience_agents) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_agents --output bazel-out/k8-fastbuild/bin/proofslop/resume/agents/experience_agents.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/agents/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = args.agents\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_agents.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/agents:experience_agents failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "sum",
+      "code": "days + agents",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 2
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 2
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 2
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/sum:experience_sum",
+        "rt": "out/variants/sum.rt",
+        "diagnostics": "ERROR: proofslop/resume/sum/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/sum:experience_sum failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/sum:experience_sum) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_sum --output bazel-out/k8-fastbuild/bin/proofslop/resume/sum/experience_sum.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/sum/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = args.days + args.agents\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.experience_sum.contracts.experience-ensures-as-written {𝓁} record {} known.this-call known.args.days known.args.agents (Prim.Native.Nat.◌+◌ known.args.days known.args.agents)`\n      -- at `Prim.Native.Nat.◌*◌ known.args.days known.args.agents` = `1`, `known.args.days` = `1`, `known.args.agents` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_sum.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/sum:experience_sum failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "max",
+      "code": "max(days, agents)",
+      "witness": {
+        "difference": {
+          "inputs": [
+            2,
+            2
+          ],
+          "original": 4,
+          "result": 2
+        },
+        "contract_violation": {
+          "inputs": [
+            2,
+            2
+          ],
+          "result": 2
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            2,
+            2
+          ],
+          "original": 4,
+          "result": 2
+        },
+        "rejected": {
+          "inputs": [
+            2,
+            2
+          ],
+          "result": 2
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/max:experience_max",
+        "rt": "out/variants/max.rt",
+        "diagnostics": "ERROR: proofslop/resume/max/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/max:experience_max failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/max:experience_max) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_max --output bazel-out/k8-fastbuild/bin/proofslop/resume/max/experience_max.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/max/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n      if-days-agents : { value : ℕ; branch :\n      | inl way\n        if-days-agents : { is : args.agents < args.days; }\n        value-is : if-days-agents.value ≡ args.days\n      | inr way\n        if-days-agents : { is : args.days ≤ args.agents; }\n        value-is : if-days-agents.value ≡ args.agents\n      }\n      ranges-if-days-agents : { value : if-days-agents.value < (2 ^ 32); }\n    goal returns, line 10 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = if-days-agents.value\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_max.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/max:experience_max failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    },
+    {
+      "id": "u32-max",
+      "code": "u32::MAX",
+      "witness": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 4294967295
+        },
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 4294967295
+        }
+      },
+      "bounded_enumeration": {
+        "status": "killed",
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 4294967295
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 4294967295
+        }
+      },
+      "rattle": {
+        "status": "rejected",
+        "category": "proof_failure",
+        "exit_code": 1,
+        "label": "//proofslop/resume/u32-max:experience_u32_max",
+        "rt": "out/variants/u32-max.rt",
+        "diagnostics": "ERROR: proofslop/resume/u32-max/BUILD.bazel:3:15: Checking the theorem of //proofslop/resume/u32-max:experience_u32_max failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/resume/u32-max:experience_u32_max) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name experience_u32_max --output bazel-out/k8-fastbuild/bin/proofslop/resume/u32-max/experience_u32_max.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `experience` has goals that its tactic doesn't prove\n --> proofslop/resume/u32-max/src/lib.rt:2:1\n  |\n2 | pub fn experience(days: u32, agents: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { days : ℕ; agents : ℕ; }\n      requires : ⟦(0 < days) × (days ≤ 5) × (0 < agents) × (agents ≤ 1000)⟧ where days = args.days, agents = args.agents\n      ranges : { days : args.days < (2 ^ 32); agents : args.agents < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ days * agents⟧ where days = args.days, agents = args.agents, result = 4294967295\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.experience_u32_max.contracts.experience-ensures-as-written {𝓁} record {} known.this-call known.args.days known.args.agents 4294967295`\n      -- at `Prim.Native.Nat.◌*◌ known.args.days known.args.agents` = `1`, `known.args.days` = `1`, `known.args.agents` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.experience_u32_max.crate.needs use experience-returns-goal\n      pub experience-returns {𝓁} : experience-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      experience-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/resume/u32-max:experience_u32_max failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully\n"
+      }
+    }
+  ]
+}

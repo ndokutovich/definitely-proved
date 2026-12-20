@@ -1,0 +1,11 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "api",
+    deps = [
+        "//contracts/resume:experience",
+        "//contracts/clamp:clamp",
+        "//dp-demo/bridge:agent_days",
+        "//library/std",
+    ],
+)
