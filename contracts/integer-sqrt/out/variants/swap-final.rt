@@ -1,0 +1,18 @@
+#[total]
+pub fn integer_sqrt(value: u32) -> u32
+    ensures { result * result ≤ value × value < (result + 1) * (result + 1) }
+{
+    let mut rest: u32 = value;
+    let mut q: u32 = 0;
+    let mut bit: u32 = 1073741824;
+    while bit > 1 {
+        if rest >= bit * (2 * q + 1) {
+            rest -= bit * (2 * q + 1);
+            q = 2 * q + 2;
+        } else {
+            q = 2 * q;
+        }
+        bit = bit / 4;
+    }
+    if rest >= 2 * q + 1 { q } else { q + 1 }
+}

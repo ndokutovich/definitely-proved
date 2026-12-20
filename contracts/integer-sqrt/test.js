@@ -1,0 +1,56 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const os=require('node:os')
+const path=require('node:path')
+const {spawnSync}=require('node:child_process')
+const libDir=fs.existsSync('./tools/core.js')?'./tools':'../../lib'
+const {verifyContract}=require(path.resolve(libDir,'contract.js'))
+const config=require('./dp.config')
+
+test('pinned crate archive, source and metadata match contract.json',()=>{
+  const {checks}=verifyContract('.')
+  assert.ok(checks.includes('crate archive sha256'))
+  assert.ok(checks.includes('manifest name/version/license'))
+  assert.equal(config.contract.crate,'integer-sqrt')
+  assert.equal(config.contract.version,'0.1.5')
+  assert.equal(config.contract.license,'Apache-2.0/MIT')
+})
+
+test('generated Rattle matches the adapted template and report',()=>{
+  const source=fs.readFileSync(config.source,'utf8')
+  const task=config.transforms[0](source)
+  assert.equal(fs.readFileSync('src/lib.rt','utf8'),task.rt)
+  assert.equal(fs.readFileSync('out/integer-sqrt.rt','utf8'),task.rt)
+  assert.match(task.rt,/while bit > 1/)
+  assert.match(task.rt,/let mut bit: u32 = 1073741824;/)
+  const report=JSON.parse(fs.readFileSync('out/integer-sqrt.proofslop.json','utf8'))
+  assert.equal(report.sha256,config.contract.source_sha256)
+  assert.equal(report.cases,274)
+  assert.equal(report.rows.length,8)
+  assert.ok(report.rows.every(row=>row.status==='killed'))
+  assert.equal(task.run(15),3)
+  assert.equal(task.run(4294967295),65535)
+})
+
+test('adaptation rejects a changed upstream source shape',()=>{
+  assert.throws(()=>config.transforms[0]('pub fn other() -> u32 { 0 }'),/Unsupported integer-sqrt source shape/)
+})
+
+test('a changed source marks previous results stale',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dp-isqrt-stale-'))
+  fs.mkdirSync(path.join(dir,'out'))
+  fs.writeFileSync(path.join(dir,'lib.rs'),'changed upstream shape')
+  const dpPath=path.resolve(libDir,'dp.js')
+  const contractPath=path.resolve('contract.json')
+  const configSource=fs.readFileSync('dp.config.js','utf8').replace("require('./contract.json')",`require(${JSON.stringify(contractPath)})`)
+  fs.writeFileSync(path.join(dir,'dp.config.js'),configSource.replace("source:contract.source","source:'lib.rs'"))
+  const previous={sha256:config.contract.source_sha256,policy:'integer-sqrt',stale:false,rows:[]}
+  fs.writeFileSync(path.join(dir,'out','integer-sqrt.proofslop.json'),JSON.stringify(previous,null,2)+'\n')
+  const result=spawnSync(process.execPath,[dpPath],{cwd:dir,encoding:'utf8'})
+  assert.notEqual(result.status,0)
+  assert.match(result.stderr,/stale/i)
+  const marked=JSON.parse(fs.readFileSync(path.join(dir,'out','integer-sqrt.proofslop.json'),'utf8'))
+  assert.equal(marked.stale,true)
+  assert.match(marked.stale_reason,/differs from pinned/)
+})

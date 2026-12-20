@@ -1,0 +1,40 @@
+{
+  "crate": "integer-sqrt",
+  "version": "0.1.5",
+  "license": "Apache-2.0/MIT",
+  "license_note": "Declared in Cargo.toml and crates.io metadata. The published crate archive contains no LICENSE files.",
+  "repository": "https://github.com/derekdreery/integer-sqrt-rs",
+  "crate_sha256": "276ec31bcb4a9ee45f58bec6f9ec700ae4cf4f4f8f2fa7e06cb406bd5ffdd770",
+  "archive": "upstream/integer-sqrt-0.1.5.crate",
+  "manifest": "upstream/integer-sqrt-0.1.5/Cargo.toml",
+  "source": "upstream/integer-sqrt-0.1.5/src/lib.rs",
+  "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
+  "files": {
+    "Cargo.toml": "a8ac439a1bb9a11d3ab03ff2f74e0938dad2b6551a51ba1aa0821744c797a1e8",
+    "src/lib.rs": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012"
+  },
+  "symbol": "IntegerSquareRoot::integer_sqrt",
+  "scope": {
+    "kind": "function",
+    "symbol": "IntegerSquareRoot::integer_sqrt",
+    "instantiation": {
+      "Self": "u32"
+    },
+    "whole_crate": false,
+    "note": "Checked: the integer_sqrt method for u32 only, for every u32 input (0..=4294967295). Signed types, which may panic or return None, and other integer widths are not verified."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
+    "meaning": "result is floor(sqrt(value)) for every u32 value"
+  },
+  "adaptation": {
+    "kind": "source-port with algebraic normalization",
+    "rules": [
+      "Specialize impl<T: num_traits::PrimInt> IntegerSquareRoot for T to u32. For unsigned u32 the negative Ordering::Less branch is unreachable, so integer_sqrt_checked always returns Some(result) and the adapted function returns u32 directly.",
+      "Replace the leading_zeros-based initial bit with 1 << 30 (4^15). Starting above the highest power of four <= value only adds no-op iterations with q = 0 and yields the same result.",
+      "Rewrite the (result, bit) state as q = result / (2 * bit): the taken branch becomes q = 2*q + 2 and the other q = 2*q; the last bit == 1 step becomes the final if, returning q or q + 1.",
+      "The returned value is unchanged by these normalizations; proofs close the resulting obligations with the stock auto tactic plus the loop invariant in proofs/Invariants.antt."
+    ]
+  }
+}

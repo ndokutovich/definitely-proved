@@ -1,0 +1,166 @@
+{
+  "sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
+  "policy": "integer-sqrt",
+  "limits": [
+    0,
+    4294967295
+  ],
+  "backend": "bounded-js",
+  "rattle": "unchecked",
+  "scope": {
+    "kind": "function",
+    "symbol": "IntegerSquareRoot::integer_sqrt",
+    "instantiation": {
+      "Self": "u32"
+    },
+    "whole_crate": false,
+    "note": "Checked: the integer_sqrt method for u32 only, for every u32 input (0..=4294967295). Signed types, which may panic or return None, and other integer widths are not verified."
+  },
+  "contract": {
+    "crate": "integer-sqrt",
+    "version": "0.1.5",
+    "license": "Apache-2.0/MIT",
+    "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
+    "crate_sha256": "276ec31bcb4a9ee45f58bec6f9ec700ae4cf4f4f8f2fa7e06cb406bd5ffdd770"
+  },
+  "claim": "result * result ≤ value × value < (result + 1) * (result + 1)",
+  "cases": 274,
+  "rows": [
+    {
+      "code": "zero",
+      "difference": {
+        "inputs": [
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "value",
+      "difference": {
+        "inputs": [
+          2
+        ],
+        "original": 1,
+        "result": 2
+      },
+      "rejected": {
+        "inputs": [
+          2
+        ],
+        "result": 2
+      },
+      "status": "killed"
+    },
+    {
+      "code": "off-by-one-low",
+      "difference": {
+        "inputs": [
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "off-by-one-high",
+      "difference": {
+        "inputs": [
+          0
+        ],
+        "original": 0,
+        "result": 2
+      },
+      "rejected": {
+        "inputs": [
+          0
+        ],
+        "result": 2
+      },
+      "status": "killed"
+    },
+    {
+      "code": "gt-condition",
+      "difference": {
+        "inputs": [
+          4
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          4
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "bad-q-step",
+      "difference": {
+        "inputs": [
+          4
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          4
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "bit-halving",
+      "difference": {
+        "inputs": [
+          2
+        ],
+        "original": 1,
+        "result": 2
+      },
+      "rejected": {
+        "inputs": [
+          2
+        ],
+        "result": 2
+      },
+      "status": "killed"
+    },
+    {
+      "code": "swap-final",
+      "difference": {
+        "inputs": [
+          0
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          0
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    }
+  ]
+}

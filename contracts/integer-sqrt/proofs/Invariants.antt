@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget, ◌⊎◌
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.isqrt.crate.given use integer_sqrt-given
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌<◌
+from std.Path use ◌≡◌
+
+-- value = rest + q^2 * bit, rest < (4q + 4) * bit, and bit is one of the
+-- sixteen powers of four from 4^15 down to 1.
+abbrev pub integer_sqrt {𝓁} : integer_sqrt-given {𝓁, _}
+integer_sqrt = record {
+  loop-bit = λ now.
+    (now.value ≡ now.rest + now.q * now.q * now.bit) ×
+    (now.rest < (4 * now.q + 4) * now.bit) ×
+    ((now.bit ≡ 1) ⊎ (now.bit ≡ 4) ⊎ (now.bit ≡ 16) ⊎ (now.bit ≡ 64) ⊎
+     (now.bit ≡ 256) ⊎ (now.bit ≡ 1024) ⊎ (now.bit ≡ 4096) ⊎ (now.bit ≡ 16384) ⊎
+     (now.bit ≡ 65536) ⊎ (now.bit ≡ 262144) ⊎ (now.bit ≡ 1048576) ⊎ (now.bit ≡ 4194304) ⊎
+     (now.bit ≡ 16777216) ⊎ (now.bit ≡ 67108864) ⊎ (now.bit ≡ 268435456) ⊎ (now.bit ≡ 1073741824));
+  loop-bit-measure = λ now. now.bit;
+}

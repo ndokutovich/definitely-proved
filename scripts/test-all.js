@@ -28,12 +28,14 @@ step('clamp generate','contracts/clamp','bash',['generate.sh'])
 step('clamp tests','contracts/clamp',node,['--test','test.js'])
 step('resume generate','contracts/resume','bash',['generate.sh'])
 step('resume tests','contracts/resume',node,['--test','test.js'])
+step('integer-sqrt generate','contracts/integer-sqrt','bash',['generate.sh'])
+step('integer-sqrt tests','contracts/integer-sqrt',node,['--test','test.js'])
 step('agent_days native Cargo test','.', 'cargo',['test','--offline','--manifest-path','dp-demo/rust/agent-days/Cargo.toml'])
 
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'dp-export-'))
 try {
   step('standalone export','scripts','bash',['export-standalone.sh',tmp])
-  for(const dir of ['dp-demo','contracts/clamp','contracts/resume']){
+  for(const dir of ['dp-demo','contracts/clamp','contracts/resume','contracts/integer-sqrt']){
     step(`exported ${dir} generate`,path.join(tmp,dir),'bash',['generate.sh'])
     step(`exported ${dir} tests`,path.join(tmp,dir),node,['--test','test.js'])
   }

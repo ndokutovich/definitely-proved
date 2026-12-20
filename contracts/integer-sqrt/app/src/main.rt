@@ -1,0 +1,11 @@
+#[unconfined]
+fn main() {
+    println!(
+        "isqrt: {} {} {} {} {}",
+        isqrt::integer_sqrt(0),
+        isqrt::integer_sqrt(1),
+        isqrt::integer_sqrt(15),
+        isqrt::integer_sqrt(100),
+        isqrt::integer_sqrt(4294967295)
+    );
+}
