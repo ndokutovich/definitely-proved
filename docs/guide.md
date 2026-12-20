@@ -29,9 +29,11 @@ package registry yet; use the standalone export to bring the packages into a Rat
 bash scripts/export-standalone.sh /tmp/dp-export
 
 RATTLE=/path/to/rattle-repo/rattle
-cp -r /tmp/dp-export/contracts/clamp         "$RATTLE/contracts/clamp"
-cp -r /tmp/dp-export/contracts/resume        "$RATTLE/contracts/resume"
-cp -r /tmp/dp-export/contracts/integer-sqrt  "$RATTLE/contracts/integer-sqrt"
+cp -r /tmp/dp-export/contracts/clamp            "$RATTLE/contracts/clamp"
+cp -r /tmp/dp-export/contracts/resume           "$RATTLE/contracts/resume"
+cp -r /tmp/dp-export/contracts/integer-sqrt     "$RATTLE/contracts/integer-sqrt"
+cp -r /tmp/dp-export/contracts/checked-int-cast "$RATTLE/contracts/checked-int-cast"
+cp -r /tmp/dp-export/contracts/partial-min-max  "$RATTLE/contracts/partial-min-max"
 cp -r /tmp/dp-export/dp-demo                 "$RATTLE/dp-demo"
 cp -r /tmp/dp-export/rest-demo               "$RATTLE/rest-demo"
 ```
@@ -151,6 +153,8 @@ If the function needs more than the restricted subset, follow the existing packa
   `loop-<var>` and `loop-<var>-measure`, checked by `dp check integer-sqrt` for original + 8 mutants.
 - `contracts/checked-int-cast/` — `Option`-returning function: `specs/Lib.antt` defines
   `as_u8 : ℕ → Option ℕ`; `dp check checked-int-cast` checks 6 mutants.
+- `contracts/partial-min-max/` — a live `dp add` example from crates.io (generic `min<T: PartialOrd>`
+  specialized to `u32`, specs + auto proof, `dp verify`).
 - `contracts/resume/` and `dp-demo/` — generated from the two-argument `+`/`*` shape.
 
 Checklist:

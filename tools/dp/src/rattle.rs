@@ -339,6 +339,29 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
                 })),
                 "mutants":mutants
             }))
+        } else if dir.join("out").join("verify.json").is_file() {
+            let verify: Value =
+                serde_json::from_str(&read_text(&dir.join("out").join("verify.json"))?)
+                    .map_err(|e| e.to_string())?;
+            let build = verify.get("build").cloned().unwrap_or(json!({}));
+            Some(json!({
+                "report":format!("{relative}/out/verify.json"),
+                "compiler":{
+                    "rattle_commit":verify.pointer("/compiler/rattle_commit"),
+                    "rattle_binary_sha256":verify.pointer("/compiler/rattle_binary_sha256"),
+                    "bazel":verify.pointer("/compiler/bazel")
+                },
+                "rattle":{
+                    "original_status":build.get("status").cloned().unwrap_or(Value::Null),
+                    "original_category":build.get("category").cloned().unwrap_or(Value::Null),
+                    "negative_status":Value::Null,
+                    "negative_category":Value::Null,
+                    "summary":Value::Null
+                },
+                "native_tests":Value::Null,
+                "bounded_enumeration":Value::Null,
+                "mutants":[]
+            }))
         } else {
             None
         };

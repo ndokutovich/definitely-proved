@@ -932,7 +932,12 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_integer_sqrt(root, rattle_dir)?;
     check_checked_int_cast(root, rattle_dir)?;
     check_rest_demo(root, rattle_dir)?;
-    for package in ["contracts/clamp", "contracts/integer-sqrt", "contracts/checked-int-cast"] {
+    for package in [
+        "contracts/clamp",
+        "contracts/integer-sqrt",
+        "contracts/checked-int-cast",
+        "contracts/partial-min-max",
+    ] {
         verify_package(package, rattle_dir, None)?;
     }
     build_index(true)?;

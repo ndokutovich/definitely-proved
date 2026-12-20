@@ -1,0 +1,41 @@
+{
+  "adaptation": {
+    "kind": "source-port",
+    "rules": [
+      "The function body is parsed by the restricted AST parser and copied verbatim.",
+      "No debug_assert statements were present.",
+      "Generic parameters are specialized according to scope.instantiation."
+    ]
+  },
+  "adapter": "ast",
+  "archive": "upstream/partial-min-max-0.4.0.crate",
+  "contract": {
+    "ensures": "result ≡ specs.min a b",
+    "meaning": "result is the smaller of a and b (a when a < b, otherwise b)",
+    "requires": ""
+  },
+  "crate": "partial-min-max",
+  "crate_sha256": "6448add382c60bbbc64f9dab41309a12ec530c05191601042f911356ac09758c",
+  "files": {
+    "Cargo.toml": "1b927a2e9d655a20444fc4015be795f9340f8dffc012068f47a363a9dc1b86a1",
+    "src/lib.rs": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760"
+  },
+  "license": "MIT/Apache-2.0",
+  "license_note": "License declared in Cargo.toml and/or crates.io metadata; check whether the crate archive ships license files.",
+  "manifest": "upstream/partial-min-max-0.4.0/Cargo.toml",
+  "repository": "https://github.com/fitzgen/fart/tree/master/crates/partial-min-max",
+  "schema": "definitely-proved.contract.v1",
+  "scope": {
+    "instantiation": {
+      "T": "u32"
+    },
+    "kind": "function",
+    "note": "Checked: min instantiated at T=u32. Other instantiations are not verified.",
+    "symbol": "min",
+    "whole_crate": false
+  },
+  "source": "upstream/partial-min-max-0.4.0/src/lib.rs",
+  "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760",
+  "symbol": "min",
+  "version": "0.4.0"
+}

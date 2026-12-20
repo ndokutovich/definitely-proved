@@ -1,0 +1,6 @@
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub min : ℕ → ℕ → ℕ
+min a b = cond (ltb a b) a b

@@ -445,6 +445,52 @@
       },
       "symbol": "IntegerSquareRoot::integer_sqrt",
       "version": "0.1.5"
+    },
+    {
+      "contract": {
+        "ensures": "result ≡ specs.min a b",
+        "meaning": "result is the smaller of a and b (a when a < b, otherwise b)",
+        "requires": ""
+      },
+      "crate": "partial-min-max",
+      "evidence": {
+        "bounded_enumeration": null,
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [],
+        "native_tests": null,
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_category": "theorem_verified",
+          "original_status": "accepted",
+          "summary": null
+        },
+        "report": "contracts/partial-min-max/out/verify.json"
+      },
+      "license": "MIT/Apache-2.0",
+      "package": "contracts/partial-min-max",
+      "pin": {
+        "crate_sha256": "6448add382c60bbbc64f9dab41309a12ec530c05191601042f911356ac09758c",
+        "source": "upstream/partial-min-max-0.4.0/src/lib.rs",
+        "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760"
+      },
+      "readme": "contracts/partial-min-max/README.md",
+      "repository": "https://github.com/fitzgen/fart/tree/master/crates/partial-min-max",
+      "scope": {
+        "instantiation": {
+          "T": "u32"
+        },
+        "kind": "function",
+        "note": "Checked: min instantiated at T=u32. Other instantiations are not verified.",
+        "symbol": "min",
+        "whole_crate": false
+      },
+      "symbol": "min",
+      "version": "0.4.0"
     }
   ],
   "schema": "definitely-proved.index.v1"
