@@ -31,6 +31,7 @@ step('resume tests','contracts/resume',node,['--test','test.js'])
 step('integer-sqrt generate','contracts/integer-sqrt','bash',['generate.sh'])
 step('integer-sqrt tests','contracts/integer-sqrt',node,['--test','test.js'])
 step('add-contract smoke test','.', node,['scripts/test-add-contract.js'])
+step('index check','.', node,['scripts/build-index.js','--check'])
 step('agent_days native Cargo test','.', 'cargo',['test','--offline','--manifest-path','dp-demo/rust/agent-days/Cargo.toml'])
 
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'dp-export-'))
