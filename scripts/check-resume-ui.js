@@ -147,23 +147,24 @@ async function capturePng(cdp,file){
   fs.writeFileSync(file,Buffer.from(shot.data,'base64'))
 }
 
-async function main(){
-  if(typeof WebSocket==='undefined') throw Error('Node 22+ is required (global WebSocket missing)')
-  const chrome=findChrome()
+async function launchChrome(chrome,headlessFlag){
   const port=await freePort()
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),'dp-ui-'))
   const args=[
-    '--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check',
+    headlessFlag,'--disable-gpu','--disable-dev-shm-usage','--disable-background-networking',
+    '--no-first-run','--no-default-browser-check',
     '--hide-scrollbars','--allow-file-access-from-files',
     `--remote-debugging-port=${port}`,`--user-data-dir=${profile}`,
     '--window-size=1280,900','about:blank'
   ]
   if(process.platform==='linux') args.push('--no-sandbox')
-  const child=spawn(chrome,args,{stdio:['ignore','ignore','ignore']})
-  let cdp
+  const child=spawn(chrome,args,{stdio:['ignore','ignore','pipe']})
+  let stderr=''
+  child.stderr.on('data',chunk=>{ if(stderr.length<8000) stderr+=chunk.toString() })
   try{
     let target
-    for(let attempt=0;attempt<100;attempt++){
+    for(let attempt=0;attempt<300;attempt++){
+      if(child.exitCode!==null) break
       try{
         const response=await fetch(`http://127.0.0.1:${port}/json/list`)
         const targets=await response.json()
@@ -172,7 +173,31 @@ async function main(){
       }catch{}
       await sleep(100)
     }
-    if(!target) throw Error('Chrome DevTools endpoint did not start')
+    if(!target){
+      const tail=stderr.trim().split('\n').filter(Boolean).slice(-4).join(' | ')
+      const state=child.exitCode!==null?` (exit ${child.exitCode})`:''
+      throw Error('Chrome DevTools endpoint did not start'+state+(tail?': '+tail:''))
+    }
+    return {child,profile,target}
+  }catch(error){
+    try{ child.kill() }catch{}
+    try{ fs.rmSync(profile,{recursive:true,force:true}) }catch{}
+    throw error
+  }
+}
+
+async function main(){
+  if(typeof WebSocket==='undefined') throw Error('Node 22+ is required (global WebSocket missing)')
+  const chrome=findChrome()
+  let launched,lastLaunchError
+  for(const headlessFlag of ['--headless=new','--headless']){
+    try{ launched=await launchChrome(chrome,headlessFlag); break }
+    catch(error){ lastLaunchError=error }
+  }
+  if(!launched) throw lastLaunchError
+  const {child,profile,target}=launched
+  let cdp
+  try{
     cdp=new Cdp(target.webSocketDebuggerUrl)
     await cdp.open()
     const consoleErrors=[]

@@ -1,11 +1,25 @@
 # Definitely Proved
 
+[![crates.io](https://img.shields.io/crates/v/definitely-proved.svg)](https://crates.io/crates/definitely-proved)
+[![downloads](https://img.shields.io/crates/d/definitely-proved.svg)](https://crates.io/crates/definitely-proved)
+[![docs.rs](https://img.shields.io/docsrs/definitely-proved)](https://docs.rs/definitely-proved)
+[![ci](https://github.com/ndokutovich/definitely-proved/actions/workflows/ci.yml/badge.svg)](https://github.com/ndokutovich/definitely-proved/actions/workflows/ci.yml)
+[![rattle](https://github.com/ndokutovich/definitely-proved/actions/workflows/rattle.yml/badge.svg)](https://github.com/ndokutovich/definitely-proved/actions/workflows/rattle.yml)
+[![release](https://img.shields.io/github/v/release/ndokutovich/definitely-proved)](https://github.com/ndokutovich/definitely-proved/releases)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+<p align="center">
+  <img src="docs/cover.svg" alt="Definitely Proved — external contracts for Rust libraries, verified with Rattle" width="100%">
+</p>
+
 **Like DefinitelyTyped, but for machine-checked proofs. External contracts for Rust libraries, verified with Rattle.**
 
 The library source is left untouched: the contract, the adaptation and the proof live separately and
 are re-checked whenever the upstream source changes.
 
-Start with [docs/guide.md](docs/guide.md): how to use a contract, add a new one, and read the evidence.
+[Guide](docs/guide.md) · [Contract format](docs/contract-schema.md) · [Registry index](index.json) ·
+[crates.io](https://crates.io/crates/definitely-proved) · [Releases](https://github.com/ndokutovich/definitely-proved/releases) ·
+[Issues](https://github.com/ndokutovich/definitely-proved/issues) ·
 License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
 ## Two directions of proof
