@@ -10,6 +10,7 @@ on:
       - 'contracts/**'
       - 'dp-demo/**'
       - 'rest-demo/**'
+      - 'ports/**'
       - 'tools/dp/**'
       - 'Cargo.toml'
       - 'Cargo.lock'

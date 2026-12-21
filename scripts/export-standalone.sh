@@ -6,14 +6,15 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 dest="${1:?usage: export-standalone.sh DEST}"
 
 mkdir -p "$dest/dp-demo" "$dest/contracts/clamp" "$dest/contracts/resume" \
+  "$dest/ports/use-arithmetic" \
   "$dest/contracts/integer-sqrt" "$dest/contracts/checked-int-cast" \
   "$dest/contracts/partial-min-max" "$dest/contracts/checked-ops" \
-  "$dest/contracts/use-arithmetic" "$dest/rest-demo"
+  "$dest/contracts/use-arithmetic" "$dest/ports/use-arithmetic" "$dest/rest-demo"
 
 tar -C "$root/dp-demo" --exclude=./tools --exclude=./out --exclude=./rust/agent-days/target \
   --exclude=./rust/agent-days/Cargo.lock -cf - . | tar -C "$dest/dp-demo" -xf -
 for rel in contracts/clamp contracts/resume contracts/integer-sqrt contracts/checked-int-cast \
-    contracts/partial-min-max contracts/checked-ops contracts/use-arithmetic rest-demo; do
+    contracts/partial-min-max contracts/checked-ops contracts/use-arithmetic ports/use-arithmetic rest-demo; do
   tar -C "$root/$rel" --exclude=./tools --exclude=./out -cf - . | tar -C "$dest/$rel" -xf -
 done
 echo "exported standalone Rattle packages to $dest"

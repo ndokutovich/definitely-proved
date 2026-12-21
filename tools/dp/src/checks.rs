@@ -1306,6 +1306,59 @@ pub fn check_checked_ops(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
+pub fn check_use_arithmetic_port(root: &Path, rattle_dir: &Path) -> Result<(), String> {
+    let relative = "ports/use-arithmetic";
+    let package_dir = root.join(relative);
+    let checkout_dir = install(root, rattle_dir, relative)?;
+    let mut build = run_bazel(rattle_dir, "//ports/use-arithmetic:use_arithmetic");
+    let mut app_build = run_bazel(rattle_dir, "//ports/use-arithmetic/app:use_arithmetic_app");
+    let (stdout, exit_code) = if app_build["status"] == "accepted" {
+        run_bazel_binary(rattle_dir, "bazel-bin/ports/use-arithmetic/app/use_arithmetic_app")
+    } else {
+        (String::new(), -1)
+    };
+    let expected = "use-arithmetic: true true true 0 1 255 0 255 127 0 255 144 -128 true false true true true 6 0 30 true 42 -3 -2 2 -3 -2 -2 true";
+    app_build["stdout"] = Value::String(stdout.clone());
+    app_build["exit_code"] = json!(exit_code);
+    build["target"] = Value::String("//ports/use-arithmetic:use_arithmetic".into());
+    app_build["target"] = Value::String("//ports/use-arithmetic/app:use_arithmetic_app".into());
+    let report = json!({
+        "schema":"definitely-proved.port-verification.v1",
+        "package":relative,
+        "upstream":{
+            "crate":"use-arithmetic","version":"0.0.6",
+            "archive":"contracts/use-arithmetic/upstream/use-arithmetic-0.0.6.crate",
+            "crate_sha256":"ff4fd7c19d02edb632eb4cbffb27a5f190166e86b648dadea1b570abef1a1708"
+        },
+        "scope":"Whole public API: checked/saturating/wrapping add/sub/mul for u8,u16,u32,u64,u128,usize,i8,i16,i32,i64,i128,isize; is_divisible_by, checked_is_divisible_by, is_even, is_odd; gcd, checked_lcm, lcm; div_floor, div_ceil, mod_floor, checked_div_floor, checked_div_ceil, checked_mod_floor for i64.",
+        "compiler":compiler_info(rattle_dir),
+        "trust_boundaries":[
+            "Source-port: the pinned use-arithmetic source is compiled by Rattle in #![dialect(Rust)] modules with contracts and ghost trait specs added; bodies are preserved except 4 upstream panic tests adapted for the new requires clauses.",
+            "Primitive types are modeled as ℕ (unsigned) and ℤ (signed); usize/isize proofs use Rattle's usize_bits target width.",
+            "Rattle proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply.",
+            "build/rattle links AnTT and is itself unverified."
+        ],
+        "assumptions":[
+            "Checked/saturating/wrapping wrappers call the corresponding Rattle std primitive operations whose contracts are trusted.",
+            "The gcd step invariant uses native.Gcd lemmas (gcd_step and gcd_zero).",
+            "The app exercises every public function family on concrete inputs and must print the exact expected result line."
+        ],
+        "build":build,
+        "app":app_build,
+        "expected_stdout":expected,
+        "stdout":stdout,
+        "exit_code":exit_code
+    });
+    let text = serde_json::to_string_pretty(&report).unwrap() + "\n";
+    write_text(&package_dir.join("out").join("port.json"), &text)?;
+    write_text(&checkout_dir.join("out").join("port.json"), &text)?;
+    println!("use-arithmetic-port build {} {} app {} {}", build["status"], build["category"], app_build["status"], app_build["category"]);
+    if build["status"] != "accepted" || app_build["status"] != "accepted" || exit_code != 0 || stdout.trim() != expected {
+        return Err("use-arithmetic port check failed".into());
+    }
+    Ok(())
+}
+
 pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_clamp(root, rattle_dir)?;
     check_resume(root, rattle_dir)?;
@@ -1314,6 +1367,7 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_checked_int_cast(root, rattle_dir)?;
     check_checked_ops(root, rattle_dir)?;
     check_rest_demo(root, rattle_dir)?;
+    check_use_arithmetic_port(root, rattle_dir)?;
     let mut ast_packages: Vec<String> = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("contracts")) {
         for entry in entries.flatten() {

@@ -38,6 +38,7 @@ cp -r /tmp/dp-export/contracts/partial-min-max  "$RATTLE/contracts/partial-min-m
 cp -r /tmp/dp-export/contracts/checked-ops      "$RATTLE/contracts/checked-ops"
 cp -r /tmp/dp-export/contracts/use-arithmetic   "$RATTLE/contracts/use-arithmetic"
 cp -r /tmp/dp-export/dp-demo                 "$RATTLE/dp-demo"
+cp -r /tmp/dp-export/ports/use-arithmetic    "$RATTLE/ports/use-arithmetic"
 cp -r /tmp/dp-export/rest-demo               "$RATTLE/rest-demo"
 ```
 
@@ -169,6 +170,9 @@ If the function needs more than the restricted subset, follow the existing packa
   consumer; `dp check checked-ops` checks 30 mutants.
 - `contracts/use-arithmetic/` — extended AST (`u64`, `bool`, `Option<bool>`, `%`, comparisons,
   `Some`/`None`, `is_multiple_of` normalization); `dp check use-arithmetic` and differential oracle.
+- `ports/use-arithmetic/` — full port of the whole crate public API (generic checked/saturating/
+  wrapping wrappers across all 12 primitive integer types, divisibility/parity, gcd/lcm with loop
+  invariant, signed floor division) plus a compiled consumer app; `dp check use-arithmetic-port`.
 - `contracts/partial-min-max/` — a live `dp add` example from crates.io (generic `min<T: PartialOrd>`
   specialized to `u32`, specs + auto proof, generic AST bounded enumeration and 14 Rattle-checked
   mutants via `dp check partial-min-max`).

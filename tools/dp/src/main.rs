@@ -29,7 +29,7 @@ fn usage() -> &'static str {
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
-       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rest-demo|package|all> --rattle-dir <dir>\n\
+       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>\n\
        native-tests <package>\n\
        build-demo\n\
        check-public <dir>\n\
@@ -552,6 +552,7 @@ fn main() {
                         "checked-int-cast" => checks::check_checked_int_cast(&root, rattle_path),
                         "checked-ops" => checks::check_checked_ops(&root, rattle_path),
                         "rest-demo" => checks::check_rest_demo(&root, rattle_path),
+                        "use-arithmetic-port" => checks::check_use_arithmetic_port(&root, rattle_path),
                         other => checks::check_ast_contract(&root, other, rattle_path),
                     }
                 }

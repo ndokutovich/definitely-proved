@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.use_arithmetic.crate.given use gcd-gcd-given
+from Rattle.use_arithmetic.specs use gcd_spec
+from native.Gcd use gcd
+from std.Path use ◌≡◌
+
+abbrev pub gcd-gcd {𝓁} : gcd-gcd-given {𝓁, _}
+gcd-gcd = record {
+  loop-right = λ now.
+    (gcd now.left now.right ≡ gcd now.left-initial now.right-initial);
+}

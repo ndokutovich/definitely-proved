@@ -1,0 +1,127 @@
+#![allow(clippy::module_name_repetitions)]
+
+mod sealed {
+    pub trait Sealed {}
+
+    macro_rules! impl_sealed {
+        ($($ty:ty),* $(,)?) => {
+            $(impl Sealed for $ty {})*
+        };
+    }
+
+    impl_sealed!(
+        u8, u16, u32, u64, u128, usize, i8, i16, i32, i64, i128, isize
+    );
+}
+
+/// Primitive integer types supported by the saturating arithmetic wrappers.
+pub trait SaturatingArithmetic: sealed::Sealed + Sized {
+    ghost saturating_add_spec: { Self → Self → Self → Type 0 } = { λ _ _ _. ⊤ };
+    ghost saturating_sub_spec: { Self → Self → Self → Type 0 } = { λ _ _ _. ⊤ };
+    ghost saturating_mul_spec: { Self → Self → Self → Type 0 } = { λ _ _ _. ⊤ };
+
+    /// Returns the saturating sum of `self` and `rhs`.
+    #[must_use]
+    fn saturating_add(self, rhs: Self) -> Self
+        ensures { saturating_add_spec self rhs result };
+
+    /// Returns the saturating difference of `self` and `rhs`.
+    #[must_use]
+    fn saturating_sub(self, rhs: Self) -> Self
+        ensures { saturating_sub_spec self rhs result };
+
+    /// Returns the saturating product of `self` and `rhs`.
+    #[must_use]
+    fn saturating_mul(self, rhs: Self) -> Self
+        ensures { saturating_mul_spec self rhs result };
+}
+
+macro_rules! impl_saturating_unsigned {
+    ($($ty:ty, $bits:literal);* $(;)?) => {$(
+        impl SaturatingArithmetic for $ty {
+            ghost saturating_add_spec = { λ a b result. result ≡ specs.saturating_add_u $bits a b };
+            ghost saturating_sub_spec = { λ a b result. result ≡ specs.saturating_sub_u $bits a b };
+            ghost saturating_mul_spec = { λ a b result. result ≡ specs.saturating_mul_u $bits a b };
+
+            fn saturating_add(self, rhs: Self) -> Self { <$ty>::saturating_add(self, rhs) }
+            fn saturating_sub(self, rhs: Self) -> Self { <$ty>::saturating_sub(self, rhs) }
+            fn saturating_mul(self, rhs: Self) -> Self { <$ty>::saturating_mul(self, rhs) }
+        }
+    )*};
+}
+
+macro_rules! impl_saturating_signed {
+    ($($ty:ty, $bits:literal);* $(;)?) => {$(
+        impl SaturatingArithmetic for $ty {
+            ghost saturating_add_spec = { λ a b result. result ≡ specs.saturating_add_s $bits a b };
+            ghost saturating_sub_spec = { λ a b result. result ≡ specs.saturating_sub_s $bits a b };
+            ghost saturating_mul_spec = { λ a b result. result ≡ specs.saturating_mul_s $bits a b };
+
+            fn saturating_add(self, rhs: Self) -> Self { <$ty>::saturating_add(self, rhs) }
+            fn saturating_sub(self, rhs: Self) -> Self { <$ty>::saturating_sub(self, rhs) }
+            fn saturating_mul(self, rhs: Self) -> Self { <$ty>::saturating_mul(self, rhs) }
+        }
+    )*};
+}
+
+impl_saturating_unsigned!(u8, 8; u16, 16; u32, 32; u64, 64; u128, 128;);
+impl_saturating_signed!(i8, 8; i16, 16; i32, 32; i64, 64; i128, 128;);
+impl SaturatingArithmetic for usize {
+    ghost saturating_add_spec = { λ a b result. result ≡ specs.saturating_add_word a b };
+    ghost saturating_sub_spec = { λ a b result. result ≡ specs.saturating_sub_word a b };
+    ghost saturating_mul_spec = { λ a b result. result ≡ specs.saturating_mul_word a b };
+    fn saturating_add(self, rhs: Self) -> Self { <usize>::saturating_add(self, rhs) }
+    fn saturating_sub(self, rhs: Self) -> Self { <usize>::saturating_sub(self, rhs) }
+    fn saturating_mul(self, rhs: Self) -> Self { <usize>::saturating_mul(self, rhs) }
+}
+impl SaturatingArithmetic for isize {
+    ghost saturating_add_spec = { λ a b result. result ≡ specs.saturating_add_word_s a b };
+    ghost saturating_sub_spec = { λ a b result. result ≡ specs.saturating_sub_word_s a b };
+    ghost saturating_mul_spec = { λ a b result. result ≡ specs.saturating_mul_word_s a b };
+    fn saturating_add(self, rhs: Self) -> Self { <isize>::saturating_add(self, rhs) }
+    fn saturating_sub(self, rhs: Self) -> Self { <isize>::saturating_sub(self, rhs) }
+    fn saturating_mul(self, rhs: Self) -> Self { <isize>::saturating_mul(self, rhs) }
+}
+
+/// Returns the saturating sum of `left` and `right`.
+#[must_use]
+pub fn saturating_add<T: SaturatingArithmetic>(left: T, right: T) -> T
+    ensures { T-SaturatingArithmetic.saturating_add_spec left right result }
+{
+    <T as SaturatingArithmetic>::saturating_add(left, right)
+}
+
+/// Returns the saturating difference of `left` and `right`.
+#[must_use]
+pub fn saturating_sub<T: SaturatingArithmetic>(left: T, right: T) -> T
+    ensures { T-SaturatingArithmetic.saturating_sub_spec left right result }
+{
+    <T as SaturatingArithmetic>::saturating_sub(left, right)
+}
+
+/// Returns the saturating product of `left` and `right`.
+#[must_use]
+pub fn saturating_mul<T: SaturatingArithmetic>(left: T, right: T) -> T
+    ensures { T-SaturatingArithmetic.saturating_mul_spec left right result }
+{
+    <T as SaturatingArithmetic>::saturating_mul(left, right)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{saturating_add, saturating_mul, saturating_sub};
+
+    #[test]
+    fn saturates_unsigned_values() {
+        assert_eq!(saturating_add(u8::MAX, 1), u8::MAX);
+        assert_eq!(saturating_sub(0_u8, 1), 0);
+        assert_eq!(saturating_mul(200_u8, 2), u8::MAX);
+    }
+
+    #[test]
+    fn saturates_signed_values() {
+        assert_eq!(saturating_add(i8::MAX, 1), i8::MAX);
+        assert_eq!(saturating_sub(i8::MIN, 1), i8::MIN);
+        assert_eq!(saturating_mul(i8::MAX, 2), i8::MAX);
+    }
+}

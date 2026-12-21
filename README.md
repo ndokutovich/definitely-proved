@@ -80,6 +80,7 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `contracts/checked-ops/` | third-party crate `checked_ops` 0.1.0: `add/sub/mul/div/rem` for `Option<u32>` with match, overflow/zero guards, app consumer, 30 mutants |
 | `contracts/use-arithmetic/` | third-party crate `use-arithmetic` 0.0.6: `checked_is_divisible_by` (`u64 -> Option<bool>`), extended AST with arithmetic/boolean/Option, 22 mutants |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
+| `ports/use-arithmetic/` | full Rattle port of `use-arithmetic` 0.0.6: all public functions contracted across 12 primitive types, gcd loop invariant, app consumer |
 | `scripts/` | `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
 | `docs/guide.md` | user guide: consuming contracts, adding a contract, reading evidence and trust boundaries |
 | `docs/contract-schema.md` | contract package format, staleness rules and static index |
@@ -163,6 +164,7 @@ cp -r /tmp/dp-export/contracts/checked-int-cast /path/to/rattle-repo/rattle/cont
 cp -r /tmp/dp-export/contracts/partial-min-max   /path/to/rattle-repo/rattle/contracts/partial-min-max
 cp -r /tmp/dp-export/contracts/checked-ops        /path/to/rattle-repo/rattle/contracts/checked-ops
 cp -r /tmp/dp-export/contracts/use-arithmetic     /path/to/rattle-repo/rattle/contracts/use-arithmetic
+cp -r /tmp/dp-export/ports/use-arithmetic       /path/to/rattle-repo/rattle/ports/use-arithmetic
 cp -r /tmp/dp-export/rest-demo                 /path/to/rattle-repo/rattle/rest-demo
 cd /path/to/rattle-repo/rattle
 bash dp-demo/run.sh                 # Agent-days: 1826

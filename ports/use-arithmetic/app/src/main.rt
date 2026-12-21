@@ -1,0 +1,98 @@
+#[unconfined]
+fn main() {
+    let checked_add_overflow = match use_arithmetic::checked_add(u8::MAX, 1) {
+        None => true,
+        Some(_) => false,
+    };
+    let checked_sub_overflow = match use_arithmetic::checked_sub(0u8, 1) {
+        None => true,
+        Some(_) => false,
+    };
+    let checked_mul_overflow = match use_arithmetic::checked_mul(200u8, 2) {
+        None => true,
+        Some(_) => false,
+    };
+    let checked_i64_add = match use_arithmetic::checked_add(i64::MAX, 1) {
+        None => 0,
+        Some(v) => v,
+    };
+    let checked_u128_mul = match use_arithmetic::checked_mul(u128::MAX, 2) {
+        None => 1,
+        Some(_) => 0,
+    };
+    let sat_add = use_arithmetic::saturating_add(u8::MAX, 1);
+    let sat_sub = use_arithmetic::saturating_sub(0u8, 1);
+    let sat_mul = use_arithmetic::saturating_mul(200u8, 2);
+    let sat_signed = use_arithmetic::saturating_add(i8::MAX, 1);
+    let wrap_add = use_arithmetic::wrapping_add(u8::MAX, 1);
+    let wrap_sub = use_arithmetic::wrapping_sub(0u8, 1);
+    let wrap_mul = use_arithmetic::wrapping_mul(200u8, 2);
+    let wrap_signed = use_arithmetic::wrapping_add(i8::MAX, 1);
+    let div_ok = use_arithmetic::is_divisible_by(84, 7);
+    let div_zero = use_arithmetic::is_divisible_by(84, 0);
+    let checked_div_zero = match use_arithmetic::checked_is_divisible_by(84, 0) {
+        None => true,
+        Some(_) => false,
+    };
+    let even = use_arithmetic::is_even(12);
+    let odd = use_arithmetic::is_odd(7);
+    let gcd_ok = use_arithmetic::gcd(54, 24);
+    let gcd_zero = use_arithmetic::gcd(0, 0);
+    let checked_lcm_ok = match use_arithmetic::checked_lcm(6, 15) {
+        Some(v) => v,
+        None => 0,
+    };
+    let checked_lcm_over = match use_arithmetic::checked_lcm(u64::MAX, u64::MAX - 1) {
+        None => true,
+        Some(_) => false,
+    };
+    let lcm_ok = use_arithmetic::lcm(21, 6);
+    let df = use_arithmetic::div_floor(-7, 3);
+    let dc = use_arithmetic::div_ceil(-7, 3);
+    let mf = use_arithmetic::mod_floor(-7, 3);
+    let cdf = match use_arithmetic::checked_div_floor(-7, 3) {
+        Some(v) => v,
+        None => 0,
+    };
+    let cdc = match use_arithmetic::checked_div_ceil(7, -3) {
+        Some(v) => v,
+        None => 0,
+    };
+    let cmf = match use_arithmetic::checked_mod_floor(7, -3) {
+        Some(v) => v,
+        None => 0,
+    };
+    println!(
+        "use-arithmetic: {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+        checked_add_overflow,
+        checked_sub_overflow,
+        checked_mul_overflow,
+        checked_i64_add,
+        checked_u128_mul,
+        sat_add,
+        sat_sub,
+        sat_mul,
+        sat_signed,
+        wrap_add,
+        wrap_sub,
+        wrap_mul,
+        wrap_signed,
+        div_ok,
+        div_zero,
+        checked_div_zero,
+        even,
+        odd,
+        gcd_ok,
+        gcd_zero,
+        checked_lcm_ok,
+        checked_lcm_over,
+        lcm_ok,
+        df,
+        dc,
+        mf,
+        cdf,
+        cdc,
+        cmf,
+        checked_add_overflow
+    );
+}

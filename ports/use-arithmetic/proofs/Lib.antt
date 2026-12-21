@@ -1,0 +1,35 @@
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from Rattle.use_arithmetic.crate.needs use gcd-gcd-loop-right-preserved-goal, gcd-gcd-returns-goal
+from Rattle.use_arithmetic.specs use gcd_spec
+from Prim.Native.Nat use ℕ, ◌%◌, zero
+from native.Nat use dvd-mod_iff, dvd_antisymm
+from native.Gcd use gcd, gcd-dvd_left, gcd-dvd_right, dvd-gcd
+from std.Path use ◌≡◌, refl, sym, ap, ◌∙◌
+
+pub gcd_zero : (a : ℕ) → gcd a zero ≡ a
+unfolding gcd
+gcd_zero a = refl
+
+pub gcd_step : (a b : ℕ) → gcd b (a % b) ≡ gcd a b
+gcd_step a b = dvd_antisymm
+  (dvd-gcd (gcd b (a % b)) a b
+    ((dvd-mod_iff (gcd b (a % b)) (gcd-dvd_left b (a % b))).0 (gcd-dvd_right b (a % b)))
+    (gcd-dvd_left b (a % b)))
+  (dvd-gcd (gcd a b) b (a % b)
+    (gcd-dvd_right a b)
+    ((dvd-mod_iff (gcd a b) (gcd-dvd_right a b)).1 (gcd-dvd_left a b)))
+
+pub gcd-gcd-loop-right-preserved {𝓁} : gcd-gcd-loop-right-preserved-goal {𝓁}
+gcd-gcd-loop-right-preserved known =
+  (ap (λ x. gcd known.loop-right.right x) known.remainder.is ∙
+    gcd_step known.loop-right.left known.loop-right.right) ∙
+    known.loop-right.invariant
+
+pub gcd-gcd-returns {𝓁} : gcd-gcd-returns-goal {𝓁}
+gcd-gcd-returns known =
+  (sym (gcd_zero known.loop-right.left) ∙
+    sym (ap (λ x. gcd known.loop-right.left x) known.loop-right-test.is)) ∙
+    known.loop-right.invariant

@@ -1,0 +1,127 @@
+#![allow(clippy::module_name_repetitions)]
+
+mod sealed {
+    pub trait Sealed {}
+
+    macro_rules! impl_sealed {
+        ($($ty:ty),* $(,)?) => {
+            $(impl Sealed for $ty {})*
+        };
+    }
+
+    impl_sealed!(
+        u8, u16, u32, u64, u128, usize, i8, i16, i32, i64, i128, isize
+    );
+}
+
+/// Primitive integer types supported by the wrapping arithmetic wrappers.
+pub trait WrappingArithmetic: sealed::Sealed + Sized {
+    ghost wrapping_add_spec: { Self → Self → Self → Type 0 } = { λ _ _ _. ⊤ };
+    ghost wrapping_sub_spec: { Self → Self → Self → Type 0 } = { λ _ _ _. ⊤ };
+    ghost wrapping_mul_spec: { Self → Self → Self → Type 0 } = { λ _ _ _. ⊤ };
+
+    /// Returns the wrapping sum of `self` and `rhs`.
+    #[must_use]
+    fn wrapping_add(self, rhs: Self) -> Self
+        ensures { wrapping_add_spec self rhs result };
+
+    /// Returns the wrapping difference of `self` and `rhs`.
+    #[must_use]
+    fn wrapping_sub(self, rhs: Self) -> Self
+        ensures { wrapping_sub_spec self rhs result };
+
+    /// Returns the wrapping product of `self` and `rhs`.
+    #[must_use]
+    fn wrapping_mul(self, rhs: Self) -> Self
+        ensures { wrapping_mul_spec self rhs result };
+}
+
+macro_rules! impl_wrapping_unsigned {
+    ($($ty:ty, $bits:literal);* $(;)?) => {$(
+        impl WrappingArithmetic for $ty {
+            ghost wrapping_add_spec = { λ a b result. result ≡ specs.wrapping_add_u $bits a b };
+            ghost wrapping_sub_spec = { λ a b result. result ≡ specs.wrapping_sub_u $bits a b };
+            ghost wrapping_mul_spec = { λ a b result. result ≡ specs.wrapping_mul_u $bits a b };
+
+            fn wrapping_add(self, rhs: Self) -> Self { <$ty>::wrapping_add(self, rhs) }
+            fn wrapping_sub(self, rhs: Self) -> Self { <$ty>::wrapping_sub(self, rhs) }
+            fn wrapping_mul(self, rhs: Self) -> Self { <$ty>::wrapping_mul(self, rhs) }
+        }
+    )*};
+}
+
+macro_rules! impl_wrapping_signed {
+    ($($ty:ty, $bits:literal);* $(;)?) => {$(
+        impl WrappingArithmetic for $ty {
+            ghost wrapping_add_spec = { λ a b result. result ≡ specs.wrapping_add_s $bits a b };
+            ghost wrapping_sub_spec = { λ a b result. result ≡ specs.wrapping_sub_s $bits a b };
+            ghost wrapping_mul_spec = { λ a b result. result ≡ specs.wrapping_mul_s $bits a b };
+
+            fn wrapping_add(self, rhs: Self) -> Self { <$ty>::wrapping_add(self, rhs) }
+            fn wrapping_sub(self, rhs: Self) -> Self { <$ty>::wrapping_sub(self, rhs) }
+            fn wrapping_mul(self, rhs: Self) -> Self { <$ty>::wrapping_mul(self, rhs) }
+        }
+    )*};
+}
+
+impl_wrapping_unsigned!(u8, 8; u16, 16; u32, 32; u64, 64; u128, 128;);
+impl_wrapping_signed!(i8, 8; i16, 16; i32, 32; i64, 64; i128, 128;);
+impl WrappingArithmetic for usize {
+    ghost wrapping_add_spec = { λ a b result. result ≡ specs.wrapping_add_word a b };
+    ghost wrapping_sub_spec = { λ a b result. result ≡ specs.wrapping_sub_word a b };
+    ghost wrapping_mul_spec = { λ a b result. result ≡ specs.wrapping_mul_word a b };
+    fn wrapping_add(self, rhs: Self) -> Self { <usize>::wrapping_add(self, rhs) }
+    fn wrapping_sub(self, rhs: Self) -> Self { <usize>::wrapping_sub(self, rhs) }
+    fn wrapping_mul(self, rhs: Self) -> Self { <usize>::wrapping_mul(self, rhs) }
+}
+impl WrappingArithmetic for isize {
+    ghost wrapping_add_spec = { λ a b result. result ≡ specs.wrapping_add_word_s a b };
+    ghost wrapping_sub_spec = { λ a b result. result ≡ specs.wrapping_sub_word_s a b };
+    ghost wrapping_mul_spec = { λ a b result. result ≡ specs.wrapping_mul_word_s a b };
+    fn wrapping_add(self, rhs: Self) -> Self { <isize>::wrapping_add(self, rhs) }
+    fn wrapping_sub(self, rhs: Self) -> Self { <isize>::wrapping_sub(self, rhs) }
+    fn wrapping_mul(self, rhs: Self) -> Self { <isize>::wrapping_mul(self, rhs) }
+}
+
+/// Returns the wrapping sum of `left` and `right`.
+#[must_use]
+pub fn wrapping_add<T: WrappingArithmetic>(left: T, right: T) -> T
+    ensures { T-WrappingArithmetic.wrapping_add_spec left right result }
+{
+    <T as WrappingArithmetic>::wrapping_add(left, right)
+}
+
+/// Returns the wrapping difference of `left` and `right`.
+#[must_use]
+pub fn wrapping_sub<T: WrappingArithmetic>(left: T, right: T) -> T
+    ensures { T-WrappingArithmetic.wrapping_sub_spec left right result }
+{
+    <T as WrappingArithmetic>::wrapping_sub(left, right)
+}
+
+/// Returns the wrapping product of `left` and `right`.
+#[must_use]
+pub fn wrapping_mul<T: WrappingArithmetic>(left: T, right: T) -> T
+    ensures { T-WrappingArithmetic.wrapping_mul_spec left right result }
+{
+    <T as WrappingArithmetic>::wrapping_mul(left, right)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{wrapping_add, wrapping_mul, wrapping_sub};
+
+    #[test]
+    fn wraps_unsigned_values() {
+        assert_eq!(wrapping_add(u8::MAX, 1), 0);
+        assert_eq!(wrapping_sub(0_u8, 1), u8::MAX);
+        assert_eq!(wrapping_mul(200_u8, 2), 144);
+    }
+
+    #[test]
+    fn wraps_signed_values() {
+        assert_eq!(wrapping_add(i8::MAX, 1), i8::MIN);
+        assert_eq!(wrapping_sub(i8::MIN, 1), i8::MAX);
+        assert_eq!(wrapping_mul(100_i8, 2), -56);
+    }
+}
