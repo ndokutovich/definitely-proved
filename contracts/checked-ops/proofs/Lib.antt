@@ -1,1 +1,7 @@
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from std.Logic use ◌↔◌
+
+pub checked_ops_add_guard :
+    (x y : ℕ) → y ≤ 4294967295 → (4294967295 - y < x) ↔ (4294967295 < x + y)
+checked_ops_add_guard x y hy = omega

@@ -96,6 +96,30 @@ pub fn validate_contract(contract: &Value) -> Result<(), String> {
             return Err(fail("native_tests.lock_sha256 must be 64 lowercase hex"));
         }
     }
+    if let Some(loop_cfg) = contract.get("loop_adapter") {
+        let obj = loop_cfg
+            .as_object()
+            .ok_or_else(|| fail("loop_adapter must be an object"))?;
+        if obj.get("kind").and_then(|v| v.as_str()) != Some("while") {
+            return Err(fail("loop_adapter.kind must be \"while\""));
+        }
+        for key in ["variable", "measure", "invariant_file"] {
+            if obj.get(key).and_then(|v| v.as_str()).map(|s| s.is_empty()).unwrap_or(true) {
+                return Err(fail(&format!("loop_adapter.{key} must be a non-empty string")));
+            }
+        }
+        if let Some(names) = obj.get("invariant_names") {
+            let items = names
+                .as_array()
+                .ok_or_else(|| fail("loop_adapter.invariant_names must be an array"))?;
+            let variable = obj["variable"].as_str().unwrap();
+            for required in [format!("loop-{variable}"), format!("loop-{variable}-measure")] {
+                if !items.iter().any(|v| v.as_str() == Some(required.as_str())) {
+                    return Err(fail(&format!("loop_adapter.invariant_names must include {required}")));
+                }
+            }
+        }
+    }
     let adaptation = contract
         .get("adaptation")
         .and_then(|v| v.as_object())
@@ -153,6 +177,20 @@ pub fn verify_contract(dir: &Path) -> Result<Value, String> {
             if actual != lock_sha {
                 return Err(format!(
                     "native_tests lock sha256 mismatch: expected {lock_sha}, got {actual}"
+                ));
+            }
+        }
+    }
+    if let Some(loop_cfg) = contract.get("loop_adapter") {
+        let variable = loop_cfg["variable"].as_str().unwrap_or("");
+        let invariant_file = loop_cfg["invariant_file"].as_str().unwrap_or("");
+        let path = dir.join(invariant_file);
+        let text = read_text(&path)?;
+        for required in [format!("loop-{variable}"), format!("loop-{variable}-measure")] {
+            if !text.contains(&required) {
+                return Err(format!(
+                    "loop_adapter invariant file {} is missing {required}",
+                    path.display()
                 ));
             }
         }

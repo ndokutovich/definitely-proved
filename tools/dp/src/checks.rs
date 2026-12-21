@@ -966,7 +966,7 @@ pub fn check_ast_contract(root: &Path, package_arg: &str, rattle_dir: &Path) -> 
         ));
     }
     let rows = proofslop["rows"].as_array().cloned().unwrap_or_default();
-    let mutants = generate_ast_mutants(&ast);
+    let mutants = generate_ast_mutants(&ast, &contract);
     if mutants.is_empty() {
         return Err(format!("no mutants generated for {package_name}"));
     }
@@ -1089,7 +1089,20 @@ pub fn check_ast_contract(root: &Path, package_arg: &str, rattle_dir: &Path) -> 
             .unwrap_or("crate")
     );
     let native_tests = if crate_root.join("Cargo.toml").is_file() {
-        cargo_test(&crate_root, &native_label)
+        let manifest_text = read_text(&crate_root.join("Cargo.toml")).unwrap_or_default();
+        let msrv = crate::util::toml_field(&manifest_text, "rust-version");
+        let too_new = msrv
+            .as_deref()
+            .map(|v| version_parts(v) > (1, 93, 1))
+            .unwrap_or(false);
+        if too_new {
+            json!({
+                "tool":"cargo test --offline","source":native_label,"status":"not_run","exit_code":Value::Null,
+                "summaries":[],"note":format!("Upstream manifest requires rust-version {}, newer than pinned toolchain 1.93.1; auxiliary native tests are not run automatically.", msrv.unwrap_or_default())
+            })
+        } else {
+            cargo_test(&crate_root, &native_label)
+        }
     } else {
         json!({
             "tool":"cargo test --offline","source":native_label,"status":"not_run","exit_code":Value::Null,
@@ -1153,6 +1166,13 @@ pub fn check_ast_contract(root: &Path, package_arg: &str, rattle_dir: &Path) -> 
     });
     println!("rattle_check {}", report["rattle_check"]["summary"]);
     write_report(&contract_dir, &checkout_dir, &report)
+}
+
+fn version_parts(version: &str) -> (u32, u32, u32) {
+    let mut parts = version
+        .split('.')
+        .map(|p| p.trim_start_matches('^').split('-').next().unwrap_or("0").parse::<u32>().unwrap_or(0));
+    (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0))
 }
 
 pub fn check_checked_ops(root: &Path, rattle_dir: &Path) -> Result<(), String> {
@@ -1319,6 +1339,7 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
         "contracts/checked-int-cast",
         "contracts/partial-min-max",
         "contracts/checked-ops",
+        "contracts/use-arithmetic",
     ] {
         verify_package(package, rattle_dir, None)?;
     }

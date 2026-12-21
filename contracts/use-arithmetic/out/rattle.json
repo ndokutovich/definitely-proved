@@ -1,0 +1,1124 @@
+{
+  "assumptions": [
+    "Inputs are u32 satisfying contract.requires; the bounded domain is finite and only provides concrete witnesses.",
+    "The contract formula was chosen by a human: result ≡ specs.checked_is_divisible_by value divisor.",
+    "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "bounded_enumeration": {
+    "baseline_failure": null,
+    "cases": 16,
+    "domain": "[0, 1, 2, 3] per parameter (16 valid cases)",
+    "equivalent": 1,
+    "killed": 21,
+    "mutants_total": 22,
+    "report": "out/use-arithmetic.proofslop.json",
+    "survived": 0,
+    "tool": "bounded-enumeration"
+  },
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
+  },
+  "contract": {
+    "adaptation": {
+      "kind": "source-port with restricted AST extraction and method normalization",
+      "rules": [
+        "The function is parsed by the restricted AST parser; parameters value/divisor: u64 and return type Option<bool> are preserved.",
+        "Method call `value.is_multiple_of(divisor)` is normalized to `value % divisor == 0`.",
+        "Arithmetic, comparison and boolean expressions preserve AST structure.",
+        "No debug_assert statements were present."
+      ]
+    },
+    "crate": "use-arithmetic",
+    "crate_sha256": "ff4fd7c19d02edb632eb4cbffb27a5f190166e86b648dadea1b570abef1a1708",
+    "ensures": "result ≡ specs.checked_is_divisible_by value divisor",
+    "license": "MIT OR Apache-2.0",
+    "requires": "",
+    "scope": {
+      "instantiation": {},
+      "kind": "function",
+      "note": "Checked: checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool> for all u64 inputs. Other functions in the crate, lcm/gcd, and other integer widths are not verified.",
+      "symbol": "checked_is_divisible_by",
+      "whole_crate": false
+    },
+    "source": "upstream/use-arithmetic-0.0.6/src/divisibility.rs",
+    "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039",
+    "symbol": "checked_is_divisible_by",
+    "version": "0.0.6"
+  },
+  "mutation_results": [
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "None",
+      "id": "body-none",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/body-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/body-none:use_arithmetic_body_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/body-none:use_arithmetic_body_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_body_none --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/body-none/use_arithmetic_body_none.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/body-none/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-None Bool\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_body_none.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-None {𝓁} std.Bool.Bool)`\n      -- at `Rattle.use_arithmetic_body_none.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.args.divisor` = `1`\n      -- `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `Prim.Native.Nat.eq`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.value` = `0`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_body_none.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/body-none:use_arithmetic_body_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/body-none:use_arithmetic_body_none",
+        "rt": "out/variants/body-none.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": true
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": true
+        },
+        "status": "killed"
+      },
+      "code": "Some(true)",
+      "id": "body-some-true",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/body-some-true/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/body-some-true:use_arithmetic_body_some_true failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/body-some-true:use_arithmetic_body_some_true) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_body_some_true --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/body-some-true/use_arithmetic_body_some_true.theorem ... (remaining 112 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/body-some-true/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool true\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_body_some_true.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool std.Bool.true)`\n      -- at `Rattle.use_arithmetic_body_some_true.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.false`, `known.args.divisor` = `2`\n      -- `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `known.args.value` = `1`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`, `Prim.Native.Nat.◌/◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_body_some_true.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/body-some-true:use_arithmetic_body_some_true failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/body-some-true:use_arithmetic_body_some_true",
+        "rt": "out/variants/body-some-true.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": true
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": true
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": false
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": false
+        },
+        "status": "killed"
+      },
+      "code": "Some(false)",
+      "id": "body-some-false",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/body-some-false/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/body-some-false:use_arithmetic_body_some_false failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/body-some-false:use_arithmetic_body_some_false) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_body_some_false --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/body-some-false/use_arithmetic_body_some_false.theorem ... (remaining 112 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/body-some-false/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool false\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_body_some_false.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool std.Bool.false)`\n      -- at `Rattle.use_arithmetic_body_some_false.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.args.divisor` = `1`\n      -- `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `Prim.Native.Nat.eq`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.value` = `0`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_body_some_false.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/body-some-false:use_arithmetic_body_some_false failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/body-some-false:use_arithmetic_body_some_false",
+        "rt": "out/variants/body-some-false.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": false
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": false
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(value % divisor == 0)",
+      "id": "root-else-branch",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-branch/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-branch:use_arithmetic_root_else_branch failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-branch:use_arithmetic_root_else_branch) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_branch --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-branch/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (args.value % args.divisor) 0)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_branch.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0))`\n      -- at `Rattle.use_arithmetic_root_else_branch.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.none`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `std.Bool.true`, `Prim.Native.Nat.compare known.args.divisor 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.true`, `known.args.value` = `0`, `known.args.divisor` = `0`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)`\n      -- = `0`, `Prim.Native.Nat.◌%◌ known.args.value 0` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_branch.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-branch:use_arithmetic_root_else_branch failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-branch:use_arithmetic_root_else_branch",
+        "rt": "out/variants/root-else-branch.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { Some(value % divisor == 0) } else { None }",
+      "id": "root-swap-branches",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-swap-branches/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-swap-branches:use_arithmetic_root_swap_branches failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-swap-branches:use_arithmetic_root_swap_branches) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_swap_branches --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-swap-branches/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : args.divisor ≡ 0; }\n    goal nonzero_rem-result, line 6 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) 0)\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_swap_branches.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-eq0.value`\n      -- at `Rattle.use_arithmetic_root_swap_branches.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.none`, `known.if-divisor-eq0.value` = `std.Option.some std.Bool.true`\n      -- `Prim.Native.Nat.compare known.args.divisor 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.divisor` = `0`, `known.args.value` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value 0` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_swap_branches.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-swap-branches:use_arithmetic_root_swap_branches failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-swap-branches:use_arithmetic_root_swap_branches",
+        "rt": "out/variants/root-swap-branches.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "if divisor < 0 { None } else { Some(value % divisor == 0) }",
+      "id": "root-op-lt",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-op-lt/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-op-lt:use_arithmetic_root_op_lt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-op-lt:use_arithmetic_root_op_lt) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_op_lt --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/root-op-lt/use_arithmetic_root_op_lt.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-op-lt/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-lt0 : { is : 0 ≤ args.divisor; }\n    goal nonzero_rem-result, line 8 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n      -- no longer known: if-divisor-lt0\n      if-divisor-lt0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-lt0 : { is : args.divisor < 0; }\n        value-is : if-divisor-lt0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-lt0 : { is : 0 ≤ args.divisor; }\n        value-is : if-divisor-lt0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-lt0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_op_lt.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-lt0.value`\n      -- at `Rattle.use_arithmetic_root_op_lt.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.none`, `known.if-divisor-lt0.value` = `std.Option.some std.Bool.true`\n      -- `Prim.Native.Nat.compare known.args.divisor 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.divisor` = `0`, `known.args.value` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value 0` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_op_lt.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-op-lt:use_arithmetic_root_op_lt failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-op-lt:use_arithmetic_root_op_lt",
+        "rt": "out/variants/root-op-lt.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": null,
+        "rejected": null,
+        "status": "equivalent"
+      },
+      "code": "if divisor <= 0 { None } else { Some(value % divisor == 0) }",
+      "id": "root-op-le",
+      "rattle": {
+        "category": "theorem_verified",
+        "diagnostics": "",
+        "exit_code": 0,
+        "label": "//proofslop/use-arithmetic/root-op-le:use_arithmetic_root_op_le",
+        "rt": "out/variants/root-op-le.rt",
+        "status": "accepted"
+      },
+      "witness": {
+        "contract_violation": null,
+        "difference": null
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "if divisor > 0 { None } else { Some(value % divisor == 0) }",
+      "id": "root-op-gt",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-op-gt/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-op-gt:use_arithmetic_root_op_gt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-op-gt:use_arithmetic_root_op_gt) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_op_gt --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/root-op-gt/use_arithmetic_root_op_gt.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-op-gt/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-gt0 : { is : args.divisor ≤ 0; }\n    goal nonzero_rem-result, line 8 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n      -- no longer known: if-divisor-gt0\n      if-divisor-gt0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-gt0 : { is : 0 < args.divisor; }\n        value-is : if-divisor-gt0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-gt0 : { is : args.divisor ≤ 0; }\n        value-is : if-divisor-gt0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-gt0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_op_gt.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-gt0.value`\n      -- at `Rattle.use_arithmetic_root_op_gt.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.if-divisor-gt0.value` = `std.Option.none`\n      -- `known.args.divisor` = `1`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.value` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_op_gt.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-op-gt:use_arithmetic_root_op_gt failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-op-gt:use_arithmetic_root_op_gt",
+        "rt": "out/variants/root-op-gt.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "if divisor >= 0 { None } else { Some(value % divisor == 0) }",
+      "id": "root-op-ge",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-op-ge/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-op-ge:use_arithmetic_root_op_ge failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-op-ge:use_arithmetic_root_op_ge) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_op_ge --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/root-op-ge/use_arithmetic_root_op_ge.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-op-ge/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-ge0 : { is : args.divisor < 0; }\n      -- no longer known: if-divisor-ge0\n      if-divisor-ge0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-ge0 : { is : 0 ≤ args.divisor; }\n        value-is : if-divisor-ge0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-ge0 : { is : args.divisor < 0; }\n        value-is : if-divisor-ge0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-ge0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_op_ge.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-ge0.value`\n      -- at `Rattle.use_arithmetic_root_op_ge.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.if-divisor-ge0.value` = `std.Option.none`\n      -- `known.args.divisor` = `1`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.value` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_op_ge.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-op-ge:use_arithmetic_root_op_ge failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-op-ge:use_arithmetic_root_op_ge",
+        "rt": "out/variants/root-op-ge.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "if divisor != 0 { None } else { Some(value % divisor == 0) }",
+      "id": "root-op-ne",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-op-ne/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-op-ne:use_arithmetic_root_op_ne failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-op-ne:use_arithmetic_root_op_ne) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_op_ne --output bazel-out/k8-fastbuild/bin/proofslop/use-arithmetic/root-op-ne/use_arithmetic_root_op_ne.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-op-ne/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-ne0 : { is : args.divisor ≡ 0; }\n    goal nonzero_rem-result, line 8 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n      -- no longer known: if-divisor-ne0\n      if-divisor-ne0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-ne0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-ne0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-ne0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-ne0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-ne0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_op_ne.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-ne0.value`\n      -- at `Rattle.use_arithmetic_root_op_ne.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.if-divisor-ne0.value` = `std.Option.none`\n      -- `known.args.divisor` = `1`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.value` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_op_ne.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-op-ne:use_arithmetic_root_op_ne failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-op-ne:use_arithmetic_root_op_ne",
+        "rt": "out/variants/root-op-ne.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": false,
+          "result": true
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": true
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { None } else { Some(divisor % divisor == 0) }",
+      "id": "root-else-some-left-left--to-divisor",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-left--to-divisor/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-left--to-divisor:use_arithmetic_root_else_some_left_left__to_divisor failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-left--to-divisor:use_arithmetic_root_else_some_left_left__to_divisor) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_left__to_divisor --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-left--to-divisor/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (args.divisor % args.divisor) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Path std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor) 0) (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0)`\n      -- at `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor) 0`\n      -- = `std.Bool.true`, `known.args.divisor` = `2`, `known.args.value` = `1`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.gt`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor) 0` = `Prim.Native.Nat.eq`\n      -- `Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor` = `0`, `known.if-divisor-eq0.value` = `std.Option.some std.Bool.true`, `Prim.Native.Nat.compare known.args.divisor 0`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Rattle.use_arithmetic_root_else_some_left_left__to_divisor.specs.checked_is_divisible_by known.args.value known.args.divisor`\n      -- = `std.Option.some std.Bool.false`, and 3 more terms\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_left__to_divisor.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-left--to-divisor:use_arithmetic_root_else_some_left_left__to_divisor failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-left--to-divisor:use_arithmetic_root_else_some_left_left__to_divisor",
+        "rt": "out/variants/root-else-some-left-left--to-divisor.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": true
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": false,
+          "result": true
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": false,
+          "result": true
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": true
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { None } else { Some(0 % divisor == 0) }",
+      "id": "root-else-some-left-left--to-0",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-left--to-0/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-left--to-0:use_arithmetic_root_else_some_left_left__to_0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-left--to-0:use_arithmetic_root_else_some_left_left__to_0) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_left__to_0 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-left--to-0/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (0 % args.divisor) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_left_left__to_0.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-eq0.value`\n      -- at `Rattle.use_arithmetic_root_else_some_left_left__to_0.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.false`, `known.if-divisor-eq0.value`\n      -- = `std.Option.some std.Bool.true`, `known.args.divisor` = `2`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `known.args.value` = `1`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ 0 known.args.divisor) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ 0 known.args.divisor) 0` = `std.Bool.true`\n      -- `Prim.Native.Nat.◌/◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n      -- and 2 more terms\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_left__to_0.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-left--to-0:use_arithmetic_root_else_some_left_left__to_0 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-left--to-0:use_arithmetic_root_else_some_left_left__to_0",
+        "rt": "out/variants/root-else-some-left-left--to-0.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": true
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": false,
+          "result": true
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { None } else { Some(value % value == 0) }",
+      "id": "root-else-some-left-right--to-value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-right--to-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-right--to-value:use_arithmetic_root_else_some_left_right__to_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-right--to-value:use_arithmetic_root_else_some_left_right__to_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_right__to_value --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-right--to-value/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n    goal nonzero_rem-result, line 8 : 0 < args.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.value`, at `known.args.value` = `0`, `known.args.divisor` = `1`\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.value) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Path std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.value) 0) (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0)`\n      -- at `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.value) 0`\n      -- = `std.Bool.true`, `known.args.divisor` = `2`, `known.args.value` = `1`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.gt`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.value) 0` = `Prim.Native.Nat.eq`, `Prim.Native.Nat.◌%◌ known.args.value known.args.value`\n      -- = `0`, `known.if-divisor-eq0.value` = `std.Option.some std.Bool.true`, `Prim.Native.Nat.compare known.args.divisor 0` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Rattle.use_arithmetic_root_else_some_left_right__to_value.specs.checked_is_divisible_by known.args.value known.args.divisor`\n      -- = `std.Option.some std.Bool.false`, and 3 more terms\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_right__to_value.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-right--to-value:use_arithmetic_root_else_some_left_right__to_value failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-right--to-value:use_arithmetic_root_else_some_left_right__to_value",
+        "rt": "out/variants/root-else-some-left-right--to-value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { None } else { Some(value % 0 == 0) }",
+      "id": "root-else-some-left-right--to-0",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-right--to-0/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-right--to-0:use_arithmetic_root_else_some_left_right__to_0 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-right--to-0:use_arithmetic_root_else_some_left_right__to_0) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_right__to_0 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-right--to-0/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n    goal nonzero_rem-result, line 8 : 0 < 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 0`, at `known.args.divisor` = `1`, `known.args.value` = `0`\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (args.value % 0) 0)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_left_right__to_0.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-eq0.value`\n      -- at `Rattle.use_arithmetic_root_else_some_left_right__to_0.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.if-divisor-eq0.value`\n      -- = `std.Option.some std.Bool.false`, `known.args.divisor` = `1`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `known.args.value` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌/◌ known.args.value known.args.divisor` = `2`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `2`\n      -- `Prim.Native.Nat.◌%◌ known.args.value 0` = `2`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value 0) 0` = `std.Bool.false`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_right__to_0.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-right--to-0:use_arithmetic_root_else_some_left_right__to_0 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-right--to-0:use_arithmetic_root_else_some_left_right__to_0",
+        "rt": "out/variants/root-else-some-left-right--to-0.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": false
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": false
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { None } else { Some(value % divisor == divisor) }",
+      "id": "root-else-some-right--to-divisor",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-right--to-divisor/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-right--to-divisor:use_arithmetic_root_else_some_right__to_divisor failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-right--to-divisor:use_arithmetic_root_else_some_right__to_divisor) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_right__to_divisor --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-right--to-divisor/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) args.divisor)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_right__to_divisor.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-eq0.value`\n      -- at `Rattle.use_arithmetic_root_else_some_right__to_divisor.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.if-divisor-eq0.value`\n      -- = `std.Option.some std.Bool.false`, `known.args.divisor` = `1`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `known.args.value` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.divisor` = `std.Bool.false`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_right__to_divisor.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-right--to-divisor:use_arithmetic_root_else_some_right__to_divisor failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-right--to-divisor:use_arithmetic_root_else_some_right__to_divisor",
+        "rt": "out/variants/root-else-some-right--to-divisor.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": false
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": true,
+          "result": false
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": true,
+          "result": false
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": false
+        },
+        "status": "killed"
+      },
+      "code": "if divisor == 0 { None } else { Some(value % divisor == value) }",
+      "id": "root-else-some-right--to-value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-right--to-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-right--to-value:use_arithmetic_root_else_some_right__to_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-right--to-value:use_arithmetic_root_else_some_right__to_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_right__to_value --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-right--to-value/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n      if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n      -- no longer known: if-divisor-eq0\n      if-divisor-eq0 : { value : option-Option-Value Bool; branch :\n      | inl way\n        if-divisor-eq0 : { is : args.divisor ≡ 0; }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-None Bool\n      | inr way\n        if-divisor-eq0 : { is : ¬ (args.divisor ≡ 0); }\n        value-is : if-divisor-eq0.value ≡ option-Option-make-Some Bool (eqb (args.value % args.divisor) args.value)\n      }\n    goal returns, line 9 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = if-divisor-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_right__to_value.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor known.if-divisor-eq0.value`\n      -- at `Rattle.use_arithmetic_root_else_some_right__to_value.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.if-divisor-eq0.value`\n      -- = `std.Option.some std.Bool.false`, `known.args.divisor` = `1`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `known.args.value` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `1`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.value` = `std.Bool.false`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_right__to_value.crate.needs use checked_is_divisible_by-returns-goal\n      pub checked_is_divisible_by-returns {𝓁} : checked_is_divisible_by-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-right--to-value:use_arithmetic_root_else_some_right__to_value failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-right--to-value:use_arithmetic_root_else_some_right__to_value",
+        "rt": "out/variants/root-else-some-right--to-value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": false
+        },
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": true,
+          "result": false
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(divisor % divisor == 0)",
+      "id": "root-else-some-left-left--to-divisor-2",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-left--to-divisor-2/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-left--to-divisor-2:use_arithmetic_root_else_some_left_left__to_divisor_2 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-left--to-divisor-2:use_arithmetic_root_else_some_left_left__to_divisor_2) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_left__to_divisor_2 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-left--to-divisor-2/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (args.divisor % args.divisor) 0)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_left_left__to_divisor_2.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor) 0))`\n      -- at `Rattle.use_arithmetic_root_else_some_left_left__to_divisor_2.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.false`, `known.args.divisor` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor) 0` = `Prim.Native.Nat.eq`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor) 0` = `std.Bool.true`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `known.args.value` = `1`\n      -- `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `Prim.Native.Nat.gt`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ known.args.divisor known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.divisor known.args.divisor)` = `2`, `Prim.Native.Nat.◌/◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_left__to_divisor_2.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-left--to-divisor-2:use_arithmetic_root_else_some_left_left__to_divisor_2 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-left--to-divisor-2:use_arithmetic_root_else_some_left_left__to_divisor_2",
+        "rt": "out/variants/root-else-some-left-left--to-divisor-2.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(0 % divisor == 0)",
+      "id": "root-else-some-left-left--to-0-2",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-left--to-0-2/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-left--to-0-2:use_arithmetic_root_else_some_left_left__to_0_2 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-left--to-0-2:use_arithmetic_root_else_some_left_left__to_0_2) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_left__to_0_2 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-left--to-0-2/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (0 % args.divisor) 0)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_left_left__to_0_2.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ 0 known.args.divisor) 0))`\n      -- at `Rattle.use_arithmetic_root_else_some_left_left__to_0_2.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.false`, `known.args.divisor` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ 0 known.args.divisor) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ 0 known.args.divisor) 0` = `std.Bool.true`\n      -- `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `known.args.value` = `1`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ 0 known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ 0 known.args.divisor)` = `0`, `Prim.Native.Nat.◌/◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_left__to_0_2.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-left--to-0-2:use_arithmetic_root_else_some_left_left__to_0_2 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-left--to-0-2:use_arithmetic_root_else_some_left_left__to_0_2",
+        "rt": "out/variants/root-else-some-left-left--to-0-2.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(value % value == 0)",
+      "id": "root-else-some-left-right--to-value-2",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-right--to-value-2/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-right--to-value-2:use_arithmetic_root_else_some_left_right__to_value_2 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-right--to-value-2:use_arithmetic_root_else_some_left_right__to_value_2) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_right__to_value_2 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-right--to-value-2/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < args.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.value`, at `known.args.value` = `0`, `known.args.divisor` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (args.value % args.value) 0)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.use_arithmetic_root_else_some_left_right__to_value_2.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.value) 0))`\n      -- at `Rattle.use_arithmetic_root_else_some_left_right__to_value_2.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.false`, `known.args.value` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.value) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.value) 0`\n      -- = `std.Bool.true`, `known.args.divisor` = `2`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `std.Bool.false`, `Prim.Native.Nat.◌%◌ known.args.value known.args.value` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.value (Prim.Native.Nat.◌/◌ known.args.value known.args.value)` = `1`, `Prim.Native.Nat.◌/◌ known.args.value known.args.divisor` = `0`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_right__to_value_2.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-right--to-value-2:use_arithmetic_root_else_some_left_right__to_value_2 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-right--to-value-2:use_arithmetic_root_else_some_left_right__to_value_2",
+        "rt": "out/variants/root-else-some-left-right--to-value-2.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(value % 0 == 0)",
+      "id": "root-else-some-left-right--to-0-2",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-left-right--to-0-2/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-left-right--to-0-2:use_arithmetic_root_else_some_left_right__to_0_2 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-left-right--to-0-2:use_arithmetic_root_else_some_left_right__to_0_2) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_left_right__to_0_2 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-left-right--to-0-2/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 0`, at `known.args.value` = `0`, `known.args.divisor` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (args.value % 0) 0)\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_left_right__to_0_2.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-left-right--to-0-2:use_arithmetic_root_else_some_left_right__to_0_2 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-left-right--to-0-2:use_arithmetic_root_else_some_left_right__to_0_2",
+        "rt": "out/variants/root-else-some-left-right--to-0-2.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(value % divisor == divisor)",
+      "id": "root-else-some-right--to-divisor-2",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-right--to-divisor-2/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-right--to-divisor-2:use_arithmetic_root_else_some_right__to_divisor_2 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-right--to-divisor-2:use_arithmetic_root_else_some_right__to_divisor_2) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_right__to_divisor_2 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-right--to-divisor-2/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (args.value % args.divisor) args.divisor)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for\n      -- `Rattle.use_arithmetic_root_else_some_right__to_divisor_2.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.divisor))`\n      -- at `Rattle.use_arithmetic_root_else_some_right__to_divisor_2.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.args.divisor` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.divisor` = `Prim.Native.Nat.lt`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.divisor` = `std.Bool.false`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `std.Bool.true`, `known.args.value` = `0`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_right__to_divisor_2.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-right--to-divisor-2:use_arithmetic_root_else_some_right__to_divisor_2 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-right--to-divisor-2:use_arithmetic_root_else_some_right__to_divisor_2",
+        "rt": "out/variants/root-else-some-right--to-divisor-2.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        },
+        "rejected": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "status": "killed"
+      },
+      "code": "Some(value % divisor == value)",
+      "id": "root-else-some-right--to-value-2",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/use-arithmetic/root-else-some-right--to-value-2/BUILD.bazel:3:15: Checking the theorem of //proofslop/use-arithmetic/root-else-some-right--to-value-2:use_arithmetic_root_else_some_right__to_value_2 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/use-arithmetic/root-else-some-right--to-value-2:use_arithmetic_root_else_some_right__to_value_2) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name use_arithmetic_root_else_some_right__to_value_2 --output ... (remaining 113 arguments skipped)\n\nerror: `checked_is_divisible_by` has goals that its tactic doesn't prove\n --> proofslop/use-arithmetic/root-else-some-right--to-value-2/src/lib.rt:2:1\n  |\n2 | pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>\n  | ^\n      this-call : ThisCall\n      args : { value : ℕ; divisor : ℕ; }\n      ranges : { value : args.value < (2 ^ 64); divisor : args.divisor < (2 ^ 64); }\n    goal nonzero_rem-result, line 5 : 0 < args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.divisor`, at `known.args.divisor` = `0`, `known.args.value` = `0`\n    goal returns, line 5 : ⟦result ≡ specs.checked_is_divisible_by value divisor⟧ where value = args.value, divisor = args.divisor, result = option-Option-make-Some Bool (eqb (args.value % args.divisor) args.value)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for\n      -- `Rattle.use_arithmetic_root_else_some_right__to_value_2.contracts.checked_is_divisible_by-ensures-as-written {𝓁} record {} known.this-call known.args.value known.args.divisor (Rattle.core.contracts.option-Option-make-Some {𝓁} std.Bool.Bool (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.value))`\n      -- at `Rattle.use_arithmetic_root_else_some_right__to_value_2.specs.checked_is_divisible_by known.args.value known.args.divisor` = `std.Option.some std.Bool.true`, `known.args.value` = `1`\n      -- `known.args.divisor` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.value` = `Prim.Native.Nat.lt`\n      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) known.args.value` = `std.Bool.false`, `native.Bool.eqb known.args.divisor 0` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.value known.args.divisor) 0`\n      -- = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.value known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.value known.args.divisor)`\n      -- = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.use_arithmetic_root_else_some_right__to_value_2.crate.needs use checked_is_divisible_by-nonzero_rem-result-goal\n      pub checked_is_divisible_by-nonzero_rem-result {𝓁} : checked_is_divisible_by-nonzero_rem-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      checked_is_divisible_by-nonzero_rem-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/use-arithmetic/root-else-some-right--to-value-2:use_arithmetic_root_else_some_right__to_value_2 failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/use-arithmetic/root-else-some-right--to-value-2:use_arithmetic_root_else_some_right__to_value_2",
+        "rt": "out/variants/root-else-some-right--to-value-2.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ]
+        },
+        "difference": {
+          "error": "modulo by zero",
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": null
+        }
+      }
+    }
+  ],
+  "native_tests": {
+    "exit_code": null,
+    "note": "Upstream manifest requires rust-version 1.95.0, newer than pinned toolchain 1.93.1; auxiliary native tests are not run automatically.",
+    "source": "upstream/use-arithmetic-0.0.6 (unmodified copy)",
+    "status": "not_run",
+    "summaries": [],
+    "tool": "cargo test --offline"
+  },
+  "rattle_check": {
+    "original": {
+      "category": "theorem_verified",
+      "diagnostics": "",
+      "label": "//proofslop/use-arithmetic/original:use_arithmetic_original",
+      "rt": "out/variants/original.rt",
+      "status": "accepted"
+    },
+    "summary": {
+      "accepted": 2,
+      "build_or_tool_errors": 0,
+      "proof_failures": 21,
+      "rejected": 21,
+      "tool_errors": 0,
+      "variants_total": 23
+    },
+    "tool": "bazel + build/rattle"
+  },
+  "schema": "definitely-proved.verification.v1",
+  "trust_boundaries": [
+    "Source-port: the Rust function is adapted to Rattle by the restricted AST parser; Rattle frontend lowering to MIR is trusted.",
+    "Scope: Checked: checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool> for all u64 inputs. Other functions in the crate, lcm/gcd, and other integer widths are not verified.",
+    "Rattle proofs are about MIR; the verified backend and the x86/Linux model assumptions apply.",
+    "build/rattle links AnTT and is itself unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ]
+}

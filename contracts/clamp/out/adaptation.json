@@ -1,0 +1,23 @@
+{
+  "adaptation_rules": [
+    "Specialize the generic parameter T to u32.",
+    "Drop debug_assert!(low < high, ...): it is a debug-only precondition. Release behavior for low == high matches the spec, so the external requires allows low ≤ high.",
+    "Copy the if/else-if/else body verbatim and check the generated Rattle with the Rattle prover."
+  ],
+  "adapter": "ast",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Function parsed by restricted AST parser",
+    "Rattle source regenerated deterministically from AST + contract"
+  ],
+  "generated_rattle_sha256": "d36a713f26b5fb62b112f7984e84bd23543e445b39cdbf9820bf7dbd8d8cb80c",
+  "kind": "syntactic-ast",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/clamp",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "syntactic_adaptation_only",
+  "source": "upstream/clamp-0.1.0/src/lib.rs",
+  "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
+  "src_lib_sha256": "d36a713f26b5fb62b112f7984e84bd23543e445b39cdbf9820bf7dbd8d8cb80c",
+  "syntactic_match": true
+}

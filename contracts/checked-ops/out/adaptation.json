@@ -1,0 +1,24 @@
+{
+  "adaptation_rules": [
+    "Instantiate the generic helpers add/sub/mul/div/rem at T=u32; Option<T> arguments and results stay Option<u32>.",
+    "Replace the ? operators and checked_add/sub/mul/div/rem with explicit nested match on both Options.",
+    "For u32: add/sub/mul guard overflow (x > u32::MAX - y, x < y, y == 0 or x > u32::MAX / y) and div/rem guard y == 0; the guarded branches return Some of the corresponding arithmetic result.",
+    "No debug_asserts or other statements were present."
+  ],
+  "adapter": "checked-ops",
+  "checks": [
+    "Upstream generic helpers instantiated at T=u32",
+    "Template regeneration from contract.json matches src/lib.rt",
+    "Option/?/checked_* expansion and overflow/zero guards remain a trusted normalization"
+  ],
+  "generated_rattle_sha256": "de2aaa85e05fc01fd671e9cd59696f6314270f5820b7b4392c2aacbcf77b26b6",
+  "kind": "template-checked-ops",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/checked-ops",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "trusted_option_expansion",
+  "source": "upstream/checked_ops-0.1.0/src/lib.rs",
+  "source_sha256": "f0848ecbf438c8a53185bd2a5cc6ed4bf7a88a39a68bfde6bed32a139def5f09",
+  "src_lib_sha256": "de2aaa85e05fc01fd671e9cd59696f6314270f5820b7b4392c2aacbcf77b26b6",
+  "syntactic_match": true
+}

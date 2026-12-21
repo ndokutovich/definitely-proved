@@ -17,6 +17,8 @@ jobs:
           cargo test --workspace
           cargo run --quiet --bin dp -- validate --all
           cargo run --quiet --bin dp -- generate --all
+          cargo run --quiet --bin dp -- verify-adaptation --all
+          cargo run --quiet --bin dp -- differential --all
           cargo run --quiet --bin dp -- build-demo
           cargo run --quiet --bin dp -- index --check
           cargo test --offline --manifest-path dp-demo/rust/agent-days/Cargo.toml

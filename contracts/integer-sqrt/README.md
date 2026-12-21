@@ -42,7 +42,9 @@ adaptation code in `tools/dp/src/contract.rs`.
 
 ## Proof
 
-`proofs/Invariants.antt` gives the loop invariant for `loop-bit`:
+`contract.json.loop_adapter` declares the loop variable `bit`, measure `bit`, and invariant file
+`proofs/Invariants.antt` (with required names `loop-bit`, `loop-bit-measure`), which `dp validate`
+and `dp verify-adaptation` check. `proofs/Invariants.antt` gives the loop invariant for `loop-bit`:
 
 - `value ≡ rest + q * q * bit`,
 - `rest < (4 * q + 4) * bit`,

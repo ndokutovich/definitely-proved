@@ -1,0 +1,40 @@
+{
+  "adaptation": {
+    "kind": "source-port with restricted AST extraction and method normalization",
+    "rules": [
+      "The function is parsed by the restricted AST parser; parameters value/divisor: u64 and return type Option<bool> are preserved.",
+      "Method call `value.is_multiple_of(divisor)` is normalized to `value % divisor == 0`.",
+      "Arithmetic, comparison and boolean expressions preserve AST structure.",
+      "No debug_assert statements were present."
+    ]
+  },
+  "adapter": "ast",
+  "archive": "upstream/use-arithmetic-0.0.6.crate",
+  "contract": {
+    "ensures": "result ≡ specs.checked_is_divisible_by value divisor",
+    "meaning": "Some(true) when divisor is non-zero and divides value; Some(false) when divisor is non-zero and does not divide value; None when divisor is zero",
+    "requires": ""
+  },
+  "crate": "use-arithmetic",
+  "crate_sha256": "ff4fd7c19d02edb632eb4cbffb27a5f190166e86b648dadea1b570abef1a1708",
+  "files": {
+    "Cargo.toml": "04f22f13a4d452cd26dc2b045bbeb276e86fd415f320f7d5a4236f26fd3c9273",
+    "src/divisibility.rs": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039"
+  },
+  "license": "MIT OR Apache-2.0",
+  "license_note": "License declared in Cargo.toml and/or crates.io metadata; check whether the crate archive ships license files.",
+  "manifest": "upstream/use-arithmetic-0.0.6/Cargo.toml",
+  "repository": "https://github.com/RustUse/use-math",
+  "schema": "definitely-proved.contract.v1",
+  "scope": {
+    "instantiation": {},
+    "kind": "function",
+    "note": "Checked: checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool> for all u64 inputs. Other functions in the crate, lcm/gcd, and other integer widths are not verified.",
+    "symbol": "checked_is_divisible_by",
+    "whole_crate": false
+  },
+  "source": "upstream/use-arithmetic-0.0.6/src/divisibility.rs",
+  "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039",
+  "symbol": "checked_is_divisible_by",
+  "version": "0.0.6"
+}

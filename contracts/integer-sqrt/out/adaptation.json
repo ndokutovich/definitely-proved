@@ -1,0 +1,24 @@
+{
+  "adaptation_rules": [
+    "Specialize impl<T: num_traits::PrimInt> IntegerSquareRoot for T to u32. For unsigned u32 the negative Ordering::Less branch is unreachable, so integer_sqrt_checked always returns Some(result) and the adapted function returns u32 directly.",
+    "Replace the leading_zeros-based initial bit with 1 << 30 (4^15). Starting above the highest power of four <= value only adds no-op iterations with q = 0 and yields the same result.",
+    "Rewrite the (result, bit) state as q = result / (2 * bit): the taken branch becomes q = 2*q + 2 and the other q = 2*q; the last bit == 1 step becomes the final if, returning q or q + 1.",
+    "The returned value is unchanged by these normalizations; proofs close the resulting obligations with the stock auto tactic plus the loop invariant in proofs/Invariants.antt."
+  ],
+  "adapter": "integer-sqrt",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Manual source-port normalization recorded in contract.json.adaptation.rules; not mechanically re-proved",
+    "Loop adapter kind=while variable=bit measure=bit verified in proofs/Invariants.antt and src/lib.rt"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "manual-integer-sqrt",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/integer-sqrt",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "trusted_normalization",
+  "source": "upstream/integer-sqrt-0.1.5/src/lib.rs",
+  "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012",
+  "src_lib_sha256": "7092c2a1872e5bc9118e9e5e93acb92fb95bb601a4bb684230160e037e70bfac",
+  "syntactic_match": null
+}

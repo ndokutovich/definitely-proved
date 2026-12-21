@@ -19,24 +19,7 @@ fn render_operand(op: &Operand) -> String {
 }
 
 pub fn inline_expr(expr: &Expr) -> String {
-    match expr {
-        Expr::Ident(name) => name.clone(),
-        Expr::Number(n) => n.to_string(),
-        Expr::If { cond, then, otherwise } => {
-            let tail = match otherwise {
-                Some(other) => format!(" else {{ {} }}", inline_expr(other)),
-                None => String::new(),
-            };
-            format!(
-                "if {} {} {} {{ {} }}{}",
-                render_operand(&cond.left),
-                cond.op,
-                render_operand(&cond.right),
-                inline_expr(then),
-                tail
-            )
-        }
-    }
+    crate::ast::render_inline(expr)
 }
 
 fn slug(text: &str) -> String {
@@ -59,13 +42,31 @@ fn op_slug(op: &str) -> &str {
         ">=" => "ge",
         "==" => "eq",
         "!=" => "ne",
+        "+" => "add",
+        "-" => "sub",
+        "*" => "mul",
+        "/" => "div",
+        "%" => "mod",
+        "&&" => "and",
+        "||" => "or",
         other => other,
+    }
+}
+
+fn join_id(prefix: &str, part: &str) -> String {
+    let part = part.trim_start_matches('-');
+    if prefix.is_empty() {
+        part.to_string()
+    } else if part.is_empty() {
+        prefix.to_string()
+    } else {
+        format!("{prefix}-{part}")
     }
 }
 
 fn collect_literals(expr: &Expr, out: &mut BTreeSet<u64>) {
     match expr {
-        Expr::Ident(_) => {}
+        Expr::Ident(_) | Expr::Bool(_) | Expr::OptionNone => {}
         Expr::Number(n) => {
             out.insert(*n);
         }
@@ -80,6 +81,31 @@ fn collect_literals(expr: &Expr, out: &mut BTreeSet<u64>) {
                 collect_literals(otherwise, out);
             }
         }
+        Expr::IfExpr { cond, then, otherwise } => {
+            collect_literals(cond, out);
+            collect_literals(then, out);
+            if let Some(otherwise) = otherwise {
+                collect_literals(otherwise, out);
+            }
+        }
+        Expr::Binary { left, right, .. } => {
+            collect_literals(left, out);
+            collect_literals(right, out);
+        }
+        Expr::Unary { expr, .. }
+        | Expr::OptionSome(expr)
+        | Expr::ResultOk(expr)
+        | Expr::ResultErr(expr) => collect_literals(expr, out),
+        Expr::MatchOption { scrutinee, some_body, none_body, .. } => {
+            collect_literals(scrutinee, out);
+            collect_literals(some_body, out);
+            collect_literals(none_body, out);
+        }
+        Expr::MatchResult { scrutinee, ok_body, err_body, .. } => {
+            collect_literals(scrutinee, out);
+            collect_literals(ok_body, out);
+            collect_literals(err_body, out);
+        }
     }
 }
 
@@ -88,7 +114,7 @@ fn collect_idents(expr: &Expr, out: &mut BTreeSet<String>) {
         Expr::Ident(name) => {
             out.insert(name.clone());
         }
-        Expr::Number(_) => {}
+        Expr::Number(_) | Expr::Bool(_) | Expr::OptionNone => {}
         Expr::If { cond, then, otherwise } => {
             for operand in [&cond.left, &cond.right] {
                 if let Operand::Ident(name) = operand {
@@ -100,6 +126,31 @@ fn collect_idents(expr: &Expr, out: &mut BTreeSet<String>) {
                 collect_idents(otherwise, out);
             }
         }
+        Expr::IfExpr { cond, then, otherwise } => {
+            collect_idents(cond, out);
+            collect_idents(then, out);
+            if let Some(otherwise) = otherwise {
+                collect_idents(otherwise, out);
+            }
+        }
+        Expr::Binary { left, right, .. } => {
+            collect_idents(left, out);
+            collect_idents(right, out);
+        }
+        Expr::Unary { expr, .. }
+        | Expr::OptionSome(expr)
+        | Expr::ResultOk(expr)
+        | Expr::ResultErr(expr) => collect_idents(expr, out),
+        Expr::MatchOption { scrutinee, some_body, none_body, .. } => {
+            collect_idents(scrutinee, out);
+            collect_idents(some_body, out);
+            collect_idents(none_body, out);
+        }
+        Expr::MatchResult { scrutinee, ok_body, err_body, .. } => {
+            collect_idents(scrutinee, out);
+            collect_idents(ok_body, out);
+            collect_idents(err_body, out);
+        }
     }
 }
 
@@ -110,7 +161,7 @@ fn leaf_replacements(
     out: &mut Vec<(String, Expr)>,
 ) {
     match expr {
-        Expr::Ident(_) | Expr::Number(_) => {
+        Expr::Ident(_) | Expr::Number(_) | Expr::Bool(_) => {
             let current = inline_expr(expr);
             for candidate in candidates {
                 let code = inline_expr(candidate);
@@ -119,6 +170,7 @@ fn leaf_replacements(
                 }
             }
         }
+        Expr::OptionNone => {}
         Expr::If { cond, then, otherwise } => {
             let mut then_mutants = Vec::new();
             leaf_replacements(then, candidates, "", &mut then_mutants);
@@ -159,6 +211,197 @@ fn leaf_replacements(
                 }
             }
         }
+        Expr::IfExpr { cond, then, otherwise } => {
+            let mut cond_mutants = Vec::new();
+            leaf_replacements(cond, candidates, "", &mut cond_mutants);
+            for (suffix, replacement) in cond_mutants {
+                out.push((
+                    join_id(prefix, &format!("cond-{suffix}")),
+                    Expr::IfExpr {
+                        cond: Box::new(replacement),
+                        then: then.clone(),
+                        otherwise: otherwise.clone(),
+                    },
+                ));
+            }
+            let mut then_mutants = Vec::new();
+            leaf_replacements(then, candidates, "", &mut then_mutants);
+            for (suffix, replacement) in then_mutants {
+                out.push((
+                    join_id(prefix, &format!("then-{suffix}")),
+                    Expr::IfExpr {
+                        cond: cond.clone(),
+                        then: Box::new(replacement),
+                        otherwise: otherwise.clone(),
+                    },
+                ));
+            }
+            if let Some(otherwise) = otherwise {
+                let mut else_mutants = Vec::new();
+                leaf_replacements(otherwise, candidates, "", &mut else_mutants);
+                for (suffix, replacement) in else_mutants {
+                    out.push((
+                        join_id(prefix, &format!("else-{suffix}")),
+                        Expr::IfExpr {
+                            cond: cond.clone(),
+                            then: then.clone(),
+                            otherwise: Some(Box::new(replacement)),
+                        },
+                    ));
+                }
+            }
+        }
+        Expr::Binary { op, left, right } => {
+            let mut left_mutants = Vec::new();
+            leaf_replacements(left, candidates, "", &mut left_mutants);
+            for (suffix, replacement) in left_mutants {
+                out.push((
+                    join_id(prefix, &format!("left-{suffix}")),
+                    Expr::Binary {
+                        op: op.clone(),
+                        left: Box::new(replacement),
+                        right: right.clone(),
+                    },
+                ));
+            }
+            let mut right_mutants = Vec::new();
+            leaf_replacements(right, candidates, "", &mut right_mutants);
+            for (suffix, replacement) in right_mutants {
+                out.push((
+                    join_id(prefix, &format!("right-{suffix}")),
+                    Expr::Binary {
+                        op: op.clone(),
+                        left: left.clone(),
+                        right: Box::new(replacement),
+                    },
+                ));
+            }
+        }
+        Expr::Unary { op, expr } => {
+            let mut inner = Vec::new();
+            leaf_replacements(expr, candidates, "", &mut inner);
+            for (suffix, replacement) in inner {
+                out.push((
+                    join_id(prefix, &format!("inner-{suffix}")),
+                    Expr::Unary { op: op.clone(), expr: Box::new(replacement) },
+                ));
+            }
+        }
+        Expr::OptionSome(inner) => {
+            let mut items = Vec::new();
+            leaf_replacements(inner, candidates, "", &mut items);
+            for (suffix, replacement) in items {
+                out.push((
+                    join_id(prefix, &format!("some-{suffix}")),
+                    Expr::OptionSome(Box::new(replacement)),
+                ));
+            }
+        }
+        Expr::ResultOk(inner) => {
+            let mut items = Vec::new();
+            leaf_replacements(inner, candidates, "", &mut items);
+            for (suffix, replacement) in items {
+                out.push((
+                    join_id(prefix, &format!("ok-{suffix}")),
+                    Expr::ResultOk(Box::new(replacement)),
+                ));
+            }
+        }
+        Expr::ResultErr(inner) => {
+            let mut items = Vec::new();
+            leaf_replacements(inner, candidates, "", &mut items);
+            for (suffix, replacement) in items {
+                out.push((
+                    join_id(prefix, &format!("err-{suffix}")),
+                    Expr::ResultErr(Box::new(replacement)),
+                ));
+            }
+        }
+        Expr::MatchOption { scrutinee, some_var, some_body, none_body } => {
+            let mut scrut_items = Vec::new();
+            leaf_replacements(scrutinee, candidates, "", &mut scrut_items);
+            for (suffix, replacement) in scrut_items {
+                out.push((
+                    join_id(prefix, &format!("scrutinee-{suffix}")),
+                    Expr::MatchOption {
+                        scrutinee: Box::new(replacement),
+                        some_var: some_var.clone(),
+                        some_body: some_body.clone(),
+                        none_body: none_body.clone(),
+                    },
+                ));
+            }
+            let mut some_items = Vec::new();
+            leaf_replacements(some_body, candidates, "", &mut some_items);
+            for (suffix, replacement) in some_items {
+                out.push((
+                    join_id(prefix, &format!("some-{suffix}")),
+                    Expr::MatchOption {
+                        scrutinee: scrutinee.clone(),
+                        some_var: some_var.clone(),
+                        some_body: Box::new(replacement),
+                        none_body: none_body.clone(),
+                    },
+                ));
+            }
+            let mut none_items = Vec::new();
+            leaf_replacements(none_body, candidates, "", &mut none_items);
+            for (suffix, replacement) in none_items {
+                out.push((
+                    join_id(prefix, &format!("none-{suffix}")),
+                    Expr::MatchOption {
+                        scrutinee: scrutinee.clone(),
+                        some_var: some_var.clone(),
+                        some_body: some_body.clone(),
+                        none_body: Box::new(replacement),
+                    },
+                ));
+            }
+        }
+        Expr::MatchResult { scrutinee, ok_var, ok_body, err_var, err_body } => {
+            let mut scrut_items = Vec::new();
+            leaf_replacements(scrutinee, candidates, "", &mut scrut_items);
+            for (suffix, replacement) in scrut_items {
+                out.push((
+                    join_id(prefix, &format!("scrutinee-{suffix}")),
+                    Expr::MatchResult {
+                        scrutinee: Box::new(replacement),
+                        ok_var: ok_var.clone(),
+                        ok_body: ok_body.clone(),
+                        err_var: err_var.clone(),
+                        err_body: err_body.clone(),
+                    },
+                ));
+            }
+            let mut ok_items = Vec::new();
+            leaf_replacements(ok_body, candidates, "", &mut ok_items);
+            for (suffix, replacement) in ok_items {
+                out.push((
+                    join_id(prefix, &format!("ok-{suffix}")),
+                    Expr::MatchResult {
+                        scrutinee: scrutinee.clone(),
+                        ok_var: ok_var.clone(),
+                        ok_body: Box::new(replacement),
+                        err_var: err_var.clone(),
+                        err_body: err_body.clone(),
+                    },
+                ));
+            }
+            let mut err_items = Vec::new();
+            leaf_replacements(err_body, candidates, "", &mut err_items);
+            for (suffix, replacement) in err_items {
+                out.push((
+                    join_id(prefix, &format!("err-{suffix}")),
+                    Expr::MatchResult {
+                        scrutinee: scrutinee.clone(),
+                        ok_var: ok_var.clone(),
+                        ok_body: ok_body.clone(),
+                        err_var: err_var.clone(),
+                        err_body: Box::new(replacement),
+                    },
+                ));
+            }
+        }
     }
 }
 
@@ -185,6 +428,162 @@ fn push_mutant(
         counter += 1;
     }
     out.push(AstMutant { id: final_id, code, body });
+}
+
+fn binop_alternatives(op: &str) -> &'static [&'static str] {
+    match op {
+        "+" => &["-", "*", "/", "%"],
+        "-" => &["+", "*", "/", "%"],
+        "*" => &["+", "-", "/", "%"],
+        "/" => &["+", "-", "*", "%"],
+        "%" => &["+", "-", "*", "/"],
+        "==" => &["!=", "<", "<=", ">", ">="],
+        "!=" => &["==", "<", "<=", ">", ">="],
+        "<" => &["<=", ">", ">=", "==", "!="],
+        "<=" => &["<", ">", ">=", "==", "!="],
+        ">" => &["<", ">=", "<=", "==", "!="],
+        ">=" => &["<", ">", "<=", "==", "!="],
+        "&&" => &["||"],
+        "||" => &["&&"],
+        _ => &[],
+    }
+}
+
+fn mutate_general(
+    node: &Expr,
+    path: &str,
+    original_code: &str,
+    candidates: &[Expr],
+    out: &mut Vec<AstMutant>,
+    seen_codes: &mut BTreeSet<String>,
+    seen_ids: &mut BTreeSet<String>,
+) {
+    let mut variants: Vec<(String, Expr)> = Vec::new();
+    match node {
+        Expr::Binary { op, left, right } => {
+            for alt in binop_alternatives(op) {
+                variants.push((
+                    join_id(path, &format!("op-{}", op_slug(alt))),
+                    Expr::Binary {
+                        op: (*alt).to_string(),
+                        left: left.clone(),
+                        right: right.clone(),
+                    },
+                ));
+            }
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+            mutate_expr(left, &join_id(path, "left"), original_code, candidates, out, seen_codes, seen_ids);
+            mutate_expr(right, &join_id(path, "right"), original_code, candidates, out, seen_codes, seen_ids);
+        }
+        Expr::Unary { op: _, expr } => {
+            variants.push((join_id(path, "drop-unary"), (**expr).clone()));
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+            mutate_expr(expr, &join_id(path, "inner"), original_code, candidates, out, seen_codes, seen_ids);
+        }
+        Expr::OptionSome(inner) => {
+            variants.push((join_id(path, "to-none"), Expr::OptionNone));
+            let mut leaves = Vec::new();
+            leaf_replacements(node, candidates, "", &mut leaves);
+            for (suffix, body) in leaves {
+                variants.push((join_id(path, &suffix), body));
+            }
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+            mutate_expr(inner, &join_id(path, "some"), original_code, candidates, out, seen_codes, seen_ids);
+        }
+        Expr::IfExpr { cond, then, otherwise } => {
+            variants.push((join_id(path, "then-branch"), (**then).clone()));
+            if let Some(otherwise) = otherwise {
+                variants.push((join_id(path, "else-branch"), (**otherwise).clone()));
+                variants.push((
+                    join_id(path, "swap-branches"),
+                    Expr::IfExpr {
+                        cond: cond.clone(),
+                        then: otherwise.clone(),
+                        otherwise: Some(then.clone()),
+                    },
+                ));
+            }
+            let mut leaves = Vec::new();
+            leaf_replacements(node, candidates, "", &mut leaves);
+            for (suffix, body) in leaves {
+                variants.push((join_id(path, &suffix), body));
+            }
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+            mutate_expr(cond, &join_id(path, "cond"), original_code, candidates, out, seen_codes, seen_ids);
+            mutate_expr(then, &join_id(path, "then"), original_code, candidates, out, seen_codes, seen_ids);
+            if let Some(otherwise) = otherwise {
+                mutate_expr(otherwise, &join_id(path, "else"), original_code, candidates, out, seen_codes, seen_ids);
+            }
+        }
+        Expr::MatchOption { scrutinee, some_var, some_body, none_body } => {
+            let mut leaves = Vec::new();
+            leaf_replacements(node, candidates, "", &mut leaves);
+            for (suffix, body) in leaves {
+                variants.push((join_id(path, &suffix), body));
+            }
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+            mutate_expr(scrutinee, &join_id(path, "scrutinee"), original_code, candidates, out, seen_codes, seen_ids);
+            let mut some_candidates = candidates.to_vec();
+            some_candidates.push(Expr::Ident(some_var.clone()));
+            mutate_expr(some_body, &join_id(path, "some"), original_code, &some_candidates, out, seen_codes, seen_ids);
+            mutate_expr(none_body, &join_id(path, "none"), original_code, candidates, out, seen_codes, seen_ids);
+        }
+        Expr::MatchResult { scrutinee, ok_var, ok_body, err_var, err_body } => {
+            let mut leaves = Vec::new();
+            leaf_replacements(node, candidates, "", &mut leaves);
+            for (suffix, body) in leaves {
+                variants.push((join_id(path, &suffix), body));
+            }
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+            mutate_expr(scrutinee, &join_id(path, "scrutinee"), original_code, candidates, out, seen_codes, seen_ids);
+            let mut ok_candidates = candidates.to_vec();
+            ok_candidates.push(Expr::Ident(ok_var.clone()));
+            mutate_expr(ok_body, &join_id(path, "ok"), original_code, &ok_candidates, out, seen_codes, seen_ids);
+            let mut err_candidates = candidates.to_vec();
+            err_candidates.push(Expr::Ident(err_var.clone()));
+            mutate_expr(err_body, &join_id(path, "err"), original_code, &err_candidates, out, seen_codes, seen_ids);
+        }
+        Expr::Ident(_) | Expr::Number(_) | Expr::Bool(_) | Expr::OptionNone
+        | Expr::ResultOk(_) | Expr::ResultErr(_) => {
+            let mut leaves = Vec::new();
+            leaf_replacements(node, candidates, "", &mut leaves);
+            for (suffix, body) in leaves {
+                variants.push((join_id(path, &suffix), body));
+            }
+            for (id, body) in variants {
+                push_mutant(out, seen_codes, seen_ids, original_code, id, body);
+            }
+        }
+        Expr::If { .. } => {}
+    }
+}
+
+fn mutate_expr(
+    node: &Expr,
+    path: &str,
+    original_code: &str,
+    candidates: &[Expr],
+    out: &mut Vec<AstMutant>,
+    seen_codes: &mut BTreeSet<String>,
+    seen_ids: &mut BTreeSet<String>,
+) {
+    if matches!(node, Expr::If { .. }) {
+        mutate_node(node, path, original_code, candidates, out, seen_codes, seen_ids);
+    } else {
+        mutate_general(node, path, original_code, candidates, out, seen_codes, seen_ids);
+    }
 }
 
 fn mutate_node(
@@ -251,7 +650,7 @@ fn mutate_node(
             push_mutant(out, seen_codes, seen_ids, original_code, id, body);
         }
         if let Some(otherwise) = otherwise {
-            mutate_node(
+            mutate_expr(
                 otherwise,
                 &format!("{path}-else"),
                 original_code,
@@ -261,7 +660,7 @@ fn mutate_node(
                 seen_ids,
             );
         }
-        mutate_node(
+        mutate_expr(
             then,
             &format!("{path}-then"),
             original_code,
@@ -273,7 +672,16 @@ fn mutate_node(
     }
 }
 
-pub fn generate_ast_mutants(ast: &FunctionAst) -> Vec<AstMutant> {
+fn default_literal(ty: &str) -> Option<Expr> {
+    match ty {
+        "bool" => Some(Expr::Bool(false)),
+        "u8" | "u16" | "u32" | "u64" => Some(Expr::Number(0)),
+        t if t.starts_with("Option<") => Some(Expr::OptionNone),
+        _ => None,
+    }
+}
+
+pub fn generate_ast_mutants(ast: &FunctionAst, contract: &Value) -> Vec<AstMutant> {
     let original_code = inline_expr(&ast.body);
     let mut idents: BTreeSet<String> = ast.params.iter().map(|(name, _)| name.clone()).collect();
     collect_idents(&ast.body, &mut idents);
@@ -289,12 +697,47 @@ pub fn generate_ast_mutants(ast: &FunctionAst) -> Vec<AstMutant> {
     if !candidates.iter().any(|e| matches!(e, Expr::Number(0))) {
         candidates.push(Expr::Number(0));
     }
+    let return_type = crate::ast::resolved_return_type(ast, contract).unwrap_or_default();
+    if return_type == "bool" || return_type.contains("bool") {
+        candidates.push(Expr::Bool(true));
+        candidates.push(Expr::Bool(false));
+    }
+    let mut body_candidates = candidates.clone();
+    if let Some(inner) = return_type.strip_prefix("Option<").and_then(|s| s.strip_suffix('>')) {
+        body_candidates.push(Expr::OptionNone);
+        if inner == "bool" {
+            body_candidates.push(Expr::OptionSome(Box::new(Expr::Bool(true))));
+            body_candidates.push(Expr::OptionSome(Box::new(Expr::Bool(false))));
+        } else if let Some(lit) = default_literal(inner) {
+            body_candidates.push(Expr::OptionSome(Box::new(lit)));
+        }
+    } else if return_type == "bool" {
+        body_candidates.push(Expr::Bool(true));
+        body_candidates.push(Expr::Bool(false));
+    } else if let Some(inner) = return_type.strip_prefix("Result<").and_then(|s| s.strip_suffix('>')) {
+        if let Some((ok_ty, err_ty)) = inner.split_once(',') {
+            if let Some(ok_lit) = default_literal(ok_ty.trim()) {
+                body_candidates.push(Expr::ResultOk(Box::new(ok_lit)));
+            }
+            if let Some(err_lit) = default_literal(err_ty.trim()) {
+                body_candidates.push(Expr::ResultErr(Box::new(err_lit)));
+            }
+        }
+    }
     let mut unique_candidates: Vec<Expr> = Vec::new();
     let mut candidate_codes = BTreeSet::new();
-    for candidate in candidates {
-        let code = inline_expr(&candidate);
+    for candidate in &candidates {
+        let code = inline_expr(candidate);
         if candidate_codes.insert(code) {
-            unique_candidates.push(candidate);
+            unique_candidates.push(candidate.clone());
+        }
+    }
+    let mut unique_body_candidates: Vec<Expr> = Vec::new();
+    let mut body_codes = BTreeSet::new();
+    for candidate in &body_candidates {
+        let code = inline_expr(candidate);
+        if body_codes.insert(code) {
+            unique_body_candidates.push(candidate.clone());
         }
     }
 
@@ -303,7 +746,7 @@ pub fn generate_ast_mutants(ast: &FunctionAst) -> Vec<AstMutant> {
     let mut seen_ids = BTreeSet::new();
     seen_codes.insert(original_code.clone());
 
-    for candidate in &unique_candidates {
+    for candidate in &unique_body_candidates {
         let code = inline_expr(candidate);
         push_mutant(
             &mut out,
@@ -314,7 +757,7 @@ pub fn generate_ast_mutants(ast: &FunctionAst) -> Vec<AstMutant> {
             candidate.clone(),
         );
     }
-    mutate_node(
+    mutate_expr(
         &ast.body,
         "root",
         &original_code,
@@ -323,20 +766,57 @@ pub fn generate_ast_mutants(ast: &FunctionAst) -> Vec<AstMutant> {
         &mut seen_codes,
         &mut seen_ids,
     );
+    out.retain(|mutant| {
+        crate::ast::validate_body_types(ast, &mutant.body, contract).is_ok()
+    });
     out
 }
 
-fn eval_operand(op: &Operand, env: &HashMap<String, u64>) -> Result<u64, String> {
+#[derive(Debug, Clone, PartialEq)]
+enum EvalVal {
+    Num(u64),
+    Bool(bool),
+    Opt(Option<Box<EvalVal>>),
+    Res(Result<Box<EvalVal>, Box<EvalVal>>),
+}
+
+fn eval_to_json(value: &EvalVal) -> Value {
+    match value {
+        EvalVal::Num(n) => json!(n),
+        EvalVal::Bool(b) => json!(b),
+        EvalVal::Opt(None) => Value::Null,
+        EvalVal::Opt(Some(inner)) => eval_to_json(inner),
+        EvalVal::Res(Ok(inner)) => json!({"ok": eval_to_json(inner)}),
+        EvalVal::Res(Err(inner)) => json!({"err": eval_to_json(inner)}),
+    }
+}
+
+impl EvalVal {
+    fn as_num(&self) -> Result<u64, String> {
+        match self {
+            EvalVal::Num(n) => Ok(*n),
+            other => Err(format!("expected integer, got {other:?}")),
+        }
+    }
+    fn as_bool(&self) -> Result<bool, String> {
+        match self {
+            EvalVal::Bool(b) => Ok(*b),
+            other => Err(format!("expected bool, got {other:?}")),
+        }
+    }
+}
+
+fn eval_operand(op: &Operand, env: &HashMap<String, EvalVal>) -> Result<u64, String> {
     match op {
         Operand::Number(n) => Ok(*n),
         Operand::Ident(name) => env
             .get(name)
-            .copied()
-            .ok_or_else(|| format!("unknown identifier {name}")),
+            .ok_or_else(|| format!("unknown identifier {name}"))?
+            .as_num(),
     }
 }
 
-fn eval_condition(cond: &Condition, env: &HashMap<String, u64>) -> Result<bool, String> {
+fn eval_condition(cond: &Condition, env: &HashMap<String, EvalVal>) -> Result<bool, String> {
     let left = eval_operand(&cond.left, env)?;
     let right = eval_operand(&cond.right, env)?;
     match cond.op.as_str() {
@@ -350,13 +830,14 @@ fn eval_condition(cond: &Condition, env: &HashMap<String, u64>) -> Result<bool, 
     }
 }
 
-fn eval_expr(expr: &Expr, env: &HashMap<String, u64>) -> Result<u64, String> {
+fn eval_expr(expr: &Expr, env: &HashMap<String, EvalVal>) -> Result<EvalVal, String> {
     match expr {
         Expr::Ident(name) => env
             .get(name)
-            .copied()
+            .cloned()
             .ok_or_else(|| format!("unknown identifier {name}")),
-        Expr::Number(n) => Ok(*n),
+        Expr::Number(n) => Ok(EvalVal::Num(*n)),
+        Expr::Bool(b) => Ok(EvalVal::Bool(*b)),
         Expr::If { cond, then, otherwise } => {
             if eval_condition(cond, env)? {
                 eval_expr(then, env)
@@ -365,6 +846,105 @@ fn eval_expr(expr: &Expr, env: &HashMap<String, u64>) -> Result<u64, String> {
                     Some(otherwise) => eval_expr(otherwise, env),
                     None => Err("if expression without else in a value context".into()),
                 }
+            }
+        }
+        Expr::IfExpr { cond, then, otherwise } => {
+            if eval_expr(cond, env)?.as_bool()? {
+                eval_expr(then, env)
+            } else {
+                match otherwise {
+                    Some(otherwise) => eval_expr(otherwise, env),
+                    None => Err("if expression without else in a value context".into()),
+                }
+            }
+        }
+        Expr::Binary { op, left, right } => {
+            if op == "&&" {
+                let l = eval_expr(left, env)?.as_bool()?;
+                return Ok(EvalVal::Bool(l && eval_expr(right, env)?.as_bool()?));
+            }
+            if op == "||" {
+                let l = eval_expr(left, env)?.as_bool()?;
+                return Ok(EvalVal::Bool(l || eval_expr(right, env)?.as_bool()?));
+            }
+            let l = eval_expr(left, env)?;
+            let r = eval_expr(right, env)?;
+            match op.as_str() {
+                "==" => Ok(EvalVal::Bool(l == r)),
+                "!=" => Ok(EvalVal::Bool(l != r)),
+                "<" => Ok(EvalVal::Bool(l.as_num()? < r.as_num()?)),
+                "<=" => Ok(EvalVal::Bool(l.as_num()? <= r.as_num()?)),
+                ">" => Ok(EvalVal::Bool(l.as_num()? > r.as_num()?)),
+                ">=" => Ok(EvalVal::Bool(l.as_num()? >= r.as_num()?)),
+                "+" => Ok(EvalVal::Num(
+                    l.as_num()?.checked_add(r.as_num()?).ok_or("integer overflow")?,
+                )),
+                "-" => Ok(EvalVal::Num(
+                    l.as_num()?.checked_sub(r.as_num()?).ok_or("integer underflow")?,
+                )),
+                "*" => Ok(EvalVal::Num(
+                    l.as_num()?.checked_mul(r.as_num()?).ok_or("integer overflow")?,
+                )),
+                "/" => {
+                    let divisor = r.as_num()?;
+                    if divisor == 0 {
+                        return Err("division by zero".into());
+                    }
+                    Ok(EvalVal::Num(l.as_num()? / divisor))
+                }
+                "%" => {
+                    let divisor = r.as_num()?;
+                    if divisor == 0 {
+                        return Err("modulo by zero".into());
+                    }
+                    Ok(EvalVal::Num(l.as_num()? % divisor))
+                }
+                other => Err(format!("unsupported binary operator {other}")),
+            }
+        }
+        Expr::Unary { op, expr } => {
+            let value = eval_expr(expr, env)?;
+            match op.as_str() {
+                "!" => Ok(EvalVal::Bool(!value.as_bool()?)),
+                "-" => {
+                    let n = value.as_num()?;
+                    if n == 0 {
+                        Ok(EvalVal::Num(0))
+                    } else {
+                        Err("unsigned negation underflow".into())
+                    }
+                }
+                other => Err(format!("unsupported unary operator {other}")),
+            }
+        }
+        Expr::OptionSome(inner) => Ok(EvalVal::Opt(Some(Box::new(eval_expr(inner, env)?)))),
+        Expr::OptionNone => Ok(EvalVal::Opt(None)),
+        Expr::ResultOk(inner) => Ok(EvalVal::Res(Ok(Box::new(eval_expr(inner, env)?)))),
+        Expr::ResultErr(inner) => Ok(EvalVal::Res(Err(Box::new(eval_expr(inner, env)?)))),
+        Expr::MatchOption { scrutinee, some_var, some_body, none_body } => {
+            match eval_expr(scrutinee, env)? {
+                EvalVal::Opt(Some(value)) => {
+                    let mut env = env.clone();
+                    env.insert(some_var.clone(), *value);
+                    eval_expr(some_body, &env)
+                }
+                EvalVal::Opt(None) => eval_expr(none_body, env),
+                other => Err(format!("match expects Option, got {other:?}")),
+            }
+        }
+        Expr::MatchResult { scrutinee, ok_var, ok_body, err_var, err_body } => {
+            match eval_expr(scrutinee, env)? {
+                EvalVal::Res(Ok(value)) => {
+                    let mut env = env.clone();
+                    env.insert(ok_var.clone(), *value);
+                    eval_expr(ok_body, &env)
+                }
+                EvalVal::Res(Err(value)) => {
+                    let mut env = env.clone();
+                    env.insert(err_var.clone(), *value);
+                    eval_expr(err_body, &env)
+                }
+                other => Err(format!("match expects Result, got {other:?}")),
             }
         }
     }
@@ -635,6 +1215,8 @@ fn builtin_arities() -> HashMap<String, usize> {
     let mut map = HashMap::new();
     map.insert("cond".to_string(), 3);
     map.insert("ltb".to_string(), 2);
+    map.insert("eqb".to_string(), 2);
+    map.insert("some".to_string(), 1);
     map
 }
 
@@ -697,19 +1279,32 @@ impl SpecDefs {
 enum Val {
     Num(u128),
     Bool(bool),
+    Opt(Option<Box<Val>>),
+    Res(Result<Box<Val>, Box<Val>>),
+}
+
+fn eval_to_antt(value: &EvalVal) -> Result<Val, String> {
+    match value {
+        EvalVal::Num(n) => Ok(Val::Num(*n as u128)),
+        EvalVal::Bool(b) => Ok(Val::Bool(*b)),
+        EvalVal::Opt(None) => Ok(Val::Opt(None)),
+        EvalVal::Opt(Some(inner)) => Ok(Val::Opt(Some(Box::new(eval_to_antt(inner)?)))),
+        EvalVal::Res(Ok(inner)) => Ok(Val::Res(Ok(Box::new(eval_to_antt(inner)?)))),
+        EvalVal::Res(Err(inner)) => Ok(Val::Res(Err(Box::new(eval_to_antt(inner)?)))),
+    }
 }
 
 impl Val {
     fn num(self) -> Result<u128, String> {
         match self {
             Val::Num(n) => Ok(n),
-            Val::Bool(_) => Err("expected a number in AnTT expression".into()),
+            _ => Err("expected a number in AnTT expression".into()),
         }
     }
     fn boolean(self) -> Result<bool, String> {
         match self {
             Val::Bool(b) => Ok(b),
-            Val::Num(_) => Err("expected a Boolean in AnTT expression".into()),
+            _ => Err("expected a Boolean in AnTT expression".into()),
         }
     }
 }
@@ -725,10 +1320,17 @@ fn eval_antt(
     }
     match expr {
         AExpr::Num(n) => Ok(Val::Num(*n)),
-        AExpr::Var(name) => env
-            .get(name)
-            .cloned()
-            .ok_or_else(|| format!("unknown AnTT variable {name}")),
+        AExpr::Var(name) => {
+            if let Some(value) = env.get(name) {
+                return Ok(value.clone());
+            }
+            match name.as_str() {
+                "none" => Ok(Val::Opt(None)),
+                "true" => Ok(Val::Bool(true)),
+                "false" => Ok(Val::Bool(false)),
+                _ => Err(format!("unknown AnTT variable {name}")),
+            }
+        }
         AExpr::Unary(op, inner) => {
             let value = eval_antt(inner, env, defs, depth + 1)?;
             match op.as_str() {
@@ -804,6 +1406,21 @@ fn eval_antt(
                 let b = eval_antt(&args[1], env, defs, depth + 1)?.num()?;
                 return Ok(Val::Bool(a < b));
             }
+            if short == "eqb" {
+                if args.len() != 2 {
+                    return Err("eqb expects 2 arguments".into());
+                }
+                let a = eval_antt(&args[0], env, defs, depth + 1)?.num()?;
+                let b = eval_antt(&args[1], env, defs, depth + 1)?.num()?;
+                return Ok(Val::Bool(a == b));
+            }
+            if short == "some" {
+                if args.len() != 1 {
+                    return Err("some expects 1 argument".into());
+                }
+                let value = eval_antt(&args[0], env, defs, depth + 1)?;
+                return Ok(Val::Opt(Some(Box::new(value))));
+            }
             let def = defs
                 .defs
                 .get(short)
@@ -868,9 +1485,9 @@ impl ContractEval {
         }
     }
 
-    fn check_ensures(&self, env: &HashMap<String, Val>, result: u64) -> Result<bool, String> {
+    fn check_ensures(&self, env: &HashMap<String, Val>, result: &EvalVal) -> Result<bool, String> {
         let mut env = env.clone();
-        env.insert("result".into(), Val::Num(result as u128));
+        env.insert("result".into(), eval_to_antt(result)?);
         eval_antt(&self.ensures, &env, &self.defs, 0)?.boolean()
     }
 }
@@ -880,11 +1497,12 @@ fn domain_values(ast: &FunctionAst) -> Vec<u64> {
     let mut literals = BTreeSet::new();
     collect_literals(&ast.body, &mut literals);
     for n in literals {
-        for delta in [-1i64, 0, 1] {
-            let v = n as i128 + delta as i128;
-            if (0..=u32::MAX as i128).contains(&v) {
-                values.insert(v as u64);
-            }
+        values.insert(n);
+        if n > 0 {
+            values.insert(n - 1);
+        }
+        if n < u64::MAX {
+            values.insert(n + 1);
         }
     }
     values.into_iter().collect()
@@ -919,17 +1537,17 @@ pub fn audit_ast(ast: &FunctionAst, contract: &Value, dir: &Path) -> Result<Valu
     let params: Vec<String> = ast.params.iter().map(|(name, _)| name.clone()).collect();
     let values = domain_values(ast);
     let inputs = enumerate_inputs(&params, &values)?;
-    let mutants = generate_ast_mutants(ast);
+    let mutants = generate_ast_mutants(ast, contract);
     if mutants.is_empty() {
         return Err("no mutants could be generated from the AST body".into());
     }
 
-    let mut valid_inputs: Vec<(Vec<u64>, HashMap<String, u64>, HashMap<String, Val>)> = Vec::new();
+    let mut valid_inputs: Vec<(Vec<u64>, HashMap<String, EvalVal>, HashMap<String, Val>)> = Vec::new();
     for row in inputs {
-        let env_u64: HashMap<String, u64> = params
+        let env_eval: HashMap<String, EvalVal> = params
             .iter()
             .cloned()
-            .zip(row.iter().copied())
+            .zip(row.iter().map(|v| EvalVal::Num(*v)))
             .collect();
         let env_val: HashMap<String, Val> = params
             .iter()
@@ -937,21 +1555,22 @@ pub fn audit_ast(ast: &FunctionAst, contract: &Value, dir: &Path) -> Result<Valu
             .zip(row.iter().map(|v| Val::Num(*v as u128)))
             .collect();
         if eval.check_requires(&env_val)? {
-            valid_inputs.push((row, env_u64, env_val));
+            valid_inputs.push((row, env_eval, env_val));
         }
     }
     if valid_inputs.is_empty() {
         return Err("contract requires rejects every input in the bounded domain".into());
     }
 
-    let mut baseline: Vec<u64> = Vec::with_capacity(valid_inputs.len());
+    let mut baseline: Vec<EvalVal> = Vec::with_capacity(valid_inputs.len());
     let mut failure: Option<Value> = None;
-    for (row, env_u64, env_val) in &valid_inputs {
-        let result = eval_expr(&ast.body, env_u64)?;
-        baseline.push(result);
-        if failure.is_none() && !eval.check_ensures(env_val, result)? {
-            failure = Some(json!({"inputs": row, "result": result}));
+    for (row, env_eval, env_val) in &valid_inputs {
+        let result = eval_expr(&ast.body, env_eval)
+            .map_err(|e| format!("baseline evaluation failed at {row:?}: {e}"))?;
+        if failure.is_none() && !eval.check_ensures(env_val, &result)? {
+            failure = Some(json!({"inputs": row, "result": eval_to_json(&result)}));
         }
+        baseline.push(result);
     }
 
     let mut rows: Vec<Map<String, Value>> = Vec::new();
@@ -959,17 +1578,37 @@ pub fn audit_ast(ast: &FunctionAst, contract: &Value, dir: &Path) -> Result<Valu
         let mut row = Map::new();
         row.insert("id".into(), Value::String(mutant.id.clone()));
         row.insert("code".into(), Value::String(mutant.code.clone()));
-        for (index, (inputs, env_u64, env_val)) in valid_inputs.iter().enumerate() {
-            let result = eval_expr(&mutant.body, env_u64)?;
-            let expected = baseline[index];
-            if result != expected && !row.contains_key("difference") {
-                row.insert(
-                    "difference".into(),
-                    json!({"inputs": inputs, "original": expected, "result": result}),
-                );
-            }
-            if !eval.check_ensures(env_val, result)? && !row.contains_key("rejected") {
-                row.insert("rejected".into(), json!({"inputs": inputs, "result": result}));
+        for (index, (inputs, env_eval, env_val)) in valid_inputs.iter().enumerate() {
+            let expected = &baseline[index];
+            match eval_expr(&mutant.body, env_eval) {
+                Ok(result) => {
+                    if &result != expected && !row.contains_key("difference") {
+                        row.insert(
+                            "difference".into(),
+                            json!({"inputs": inputs, "original": eval_to_json(expected), "result": eval_to_json(&result)}),
+                        );
+                    }
+                    if !eval.check_ensures(env_val, &result)? && !row.contains_key("rejected") {
+                        row.insert(
+                            "rejected".into(),
+                            json!({"inputs": inputs, "result": eval_to_json(&result)}),
+                        );
+                    }
+                }
+                Err(error) => {
+                    if !row.contains_key("difference") {
+                        row.insert(
+                            "difference".into(),
+                            json!({"inputs": inputs, "original": eval_to_json(expected), "result": Value::Null, "error": error}),
+                        );
+                    }
+                    if !row.contains_key("rejected") {
+                        row.insert(
+                            "rejected".into(),
+                            json!({"inputs": inputs, "error": error}),
+                        );
+                    }
+                }
             }
         }
         let rejected = row.contains_key("rejected");
@@ -994,4 +1633,28 @@ pub fn audit_ast(ast: &FunctionAst, contract: &Value, dir: &Path) -> Result<Valu
         "failure": failure,
         "rows": rows
     }))
+}
+
+pub fn bounded_domain(ast: &FunctionAst) -> Vec<u64> {
+    domain_values(ast)
+}
+
+fn format_eval_val(value: &EvalVal) -> String {
+    match value {
+        EvalVal::Num(n) => n.to_string(),
+        EvalVal::Bool(b) => b.to_string(),
+        EvalVal::Opt(None) => "None".to_string(),
+        EvalVal::Opt(Some(inner)) => format!("Some({})", format_eval_val(inner)),
+        EvalVal::Res(Ok(inner)) => format!("Ok({})", format_eval_val(inner)),
+        EvalVal::Res(Err(inner)) => format!("Err({})", format_eval_val(inner)),
+    }
+}
+
+pub fn eval_ast_oracle(expr: &Expr, env: &[(String, u64)]) -> Result<String, String> {
+    let map: HashMap<String, EvalVal> = env
+        .iter()
+        .map(|(name, value)| (name.clone(), EvalVal::Num(*value)))
+        .collect();
+    let result = eval_expr(expr, &map)?;
+    Ok(format_eval_val(&result))
 }

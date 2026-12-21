@@ -1,0 +1,25 @@
+{
+  "adaptation_rules": [
+    "The function is parsed by the restricted AST parser; parameters value/divisor: u64 and return type Option<bool> are preserved.",
+    "Method call `value.is_multiple_of(divisor)` is normalized to `value % divisor == 0`.",
+    "Arithmetic, comparison and boolean expressions preserve AST structure.",
+    "No debug_assert statements were present."
+  ],
+  "adapter": "ast",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Function parsed by restricted AST parser",
+    "Rattle source regenerated deterministically from AST + contract",
+    "Method call is_multiple_of normalized to `(value % divisor) == 0`"
+  ],
+  "generated_rattle_sha256": "edfd13f970a71f672a96a5c939ff2becb3aa0b6c00287e24a5f13daebe2f27ef",
+  "kind": "syntactic-ast",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/use-arithmetic",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "syntactic_adaptation_only",
+  "source": "upstream/use-arithmetic-0.0.6/src/divisibility.rs",
+  "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039",
+  "src_lib_sha256": "edfd13f970a71f672a96a5c939ff2becb3aa0b6c00287e24a5f13daebe2f27ef",
+  "syntactic_match": true
+}

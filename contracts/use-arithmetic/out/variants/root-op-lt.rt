@@ -1,0 +1,10 @@
+#[total]
+pub fn checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool>
+    ensures { result ≡ specs.checked_is_divisible_by value divisor }
+{
+    if divisor < 0 {
+        None
+    } else {
+        Some(value % divisor == 0)
+    }
+}

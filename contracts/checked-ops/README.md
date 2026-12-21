@@ -47,7 +47,9 @@ nested `match` on both options; overflow/zero guards are:
 - `mul`: `y == 0` → `Some(0)`, else `x > 4294967295 / y` → `None`;
 - `div` / `rem`: `y == 0` → `None`.
 
-All five proofs are closed by `auto` in `proofs/Lib.antt`. `app/` calls all five helpers and the
+All five proofs are closed by `auto` in `proofs/Lib.antt`. The same proof file contains a formally
+checked AnTT lemma `checked_ops_add_guard` proving the overflow-guard equivalence
+`(MAX - y < x) ↔ (MAX < x + y)` for `y ≤ MAX` (`omega`). `app/` calls all five helpers and the
 overflowing add; expected output: `checked-ops: 5 true 5 42 4 1`.
 
 ## Checks

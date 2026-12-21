@@ -292,7 +292,7 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
         let name = entry.file_name().to_string_lossy().to_string();
         let relative = format!("contracts/{name}");
         let report_path = dir.join("out").join("rattle.json");
-        let evidence = if report_path.is_file() {
+        let mut evidence = if report_path.is_file() {
             let report: Value = serde_json::from_str(&read_text(&report_path)?)
                 .map_err(|e| e.to_string())?;
             let check = report.get("rattle_check").cloned().unwrap_or(json!({}));
@@ -365,6 +365,51 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
         } else {
             None
         };
+        if let Some(ev) = evidence.as_mut().and_then(|v| v.as_object_mut()) {
+            let native_path = dir.join("out").join("native-tests.json");
+            if native_path.is_file() {
+                if let Ok(native) = serde_json::from_str::<Value>(&read_text(&native_path)?) {
+                    ev.insert(
+                        "native_tests".into(),
+                        native.get("status").cloned().unwrap_or(Value::Null),
+                    );
+                    ev.insert(
+                        "native_tests_auxiliary".into(),
+                        json!({
+                            "report": format!("{relative}/out/native-tests.json"),
+                            "lock_sha256": native.get("lock_sha256").cloned().unwrap_or(Value::Null)
+                        }),
+                    );
+                }
+            }
+            let adaptation_path = dir.join("out").join("adaptation.json");
+            if adaptation_path.is_file() {
+                if let Ok(adaptation) = serde_json::from_str::<Value>(&read_text(&adaptation_path)?) {
+                    ev.insert(
+                        "adaptation".into(),
+                        json!({
+                            "syntactic_match": adaptation.get("syntactic_match").cloned().unwrap_or(Value::Null),
+                            "semantic_status": adaptation.get("semantic_status").cloned().unwrap_or(Value::Null),
+                            "report": format!("{relative}/out/adaptation.json")
+                        }),
+                    );
+                }
+            }
+            let differential_path = dir.join("out").join("differential.json");
+            if differential_path.is_file() {
+                if let Ok(differential) = serde_json::from_str::<Value>(&read_text(&differential_path)?) {
+                    ev.insert(
+                        "differential".into(),
+                        json!({
+                            "status": differential.get("status").cloned().unwrap_or(Value::Null),
+                            "inputs_total": differential.get("inputs_total").cloned().unwrap_or(Value::Null),
+                            "mismatches": differential.get("mismatches").and_then(|v| v.as_array()).map(|a| a.len()),
+                            "report": format!("{relative}/out/differential.json")
+                        }),
+                    );
+                }
+            }
+        }
         let mut map = Map::new();
         map.insert("crate".into(), contract["crate"].clone());
         map.insert("version".into(), contract["version"].clone());

@@ -1,0 +1,15 @@
+{
+  "adapted_src_sha256": "edfd13f970a71f672a96a5c939ff2becb3aa0b6c00287e24a5f13daebe2f27ef",
+  "diagnostics": "",
+  "exit_code": 0,
+  "inputs_total": 16,
+  "kind": "auxiliary",
+  "mismatches": [],
+  "note": "Bounded differential oracle between the pinned upstream Rust function (release harness, debug_assert disabled) and the adapted AST semantics; empirical evidence only, not a proof.",
+  "package": "contracts/use-arithmetic",
+  "schema": "definitely-proved.differential.v1",
+  "source": "upstream/use-arithmetic-0.0.6/src/divisibility.rs",
+  "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039",
+  "status": "passed",
+  "tool": "cargo run --offline --release (temporary Rust harness)"
+}

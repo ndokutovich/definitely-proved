@@ -1,0 +1,23 @@
+{
+  "adaptation_rules": [
+    "The function body is parsed by the restricted AST parser and copied verbatim.",
+    "No debug_assert statements were present.",
+    "Generic parameters are specialized according to scope.instantiation."
+  ],
+  "adapter": "ast",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Function parsed by restricted AST parser",
+    "Rattle source regenerated deterministically from AST + contract"
+  ],
+  "generated_rattle_sha256": "1f21320077b120c5f33f4ebad87e10d7e742e1f7c920d8c56947760c811cce13",
+  "kind": "syntactic-ast",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/partial-min-max",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "syntactic_adaptation_only",
+  "source": "upstream/partial-min-max-0.4.0/src/lib.rs",
+  "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760",
+  "src_lib_sha256": "1f21320077b120c5f33f4ebad87e10d7e742e1f7c920d8c56947760c811cce13",
+  "syntactic_match": true
+}

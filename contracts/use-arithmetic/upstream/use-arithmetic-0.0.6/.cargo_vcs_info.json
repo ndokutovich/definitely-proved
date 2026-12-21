@@ -1,0 +1,7 @@
+{
+  "git": {
+    "sha1": "1e2e2d6e7fae0e1f531c64e254303df594bd2160",
+    "dirty": true
+  },
+  "path_in_vcs": "crates/use-arithmetic"
+}

@@ -77,6 +77,7 @@ fn generate_all_keeps_sources_in_sync() {
         "contracts/checked-int-cast",
         "contracts/partial-min-max",
         "contracts/checked-ops",
+        "contracts/use-arithmetic",
     ] {
         let src = fs::read_to_string(root.join(package).join("src").join("lib.rt")).unwrap();
         let rt = fs::read_to_string(root.join(package).join("out").join(format!(
@@ -161,6 +162,29 @@ fn checked_ops_bounded_audit_has_thirty_killed_mutants() {
     let rows = report["rows"].as_array().unwrap();
     assert_eq!(rows.len(), 30);
     assert!(rows.iter().all(|row| row["status"] == "killed"));
+}
+
+#[test]
+fn extended_adaptation_differential_and_use_arithmetic_are_clean() {
+    let (ok, _, stderr) = run(&["generate", "contracts/use-arithmetic"]);
+    assert!(ok, "generate use-arithmetic failed: {stderr}");
+    let report_path = repo_root()
+        .join("contracts")
+        .join("use-arithmetic")
+        .join("out")
+        .join("use-arithmetic.proofslop.json");
+    let report: Value = serde_json::from_str(&fs::read_to_string(report_path).unwrap()).unwrap();
+    let rows = report["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 22);
+    assert_eq!(rows.iter().filter(|r| r["status"] == "killed").count(), 21);
+    assert_eq!(rows.iter().filter(|r| r["status"] == "equivalent").count(), 1);
+    let (ok, stdout, stderr) = run(&["verify-adaptation", "--all"]);
+    assert!(ok, "verify-adaptation failed: {stderr}");
+    assert!(stdout.contains("contracts/use-arithmetic ast syntactic_match=true"));
+    assert!(stdout.contains("contracts/integer-sqrt integer-sqrt"));
+    let (ok, stdout, stderr) = run(&["differential", "--all"]);
+    assert!(ok, "differential failed: {stderr}");
+    assert!(stdout.contains("contracts/use-arithmetic passed"));
 }
 
 #[test]

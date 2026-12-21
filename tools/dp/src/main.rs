@@ -1,8 +1,10 @@
+mod adaptation;
 mod ast;
 mod ast_audit;
 mod checked_ops;
 mod checks;
 mod contract;
+mod differential;
 mod native;
 mod rattle;
 mod util;
@@ -25,6 +27,8 @@ fn usage() -> &'static str {
        generate <package-dir> | --all\n\
        index [--check]\n\
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
+       verify-adaptation <package> | --all\n\
+       differential <package> | --all\n\
        check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rest-demo|package|all> --rattle-dir <dir>\n\
        native-tests <package>\n\
        build-demo\n\
@@ -130,8 +134,17 @@ fn cmd_generate(args: &[String]) -> Result<(), String> {
 
 fn has_pub_fn(src: &str, symbol: &str) -> bool {
     if let Ok(tokens) = tokenize_rust(src) {
-        for window in tokens.windows(3) {
-            if window[0].text() == "pub" && window[1].text() == "fn" && window[2].text() == symbol {
+        for i in 0..tokens.len() {
+            if tokens[i].text() != "pub" {
+                continue;
+            }
+            let mut j = i + 1;
+            while j < tokens.len()
+                && ["const", "async", "unsafe", "extern"].contains(&tokens[j].text().as_str())
+            {
+                j += 1;
+            }
+            if j + 1 < tokens.len() && tokens[j].text() == "fn" && tokens[j + 1].text() == symbol {
                 return true;
             }
         }
@@ -309,17 +322,19 @@ fn cmd_add(args: &[String]) -> Result<(), String> {
             .iter()
             .map(|(k, v)| (k.clone(), Value::String(v.clone())))
             .collect();
-        let rules = vec![
-            Value::String("The function body is parsed by the restricted AST parser and copied verbatim.".into()),
+        let mut rules = vec![
+            Value::String("The function body is parsed by the restricted AST parser and rendered to Rattle; arithmetic, comparison and boolean expressions preserve AST structure.".into()),
             Value::String(if ast.ignored_debug_assert {
                 "debug_assert statements were dropped as debug-only preconditions.".into()
             } else {
                 "No debug_assert statements were present.".into()
             }),
         ];
-        let mut rules = rules;
         if !instantiation.is_empty() {
             rules.push(Value::String("Generic parameters are specialized according to scope.instantiation.".into()));
+        }
+        if source_text.contains(".is_multiple_of(") {
+            rules.push(Value::String("Method call `x.is_multiple_of(y)` is normalized to `x % y == 0`.".into()));
         }
         let contract = json!({
             "schema":"definitely-proved.contract.v1",
@@ -548,6 +563,28 @@ fn main() {
             match positional.first() {
                 Some(package) => native::test_native(package),
                 None => Err("native-tests needs a package name or directory".into()),
+            }
+        }
+        "verify-adaptation" => {
+            let (positional, _, switches) = parse_flags(rest);
+            if switches.iter().any(|s| s == "--all") {
+                adaptation::verify_all()
+            } else {
+                match positional.first() {
+                    Some(package) => adaptation::verify_adaptation(package),
+                    None => Err("verify-adaptation needs a package name or --all".into()),
+                }
+            }
+        }
+        "differential" => {
+            let (positional, _, switches) = parse_flags(rest);
+            if switches.iter().any(|s| s == "--all") {
+                differential::run_all()
+            } else {
+                match positional.first() {
+                    Some(package) => differential::run_differential(package),
+                    None => Err("differential needs a package name or --all".into()),
+                }
             }
         }
         "build-demo" => cmd_build_demo(),

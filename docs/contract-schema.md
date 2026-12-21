@@ -26,6 +26,7 @@ archive/source checksums before any generation or verification runs.
 | `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`, `checked-ops`; absent means inferred |
 | `functions` | optional array of additional `{ symbol, ensures, meaning }` entries for a multi-function package (primary symbol stays in `symbol`/`contract`) |
 | `native_tests` | optional auxiliary native-test pin `{ kind: "auxiliary", lock_file, lock_sha256, dependencies }`; lock hash is checked by `dp validate` / `dp verify` |
+| `loop_adapter` | optional loop-proof configuration `{ kind: "while", variable, measure, invariant_file, invariant_names }`; checked against `proofs/Invariants.antt` |
 
 Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after

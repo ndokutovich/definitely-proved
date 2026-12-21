@@ -1,0 +1,473 @@
+{
+  "backend": "bounded-enumeration",
+  "cases": 16,
+  "claim": "result ≡ specs.checked_is_divisible_by value divisor",
+  "contract": {
+    "crate": "use-arithmetic",
+    "crate_sha256": "ff4fd7c19d02edb632eb4cbffb27a5f190166e86b648dadea1b570abef1a1708",
+    "license": "MIT OR Apache-2.0",
+    "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039",
+    "version": "0.0.6"
+  },
+  "domain_values": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "failure": null,
+  "limits": [
+    3,
+    3
+  ],
+  "policy": "ast",
+  "rattle": "unchecked",
+  "rows": [
+    {
+      "code": "None",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": true,
+        "result": null
+      },
+      "id": "body-none",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(true)",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": true
+      },
+      "id": "body-some-true",
+      "rejected": {
+        "inputs": [
+          0,
+          0
+        ],
+        "result": true
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(false)",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": false
+      },
+      "id": "body-some-false",
+      "rejected": {
+        "inputs": [
+          0,
+          0
+        ],
+        "result": false
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(value % divisor == 0)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-branch",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { Some(value % divisor == 0) } else { None }",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-swap-branches",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor < 0 { None } else { Some(value % divisor == 0) }",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-op-lt",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor <= 0 { None } else { Some(value % divisor == 0) }",
+      "id": "root-op-le",
+      "status": "equivalent"
+    },
+    {
+      "code": "if divisor > 0 { None } else { Some(value % divisor == 0) }",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-op-gt",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor >= 0 { None } else { Some(value % divisor == 0) }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": true,
+        "result": null
+      },
+      "id": "root-op-ge",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor != 0 { None } else { Some(value % divisor == 0) }",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-op-ne",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { None } else { Some(divisor % divisor == 0) }",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": false,
+        "result": true
+      },
+      "id": "root-else-some-left-left--to-divisor",
+      "rejected": {
+        "inputs": [
+          1,
+          2
+        ],
+        "result": true
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { None } else { Some(0 % divisor == 0) }",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": false,
+        "result": true
+      },
+      "id": "root-else-some-left-left--to-0",
+      "rejected": {
+        "inputs": [
+          1,
+          2
+        ],
+        "result": true
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { None } else { Some(value % value == 0) }",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          1
+        ],
+        "original": true,
+        "result": null
+      },
+      "id": "root-else-some-left-right--to-value",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          1
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { None } else { Some(value % 0 == 0) }",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          1
+        ],
+        "original": true,
+        "result": null
+      },
+      "id": "root-else-some-left-right--to-0",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          1
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { None } else { Some(value % divisor == divisor) }",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": true,
+        "result": false
+      },
+      "id": "root-else-some-right--to-divisor",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": false
+      },
+      "status": "killed"
+    },
+    {
+      "code": "if divisor == 0 { None } else { Some(value % divisor == value) }",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": true,
+        "result": false
+      },
+      "id": "root-else-some-right--to-value",
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": false
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(divisor % divisor == 0)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-some-left-left--to-divisor-2",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(0 % divisor == 0)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-some-left-left--to-0-2",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(value % value == 0)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-some-left-right--to-value-2",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(value % 0 == 0)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-some-left-right--to-0-2",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(value % divisor == divisor)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-some-right--to-divisor-2",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    },
+    {
+      "code": "Some(value % divisor == value)",
+      "difference": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": null
+      },
+      "id": "root-else-some-right--to-value-2",
+      "rejected": {
+        "error": "modulo by zero",
+        "inputs": [
+          0,
+          0
+        ]
+      },
+      "status": "killed"
+    }
+  ],
+  "scope": {
+    "instantiation": {},
+    "kind": "function",
+    "note": "Checked: checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool> for all u64 inputs. Other functions in the crate, lcm/gcd, and other integer widths are not verified.",
+    "symbol": "checked_is_divisible_by",
+    "whole_crate": false
+  },
+  "sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039"
+}

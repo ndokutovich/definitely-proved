@@ -1,0 +1,15 @@
+{
+  "adapted_src_sha256": "d36a713f26b5fb62b112f7984e84bd23543e445b39cdbf9820bf7dbd8d8cb80c",
+  "diagnostics": "",
+  "exit_code": 0,
+  "inputs_total": 64,
+  "kind": "auxiliary",
+  "mismatches": [],
+  "note": "Bounded differential oracle between the pinned upstream Rust function (release harness, debug_assert disabled) and the adapted AST semantics; empirical evidence only, not a proof.",
+  "package": "contracts/clamp",
+  "schema": "definitely-proved.differential.v1",
+  "source": "upstream/clamp-0.1.0/src/lib.rs",
+  "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48",
+  "status": "passed",
+  "tool": "cargo run --offline --release (temporary Rust harness)"
+}

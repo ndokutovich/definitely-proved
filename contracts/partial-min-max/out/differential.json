@@ -1,0 +1,15 @@
+{
+  "adapted_src_sha256": "1f21320077b120c5f33f4ebad87e10d7e742e1f7c920d8c56947760c811cce13",
+  "diagnostics": "",
+  "exit_code": 0,
+  "inputs_total": 16,
+  "kind": "auxiliary",
+  "mismatches": [],
+  "note": "Bounded differential oracle between the pinned upstream Rust function (release harness, debug_assert disabled) and the adapted AST semantics; empirical evidence only, not a proof.",
+  "package": "contracts/partial-min-max",
+  "schema": "definitely-proved.differential.v1",
+  "source": "upstream/partial-min-max-0.4.0/src/lib.rs",
+  "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760",
+  "status": "passed",
+  "tool": "cargo run --offline --release (temporary Rust harness)"
+}

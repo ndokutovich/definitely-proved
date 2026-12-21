@@ -1,0 +1,23 @@
+{
+  "adaptation_rules": [
+    "Instantiate the impl_unsigned_as_any! macro for u32 -> u8.",
+    "For u32 -> u8 the compile-time comparison u32::MAX as f64 > u8::MAX as f64 is always true, so the guard is always active.",
+    "The guard self > u8::MAX as u32 becomes value > 255; the remaining body is the branch returning None or Some(value as u8).",
+    "The trait method is exposed as a free function as_u8_checked(value: u32) -> Option<u8>; the contract returns specs.as_u8 value, an Option natural."
+  ],
+  "adapter": "checked-int-cast",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Manual source-port normalization recorded in contract.json.adaptation.rules; not mechanically re-proved"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "manual-checked-int-cast",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/checked-int-cast",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "trusted_normalization",
+  "source": "upstream/checked_int_cast-1.0.0/src/lib.rs",
+  "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda",
+  "src_lib_sha256": "2191cd5d1c1ea2bdec036c3e245824d7c74c937feda060d40ba513f23200245f",
+  "syntactic_match": null
+}

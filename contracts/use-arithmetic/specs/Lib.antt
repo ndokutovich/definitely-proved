@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ, ◌%◌
+from native.Bool use eqb
+from std.Bool use Bool, cond, true, false
+from std.Option use Option, none, some
+
+abbrev pub checked_is_divisible_by : ℕ → ℕ → Option Bool
+checked_is_divisible_by value divisor = cond (eqb divisor 0) none (some (eqb (value % divisor) 0))

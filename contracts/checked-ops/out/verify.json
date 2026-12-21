@@ -38,7 +38,7 @@
         "T": "u32"
       },
       "kind": "function",
-      "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified.",
+      "note": "Checked: checked_ops helpers add, sub, mul, div, rem at T=u32 for all Option<u32> inputs. The checked_ops! macro, other T, and signed types are not verified.",
       "symbol": "add",
       "whole_crate": false
     },

@@ -37,5 +37,16 @@
       "Rewrite the (result, bit) state as q = result / (2 * bit): the taken branch becomes q = 2*q + 2 and the other q = 2*q; the last bit == 1 step becomes the final if, returning q or q + 1.",
       "The returned value is unchanged by these normalizations; proofs close the resulting obligations with the stock auto tactic plus the loop invariant in proofs/Invariants.antt."
     ]
+  },
+  "loop_adapter": {
+    "kind": "while",
+    "variable": "bit",
+    "measure": "bit",
+    "invariant_file": "proofs/Invariants.antt",
+    "invariant_names": [
+      "loop-bit",
+      "loop-bit-measure"
+    ],
+    "note": "Human-authored AnTT loop invariant and measure for the normalized digit recurrence."
   }
 }

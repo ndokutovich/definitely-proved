@@ -8,6 +8,11 @@
       },
       "crate": "checked_int_cast",
       "evidence": {
+        "adaptation": {
+          "report": "contracts/checked-int-cast/out/adaptation.json",
+          "semantic_status": "trusted_normalization",
+          "syntactic_match": null
+        },
         "bounded_enumeration": {
           "cases": 307,
           "equivalent": 0,
@@ -144,6 +149,11 @@
       },
       "crate": "checked_ops",
       "evidence": {
+        "adaptation": {
+          "report": "contracts/checked-ops/out/adaptation.json",
+          "semantic_status": "trusted_option_expansion",
+          "syntactic_match": true
+        },
         "bounded_enumeration": {
           "cases": 400,
           "equivalent": 0,
@@ -577,7 +587,11 @@
             }
           }
         ],
-        "native_tests": "auxiliary",
+        "native_tests": "passed",
+        "native_tests_auxiliary": {
+          "lock_sha256": "95e96aa21c4b5db0f4ffab20be9555fd583cc5e56ccd48b76465526d5534836f",
+          "report": "contracts/checked-ops/out/native-tests.json"
+        },
         "rattle": {
           "negative_category": null,
           "negative_status": null,
@@ -622,6 +636,11 @@
       },
       "crate": "clamp",
       "evidence": {
+        "adaptation": {
+          "report": "contracts/clamp/out/adaptation.json",
+          "semantic_status": "syntactic_adaptation_only",
+          "syntactic_match": true
+        },
         "bounded_enumeration": {
           "cases": 50,
           "equivalent": 0,
@@ -632,6 +651,12 @@
           "bazel": "bazel 9.3.1",
           "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
           "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "differential": {
+          "inputs_total": 64,
+          "mismatches": 0,
+          "report": "contracts/clamp/out/differential.json",
+          "status": "passed"
         },
         "mutants": [
           {
@@ -770,6 +795,11 @@
       },
       "crate": "integer-sqrt",
       "evidence": {
+        "adaptation": {
+          "report": "contracts/integer-sqrt/out/adaptation.json",
+          "semantic_status": "trusted_normalization",
+          "syntactic_match": null
+        },
         "bounded_enumeration": {
           "cases": 274,
           "equivalent": 0,
@@ -932,6 +962,11 @@
       },
       "crate": "partial-min-max",
       "evidence": {
+        "adaptation": {
+          "report": "contracts/partial-min-max/out/adaptation.json",
+          "semantic_status": "syntactic_adaptation_only",
+          "syntactic_match": true
+        },
         "bounded_enumeration": {
           "cases": 16,
           "equivalent": 1,
@@ -942,6 +977,12 @@
           "bazel": "bazel 9.3.1",
           "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
           "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "differential": {
+          "inputs_total": 16,
+          "mismatches": 0,
+          "report": "contracts/partial-min-max/out/differential.json",
+          "status": "passed"
         },
         "mutants": [
           {
@@ -1170,6 +1211,387 @@
       },
       "symbol": "min",
       "version": "0.4.0"
+    },
+    {
+      "contract": {
+        "ensures": "result ≡ specs.checked_is_divisible_by value divisor",
+        "meaning": "Some(true) when divisor is non-zero and divides value; Some(false) when divisor is non-zero and does not divide value; None when divisor is zero",
+        "requires": ""
+      },
+      "crate": "use-arithmetic",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/use-arithmetic/out/adaptation.json",
+          "semantic_status": "syntactic_adaptation_only",
+          "syntactic_match": true
+        },
+        "bounded_enumeration": {
+          "cases": 16,
+          "equivalent": 1,
+          "killed": 21,
+          "survived": 0
+        },
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "differential": {
+          "inputs_total": 16,
+          "mismatches": 0,
+          "report": "contracts/use-arithmetic/out/differential.json",
+          "status": "passed"
+        },
+        "mutants": [
+          {
+            "bounded": "killed",
+            "id": "body-none",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": true,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "body-some-true",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": true
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "body-some-false",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": false
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-branch",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-swap-branches",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-lt",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "equivalent",
+            "id": "root-op-le",
+            "rattle_category": "theorem_verified",
+            "rattle_status": "accepted",
+            "witness": null
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-gt",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-ge",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": true,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-op-ne",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-left--to-divisor",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": false,
+              "result": true
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-left--to-0",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": false,
+              "result": true
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-right--to-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                1
+              ],
+              "original": true,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-right--to-0",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                1
+              ],
+              "original": true,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-right--to-divisor",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": true,
+              "result": false
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-right--to-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": true,
+              "result": false
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-left--to-divisor-2",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-left--to-0-2",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-right--to-value-2",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-left-right--to-0-2",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-right--to-divisor-2",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "root-else-some-right--to-value-2",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "error": "modulo by zero",
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": null
+            }
+          }
+        ],
+        "native_tests": "not_run",
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_status": "accepted",
+          "summary": {
+            "accepted": 2,
+            "build_or_tool_errors": 0,
+            "proof_failures": 21,
+            "rejected": 21,
+            "tool_errors": 0,
+            "variants_total": 23
+          }
+        },
+        "report": "contracts/use-arithmetic/out/rattle.json"
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/use-arithmetic",
+      "pin": {
+        "crate_sha256": "ff4fd7c19d02edb632eb4cbffb27a5f190166e86b648dadea1b570abef1a1708",
+        "source": "upstream/use-arithmetic-0.0.6/src/divisibility.rs",
+        "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039"
+      },
+      "readme": "contracts/use-arithmetic/README.md",
+      "repository": "https://github.com/RustUse/use-math",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked: checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool> for all u64 inputs. Other functions in the crate, lcm/gcd, and other integer widths are not verified.",
+        "symbol": "checked_is_divisible_by",
+        "whole_crate": false
+      },
+      "symbol": "checked_is_divisible_by",
+      "version": "0.0.6"
     }
   ],
   "schema": "definitely-proved.index.v1"
