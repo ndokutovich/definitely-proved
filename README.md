@@ -1,7 +1,8 @@
 # Definitely Proved
 
 [![crates.io](https://img.shields.io/crates/v/definitely-proved.svg)](https://crates.io/crates/definitely-proved)
-[![downloads](https://img.shields.io/crates/d/definitely-proved.svg)](https://crates.io/crates/definitely-proved)
+[![crates downloads](https://img.shields.io/crates/d/definitely-proved.svg)](https://crates.io/crates/definitely-proved)
+[![release downloads](https://img.shields.io/github/downloads/ndokutovich/definitely-proved/total)](https://github.com/ndokutovich/definitely-proved/releases)
 [![docs.rs](https://img.shields.io/docsrs/definitely-proved)](https://docs.rs/definitely-proved)
 [![ci](https://github.com/ndokutovich/definitely-proved/actions/workflows/ci.yml/badge.svg)](https://github.com/ndokutovich/definitely-proved/actions/workflows/ci.yml)
 [![rattle](https://github.com/ndokutovich/definitely-proved/actions/workflows/rattle.yml/badge.svg)](https://github.com/ndokutovich/definitely-proved/actions/workflows/rattle.yml)
