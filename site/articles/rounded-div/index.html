@@ -9,7 +9,7 @@
   <meta property="og:title" content="How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads">
   <meta property="og:description" content="8,128 wrong u8 divisions, a one-line overflow-free fix, and a full-range Rattle proof.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rounded-div/">
-  <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/rounded-div-map.png">
+  <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/rounded-div-cover.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../assets/site.css">
   <script defer src="demo-core.js"></script>
@@ -72,6 +72,11 @@ quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
       <p>The same defect affects all six unsigned integer types (<code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code>), whenever <code>divisor &gt; 2^(N-1)</code> and <code>remainder &gt;= 2^(N-1)</code>. The existing test suite stays in ranges where the shift fits, so it never notices. For <code>u8</code>, exhaustive enumeration of all 65,280 pairs with a non-zero divisor gives 8,128 wrong results — 12.45% when every input pair is weighted equally.</p>
 
       <h2>Explore the u8 error map</h2>
+      <figure>
+        <img src="../../assets/rounded-div-error-map.png" width="2400" height="1704" loading="lazy" alt="Side-by-side u8 error maps: the original formula has a red triangle of 8,128 errors in the upper-right; the fixed formula has zero errors.">
+        <figcaption>All 65,280 valid <code>u8</code> pairs, equally weighted. Original: 8,128 errors. Fixed: 0 errors.</figcaption>
+      </figure>
+
       <p>
         Every pixel is one <code>(dividend, divisor)</code> pair for <code>u8</code>. X is the dividend,
         Y is the divisor. Hover to inspect a pair; switch between the original formula and the
@@ -133,6 +138,11 @@ quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
         <p class="note" id="bit-equation" style="margin-top: 14px;"></p>
       </div>
 
+      <figure>
+        <img src="../../assets/lost-bit.png" width="2400" height="1512" loading="lazy" alt="Diagram: remainder 128 (10000000) shifts left to 00000000, so the original comparison 0 >= 129 is false and returns 0; fixed compares 128 >= 129 - 128 and returns 1.">
+        <figcaption>One bit changes the answer: shifting <code>remainder = 128</code> in a <code>u8</code> register drops the high bit before the comparison.</figcaption>
+      </figure>
+
       <p>
         The high bit is discarded before the comparison ever happens. Nothing in the arithmetic
         “looks” overflowed — the result is simply a valid-looking <code>u8</code> that is off by one.
@@ -192,6 +202,10 @@ remainder + remainder &gt;= divisor
       <p>plus a tie test. Before the patch the new tests fail on all six unsigned integer types; after it, <code>cargo test --locked</code> passes 112 tests, and <code>cargo fmt -- --check</code> and <code>cargo clippy --all-targets --locked -- -D warnings</code> are clean.</p>
 
       <h2>Proof domains: original vs fixed</h2>
+      <figure>
+        <img src="../../assets/proof-domain.png" width="2400" height="1296" loading="lazy" alt="Bar chart: original port covers 1 <= divisor <= 2^31, with the rest outside the contract; corrected port covers all 4,294,967,295 nonzero u32 divisors.">
+        <figcaption>Contract coverage over nonzero <code>u32</code> divisors: original port <code>1 ≤ divisor ≤ 2^31</code>; corrected port all 4,294,967,295 divisors.</figcaption>
+      </figure>
       <table>
         <thead>
           <tr><th>Metric</th><th>Original contract (0.1.4)</th><th>Fixed proof</th></tr>

@@ -338,6 +338,23 @@ button {
 .result-card.ok b { color: var(--green); }
 .error-text { color: var(--red); font-family: var(--mono); font-size: 13px; min-height: 20px; }
 
+figure {
+  margin: 24px 0;
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #10171e;
+}
+figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 9px;
+  line-height: 1.5;
+}
 table {
   width: 100%;
   border-collapse: collapse;

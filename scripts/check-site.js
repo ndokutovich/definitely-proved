@@ -11,7 +11,10 @@ function check(condition, message) {
 const files = [
   "index.html",
   "assets/site.css",
-  "assets/rounded-div-map.png",
+  "assets/rounded-div-cover.png",
+  "assets/rounded-div-error-map.png",
+  "assets/lost-bit.png",
+  "assets/proof-domain.png",
   "articles/rounded-div/index.html",
   "articles/rounded-div/demo-core.js",
   "articles/rounded-div/error-map.js",
@@ -40,6 +43,9 @@ check(core.bits8(128).join("") === "10000000", "bits8(128) mismatch");
 const article = fs.readFileSync(path.join(root, "articles", "rounded-div", "index.html"), "utf8");
 for (const marker of [
   'id="error-map"',
+  'assets/rounded-div-error-map.png',
+  'assets/lost-bit.png',
+  'assets/proof-domain.png',
   'id="bit-cells"',
   'id="bit-step"',
   "https://github.com/KSXGitHub/rounded-div/pull/35",
@@ -53,6 +59,8 @@ for (const marker of [
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 check(index.includes("articles/rounded-div/"), "landing page does not link the case study");
 check(index.includes("assets/site.css"), "landing page does not load shared CSS");
+check(index.includes("assets/rounded-div-cover.png"), "landing page missing cover image");
+check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
 
 console.log(
   "SITE_OK site files=" + files.length +
