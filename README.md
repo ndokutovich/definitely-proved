@@ -18,6 +18,8 @@
 The library source is left untouched: the contract, the adaptation and the proof live separately and
 are re-checked whenever the upstream source changes.
 
+[Website](https://ndokutovich.github.io/definitely-proved/) ·
+[Case study](https://ndokutovich.github.io/definitely-proved/articles/rounded-div/) ·
 [Guide](docs/guide.md) · [Contract format](docs/contract-schema.md) · [Registry index](index.json) ·
 [crates.io](https://crates.io/crates/definitely-proved) · [Releases](https://github.com/ndokutovich/definitely-proved/releases) ·
 [Issues](https://github.com/ndokutovich/definitely-proved/issues) ·
@@ -81,8 +83,8 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `contracts/checked-ops/` | third-party crate `checked_ops` 0.1.0: `add/sub/mul/div/rem` for `Option<u32>` with match, overflow/zero guards, app consumer, 30 mutants |
 | `contracts/use-arithmetic/` | third-party crate `use-arithmetic` 0.0.6: `checked_is_divisible_by` (`u64 -> Option<bool>`), extended AST with arithmetic/boolean/Option, 22 mutants |
 | `contracts/rounded-div/` | third-party crate `rounded-div` 0.1.4: `rounded_div_u32` with divisor-range precondition, 6 mutants, app consumer |
-| `contracts/rounded-div/repro/` | native regression tests exposing upstream `rounded-div` 0.1.4 shift truncation for all unsigned widths |
-| `spikes/rounded-div-fix/` | full-range Rattle proof of overflow-free unsigned rounded division (`requires { 0 < divisor }`) for all six unsigned widths |
+| `contracts/rounded-div/repro/` | native regression tests exposing upstream `rounded-div` 0.1.4 shift truncation for all unsigned integer types |
+| `spikes/rounded-div-fix/` | full-range Rattle proof of overflow-free unsigned rounded division (`requires { 0 < divisor }`) for all six unsigned integer types |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
 | `ports/use-arithmetic/` | full Rattle port of `use-arithmetic` 0.0.6: all public functions contracted across 12 primitive types, gcd loop invariant, app consumer |
 | `scripts/` | `check-site.js`, `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
@@ -147,7 +149,7 @@ target `x86_64-unknown-linux-musl` for the embedded `cargo test` calls.
 From the repository root:
 
 ```sh
-# all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, checked-ops, use-arithmetic, rounded-div, rest-demo e2e, package verifies, index
+# all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, checked-ops, use-arithmetic, rounded-div, use-arithmetic-port, rest-demo e2e, package verifies, index
 dp check all --rattle-dir /path/to/rattle-repo/rattle
 # single check
 dp check clamp --rattle-dir /path/to/rattle-repo/rattle

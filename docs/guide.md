@@ -6,6 +6,9 @@ This guide has three parts:
 2. [Add a new contract](#2-add-a-new-contract)
 3. [Read the evidence and trust boundaries](#3-read-the-evidence-and-trust-boundaries)
 
+The published project site is <https://ndokutovich.github.io/definitely-proved/>; the interactive
+worked case study is <https://ndokutovich.github.io/definitely-proved/articles/rounded-div/>.
+
 ## 0. Prerequisites
 
 - **Local checks**: Rust `1.93.1` (pinned in `rust-toolchain.toml`; `dp` is a Cargo workspace member at `tools/dp`), Bash (Git Bash on Windows), Cargo for native tests. Install the CLI once with `cargo install definitely-proved --locked` (or `cargo install --path tools/dp --locked`), or download a release archive (`dp-v*` GitHub Releases, verified with `SHA256SUMS`). Node 22+ with a local Chrome/Chromium/Edge is needed only for the browser demo model test and the print/mobile UI check; no npm packages are used.
@@ -172,7 +175,9 @@ If the function needs more than the restricted subset, follow the existing packa
 - `contracts/use-arithmetic/` — extended AST (`u64`, `bool`, `Option<bool>`, `%`, comparisons,
   `Some`/`None`, `is_multiple_of` normalization); `dp check use-arithmetic` and differential oracle.
 - `contracts/rounded-div/` — `rounded_div_u32` with divisor-range precondition, 6 mutants and app
-  consumer; `dp check rounded-div`.
+  consumer; `dp check rounded-div`. `contracts/rounded-div/repro/` reproduces the upstream
+  shift-truncation bug natively for all six unsigned integer types; `spikes/rounded-div-fix/`
+  proves the overflow-free fix over `0 < divisor` for those types.
 - `ports/use-arithmetic/` — full port of the whole crate public API (generic checked/saturating/
   wrapping wrappers across all 12 primitive integer types, divisibility/parity, gcd/lcm with loop
   invariant, signed floor division) plus a compiled consumer app; `dp check use-arithmetic-port`.

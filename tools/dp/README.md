@@ -1,9 +1,21 @@
 # definitely-proved
 
 The Definitely Proved CLI (`dp`) for validating, generating and checking machine-checked
-contracts for Rust libraries with Rattle.
+external contracts for Rust libraries with Rattle.
 
 **Like DefinitelyTyped, but for machine-checked proofs.**
+
+[Project site](https://ndokutovich.github.io/definitely-proved/) ·
+[Case study: What if Rust had a DefinitelyTyped for correctness proofs?](https://ndokutovich.github.io/definitely-proved/articles/rounded-div/) ·
+[Guide](https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md) ·
+[Contract format](https://github.com/ndokutovich/definitely-proved/blob/main/docs/contract-schema.md) ·
+[Registry index](https://github.com/ndokutovich/definitely-proved/blob/main/index.json)
+
+Definitely Proved is an experiment in external, version-pinned contracts for existing Rust crates.
+The repository contains pinned contract packages, a static index, and a worked case study in which
+an explicit contract precondition surfaced a small rounding bug in `rounded-div`; the repository
+includes a native reproducer, an upstream fix, and a full-range Rattle proof of the corrected
+formula.
 
 ## Install
 
@@ -51,6 +63,8 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
 - `native-tests` runs auxiliary upstream tests with a pinned `Cargo.lock` (`out/native-tests.json`).
 - `check` runs ProofSlop-style mutants and negative checks with Rattle, writing `out/rattle.json`
   or `out/e2e.json`.
+- `build-demo` builds the browser demo; `check-public` scans an export for leaked internal paths
+  and non-public text.
 - `add` onboards a crate from crates.io (or `--archive`), verifies the checksum and scaffolds a
   contract package for the restricted AST subset.
 
