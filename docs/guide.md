@@ -127,8 +127,9 @@ What it does:
 - copies the archive and extracted upstream files into `contracts/<crate>/upstream/`;
 - reads `Cargo.toml` for name/version/license/repository and records SHA-256 of `Cargo.toml` and the
   source file;
-- finds `pub fn <symbol>` in `src/**/*.rs`, parses it with the restricted AST parser in `tools/dp/src/ast.rs`; **unsupported shapes fail
-  explicitly** (e.g. `impl` methods, loops, slices, macros are rejected);
+- finds `pub [const] fn <symbol>` in `src/**/*.rs`, parses it with the restricted AST parser in
+  `tools/dp/src/ast.rs`; **unsupported shapes fail explicitly** (e.g. `impl` methods, loops, slices,
+  macros, `if let`, early `return`, multiple `let` bindings are rejected);
 - writes `contract.json` (pin, scope, contract, adaptation rules with `adapter: "ast"`), `src/lib.rt`,
   `proofs/Lib.antt`, `BUILD.bazel`, `README.md`, and copies `--specs` to `specs/Lib.antt` when given;
 - runs generation immediately, producing `out/<crate>.rt` and `out/<crate>.proofslop.json` with the
@@ -222,6 +223,8 @@ Every `out/rattle.json` keeps methods separate; do not collapse them into one gr
 | Field | Meaning | Limits |
 |---|---|---|
 | `native_tests` | auxiliary `cargo test` on the unmodified upstream crate; dependency-bearing packages use `dp native-tests <package>` with a pinned `Cargo.lock` | auxiliary empirical evidence, not part of the proof; not mutants |
+| `out/adaptation.json` | syntactic regeneration of AST/template adapters by `dp verify-adaptation` | does not prove semantic equivalence of manual normalizations |
+| `out/differential.json` | bounded Rust-upstream vs adapted-AST comparison by `dp differential` | finite-domain empirical oracle, not a proof |
 | `bounded_enumeration` | finite-domain enumeration + body mutants computed by `dp` | only the listed domain; concrete witnesses come from here |
 | `rattle_check` / `build` | Bazel + `build/rattle` theorem and verdict | source-port, trusted frontend, MIR proofs, x86/Linux model |
 | `mutation_results` | per-mutant JS witness and Rattle classification | fixed list of body mutants |

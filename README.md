@@ -81,6 +81,8 @@ No npm packages are used.
 cargo test --workspace
 dp validate --all
 dp generate --all
+dp verify-adaptation --all
+dp differential --all
 dp build-demo
 dp index --check
 node resume-demo/test.js
@@ -112,7 +114,7 @@ target `x86_64-unknown-linux-musl` for the embedded `cargo test` calls.
 From the repository root:
 
 ```sh
-# all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, checked-ops, rest-demo e2e, package verifies, index
+# all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, checked-ops, use-arithmetic, rest-demo e2e, package verifies, index
 dp check all --rattle-dir /path/to/rattle-repo/rattle
 # single check
 dp check clamp --rattle-dir /path/to/rattle-repo/rattle
@@ -133,7 +135,7 @@ Rattle revalidation in GitHub Actions: `.github/workflows/rattle.yml` checks out
 source, downloads the checksum-verified compiler asset from the `rattle-3237c14` prerelease, builds
 `dp --release`, and runs `dp check all` (contracts, loop proofs, REST e2e, package verification).
 It runs on `workflow_dispatch` and on pushes touching `contracts/`, `dp-demo/`, `rest-demo/`,
-`tools/dp/`, `Cargo.toml`, `Cargo.lock` or the workflow itself.
+`tools/dp/`, `Cargo.toml`, `Cargo.lock`, `index.json` or the workflow itself.
 
 Standalone copies for `bazel` / `run.sh` inside a Rattle checkout:
 
@@ -160,13 +162,17 @@ bash rest-demo/run.sh               # HTTP server on 127.0.0.1:8097
 | Method | What it establishes | Boundaries |
 |---|---|---|
 | `cargo test --offline` / `dp native-tests` | native tests of the unmodified Rust crate; multi-function packages pin dependencies with `native/Cargo.lock` | auxiliary, not part of the proof; may be `not_run` or pinned separately |
-| `bounded-enumeration` | finite-domain enumeration and body mutants (computed by `dp`) | finite domain: 50 triples (`clamp`), 5000 pairs (`resume`), 1e6 pairs (`dp-demo`), 274/307 inputs |
+| `bounded-enumeration` | finite-domain enumeration and body mutants (computed by `dp`) | finite domain only: 50 triples (`clamp`), 5000 pairs (`resume`), 1e6 pairs (`dp-demo`), 274/307 inputs, 16 `partial-min-max`/`use-arithmetic`, 400 `checked-ops` |
+| `verify-adaptation` / `differential` | adapter drift check and bounded Rust-vs-AST oracle (`out/adaptation.json`, `out/differential.json`) | syntactic or empirical only; not a semantic proof |
 | Rattle (`build/rattle`) | contract proofs about MIR (including loop invariants) and rejection of mutants | source port, trusted frontend, x86/Linux model; `build/rattle` statically links AnTT |
 | Rattle mutants | universal rejection of each mutant (`proof_failure`) | concrete difference witnesses come from `bounded-enumeration` |
 
 One function of `clamp` is verified at `T = u32` (other instantiations and the `PartialOrd` bound are
 not covered); `integer-sqrt` verifies `integer_sqrt` for `u32` (signed and other widths are not
-covered); `checked_int_cast` verifies `as_u8_checked` for `Self=u32` to `Option<u8>`. Contracts for
-`resume` and `dp-demo` hold only on their stated domains. Proofs are discharged by the stock `auto`
-tactic; no hand-written AnTT lemmas are used. Bootstrap mode and compiler hashes are recorded under
-`compiler` in every `out/rattle.json`.
+covered); `checked_int_cast` verifies `as_u8_checked` for `Self=u32` to `Option<u8>`; `checked_ops`
+covers `add/sub/mul/div/rem` for `Option<u32>`; `partial-min-max` covers `min` at `T=u32`;
+`use-arithmetic` covers `checked_is_divisible_by` for `u64 -> Option<bool>`. Contracts for `resume`
+and `dp-demo` hold only on their stated domains. Proofs are discharged by the stock `auto` tactic;
+the loop invariant/measure in `integer-sqrt` and the formal overflow-guard lemma in `checked_ops`
+are hand-written AnTT artifacts checked by Rattle. Bootstrap mode and compiler hashes are recorded
+under `compiler` in every `out/rattle.json`.

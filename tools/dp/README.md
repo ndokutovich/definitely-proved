@@ -28,7 +28,10 @@ dp validate <package-dir> | --all
 dp generate <package-dir> | --all
 dp index [--check]
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
-dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|rest-demo|all> --rattle-dir <dir>
+dp verify-adaptation <package> | --all
+dp differential <package> | --all
+dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rest-demo|all> --rattle-dir <dir>
+dp native-tests <package>
 dp build-demo
 dp check-public <dir>
 dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
@@ -42,6 +45,10 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
 - `index` builds the static registry index from contract packages and reports.
 - `verify` installs a package into a Rattle checkout, builds it with Bazel and writes
   `out/verify.json`.
+- `verify-adaptation` regenerates AST/template adapters and writes `out/adaptation.json`.
+- `differential` compares pinned upstream Rust execution with adapted AST semantics on the bounded
+  domain and writes `out/differential.json`.
+- `native-tests` runs auxiliary upstream tests with a pinned `Cargo.lock` (`out/native-tests.json`).
 - `check` runs ProofSlop-style mutants and negative checks with Rattle, writing `out/rattle.json`
   or `out/e2e.json`.
 - `add` onboards a crate from crates.io (or `--archive`), verifies the checksum and scaffolds a

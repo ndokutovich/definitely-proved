@@ -1,8 +1,8 @@
 # Contract package format and static index
 
 Every external contract package lives under `contracts/<crate>/` and is described by `contract.json`
-(schema `definitely-proved.contract.v1`). `lib/contract.js` validates the manifest and verifies the
-archive/source checksums before any generation or verification runs.
+(schema `definitely-proved.contract.v1`). `dp validate` / `dp verify` validate the manifest and verify
+the archive/source checksums before any generation or verification runs.
 
 ## `contract.json`
 
@@ -30,7 +30,9 @@ archive/source checksums before any generation or verification runs.
 
 Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after
-verification `out/verify.json` and `out/rattle.json`.
+verification `out/verify.json`; Rattle check runs add `out/rattle.json` and `out/variants/`.
+`dp verify-adaptation` writes `out/adaptation.json`, `dp differential` writes `out/differential.json`,
+and `dp native-tests` writes `out/native-tests.json`.
 
 A loop proof adds `proofs/Invariants.antt` (see `contracts/integer-sqrt/proofs/Invariants.antt` for
 `loop-<var>` and `loop-<var>-measure`). Dependency-bearing auxiliary native tests keep their pinned
@@ -44,7 +46,8 @@ lock at `native/Cargo.lock` (see `contracts/checked-ops/`).
 
 Index entry fields: `crate`, `version`, `license`, `repository`, `symbol`, `scope`, `contract`, `pin`,
 `package`, `readme`, and `evidence` (compiler commit and `build/rattle` SHA-256, Rattle status and
-summary, native-test status, bounded-enumeration summary, per-mutant results and bounded witnesses).
+summary, native-test status, bounded-enumeration summary, per-mutant results and bounded witnesses,
+adaptation and differential evidence when present).
 
 This is a static, reviewable git index — no server or package manager yet. When several real crates
 are covered, the same entries can be published as a registry without changing the package format.
