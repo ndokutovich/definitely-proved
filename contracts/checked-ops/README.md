@@ -57,6 +57,7 @@ dp generate contracts/checked-ops
 dp validate contracts/checked-ops
 dp verify --package contracts/checked-ops --rattle-dir /path/to/rattle
 dp check checked-ops --rattle-dir /path/to/rattle
+dp native-tests checked-ops   # auxiliary, pinned Cargo.lock
 ```
 
 Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap):
@@ -67,11 +68,15 @@ Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap)
 - Bounded enumeration: 400 pairs (`None` plus 19 boundary `Some` values, 20×20); 30 mutants
   (6 per helper) — 30/30 killed.
 - Rattle mutants: all 30 `rejected / proof_failure`; 0 build/tool errors.
-- Native Cargo tests: not run offline because the upstream crate depends on `num-traits` 0.2.
+- Auxiliary upstream native tests: `dp native-tests checked-ops` with pinned `native/Cargo.lock`
+  (SHA-256 `95e96aa2…`; `num-traits 0.2.19`, `autocfg 1.5.2`) — 8 unit tests + 3 doc tests passed
+  (`out/native-tests.json`). This is auxiliary evidence, not part of the Rattle proof; the separate
+  `native-tests` CI job runs it.
 
 ## Boundaries
 
 Source-port with macro-free Option expansion; only `add`, `sub`, `mul`, `div`, `rem` for
 `Option<u32>`; proofs are about MIR with the usual trusted frontend/backend/model and compiler
 assumptions; bounded witnesses are concrete only, while Rattle rejection is universal under the
-contracts. The contract formulas and scope were chosen by a human.
+contracts. Native tests are auxiliary empirical evidence about the unmodified upstream crate, not
+part of the proof. The contract formulas and scope were chosen by a human.

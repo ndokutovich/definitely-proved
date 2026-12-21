@@ -82,6 +82,20 @@ pub fn validate_contract(contract: &Value) -> Result<(), String> {
             }
         }
     }
+    if let Some(native) = contract.get("native_tests") {
+        let obj = native
+            .as_object()
+            .ok_or_else(|| fail("native_tests must be an object"))?;
+        if obj.get("kind").and_then(|v| v.as_str()) != Some("auxiliary") {
+            return Err(fail("native_tests.kind must be \"auxiliary\""));
+        }
+        if obj.get("lock_file").and_then(|v| v.as_str()).map(|s| s.is_empty()).unwrap_or(true) {
+            return Err(fail("native_tests.lock_file must be a non-empty string"));
+        }
+        if !obj.get("lock_sha256").and_then(|v| v.as_str()).map(is_hex64).unwrap_or(false) {
+            return Err(fail("native_tests.lock_sha256 must be 64 lowercase hex"));
+        }
+    }
     let adaptation = contract
         .get("adaptation")
         .and_then(|v| v.as_object())
@@ -126,6 +140,20 @@ pub fn verify_contract(dir: &Path) -> Result<Value, String> {
             let expected = expected.as_str().unwrap_or("");
             if actual != expected {
                 return Err(format!("{file} sha256 mismatch: expected {expected}, got {actual}"));
+            }
+        }
+    }
+    if let Some(native) = contract.get("native_tests") {
+        if let (Some(lock_rel), Some(lock_sha)) = (
+            native.get("lock_file").and_then(|v| v.as_str()),
+            native.get("lock_sha256").and_then(|v| v.as_str()),
+        ) {
+            let lock_path = dir.join(lock_rel);
+            let actual = sha256_file(&lock_path)?;
+            if actual != lock_sha {
+                return Err(format!(
+                    "native_tests lock sha256 mismatch: expected {lock_sha}, got {actual}"
+                ));
             }
         }
     }

@@ -25,6 +25,7 @@ code with its contract from the start.
 | Build/use `dp` CLI | Rust `1.93.1` (pinned in `rust-toolchain.toml`) and Cargo; package `definitely-proved`, binary `dp` |
 | Validate/generate/index locally | `dp` and Bash (Git Bash on Windows) |
 | Re-check proofs with Rattle | Linux x86-64 (or WSL2), pinned Rattle checkout, Bazel `9.3.1` via Bazelisk `1.31.0`, verified `build/rattle` release asset (or full bootstrap with Rust nightly `2026-08-15`) |
+| Auxiliary native tests | `dp native-tests <package>` with that package's pinned `Cargo.lock` (separate CI job; not part of the proof) |
 | Browser demo model/UI check | Node 22+ and local Chrome/Chromium/Edge (no npm packages) |
 
 Install the CLI once:
@@ -156,7 +157,7 @@ bash rest-demo/run.sh               # HTTP server on 127.0.0.1:8097
 
 | Method | What it establishes | Boundaries |
 |---|---|---|
-| `cargo test --offline` | native tests of the unmodified Rust crate | upstream only, not mutants |
+| `cargo test --offline` / `dp native-tests` | native tests of the unmodified Rust crate; multi-function packages pin dependencies with `native/Cargo.lock` | auxiliary, not part of the proof; may be `not_run` or pinned separately |
 | `bounded-enumeration` | finite-domain enumeration and body mutants (computed by `dp`) | finite domain: 50 triples (`clamp`), 5000 pairs (`resume`), 1e6 pairs (`dp-demo`), 274/307 inputs |
 | Rattle (`build/rattle`) | contract proofs about MIR (including loop invariants) and rejection of mutants | source port, trusted frontend, x86/Linux model; `build/rattle` statically links AnTT |
 | Rattle mutants | universal rejection of each mutant (`proof_failure`) | concrete difference witnesses come from `bounded-enumeration` |

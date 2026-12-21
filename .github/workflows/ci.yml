@@ -24,3 +24,11 @@ jobs:
         run: |
           node resume-demo/test.js
           node scripts/check-resume-ui.js
+  native-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure pinned Rust
+        run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
+      - name: Auxiliary upstream native tests (pinned Cargo.lock)
+        run: cargo run --quiet --bin dp -- native-tests checked-ops

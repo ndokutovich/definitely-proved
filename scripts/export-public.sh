@@ -17,7 +17,8 @@ for item in "${items[@]}"; do
   [ -e "$root/$item" ] || { echo "missing public item: $item" >&2; exit 1; }
 done
 
-tar -C "$root" --exclude='*/tools' --exclude='*/target' --exclude='*/Cargo.lock' \
+tar -C "$root" --exclude='*/tools' --exclude='*/target' \
+  --exclude='dp-demo/rust/agent-days/Cargo.lock' \
   --exclude='*/node_modules' -cf - "${items[@]}" | tar -C "$dest" -xf -
 
 (cd "$root" && cargo run --quiet --bin dp -- check-public "$dest")

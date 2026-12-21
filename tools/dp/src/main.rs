@@ -3,6 +3,7 @@ mod ast_audit;
 mod checked_ops;
 mod checks;
 mod contract;
+mod native;
 mod rattle;
 mod util;
 
@@ -25,6 +26,7 @@ fn usage() -> &'static str {
        index [--check]\n\
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
        check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rest-demo|package|all> --rattle-dir <dir>\n\
+       native-tests <package>\n\
        build-demo\n\
        check-public <dir>\n\
        add crate@version --symbol NAME --ensures \"...\" [--requires \"...\"]\n\
@@ -539,6 +541,13 @@ fn main() {
                     }
                 }
                 Err(e) => Err(e),
+            }
+        }
+        "native-tests" => {
+            let (positional, _, _) = parse_flags(rest);
+            match positional.first() {
+                Some(package) => native::test_native(package),
+                None => Err("native-tests needs a package name or directory".into()),
             }
         }
         "build-demo" => cmd_build_demo(),

@@ -207,7 +207,7 @@ Every `out/rattle.json` keeps methods separate; do not collapse them into one gr
 
 | Field | Meaning | Limits |
 |---|---|---|
-| `native_tests` | `cargo test --offline` on the unmodified upstream crate | not mutants; may be `not_run` if dependencies are not vendored |
+| `native_tests` | auxiliary `cargo test` on the unmodified upstream crate; dependency-bearing packages use `dp native-tests <package>` with a pinned `Cargo.lock` | auxiliary empirical evidence, not part of the proof; not mutants |
 | `bounded_enumeration` | finite-domain enumeration + body mutants computed by `dp` | only the listed domain; concrete witnesses come from here |
 | `rattle_check` / `build` | Bazel + `build/rattle` theorem and verdict | source-port, trusted frontend, MIR proofs, x86/Linux model |
 | `mutation_results` | per-mutant JS witness and Rattle classification | fixed list of body mutants |

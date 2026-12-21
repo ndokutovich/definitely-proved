@@ -25,13 +25,15 @@ archive/source checksums before any generation or verification runs.
 | `adaptation` | `{ kind, rules: [string, ...] }` — every specialization, dropped statement or algebraic normalization |
 | `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`, `checked-ops`; absent means inferred |
 | `functions` | optional array of additional `{ symbol, ensures, meaning }` entries for a multi-function package (primary symbol stays in `symbol`/`contract`) |
+| `native_tests` | optional auxiliary native-test pin `{ kind: "auxiliary", lock_file, lock_sha256, dependencies }`; lock hash is checked by `dp validate` / `dp verify` |
 
 Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after
 verification `out/verify.json` and `out/rattle.json`.
 
 A loop proof adds `proofs/Invariants.antt` (see `contracts/integer-sqrt/proofs/Invariants.antt` for
-`loop-<var>` and `loop-<var>-measure`).
+`loop-<var>` and `loop-<var>-measure`). Dependency-bearing auxiliary native tests keep their pinned
+lock at `native/Cargo.lock` (see `contracts/checked-ops/`).
 
 ## Static index (`index.json`)
 

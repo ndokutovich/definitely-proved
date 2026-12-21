@@ -1253,7 +1253,13 @@ pub fn check_checked_ops(root: &Path, rattle_dir: &Path) -> Result<(), String> {
             "Overflow guards prevent u32 arithmetic overflow on guarded paths, and division/remainder guard y == 0.",
             "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
         ],
-        "native_tests":{"tool":"cargo test --offline","status":"not_run","note":"Upstream tests require the num-traits dependency; offline native tests are not run here."},
+        "native_tests":{
+            "tool":"cargo test --locked","status":"auxiliary",
+            "lock_file":contract.pointer("/native_tests/lock_file").cloned().unwrap_or(Value::Null),
+            "lock_sha256":contract.pointer("/native_tests/lock_sha256").cloned().unwrap_or(Value::Null),
+            "report":"out/native-tests.json","kind":"auxiliary",
+            "note":"Auxiliary empirical evidence about the unmodified upstream crate, run separately with pinned Cargo.lock (dp native-tests checked-ops); not part of the Rattle proof."
+        },
         "bounded_enumeration":bounded_summary(&proofslop,"out/checked-ops.proofslop.json","Option<u32> values: None plus 19 boundary values (20×20 = 400 pairs per helper; 5 helpers)",variants.len()),
         "rattle_check":{
             "tool":"bazel + build/rattle","library":build,"app":app_build,

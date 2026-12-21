@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "autocfg": {
+      "checksum": "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c",
+      "version": "1.5.2"
+    },
+    "num_traits": {
+      "checksum": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "version": "0.2.19"
+    }
+  },
+  "diagnostics": "",
+  "exit_code": 0,
+  "kind": "auxiliary",
+  "lock_file": "native/Cargo.lock",
+  "lock_sha256": "95e96aa21c4b5db0f4ffab20be9555fd583cc5e56ccd48b76465526d5534836f",
+  "note": "Auxiliary empirical evidence about the unmodified upstream crate; not part of the Rattle proof.",
+  "package": "contracts/checked-ops",
+  "schema": "definitely-proved.native-tests.v1",
+  "status": "passed",
+  "summaries": [
+    "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
+  ],
+  "tool": "cargo test --locked"
+}
