@@ -577,7 +577,7 @@
             }
           }
         ],
-        "native_tests": "not_run",
+        "native_tests": "auxiliary",
         "rattle": {
           "negative_category": null,
           "negative_status": null,
