@@ -1,0 +1,13 @@
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use leb
+from std.Bool use cond
+from std.Option use Option, none, some
+
+abbrev pub add : Option ℕ → Option ℕ → Option ℕ
+add a b = elim a [
+    none ↦ none
+  | some x ↦ elim b [
+      none ↦ none
+    | some y ↦ cond (leb (x + y) 4294967295) (some (x + y)) none
+    ]
+  ]

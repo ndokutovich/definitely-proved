@@ -1,0 +1,6 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "checked_ops",
+    deps = ["//library/std"],
+)

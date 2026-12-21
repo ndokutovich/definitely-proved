@@ -76,6 +76,7 @@ fn generate_all_keeps_sources_in_sync() {
         "contracts/integer-sqrt",
         "contracts/checked-int-cast",
         "contracts/partial-min-max",
+        "contracts/checked-ops",
     ] {
         let src = fs::read_to_string(root.join(package).join("src").join("lib.rt")).unwrap();
         let rt = fs::read_to_string(root.join(package).join("out").join(format!(
@@ -143,6 +144,23 @@ fn add_contract_offline_generates_generic_ast_report() {
     let actual = fs::read_to_string(generated.join("src").join("lib.rt")).unwrap();
     assert_eq!(expected, actual);
     let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn checked_ops_bounded_audit_has_six_killed_mutants() {
+    let (ok, _, stderr) = run(&["generate", "contracts/checked-ops"]);
+    assert!(ok, "generate checked-ops failed: {stderr}");
+    let path = repo_root()
+        .join("contracts")
+        .join("checked-ops")
+        .join("out")
+        .join("checked-ops.proofslop.json");
+    let report: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    assert_eq!(report["cases"], 121);
+    assert!(report["failure"].is_null());
+    let rows = report["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 6);
+    assert!(rows.iter().all(|row| row["status"] == "killed"));
 }
 
 #[test]

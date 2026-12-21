@@ -1155,12 +1155,148 @@ pub fn check_ast_contract(root: &Path, package_arg: &str, rattle_dir: &Path) -> 
     write_report(&contract_dir, &checkout_dir, &report)
 }
 
+pub fn check_checked_ops(root: &Path, rattle_dir: &Path) -> Result<(), String> {
+    let contract_dir = root.join("contracts").join("checked-ops");
+    let checkout_dir = install(root, rattle_dir, "contracts/checked-ops")?;
+    let contract: Value = serde_json::from_str(&read_text(&contract_dir.join("contract.json"))?)
+        .map_err(|e| e.to_string())?;
+    let ensures = contract
+        .pointer("/contract/ensures")
+        .and_then(|v| v.as_str())
+        .unwrap_or("result ≡ specs.add a b");
+    let original_rt = read_text(&contract_dir.join("src").join("lib.rt"))?;
+    const ORIGINAL: &str = "    match a {\n        Some(x) => match b {\n            Some(y) => if x > 4294967295 - y {\n                None\n            } else {\n                Some(x + y)\n            },\n            None => None,\n        },\n        None => None,\n    }";
+    let unchecked_add = "    match a {\n        Some(x) => match b {\n            Some(y) => Some(x + y),\n            None => None,\n        },\n        None => None,\n    }";
+    let threshold_ge = ORIGINAL.replace("if x > 4294967295 - y", "if x >= 4294967295 - y");
+    let wrong_value = ORIGINAL.replace("Some(x + y)", "Some(x)");
+    let none_outer_some = ORIGINAL.replacen(
+        "\n        None => None,\n    }",
+        "\n        None => Some(0),\n    }",
+        1,
+    );
+    let none_inner_some = ORIGINAL.replacen(
+        "\n            None => None,",
+        "\n            None => Some(x),",
+        1,
+    );
+    let variants: Vec<(&str, String)> = vec![
+        ("always-none", "    None".to_string()),
+        ("unchecked-add", unchecked_add.to_string()),
+        ("threshold-ge", threshold_ge),
+        ("wrong-value", wrong_value),
+        ("none-outer-some", none_outer_some),
+        ("none-inner-some", none_inner_some),
+    ];
+    let compile_variant = |body: &str| -> String {
+        format!(
+            "#[total]\npub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n    ensures {{ {ensures} }}\n{{\n{body}\n}}\n"
+        )
+    };
+    let variants_dir = contract_dir.join("out").join("variants");
+    if variants_dir.exists() {
+        fs::remove_dir_all(&variants_dir).map_err(|e| e.to_string())?;
+    }
+    fs::create_dir_all(&variants_dir).map_err(|e| e.to_string())?;
+    write_text(&variants_dir.join("original.rt"), &original_rt)?;
+    let pkg_root = rattle_dir.join("proofslop").join("checked-ops");
+    if pkg_root.exists() {
+        fs::remove_dir_all(&pkg_root).map_err(|e| e.to_string())?;
+    }
+    let specs = contract_dir.join("specs").join("Lib.antt");
+    let lib_proof = contract_dir.join("proofs").join("Lib.antt");
+    let mut results: Vec<(String, Value)> = Vec::new();
+    for (id, body) in &variants {
+        let rt = compile_variant(body);
+        write_text(&variants_dir.join(format!("{id}.rt")), &rt)?;
+        let target = format!("checked_ops_{}", id.replace('-', "_"));
+        let dir = pkg_root.join(id);
+        write_variant_package(&dir, &target, &rt, Some(&specs), &[&lib_proof])?;
+        let label = format!("//proofslop/checked-ops/{id}:{target}");
+        let mut result = run_bazel(rattle_dir, &label);
+        result["label"] = Value::String(label);
+        println!(
+            "rattle {id} {} {}",
+            result["status"].as_str().unwrap_or(""),
+            result["category"].as_str().unwrap_or("")
+        );
+        results.push(((*id).to_string(), result));
+    }
+    let mut build = run_bazel(rattle_dir, "//contracts/checked-ops:checked_ops");
+    let mut app_build = run_bazel(rattle_dir, "//contracts/checked-ops/app:checked_ops_app");
+    let (stdout, exit_code) = if app_build["status"] == "accepted" {
+        run_bazel_binary(rattle_dir, "bazel-bin/contracts/checked-ops/app/checked_ops_app")
+    } else {
+        (String::new(), -1)
+    };
+    app_build["stdout"] = Value::String(stdout.clone());
+    app_build["exit_code"] = json!(exit_code);
+    build["target"] = Value::String("//contracts/checked-ops:checked_ops".into());
+    app_build["target"] = Value::String("//contracts/checked-ops/app:checked_ops_app".into());
+    let proofslop: Value = serde_json::from_str(
+        &read_text(&contract_dir.join("out").join("checked-ops.proofslop.json"))?,
+    )
+    .map_err(|e| e.to_string())?;
+    let rows = proofslop["rows"].as_array().cloned().unwrap_or_default();
+    let variant_pairs: Vec<(String, String)> = variants
+        .iter()
+        .map(|(id, _)| ((*id).to_string(), (*id).to_string()))
+        .collect();
+    let mutations = mutation_results(&rows, &variant_pairs, &results);
+    let report = json!({
+        "schema":"definitely-proved.checked-ops-rattle.v1",
+        "contract":{
+            "crate":contract["crate"],"version":contract["version"],"license":contract["license"],
+            "symbol":contract["symbol"],"source":contract["source"],"source_sha256":contract["source_sha256"],
+            "crate_sha256":contract["crate_sha256"],"scope":contract["scope"],
+            "requires":contract["contract"]["requires"],"ensures":contract["contract"]["ensures"],
+            "adaptation":contract["adaptation"]
+        },
+        "compiler":compiler_info(rattle_dir),
+        "trust_boundaries":[
+            "Source-port: checked_ops::add<T: CheckedAdd> is instantiated at T=u32; the macro-free adaptation replaces ? and checked_add with explicit Option matches and the u32 overflow guard x > u32::MAX - y.",
+            "Only the add helper for Option<u32> is covered; the checked_ops! macro, sub/mul/div/rem helpers, other T and signed types are not verified.",
+            "Specs.add is the AnTT definition in specs/Lib.antt; Option values are compared as Option ℕ.",
+            "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply."
+        ],
+        "assumptions":[
+            "For Some(x), Some(y), the result is Some(x + y) when x + y fits in u32 and None otherwise; any None input yields None.",
+            "The overflow guard x > u32::MAX - y prevents u32 addition overflow on the taken path.",
+            "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+        ],
+        "native_tests":{"tool":"cargo test --offline","status":"not_run","note":"Upstream tests require the num-traits dependency; offline native tests are not run here."},
+        "bounded_enumeration":bounded_summary(&proofslop,"out/checked-ops.proofslop.json","Option<u32> values: None plus 10 boundary values (11×11 = 121 pairs)",6),
+        "rattle_check":{
+            "tool":"bazel + build/rattle","library":build,"app":app_build,
+            "summary":{
+                "variants_total":results.len(),
+                "accepted":results.iter().filter(|(_,v)| v["status"]=="accepted").count(),
+                "rejected":results.iter().filter(|(_,v)| v["status"]=="rejected").count(),
+                "proof_failures":results.iter().filter(|(_,v)| v["category"]=="proof_failure").count(),
+                "build_or_tool_errors":results.iter().filter(|(_,v)| v["category"]=="build_or_tool_error").count(),
+                "tool_errors":results.iter().filter(|(_,v)| v["category"]=="tool_error").count()
+            }
+        },
+        "mutation_results":mutations
+    });
+    println!("checked-ops build {} {} app {} {}", build["status"], build["category"], app_build["status"], app_build["category"]);
+    write_report(&contract_dir, &checkout_dir, &report)?;
+    if build["status"] != "accepted"
+        || app_build["status"] != "accepted"
+        || stdout != "checked-ops: 5 true"
+        || report["rattle_check"]["summary"]["proof_failures"] != results.len()
+    {
+        return Err("checked-ops check failed".into());
+    }
+    Ok(())
+}
+
 pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_clamp(root, rattle_dir)?;
     check_resume(root, rattle_dir)?;
     check_dp_demo(root, rattle_dir)?;
     check_integer_sqrt(root, rattle_dir)?;
     check_checked_int_cast(root, rattle_dir)?;
+    check_checked_ops(root, rattle_dir)?;
     check_rest_demo(root, rattle_dir)?;
     let mut ast_packages: Vec<String> = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("contracts")) {
@@ -1186,6 +1322,7 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
         "contracts/integer-sqrt",
         "contracts/checked-int-cast",
         "contracts/partial-min-max",
+        "contracts/checked-ops",
     ] {
         verify_package(package, rattle_dir, None)?;
     }

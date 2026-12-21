@@ -138,6 +138,148 @@
     },
     {
       "contract": {
+        "ensures": "result ≡ specs.add a b",
+        "meaning": "Some(x + y) when both inputs are Some and x + y fits in u32; None otherwise",
+        "requires": ""
+      },
+      "crate": "checked_ops",
+      "evidence": {
+        "bounded_enumeration": {
+          "cases": 121,
+          "equivalent": 0,
+          "killed": 6,
+          "survived": 0
+        },
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [
+          {
+            "bounded": "killed",
+            "id": "always-none",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "unchecked-add",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                4294967295
+              ],
+              "original": null,
+              "result": 4294967296
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "threshold-ge",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                4294967295
+              ],
+              "original": 4294967295,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "wrong-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "none-outer-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                null,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "none-inner-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          }
+        ],
+        "native_tests": "not_run",
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_status": "accepted",
+          "summary": {
+            "accepted": 0,
+            "build_or_tool_errors": 0,
+            "proof_failures": 6,
+            "rejected": 6,
+            "tool_errors": 0,
+            "variants_total": 6
+          }
+        },
+        "report": "contracts/checked-ops/out/rattle.json"
+      },
+      "license": "BSD-2-Clause",
+      "package": "contracts/checked-ops",
+      "pin": {
+        "crate_sha256": "b491d76efc1d99d74de3c8529bee64c62312c275c7eb124f9185291de45801d5",
+        "source": "upstream/checked_ops-0.1.0/src/lib.rs",
+        "source_sha256": "f0848ecbf438c8a53185bd2a5cc6ed4bf7a88a39a68bfde6bed32a139def5f09"
+      },
+      "readme": "contracts/checked-ops/README.md",
+      "repository": "https://github.com/kamadak/checked_ops-rs",
+      "scope": {
+        "instantiation": {
+          "T": "u32"
+        },
+        "kind": "function",
+        "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified.",
+        "symbol": "add",
+        "whole_crate": false
+      },
+      "symbol": "add",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
         "ensures": "result ≡ specs.clamp low value high",
         "meaning": "result is value clamped to the inclusive interval [low, high]",
         "requires": "low ≤ high"

@@ -1,0 +1,12 @@
+#[unconfined]
+fn main() {
+    let sum = match checked_ops::add(Some(2), Some(3)) {
+        Some(value) => value,
+        None => 99,
+    };
+    let overflow = match checked_ops::add(Some(4294967295), Some(1)) {
+        Some(_) => false,
+        None => true,
+    };
+    println!("checked-ops: {} {}", sum, overflow);
+}

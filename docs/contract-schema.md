@@ -23,7 +23,7 @@ archive/source checksums before any generation or verification runs.
 | `scope` | `{ kind: "function" \| "crate", symbol, instantiation: { T: "u32", ... }, whole_crate: bool, note }` |
 | `contract` | `{ requires, ensures, meaning }` — AnTT propositions and a plain-language meaning |
 | `adaptation` | `{ kind, rules: [string, ...] }` — every specialization, dropped statement or algebraic normalization |
-| `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`; absent means inferred |
+| `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`, `checked-ops`; absent means inferred |
 
 Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after

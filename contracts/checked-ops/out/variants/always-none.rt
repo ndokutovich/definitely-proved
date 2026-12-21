@@ -1,0 +1,6 @@
+#[total]
+pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>
+    ensures { result ≡ specs.add a b }
+{
+    None
+}

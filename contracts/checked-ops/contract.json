@@ -1,0 +1,43 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "adapter": "checked-ops",
+  "crate": "checked_ops",
+  "version": "0.1.0",
+  "license": "BSD-2-Clause",
+  "license_note": "Declared in Cargo.toml; the BSD-2-Clause notice is in src/lib.rs; the published .crate ships no separate LICENSE file.",
+  "repository": "https://github.com/kamadak/checked_ops-rs",
+  "crate_sha256": "b491d76efc1d99d74de3c8529bee64c62312c275c7eb124f9185291de45801d5",
+  "archive": "upstream/checked_ops-0.1.0.crate",
+  "manifest": "upstream/checked_ops-0.1.0/Cargo.toml",
+  "source": "upstream/checked_ops-0.1.0/src/lib.rs",
+  "source_sha256": "f0848ecbf438c8a53185bd2a5cc6ed4bf7a88a39a68bfde6bed32a139def5f09",
+  "files": {
+    "Cargo.toml": "0bedc77afb1b20ee01fe3158bf434ec43fbb951c1749744809a7bf1ac36caab7",
+    "src/lib.rs": "f0848ecbf438c8a53185bd2a5cc6ed4bf7a88a39a68bfde6bed32a139def5f09",
+    "README": "ffb8774487a8a453bbc39b06f63d84957abf7489e6e663512f2bcde633ca9c65"
+  },
+  "symbol": "add",
+  "scope": {
+    "kind": "function",
+    "symbol": "add",
+    "instantiation": {
+      "T": "u32"
+    },
+    "whole_crate": false,
+    "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "result ≡ specs.add a b",
+    "meaning": "Some(x + y) when both inputs are Some and x + y fits in u32; None otherwise"
+  },
+  "adaptation": {
+    "kind": "source-port with macro-free Option expansion",
+    "rules": [
+      "Instantiate the generic helper add<T: CheckedAdd> at T=u32; its two Option<T> arguments and Option<T> result stay Option<u32>.",
+      "Replace the ? operators and checked_add with explicit nested match on both Options.",
+      "For u32, checked_add returns None exactly when x > u32::MAX - y; the remaining branch returns Some(x + y).",
+      "No debug_asserts or other statements were present."
+    ]
+  }
+}

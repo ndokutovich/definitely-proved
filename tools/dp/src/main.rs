@@ -23,7 +23,7 @@ fn usage() -> &'static str {
        generate <package-dir> | --all\n\
        index [--check]\n\
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
-       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|rest-demo|package|all> --rattle-dir <dir>\n\
+       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rest-demo|package|all> --rattle-dir <dir>\n\
        build-demo\n\
        check-public <dir>\n\
        add crate@version --symbol NAME --ensures \"...\" [--requires \"...\"]\n\
@@ -532,6 +532,7 @@ fn main() {
                         "dp-demo" => checks::check_dp_demo(&root, rattle_path),
                         "integer-sqrt" => checks::check_integer_sqrt(&root, rattle_path),
                         "checked-int-cast" => checks::check_checked_int_cast(&root, rattle_path),
+                        "checked-ops" => checks::check_checked_ops(&root, rattle_path),
                         "rest-demo" => checks::check_rest_demo(&root, rattle_path),
                         other => checks::check_ast_contract(&root, other, rattle_path),
                     }

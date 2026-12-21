@@ -362,6 +362,137 @@ fn audit_checked_int_cast() -> Value {
     json!({"claim":"result ≡ specs.as_u8 value","cases":domain.len(),"rows":rows})
 }
 
+fn checked_ops_run(a: Option<u64>, b: Option<u64>, mode: &str) -> Option<u64> {
+    let base = |a: Option<u64>, b: Option<u64>| match (a, b) {
+        (Some(x), Some(y)) => {
+            if x > 4294967295 - y {
+                None
+            } else {
+                Some(x + y)
+            }
+        }
+        _ => None,
+    };
+    match mode {
+        "always-none" => None,
+        "unchecked-add" => match (a, b) {
+            (Some(x), Some(y)) => Some(x + y),
+            _ => None,
+        },
+        "threshold-ge" => match (a, b) {
+            (Some(x), Some(y)) => {
+                if x >= 4294967295 - y {
+                    None
+                } else {
+                    Some(x + y)
+                }
+            }
+            _ => None,
+        },
+        "wrong-value" => match (a, b) {
+            (Some(x), Some(y)) => {
+                if x > 4294967295 - y {
+                    None
+                } else {
+                    Some(x)
+                }
+            }
+            _ => None,
+        },
+        "none-outer-some" => match a {
+            None => Some(0),
+            Some(x) => base(Some(x), b),
+        },
+        "none-inner-some" => match a {
+            None => None,
+            Some(x) => match b {
+                None => Some(x),
+                Some(y) => base(Some(x), Some(y)),
+            },
+        },
+        _ => base(a, b),
+    }
+}
+
+fn audit_checked_ops() -> Value {
+    let mut domain: Vec<Option<u64>> = vec![None];
+    for value in [
+        0u64,
+        1,
+        2,
+        3,
+        255,
+        256,
+        1000,
+        4294967293,
+        4294967294,
+        4294967295,
+    ] {
+        domain.push(Some(value));
+    }
+    let modes = [
+        "always-none",
+        "unchecked-add",
+        "threshold-ge",
+        "wrong-value",
+        "none-outer-some",
+        "none-inner-some",
+    ];
+    let mut rows: Vec<Map<String, Value>> = modes
+        .iter()
+        .map(|code| {
+            let mut row = Map::new();
+            row.insert("code".into(), Value::String((*code).into()));
+            row
+        })
+        .collect();
+    let opt_json = |v: Option<u64>| match v {
+        Some(n) => json!(n),
+        None => Value::Null,
+    };
+    let mut cases = 0u64;
+    for a in &domain {
+        for b in &domain {
+            cases += 1;
+            let expected = checked_ops_run(*a, *b, "base");
+            for (index, mode) in modes.iter().enumerate() {
+                let result = checked_ops_run(*a, *b, mode);
+                let row = &mut rows[index];
+                if result != expected && !row.contains_key("difference") {
+                    row.insert(
+                        "difference".into(),
+                        json!({"inputs":[opt_json(*a),opt_json(*b)],"original":opt_json(expected),"result":opt_json(result)}),
+                    );
+                }
+                if result != expected && !row.contains_key("rejected") {
+                    row.insert(
+                        "rejected".into(),
+                        json!({"inputs":[opt_json(*a),opt_json(*b)],"result":opt_json(result)}),
+                    );
+                }
+            }
+        }
+    }
+    let failure = if checked_ops_run(Some(0), Some(0), "base") == Some(0) {
+        Value::Null
+    } else {
+        json!({"inputs":[0,0],"result":checked_ops_run(Some(0), Some(0), "base")})
+    };
+    for row in &mut rows {
+        let rejected = row.contains_key("rejected");
+        let has_diff = row.contains_key("difference");
+        let status = if rejected {
+            "killed"
+        } else if has_diff {
+            "survived"
+        } else {
+            "equivalent"
+        };
+        row.insert("status".into(), Value::String(status.into()));
+    }
+    json!({"claim":"result ≡ specs.add a b","cases":cases,"failure":failure,"rows":rows})
+}
+
 fn report_from_contract(contract: &Value, policy: &str, limits: Value, audit: Value) -> Value {
     let mut report = Map::new();
     report.insert("sha256".into(), contract["source_sha256"].clone());
@@ -427,6 +558,7 @@ pub fn generate_contract(dir: &Path) -> Result<Vec<PathBuf>, String> {
         .unwrap_or_else(|| match contract["crate"].as_str().unwrap_or("") {
             "integer-sqrt" => "integer-sqrt".into(),
             "checked_int_cast" => "checked-int-cast".into(),
+            "checked_ops" => "checked-ops".into(),
             _ => "ast".into(),
         });
     let crate_name = contract["crate"].as_str().unwrap();
@@ -492,6 +624,27 @@ pub fn generate_contract(dir: &Path) -> Result<Vec<PathBuf>, String> {
                 "checked-int-cast",
                 json!([0, 4294967295u32]),
                 audit_checked_int_cast(),
+            );
+            (rt, Some(report))
+        }
+        "checked-ops" => {
+            check_fragments(
+                &source,
+                &[
+                    "pub fn add<T>(a: Option<T>, b: Option<T>) -> Option<T> where T: CheckedAdd",
+                    "a?.checked_add(&b?)",
+                ],
+                "checked_ops",
+            )?;
+            let ensures = contract["contract"]["ensures"].as_str().unwrap_or("");
+            let rt = format!(
+                "#[total]\npub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n    ensures {{ {ensures} }}\n{{\n    match a {{\n        Some(x) => match b {{\n            Some(y) => if x > 4294967295 - y {{\n                None\n            }} else {{\n                Some(x + y)\n            }},\n            None => None,\n        }},\n        None => None,\n    }}\n}}\n"
+            );
+            let report = report_from_contract(
+                &contract,
+                "checked-ops",
+                json!([4294967295u32, 4294967295u32]),
+                audit_checked_ops(),
             );
             (rt, Some(report))
         }
