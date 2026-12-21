@@ -85,7 +85,8 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `spikes/rounded-div-fix/` | full-range Rattle proof of overflow-free unsigned rounded division (`requires { 0 < divisor }`) for all six unsigned widths |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
 | `ports/use-arithmetic/` | full Rattle port of `use-arithmetic` 0.0.6: all public functions contracted across 12 primitive types, gcd loop invariant, app consumer |
-| `scripts/` | `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
+| `scripts/` | `check-site.js`, `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
+| `site/` | GitHub Pages static site: landing page and the interactive `rounded-div` case study |
 | `.claude/skills/` | Rattle and AnTT Agent Skills vendored unchanged from the pinned Rattle commit (Apache-2.0) |
 | `docs/guide.md` | user guide: consuming contracts, adding a contract, reading evidence and trust boundaries |
 | `docs/contract-schema.md` | contract package format, staleness rules and static index |
@@ -98,8 +99,10 @@ Upstream `rounded-div` 0.1.4 returns `0` for `rounded_div_u32(2147483648, 214748
 high bit in `u32`. The same bug affects `u8`, `u16`, `u64`, `u128`, and `usize` on upstream `master`
 (`fc8d726`). The pinned contract limits `divisor ≤ 2^31` for exactly this reason;
 [`contracts/rounded-div/repro/`](contracts/rounded-div/repro/README.md) reproduces the failure
-natively, and [`spikes/rounded-div-fix/`](spikes/rounded-div-fix/README.md) proves
-`remainder >= divisor - remainder` for the full domain `0 < divisor` across all six unsigned widths.
+natively, [`spikes/rounded-div-fix/`](spikes/rounded-div-fix/README.md) proves
+`remainder >= divisor - remainder` for the full domain `0 < divisor` across all six unsigned integer
+types, and the interactive case study is published at
+<https://ndokutovich.github.io/definitely-proved/articles/rounded-div/>.
 
 ## Local checks (no Rattle needed)
 

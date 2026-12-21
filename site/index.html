@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Definitely Proved · machine-checked external contracts for Rust</title>
+  <meta name="description" content="Like DefinitelyTyped, but for machine-checked proofs. External contracts for Rust libraries, verified with Rattle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Definitely Proved">
+  <meta property="og:description" content="Like DefinitelyTyped, but for machine-checked proofs. External contracts for Rust libraries, verified with Rattle.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/">
+  <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/rounded-div-map.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="./" aria-current="page">Home</a>
+        <a href="articles/rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p class="kicker">MACHINE-CHECKED EXTERNAL CONTRACTS</p>
+      <h1>Like DefinitelyTyped, but for machine-checked proofs.</h1>
+      <p class="lede">
+        External contracts for Rust libraries, verified with Rattle. Version-pinned packages keep the
+        upstream source, adapted Rattle code, AnTT specifications and proofs, bounded enumeration,
+        body mutants, and auxiliary native tests in one place.
+      </p>
+      <div class="cta-row">
+        <a class="cta primary" href="articles/rounded-div/">Read the rounded-div case study</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved">Repository</a>
+        <a class="cta" href="https://crates.io/crates/definitely-proved">Install dp</a>
+      </div>
+
+      <div class="cards">
+        <a class="card" href="articles/rounded-div/">
+          <span class="tag">Case study</span>
+          <h2>A rounding bug exposed by a precondition</h2>
+          <p>
+            <code>rounded-div</code> 0.1.4 loses the high bit in <code>remainder &lt;&lt; 1</code>.
+            Explore all 65,280 <code>u8</code> pairs, the one-line fix, and the full-range Rattle proof
+            for all six unsigned integer types.
+          </p>
+        </a>
+        <a class="card" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts">
+          <span class="tag">Contracts</span>
+          <h2>Pinned external packages</h2>
+          <p>
+            Each package pins the upstream archive and source hashes, keeps its contract and evidence
+            separate, and states its proof boundaries in <code>contract.json</code> and the generated
+            index.
+          </p>
+        </a>
+        <a class="card" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">
+          <span class="tag">Proof</span>
+          <h2>Full-range corrected implementation</h2>
+          <p>
+            The fixed expression <code>remainder &gt;= divisor - remainder</code> is proved for
+            <code>0 &lt; divisor</code> across <code>u8</code>, <code>u16</code>, <code>u32</code>,
+            <code>u64</code>, <code>u128</code>, and <code>usize</code>.
+          </p>
+        </a>
+      </div>
+
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Contract package</strong> — pins a crate version and source, adapts the target function to Rattle, and states <code>requires</code>/<code>ensures</code> in AnTT.</li>
+        <li><strong>Separate evidence</strong> — Rattle proofs and mutant rejection are recorded apart from bounded enumeration, native tests, mutation results, compiler metadata, assumptions, and trust boundaries.</li>
+        <li><strong><code>dp</code> CLI</strong> — validates and generates packages, builds the static <code>index.json</code>, verifies packages with Rattle, runs ProofSlop-style mutant checks, and checks the public tree.</li>
+      </ul>
+      <p class="note">
+        Read the <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">guide</a>
+        and the <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/contract-schema.md">contract schema</a>
+        for the exact package format and evidence boundaries.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · external contracts for Rust libraries, verified with Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

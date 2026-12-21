@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads · Definitely Proved</title>
+  <meta name="description" content="An explicit contract precondition exposed a shift-overflow rounding bug in rounded-div 0.1.4. Interactive error map, the one-line fix, and a full-range Rattle proof for all six unsigned integer types.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads">
+  <meta property="og:description" content="8,128 wrong u8 divisions, a one-line overflow-free fix, and a full-range Rattle proof.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rounded-div/">
+  <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/rounded-div-map.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script defer src="demo-core.js"></script>
+  <script defer src="error-map.js"></script>
+  <script defer src="bit-demo.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="./" aria-current="page">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">CASE STUDY</span>
+        <span class="pill">rounded-div 0.1.4</span>
+        <span class="pill red">UPSTREAM BUG</span>
+        <span class="pill green">FULL-RANGE PROOF</span>
+      </div>
+      <h1>How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads</h1>
+      <p class="lede">
+        <code>rounded-div</code> rounds integer division. Its unsigned helper shifts the remainder left by
+        one and loses the high bit. The result is floor division instead of nearest rounding — and an
+        explicit contract precondition is what led us to the boundary.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>8,128</b><span>wrong u8 pairs (12.45% of 65,280)</span></div>
+        <div class="stat"><b>1 line</b><span>overflow-free upstream fix</span></div>
+        <div class="stat"><b>6</b><span>unsigned integer types proved</span></div>
+        <div class="stat"><b>0 &lt; divisor</b><span>no upper bound in fixed proof</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Upstream PR #35</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/rounded-div/repro">Native reproducer</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">Rattle proof</a>
+      </div>
+
+      <h2>The bug</h2>
+      <p><code>rounded-div</code> is a small, popular Rust crate (over 128,000 downloads) that provides rounded integer division. Its unsigned implementation looks harmless:</p>
+      <pre><code>let quotient = dividend / divisor;
+let remainder = dividend % divisor;
+quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
+      <p>The intended condition is “round up when <code>2 * remainder &gt;= divisor</code>”, with ties rounded upward (away from zero for unsigned values). The implementation has a real overflow bug:</p>
+      <pre><code>rounded_div_u32(2147483648, 2147483649)
+  quotient  = 0
+  remainder = 2147483648
+  expected  = 1        // 2147483648 / 2147483649 = 0.9999999995...
+  actual    = 0</code></pre>
+      <p><code>remainder &lt;&lt; 1</code> is evaluated in the same unsigned type as the operands. For <code>u32</code>, shifting <code>2147483648</code> (<code>2^31</code>) left by one discards the top bit and yields <code>0</code>. The comparison <code>0 &gt;= 2147483649</code> is false, so the function falls back to floor division.</p>
+      <p>The same defect affects all six unsigned integer types (<code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code>), whenever <code>divisor &gt; 2^(N-1)</code> and <code>remainder &gt;= 2^(N-1)</code>. The existing test suite stays in ranges where the shift fits, so it never notices. For <code>u8</code>, exhaustive enumeration of all 65,280 pairs with a non-zero divisor gives 8,128 wrong results — 12.45% when every input pair is weighted equally.</p>
+
+      <h2>Explore the u8 error map</h2>
+      <p>
+        Every pixel is one <code>(dividend, divisor)</code> pair for <code>u8</code>. X is the dividend,
+        Y is the divisor. Hover to inspect a pair; switch between the original formula and the
+        overflow-free fix.
+      </p>
+
+      <div class="panel">
+        <div class="demo-controls" role="group" aria-label="Error map mode">
+          <button class="btn" type="button" data-map-mode="original" aria-pressed="true">Original</button>
+          <button class="btn" type="button" data-map-mode="fixed" aria-pressed="false">Fixed</button>
+          <span class="note">256 × 256 grid · 65,280 pairs with divisor &gt; 0</span>
+        </div>
+        <div class="map-layout">
+          <div class="map-box">
+            <canvas id="error-map" width="256" height="256" aria-label="Map of incorrect u8 rounded-div results"></canvas>
+            <div class="map-axis"><span>X: dividend 0 → 255</span><span>Y: divisor 0 → 255</span></div>
+          </div>
+          <div>
+            <div class="legend">
+              <div class="legend-item"><span class="swatch green"></span> correct result</div>
+              <div class="legend-item"><span class="swatch red"></span> wrong result</div>
+              <div class="legend-item"><span class="swatch gray"></span> divisor 0 (division by zero)</div>
+            </div>
+            <div class="big-count bad" id="map-wrong-count">8,128</div>
+            <div class="note" id="map-count-label">wrong results across 65,280 pairs with divisor &gt; 0 (12.45%)</div>
+            <div class="readout" id="map-readout" style="margin-top: 16px;">Hover over the map to inspect a (dividend, divisor) pair.</div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        In the original map the errors form a triangle: <code>128 ≤ dividend &lt; divisor ≤ 255</code>,
+        which contains <code>127 × 128 / 2 = 8,128</code> pairs. In the fixed map every pixel with
+        <code>divisor &gt; 0</code> is green.
+      </p>
+
+      <h2>Watch the high bit disappear</h2>
+      <p>
+        The smallest reproduction is <code>rounded_div_u8(128, 129)</code>. The remainder is
+        <code>10000000₂</code>; shifting it left gives <code>00000000₂</code> in an 8-bit register.
+      </p>
+
+      <div class="panel">
+        <div class="demo-controls">
+          <label>dividend <input id="bit-dividend" type="number" min="0" max="255" value="128" inputmode="numeric"></label>
+          <label>divisor <input id="bit-divisor" type="number" min="1" max="255" value="129" inputmode="numeric"></label>
+          <button class="btn" id="bit-step" type="button">Step: remainder &lt;&lt; 1</button>
+          <button class="btn" id="bit-reset" type="button">Reset</button>
+        </div>
+        <div class="bit-row-label"><span id="bit-row-label">remainder</span><span id="bit-row-value">128  (10000000)</span></div>
+        <div class="bit-cells" id="bit-cells" aria-label="Remainder bits"></div>
+        <p class="note" id="bit-dropped">Click Step to compute remainder &lt;&lt; 1 and inspect the shift.</p>
+        <p class="error-text" id="bit-error"></p>
+        <div class="result-grid">
+          <div class="result-card bad">Original result <b id="bit-original">0</b></div>
+          <div class="result-card ok">Expected result <b id="bit-expected">1</b></div>
+          <div class="result-card ok">Fixed result <b id="bit-fixed">1</b></div>
+        </div>
+        <p class="note" id="bit-equation" style="margin-top: 14px;"></p>
+      </div>
+
+      <p>
+        The high bit is discarded before the comparison ever happens. Nothing in the arithmetic
+        “looks” overflowed — the result is simply a valid-looking <code>u8</code> that is off by one.
+      </p>
+
+      <h2>How the contract exposed it</h2>
+      <p>
+        We were writing a machine-checked external contract for <code>rounded-div</code> 0.1.4 with
+        <a href="https://github.com/anthropics/rattle">Rattle</a>. The contract for
+        <code>rounded_div_u32</code> says the result matches exact nearest rounding, with
+        <code>2 * (dividend % divisor) &gt;= divisor</code> deciding whether to add one.
+      </p>
+      <p>
+        The original implementation computes <code>remainder &lt;&lt; 1</code>. Under the contract, we
+        normalized that to <code>remainder * 2</code>, and then had to state a precondition that
+        prevents overflow. We wrote:
+      </p>
+      <pre><code>requires { 0 &lt; divisor × divisor ≤ 2147483648 }</code></pre>
+      <p>
+        In Rattle, <code>×</code> between propositions is conjunction, so this is
+        <code>0 &lt; divisor</code> and <code>divisor ≤ 2^31</code>. The upper bound is not a
+        mathematical requirement of rounded division; it is exactly the range where multiplying the
+        remainder by two still fits in <code>u32</code>.
+      </p>
+      <p>
+        Writing that precondition made the hidden assumption explicit. Once the boundary was on paper,
+        the next question was obvious: what happens above <code>2^31</code>? A native Rust test gave
+        the answer — the upstream implementation returns <code>0</code> for an input that should round
+        to <code>1</code>.
+      </p>
+      <div class="callout">
+        <strong>To be clear:</strong> Rattle did not autonomously discover the bug. Writing an explicit
+        contract forced us to write down why the domain was restricted; checking the reason exposed the
+        overflow. The contract is correct only for the declared domain, and that boundary became the
+        bug report.
+      </div>
+
+      <h2>The fix</h2>
+      <p>Replace the shift with a comparison that cannot overflow:</p>
+      <pre><code>quotient + (remainder &gt;= divisor - remainder) as $data</code></pre>
+      <p>For a non-zero divisor, <code>remainder &lt; divisor</code>, so <code>divisor - remainder</code> cannot underflow. Algebraically:</p>
+      <pre><code>remainder &gt;= divisor - remainder
+remainder + remainder &gt;= divisor
+2 * remainder &gt;= divisor</code></pre>
+      <p>So the condition is equivalent to the intended <code>2 * remainder &gt;= divisor</code>, ties still round upward, and no widening cast is needed. It remains usable in <code>pub const fn</code> and introduces no dependencies.</p>
+      <p>The upstream patch adds <code>tests/unsigned_high_divisor.rs</code>:</p>
+      <pre><code>macro_rules! test_unsigned {
+    ($name:ident) =&gt; {
+        #[test]
+        fn $name() {
+            let half: $name = 1 &lt;&lt; (&lt;$name&gt;::BITS - 1);
+            assert_eq!(rounded_div::$name(half, half + 1), 1);
+            assert_eq!(rounded_div::$name($name::MAX - 1, $name::MAX), 1);
+        }
+    };
+}</code></pre>
+      <p>plus a tie test. Before the patch the new tests fail on all six unsigned integer types; after it, <code>cargo test --locked</code> passes 112 tests, and <code>cargo fmt -- --check</code> and <code>cargo clippy --all-targets --locked -- -D warnings</code> are clean.</p>
+
+      <h2>Proof domains: original vs fixed</h2>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Original contract (0.1.4)</th><th>Fixed proof</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Minimum divisor</td><td><code>1</code></td><td><code>1</code></td></tr>
+          <tr><td>Maximum divisor</td><td><code>2^31</code></td><td><code>2^32 − 1</code></td></tr>
+          <tr><td>Coverage of non-zero <code>u32</code> divisors</td><td>≈ 50%</td><td>100%</td></tr>
+          <tr><td>Errors in exhaustive <code>u8</code> model</td><td><code>8,128</code></td><td><code>0</code></td></tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Coverage is the share of all non-zero <code>u32</code> divisors admitted by the contract
+        precondition. It is a different metric from the fraction of wrong computations in the
+        exhaustive <code>u8</code> model.
+      </p>
+
+      <h2>Proving the corrected implementation over the full range</h2>
+      <p>
+        The repository contains
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix"><code>spikes/rounded-div-fix</code></a>,
+        a Rattle proof of the corrected expression for all six unsigned integer types. The contract
+        keeps the same functional specification:
+      </p>
+      <pre><code>rounded_div dividend divisor =
+  dividend / divisor + cond (leb divisor (2 * (dividend % divisor))) 1 0</code></pre>
+      <p>but the precondition is now only:</p>
+      <pre><code>requires { 0 &lt; divisor }</code></pre>
+      <p>No upper bound, no excluded divisor range. With <code>build/rattle</code> pinned at commit <code>3237c149</code> (SHA-256 <code>f33002fb…</code>), repeat the proof with:</p>
+      <pre><code>cargo run --bin dp -- verify \
+  --package spikes/rounded-div-fix --target rounded_div_fix \
+  --rattle-dir /path/to/rattle-repo/rattle</code></pre>
+      <p><code>dp verify</code> reports:</p>
+      <pre><code>//spikes/rounded-div-fix:rounded_div_fix  accepted / theorem_verified</code></pre>
+      <p>All six functions are proved by the stock <code>auto</code> tactic, with no added axioms.</p>
+
+      <h2>What this proves — and what it does not</h2>
+      <ul>
+        <li>The Rattle proof is about the adapted Rattle functions and their MIR, not directly about the upstream Rust crate. The upstream patch is validated by the shared formula and native tests.</li>
+        <li>The proof covers all six unsigned integer types over every dividend of each type and every non-zero divisor. Signed helpers are unchanged and are not formally proved in this note.</li>
+        <li>The usual trust boundaries apply: proofs are about MIR, with Rattle’s trusted frontend, the verified backend and x86/Linux model, and the linked AnTT prover; <code>build/rattle</code> itself is not verified.</li>
+        <li>The fix is open as upstream PR <a href="https://github.com/KSXGitHub/rounded-div/pull/35">#35</a>.</li>
+      </ul>
+
+      <h2>Reproducing it natively</h2>
+      <p>The public repository contains a small native Rust reproducer that depends on the vendored upstream source:</p>
+      <pre><code>cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
+      <p>
+        It fails on all six unsigned integer types against 0.1.4 (<code>0</code> instead of
+        <code>1</code>). The same bug is still present on upstream <code>master</code> as of commit
+        <code>fc8d726</code>.
+      </p>
+
+      <h2>What Definitely Proved is</h2>
+      <p>
+        <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> is an
+        experiment in bringing the DefinitelyTyped idea to Rust: external, version-pinned,
+        machine-checked contracts for existing crates, discharged with Rattle. A package records the
+        upstream archive/source hashes, an adapted Rattle source, AnTT specifications and proofs,
+        bounded enumeration, body mutants, and auxiliary native tests; the <code>dp</code> CLI
+        validates packages, generates Rattle code, runs ProofSlop-style checks and builds a static
+        index.
+      </p>
+      <p>
+        This case started as one such external contract; the native reproducer and the full-range
+        Rattle proof are included in the repository.
+      </p>
+
+      <div class="callout">
+        The broader lesson is not that a proof tool magically finds bugs in unmodified dependencies.
+        It is that forcing a contract to be explicit about preconditions, overflow, and input domains
+        makes hidden assumptions reviewable — and sometimes those assumptions are exactly where the
+        bug lives.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Open PR #35</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved">Definitely Proved on GitHub</a>
+        <a class="cta" href="../../">All case studies</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · external contracts for Rust libraries, verified with Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

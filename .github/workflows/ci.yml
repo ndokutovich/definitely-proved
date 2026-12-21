@@ -24,6 +24,7 @@ jobs:
           cargo test --offline --manifest-path dp-demo/rust/agent-days/Cargo.toml
       - name: Browser demo model and print/mobile checks
         run: |
+          node scripts/check-site.js
           node resume-demo/test.js
           node scripts/check-resume-ui.js
   native-tests:
