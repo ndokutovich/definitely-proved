@@ -38,5 +38,22 @@
       "Replace `quotient + (remainder << 1 >= divisor) as u32` with `if remainder * 2 >= divisor { quotient + 1 } else { quotient }`; equivalent under the contract premise 0 < divisor ≤ 2^31, where 2 * remainder < 2^32 fits in u32.",
       "The precondition excludes divisor > 2^31 because the upstream `remainder << 1` truncates in u32 there."
     ]
+  },
+  "native_tests": {
+    "kind": "auxiliary",
+    "command": "cargo test --locked",
+    "lock_file": "native/Cargo.lock",
+    "lock_sha256": "db70392613a0b25a1665c7a5ed2578756d8b349be11704981b3dd40297e6c00c",
+    "dependencies": {
+      "decimal-rs": {
+        "version": "0.1.43",
+        "checksum": "da0ad9d041ab836f528b91b4f4039feda1091adbef4d85850eac6b3d2f9cd6f3"
+      },
+      "stack-buf": {
+        "version": "0.1.6",
+        "checksum": "e7386b49cb287f6fafbfd3bd604914bccb99fb8d53483f40e1ecfda5d45f3370"
+      }
+    },
+    "note": "Auxiliary empirical evidence about the unmodified upstream crate; not part of the Rattle proof."
   }
 }

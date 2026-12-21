@@ -54,8 +54,9 @@ Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap)
 - Bounded enumeration: 378 valid `(dividend, divisor)` pairs; 6 mutants (`always-zero`,
   `floor-only`, `ceil-only`, `tie-down`, `threshold-wrong`, `wrong-increment`) — 6/6 killed.
 - Rattle mutants: all 6 `rejected / proof_failure`; 0 build/tool errors.
-- Native Cargo tests: not run offline because upstream tests require the unvendored
-  `decimal-rs` dev-dependency.
+- Native Cargo tests (`dp native-tests rounded-div`, auxiliary, pinned `native/Cargo.lock`): 0 unit
+  tests and 2 doctests passed. Upstream declares `decimal-rs 0.1.43` as a dev-dependency (unused by
+  `src/lib.rs`, but compiled by Cargo) with transitive `stack-buf 0.1.6`.
 
 ## Boundaries
 

@@ -1472,7 +1472,13 @@ pub fn check_rounded_div(root: &Path, rattle_dir: &Path) -> Result<(), String> {
             "divisor > 2^31 is outside scope because upstream remainder << 1 truncates.",
             "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
         ],
-        "native_tests":{"tool":"cargo test --offline","status":"not_run","note":"Upstream tests require the decimal-rs dev-dependency, which is not vendored."},
+        "native_tests":{
+            "tool":"cargo test --locked","status":"auxiliary",
+            "lock_file":contract.pointer("/native_tests/lock_file").cloned().unwrap_or(Value::Null),
+            "lock_sha256":contract.pointer("/native_tests/lock_sha256").cloned().unwrap_or(Value::Null),
+            "report":"out/native-tests.json","kind":"auxiliary",
+            "note":"Auxiliary empirical evidence about the unmodified upstream crate, run separately with pinned Cargo.lock (dp native-tests rounded-div); not part of the Rattle proof."
+        },
         "bounded_enumeration":bounded_summary(&proofslop,"out/rounded-div.proofslop.json","u32 dividends and divisors in 1..=2^31 (finite boundary domain)",6),
         "rattle_check":{
             "tool":"bazel + build/rattle","library":build,"app":app_build,

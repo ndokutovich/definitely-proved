@@ -337,9 +337,13 @@
     }
   ],
   "native_tests": {
-    "note": "Upstream tests require the decimal-rs dev-dependency, which is not vendored.",
-    "status": "not_run",
-    "tool": "cargo test --offline"
+    "kind": "auxiliary",
+    "lock_file": "native/Cargo.lock",
+    "lock_sha256": "db70392613a0b25a1665c7a5ed2578756d8b349be11704981b3dd40297e6c00c",
+    "note": "Auxiliary empirical evidence about the unmodified upstream crate, run separately with pinned Cargo.lock (dp native-tests rounded-div); not part of the Rattle proof.",
+    "report": "out/native-tests.json",
+    "status": "auxiliary",
+    "tool": "cargo test --locked"
   },
   "rattle_check": {
     "app": {

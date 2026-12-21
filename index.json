@@ -1322,7 +1322,11 @@
             }
           }
         ],
-        "native_tests": "not_run",
+        "native_tests": "passed",
+        "native_tests_auxiliary": {
+          "lock_sha256": "db70392613a0b25a1665c7a5ed2578756d8b349be11704981b3dd40297e6c00c",
+          "report": "contracts/rounded-div/out/native-tests.json"
+        },
         "rattle": {
           "negative_category": null,
           "negative_status": null,
