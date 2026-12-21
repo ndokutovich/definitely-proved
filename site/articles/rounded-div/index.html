@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads · Definitely Proved</title>
-  <meta name="description" content="An explicit contract precondition exposed a shift-overflow rounding bug in rounded-div 0.1.4. Interactive error map, the one-line fix, and a full-range Rattle proof for all six unsigned integer types.">
+  <title>What if Rust had a DefinitelyTyped for correctness proofs? · Definitely Proved</title>
+  <meta name="description" content="Definitely Proved is an experiment in version-pinned, machine-checked external contracts for Rust crates. First case study: a contract precondition surfaced a small rounding bug in rounded-div, with a native reproducer and a full-range Rattle proof.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads">
-  <meta property="og:description" content="8,128 wrong u8 divisions, a one-line overflow-free fix, and a full-range Rattle proof.">
+  <meta property="og:title" content="What if Rust had a DefinitelyTyped for correctness proofs?">
+  <meta property="og:description" content="An experiment in external correctness contracts for Rust: first case study, a small rounding bug surfaced by a precondition, and a full-range Rattle proof.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rounded-div/">
   <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/rounded-div-cover.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,21 +32,23 @@
   <main>
     <article class="article">
       <div class="meta">
-        <span class="pill amber">CASE STUDY</span>
+        <span class="pill amber">EXPERIMENT 01</span>
         <span class="pill">rounded-div 0.1.4</span>
-        <span class="pill red">UPSTREAM BUG</span>
+        <span class="pill">CONTRACT PRECONDITION</span>
         <span class="pill green">FULL-RANGE PROOF</span>
       </div>
-      <h1>How a Rattle contract exposed a rounding bug in a Rust crate with 128,000+ downloads</h1>
+      <h1>What if Rust had a DefinitelyTyped for correctness proofs?</h1>
       <p class="lede">
-        <code>rounded-div</code> rounds integer division. Its unsigned helper shifts the remainder left by
-        one and loses the high bit. The result is floor division instead of nearest rounding — and an
-        explicit contract precondition is what led us to the boundary.
+        What if third-party developers could maintain correctness proofs for Rust crates in much the
+        same way they maintain type declarations for JavaScript libraries? This case study is a first
+        attempt at that idea: external, version-pinned contracts for an existing crate, discharged with
+        Rattle. It produced a small but real rounding bug in <code>rounded-div</code>; the interesting
+        part is the workflow that exposed the boundary and the full-range proof of the fix.
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>8,128</b><span>wrong u8 pairs (12.45% of 65,280)</span></div>
-        <div class="stat"><b>1 line</b><span>overflow-free upstream fix</span></div>
+        <div class="stat"><b>7</b><span>version-pinned contract packages</span></div>
+        <div class="stat"><b>1</b><span>real upstream bug surfaced</span></div>
         <div class="stat"><b>6</b><span>unsigned integer types proved</span></div>
         <div class="stat"><b>0 &lt; divisor</b><span>no upper bound in fixed proof</span></div>
       </div>
@@ -57,8 +59,42 @@
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">Rattle proof</a>
       </div>
 
-      <h2>The bug</h2>
-      <p><code>rounded-div</code> is a small, popular Rust crate (over 128,000 downloads) that provides rounded integer division. Its unsigned implementation looks harmless:</p>
+      <h2>What Definitely Proved is</h2>
+      <p>
+        <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> applies the
+        DefinitelyTyped pattern to correctness: external contracts and proofs maintained outside the
+        original crate. The project is early: a small CLI, a static index of packages, and one real
+        case study so far.
+      </p>
+      <p>
+        This case started as one such external contract. The native reproducer and the full-range
+        Rattle proof are included in the repository.
+      </p>
+
+      <h2>Why external contracts?</h2>
+      <p>The analogy to DefinitelyTyped is useful, but not exact:</p>
+      <table>
+        <thead>
+          <tr><th></th><th>DefinitelyTyped</th><th>Definitely Proved</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Existing library</td><td>JavaScript / TypeScript library</td><td>Existing Rust crate</td></tr>
+          <tr><td>External artifact</td><td>Type declarations</td><td>Correctness contracts and proofs</td></tr>
+          <tr><td>Who maintains it</td><td>Community-maintained definitions</td><td>Community-maintained specifications and proofs</td></tr>
+          <tr><td>Checker</td><td>TypeScript compiler</td><td>Rattle / AnTT</td></tr>
+          <tr><td>Property</td><td>API compatibility</td><td>Behavioral properties</td></tr>
+        </tbody>
+      </table>
+      <p>
+        There is an important difference. A type declaration describes an API without reproducing the
+        implementation; a contract package adapts the pinned Rust source into Rattle. Equivalence
+        between the adapted implementation and the original Rust source remains a separate obligation,
+        recorded through pinned hashes, adaptation rules, native reproducers, and tests rather than
+        proved by Rattle directly.
+      </p>
+
+      <h2>What the contract surfaced</h2>
+      <p><code>rounded-div</code> 0.1.4 is a small Rust crate that provides rounded integer division (over 128,000 downloads at the time of writing). Its unsigned implementation looks harmless:</p>
       <pre><code>let quotient = dividend / divisor;
 let remainder = dividend % divisor;
 quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
@@ -69,7 +105,14 @@ quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
   expected  = 1        // 2147483648 / 2147483649 = 0.9999999995...
   actual    = 0</code></pre>
       <p><code>remainder &lt;&lt; 1</code> is evaluated in the same unsigned type as the operands. For <code>u32</code>, shifting <code>2147483648</code> (<code>2^31</code>) left by one discards the top bit and yields <code>0</code>. The comparison <code>0 &gt;= 2147483649</code> is false, so the function falls back to floor division.</p>
-      <p>The same defect affects all six unsigned integer types (<code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code>), whenever <code>divisor &gt; 2^(N-1)</code> and <code>remainder &gt;= 2^(N-1)</code>. The existing test suite stays in ranges where the shift fits, so it never notices. For <code>u8</code>, exhaustive enumeration of all 65,280 pairs with a non-zero divisor gives 8,128 wrong results — 12.45% when every input pair is weighted equally.</p>
+      <p>The same defect affects all six unsigned integer types (<code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code>), whenever <code>divisor &gt; 2^(N-1)</code> and <code>remainder &gt;= 2^(N-1)</code>. The existing test suite stays in ranges where the shift fits, so it never notices. For <code>u8</code>, exhaustive enumeration of all 65,280 pairs with a non-zero divisor gives 8,128 wrong results — 12.45% when every input pair is weighted equally. That figure describes the exhaustive <code>u8</code> model, not a real-world failure frequency.</p>
+
+      <p>
+        This is a small edge-case bug, not a security flaw. An exhaustive or property-based test over
+        the upper half of the divisor range could have found it too; the existing suite simply never
+        looked there. The contract process contributed an explicit boundary to inspect, a pinned
+        reproducer, and a machine-checked proof of the corrected formula.
+      </p>
 
       <h2>Explore the u8 error map</h2>
       <figure>
@@ -164,8 +207,8 @@ quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
       <p>
         In Rattle, <code>×</code> between propositions is conjunction, so this is
         <code>0 &lt; divisor</code> and <code>divisor ≤ 2^31</code>. The upper bound is not a
-        mathematical requirement of rounded division; it is exactly the range where multiplying the
-        remainder by two still fits in <code>u32</code>.
+        mathematical requirement of rounded division; it is the largest divisor range for which
+        doubling the remainder is guaranteed to fit in <code>u32</code> for every possible dividend.
       </p>
       <p>
         Writing that precondition made the hidden assumption explicit. Once the boundary was on paper,
@@ -259,27 +302,32 @@ remainder + remainder &gt;= divisor
         <code>fc8d726</code>.
       </p>
 
-      <h2>What Definitely Proved is</h2>
+      <h2>How a contract package is put together</h2>
       <p>
-        <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> is an
-        experiment in bringing the DefinitelyTyped idea to Rust: external, version-pinned,
-        machine-checked contracts for existing crates, discharged with Rattle. A package records the
-        upstream archive/source hashes, an adapted Rattle source, AnTT specifications and proofs,
-        bounded enumeration, body mutants, and auxiliary native tests; the <code>dp</code> CLI
-        validates packages, generates Rattle code, runs ProofSlop-style checks and builds a static
-        index.
-      </p>
-      <p>
-        This case started as one such external contract; the native reproducer and the full-range
-        Rattle proof are included in the repository.
+        A package records the upstream archive and source hashes, an adapted Rattle source, AnTT
+        specifications and proofs, bounded enumeration, body mutants, and auxiliary native tests. The
+        <code>dp</code> CLI validates packages, generates Rattle code, runs ProofSlop-style checks, and
+        builds the static index.
       </p>
 
       <div class="callout">
-        The broader lesson is not that a proof tool magically finds bugs in unmodified dependencies.
-        It is that forcing a contract to be explicit about preconditions, overflow, and input domains
-        makes hidden assumptions reviewable — and sometimes those assumptions are exactly where the
-        bug lives.
+        The experiment is about packaging external contracts so assumptions become explicit,
+        reproducible, and machine-checked: a precondition can point to the edge that deserves a test,
+        and the same artifact can carry the proof of the fix.
       </div>
+
+      <h2>What comes next?</h2>
+      <p>The case study is small on purpose; the open questions matter more than this one bug:</p>
+      <ul>
+        <li>Can we reduce the trusted gap between Rust and Rattle, or check unmodified Rust source more directly?</li>
+        <li>Can we automatically detect when an upstream change invalidates a contract or proof?</li>
+        <li>How should we measure the quality and coverage of a contract?</li>
+        <li>Can independently maintained specifications and proofs become reusable infrastructure for the Rust ecosystem?</li>
+      </ul>
+      <p>
+        Definitely Proved is an attempt to make those questions concrete enough to work on.
+        Contributions, counterexamples, and better packaging ideas are welcome.
+      </p>
 
       <div class="cta-row">
         <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Open PR #35</a>
