@@ -1,6 +1,6 @@
 # rounded-div · rounded integer division contract
 
-Crate: [`rounded-div` 0.1.4](https://crates.io/crates/rounded-div) (author Hoàng Văn Khải, 127k+ downloads).
+Crate: [`rounded-div` 0.1.4](https://crates.io/crates/rounded-div) (author Hoàng Văn Khải, 128k+ downloads).
 License: **MIT** (`LICENSE.md` is shipped in the published `.crate`).
 
 ## Pin
@@ -57,6 +57,24 @@ Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap)
 - Native Cargo tests (`dp native-tests rounded-div`, auxiliary, pinned `native/Cargo.lock`): 0 unit
   tests and 2 doctests passed. Upstream declares `decimal-rs 0.1.43` as a dev-dependency (unused by
   `src/lib.rs`, but compiled by Cargo) with transitive `stack-buf 0.1.6`.
+
+## Known upstream bug
+
+The upper divisor bound is not cosmetic. Upstream `0.1.4` computes `remainder << 1` in the same
+unsigned type; when `divisor > 2^31` and `remainder >= 2^31`, the shift discards the high bit.
+Concrete witness:
+
+```text
+rounded_div_u32(2147483648, 2147483649) = 0
+exact nearest rounding                   = 1
+remainder = 2147483648, remainder << 1 = 0
+```
+
+The same defect is present on upstream `master` at commit `fc8d726` and affects all six unsigned
+widths. [`repro/`](repro/README.md) contains native Rust regression tests that fail on the pinned
+`0.1.4` source for those widths. The overflow-free formula
+`remainder >= divisor - remainder` is proved over the full range `0 < divisor` for all six unsigned
+widths in [`../../spikes/rounded-div-fix/`](../../spikes/rounded-div-fix/README.md).
 
 ## Boundaries
 

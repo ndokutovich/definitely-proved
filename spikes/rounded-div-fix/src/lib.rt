@@ -1,0 +1,83 @@
+#[total]
+pub fn rounded_div_u8_fixed(dividend: u8, divisor: u8) -> u8
+    requires { 0 < divisor }
+    ensures { result ≡ specs.rounded_div dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder >= divisor - remainder {
+        quotient + 1
+    } else {
+        quotient
+    }
+}
+
+#[total]
+pub fn rounded_div_u16_fixed(dividend: u16, divisor: u16) -> u16
+    requires { 0 < divisor }
+    ensures { result ≡ specs.rounded_div dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder >= divisor - remainder {
+        quotient + 1
+    } else {
+        quotient
+    }
+}
+
+#[total]
+pub fn rounded_div_u32_fixed(dividend: u32, divisor: u32) -> u32
+    requires { 0 < divisor }
+    ensures { result ≡ specs.rounded_div dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder >= divisor - remainder {
+        quotient + 1
+    } else {
+        quotient
+    }
+}
+
+#[total]
+pub fn rounded_div_u64_fixed(dividend: u64, divisor: u64) -> u64
+    requires { 0 < divisor }
+    ensures { result ≡ specs.rounded_div dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder >= divisor - remainder {
+        quotient + 1
+    } else {
+        quotient
+    }
+}
+
+#[total]
+pub fn rounded_div_u128_fixed(dividend: u128, divisor: u128) -> u128
+    requires { 0 < divisor }
+    ensures { result ≡ specs.rounded_div dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder >= divisor - remainder {
+        quotient + 1
+    } else {
+        quotient
+    }
+}
+
+#[total]
+pub fn rounded_div_usize_fixed(dividend: usize, divisor: usize) -> usize
+    requires { 0 < divisor }
+    ensures { result ≡ specs.rounded_div dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder >= divisor - remainder {
+        quotient + 1
+    } else {
+        quotient
+    }
+}

@@ -1,0 +1,10 @@
+[package]
+name = "rounded-div-repro"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rounded-div = { path = "../upstream/rounded-div-0.1.4" }
+
+[workspace]
