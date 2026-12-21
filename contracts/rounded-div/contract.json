@@ -1,0 +1,42 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "adapter": "rounded-div",
+  "crate": "rounded-div",
+  "version": "0.1.4",
+  "license": "MIT",
+  "license_note": "Declared in Cargo.toml; LICENSE.md is included in the published .crate.",
+  "repository": "https://github.com/KSXGitHub/rounded-div",
+  "crate_sha256": "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3",
+  "archive": "upstream/rounded-div-0.1.4.crate",
+  "manifest": "upstream/rounded-div-0.1.4/Cargo.toml",
+  "source": "upstream/rounded-div-0.1.4/src/lib.rs",
+  "source_sha256": "a99efb688399d7b2f213d169d2abc45a90c1fce13e729b84298ac1d8c3d42fed",
+  "files": {
+    "Cargo.toml": "d214a01c8564f7b65a070272374f554cd612658d533ca6321f218e55c9c0db32",
+    "src/lib.rs": "a99efb688399d7b2f213d169d2abc45a90c1fce13e729b84298ac1d8c3d42fed",
+    "LICENSE.md": "ab9621ff26dcf4ac7bce71b41fae1db5835ac5674d1e5a9d10967aa50e57602f",
+    "README.md": "1242bb3f603ede154729ac2c271d9ee01c1f2c2c5e5296aaa1a7435c99f876c1"
+  },
+  "symbol": "rounded_div_u32",
+  "scope": {
+    "kind": "function",
+    "symbol": "rounded_div_u32",
+    "instantiation": {},
+    "whole_crate": false,
+    "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and 0 < divisor ≤ 2147483648 (2^31). For divisor > 2^31 the upstream (remainder << 1) truncates in u32 and differs from exact rounded division; signed variants, other widths, and the RoundedDiv trait are not verified."
+  },
+  "contract": {
+    "requires": "0 < divisor × divisor ≤ 2147483648",
+    "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+    "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward); requires divisor in 1..=2^31"
+  },
+  "adaptation": {
+    "kind": "source-port with macro expansion and shift normalization",
+    "rules": [
+      "Expand unsigned_div_fn!(rounded_div_u32 -> u32) for u32.",
+      "Keep the quotient and remainder let bindings from the expanded upstream function.",
+      "Replace `quotient + (remainder << 1 >= divisor) as u32` with `if remainder * 2 >= divisor { quotient + 1 } else { quotient }`; equivalent under the contract premise 0 < divisor ≤ 2^31, where 2 * remainder < 2^32 fits in u32.",
+      "The precondition excludes divisor > 2^31 because the upstream `remainder << 1` truncates in u32 there."
+    ]
+  }
+}

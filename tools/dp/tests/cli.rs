@@ -78,6 +78,7 @@ fn generate_all_keeps_sources_in_sync() {
         "contracts/partial-min-max",
         "contracts/checked-ops",
         "contracts/use-arithmetic",
+        "contracts/rounded-div",
     ] {
         let src = fs::read_to_string(root.join(package).join("src").join("lib.rt")).unwrap();
         let rt = fs::read_to_string(root.join(package).join("out").join(format!(
@@ -185,6 +186,23 @@ fn extended_adaptation_differential_and_use_arithmetic_are_clean() {
     let (ok, stdout, stderr) = run(&["differential", "--all"]);
     assert!(ok, "differential failed: {stderr}");
     assert!(stdout.contains("contracts/use-arithmetic passed"));
+}
+
+#[test]
+fn rounded_div_bounded_audit_has_six_killed_mutants() {
+    let (ok, _, stderr) = run(&["generate", "contracts/rounded-div"]);
+    assert!(ok, "generate rounded-div failed: {stderr}");
+    let path = repo_root()
+        .join("contracts")
+        .join("rounded-div")
+        .join("out")
+        .join("rounded-div.proofslop.json");
+    let report: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    assert_eq!(report["cases"], 378);
+    assert!(report["failure"].is_null());
+    let rows = report["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 6);
+    assert!(rows.iter().all(|row| row["status"] == "killed"));
 }
 
 #[test]

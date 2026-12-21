@@ -37,6 +37,7 @@ cp -r /tmp/dp-export/contracts/checked-int-cast "$RATTLE/contracts/checked-int-c
 cp -r /tmp/dp-export/contracts/partial-min-max  "$RATTLE/contracts/partial-min-max"
 cp -r /tmp/dp-export/contracts/checked-ops      "$RATTLE/contracts/checked-ops"
 cp -r /tmp/dp-export/contracts/use-arithmetic   "$RATTLE/contracts/use-arithmetic"
+cp -r /tmp/dp-export/contracts/rounded-div      "$RATTLE/contracts/rounded-div"
 cp -r /tmp/dp-export/dp-demo                 "$RATTLE/dp-demo"
 cp -r /tmp/dp-export/ports/use-arithmetic    "$RATTLE/ports/use-arithmetic"
 cp -r /tmp/dp-export/rest-demo               "$RATTLE/rest-demo"
@@ -144,7 +145,7 @@ normalization. For any AST package, `dp generate` parses `contract.requires`/`co
 `specs/Lib.antt`, enumerates a small finite domain including literal boundaries, and generates
 typed mutants from the AST (`tools/dp/src/ast_audit.rs`); `dp check <package>` builds every mutant as
 a separate Rattle variant. The older specialized adapters (`clamp`, `integer-sqrt`,
-`checked-int-cast`, `checked-ops`) keep their dedicated bounded models and mutant sets.
+`checked-int-cast`, `checked-ops`, `rounded-div`) keep their dedicated bounded models and mutant sets.
 
 Then verify it:
 
@@ -170,6 +171,8 @@ If the function needs more than the restricted subset, follow the existing packa
   consumer; `dp check checked-ops` checks 30 mutants.
 - `contracts/use-arithmetic/` — extended AST (`u64`, `bool`, `Option<bool>`, `%`, comparisons,
   `Some`/`None`, `is_multiple_of` normalization); `dp check use-arithmetic` and differential oracle.
+- `contracts/rounded-div/` — `rounded_div_u32` with divisor-range precondition, 6 mutants and app
+  consumer; `dp check rounded-div`.
 - `ports/use-arithmetic/` — full port of the whole crate public API (generic checked/saturating/
   wrapping wrappers across all 12 primitive integer types, divisibility/parity, gcd/lcm with loop
   invariant, signed floor division) plus a compiled consumer app; `dp check use-arithmetic-port`.

@@ -1,0 +1,8 @@
+#[unconfined]
+fn main() {
+    let a = rounded_div::rounded_div_u32(59, 4);
+    let b = rounded_div::rounded_div_u32(58, 4);
+    let c = rounded_div::rounded_div_u32(57, 4);
+    let d = rounded_div::rounded_div_u32(7, 3);
+    println!("rounded-div: {} {} {} {}", a, b, c, d);
+}

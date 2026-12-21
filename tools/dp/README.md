@@ -30,7 +30,7 @@ dp index [--check]
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
-dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rest-demo|all> --rattle-dir <dir>
+dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>
 dp native-tests <package>
 dp build-demo
 dp check-public <dir>

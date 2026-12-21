@@ -1,0 +1,13 @@
+#[total]
+pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32
+    requires { 0 < divisor × divisor ≤ 2147483648 }
+    ensures { result ≡ specs.rounded_div_u32 dividend divisor }
+{
+    let quotient = dividend / divisor;
+    let remainder = dividend % divisor;
+    if remainder * 2 >= divisor {
+        quotient + 1
+    } else {
+        quotient
+    }
+}

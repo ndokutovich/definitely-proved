@@ -1359,6 +1359,146 @@ pub fn check_use_arithmetic_port(root: &Path, rattle_dir: &Path) -> Result<(), S
     Ok(())
 }
 
+fn audit_rounded_div_rows_ok(report: &Value) -> bool {
+    report
+        .get("rows")
+        .and_then(|v| v.as_array())
+        .map(|rows| rows.iter().all(|row| row["status"] == "killed"))
+        .unwrap_or(false)
+}
+
+pub fn check_rounded_div(root: &Path, rattle_dir: &Path) -> Result<(), String> {
+    let contract_dir = root.join("contracts").join("rounded-div");
+    let checkout_dir = install(root, rattle_dir, "contracts/rounded-div")?;
+    let contract: Value = serde_json::from_str(&read_text(&contract_dir.join("contract.json"))?)
+        .map_err(|e| e.to_string())?;
+    let requires = contract
+        .pointer("/contract/requires")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let ensures = contract
+        .pointer("/contract/ensures")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let template = |body: &str| -> String {
+        format!(
+            "#[total]\npub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n    requires {{ {requires} }}\n    ensures {{ {ensures} }}\n{{\n{body}\n}}\n"
+        )
+    };
+    let original_body = "    let quotient = dividend / divisor;\n    let remainder = dividend % divisor;\n    if remainder * 2 >= divisor {\n        quotient + 1\n    } else {\n        quotient\n    }";
+    let variants: Vec<(&str, String)> = vec![
+        ("always-zero", "    0".to_string()),
+        ("floor-only", "    dividend / divisor".to_string()),
+        (
+            "ceil-only",
+            "    if dividend % divisor == 0 {\n        dividend / divisor\n    } else {\n        dividend / divisor + 1\n    }".to_string(),
+        ),
+        ("tie-down", original_body.replace("remainder * 2 >= divisor", "remainder * 2 > divisor")),
+        ("threshold-wrong", original_body.replace("remainder * 2 >= divisor", "remainder * 2 + 1 >= divisor")),
+        ("wrong-increment", "    dividend / divisor + 1".to_string()),
+    ];
+    let variants_dir = contract_dir.join("out").join("variants");
+    if variants_dir.exists() {
+        fs::remove_dir_all(&variants_dir).map_err(|e| e.to_string())?;
+    }
+    fs::create_dir_all(&variants_dir).map_err(|e| e.to_string())?;
+    let original_rt = template(original_body);
+    write_text(&variants_dir.join("original.rt"), &original_rt)?;
+    let pkg_root = rattle_dir.join("proofslop").join("rounded-div");
+    if pkg_root.exists() {
+        fs::remove_dir_all(&pkg_root).map_err(|e| e.to_string())?;
+    }
+    let specs = contract_dir.join("specs").join("Lib.antt");
+    let lib_proof = contract_dir.join("proofs").join("Lib.antt");
+    let mut results: Vec<(String, Value)> = Vec::new();
+    for (id, body) in &variants {
+        let rt = template(body);
+        write_text(&variants_dir.join(format!("{id}.rt")), &rt)?;
+        let target = format!("rounded_div_{}", id.replace('-', "_"));
+        let dir = pkg_root.join(id);
+        write_variant_package(&dir, &target, &rt, Some(&specs), &[&lib_proof])?;
+        let label = format!("//proofslop/rounded-div/{id}:{target}");
+        let mut result = run_bazel(rattle_dir, &label);
+        result["label"] = Value::String(label);
+        println!(
+            "rattle {id} {} {}",
+            result["status"].as_str().unwrap_or(""),
+            result["category"].as_str().unwrap_or("")
+        );
+        results.push(((*id).to_string(), result));
+    }
+    let mut build = run_bazel(rattle_dir, "//contracts/rounded-div:rounded_div");
+    let mut app_build = run_bazel(rattle_dir, "//contracts/rounded-div/app:rounded_div_app");
+    let (stdout, exit_code) = if app_build["status"] == "accepted" {
+        run_bazel_binary(rattle_dir, "bazel-bin/contracts/rounded-div/app/rounded_div_app")
+    } else {
+        (String::new(), -1)
+    };
+    app_build["stdout"] = Value::String(stdout.clone());
+    app_build["exit_code"] = json!(exit_code);
+    build["target"] = Value::String("//contracts/rounded-div:rounded_div".into());
+    app_build["target"] = Value::String("//contracts/rounded-div/app:rounded_div_app".into());
+    let proofslop: Value = serde_json::from_str(
+        &read_text(&contract_dir.join("out").join("rounded-div.proofslop.json"))?,
+    )
+    .map_err(|e| e.to_string())?;
+    if !audit_rounded_div_rows_ok(&proofslop) {
+        return Err("rounded-div bounded report has non-killed mutants".into());
+    }
+    let rows = proofslop["rows"].as_array().cloned().unwrap_or_default();
+    let variant_pairs: Vec<(String, String)> = variants
+        .iter()
+        .map(|(id, _)| ((*id).to_string(), (*id).to_string()))
+        .collect();
+    let mutations = mutation_results(&rows, &variant_pairs, &results);
+    let report = json!({
+        "schema":"definitely-proved.rounded-div-rattle.v1",
+        "contract":{
+            "crate":contract["crate"],"version":contract["version"],"license":contract["license"],
+            "symbol":contract["symbol"],"source":contract["source"],"source_sha256":contract["source_sha256"],
+            "crate_sha256":contract["crate_sha256"],"scope":contract["scope"],
+            "requires":contract["contract"]["requires"],"ensures":contract["contract"]["ensures"],
+            "adaptation":contract["adaptation"]
+        },
+        "compiler":compiler_info(rattle_dir),
+        "trust_boundaries":[
+            "Source-port: unsigned_div_fn macro expanded for rounded_div_u32; the boolean shift expression is normalized to if remainder * 2 >= divisor under the precondition divisor <= 2^31.",
+            "Only rounded_div_u32 for u32 dividends and 0 < divisor <= 2^31 is covered; signed variants, other widths, the RoundedDiv trait, and divisor > 2^31 are not verified.",
+            "Specs.rounded_div_u32 is the AnTT definition in specs/Lib.antt.",
+            "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply."
+        ],
+        "assumptions":[
+            "For 0 < divisor <= 2^31, quotient + (2*remainder >= divisor) is exact nearest rounding with ties away from zero and cannot overflow u32.",
+            "divisor > 2^31 is outside scope because upstream remainder << 1 truncates.",
+            "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+        ],
+        "native_tests":{"tool":"cargo test --offline","status":"not_run","note":"Upstream tests require the decimal-rs dev-dependency, which is not vendored."},
+        "bounded_enumeration":bounded_summary(&proofslop,"out/rounded-div.proofslop.json","u32 dividends and divisors in 1..=2^31 (finite boundary domain)",6),
+        "rattle_check":{
+            "tool":"bazel + build/rattle","library":build,"app":app_build,
+            "summary":{
+                "variants_total":results.len(),
+                "accepted":results.iter().filter(|(_,v)| v["status"]=="accepted").count(),
+                "rejected":results.iter().filter(|(_,v)| v["status"]=="rejected").count(),
+                "proof_failures":results.iter().filter(|(_,v)| v["category"]=="proof_failure").count(),
+                "build_or_tool_errors":results.iter().filter(|(_,v)| v["category"]=="build_or_tool_error").count(),
+                "tool_errors":results.iter().filter(|(_,v)| v["category"]=="tool_error").count()
+            }
+        },
+        "mutation_results":mutations
+    });
+    println!("rounded-div build {} {} app {} {}", build["status"], build["category"], app_build["status"], app_build["category"]);
+    write_report(&contract_dir, &checkout_dir, &report)?;
+    if build["status"] != "accepted"
+        || app_build["status"] != "accepted"
+        || stdout != "rounded-div: 15 15 14 2"
+        || report["rattle_check"]["summary"]["proof_failures"] != results.len()
+    {
+        return Err("rounded-div check failed".into());
+    }
+    Ok(())
+}
+
 pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_clamp(root, rattle_dir)?;
     check_resume(root, rattle_dir)?;
@@ -1368,6 +1508,7 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
     check_checked_ops(root, rattle_dir)?;
     check_rest_demo(root, rattle_dir)?;
     check_use_arithmetic_port(root, rattle_dir)?;
+    check_rounded_div(root, rattle_dir)?;
     let mut ast_packages: Vec<String> = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("contracts")) {
         for entry in entries.flatten() {
@@ -1394,6 +1535,7 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
         "contracts/partial-min-max",
         "contracts/checked-ops",
         "contracts/use-arithmetic",
+        "contracts/rounded-div",
     ] {
         verify_package(package, rattle_dir, None)?;
     }

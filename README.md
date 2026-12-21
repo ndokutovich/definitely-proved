@@ -80,6 +80,7 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `contracts/partial-min-max/` | third-party crate `partial-min-max` 0.4.0: `min` for `u32`, scaffolded live from crates.io by `dp add`, specs + generic AST mutant suite (14 mutants) |
 | `contracts/checked-ops/` | third-party crate `checked_ops` 0.1.0: `add/sub/mul/div/rem` for `Option<u32>` with match, overflow/zero guards, app consumer, 30 mutants |
 | `contracts/use-arithmetic/` | third-party crate `use-arithmetic` 0.0.6: `checked_is_divisible_by` (`u64 -> Option<bool>`), extended AST with arithmetic/boolean/Option, 22 mutants |
+| `contracts/rounded-div/` | third-party crate `rounded-div` 0.1.4: `rounded_div_u32` with divisor-range precondition, 6 mutants, app consumer |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
 | `ports/use-arithmetic/` | full Rattle port of `use-arithmetic` 0.0.6: all public functions contracted across 12 primitive types, gcd loop invariant, app consumer |
 | `scripts/` | `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
@@ -131,7 +132,7 @@ target `x86_64-unknown-linux-musl` for the embedded `cargo test` calls.
 From the repository root:
 
 ```sh
-# all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, checked-ops, use-arithmetic, rest-demo e2e, package verifies, index
+# all checks: clamp, resume, dp-demo, integer-sqrt, checked-int-cast, checked-ops, use-arithmetic, rounded-div, rest-demo e2e, package verifies, index
 dp check all --rattle-dir /path/to/rattle-repo/rattle
 # single check
 dp check clamp --rattle-dir /path/to/rattle-repo/rattle
@@ -166,6 +167,7 @@ cp -r /tmp/dp-export/contracts/checked-int-cast /path/to/rattle-repo/rattle/cont
 cp -r /tmp/dp-export/contracts/partial-min-max   /path/to/rattle-repo/rattle/contracts/partial-min-max
 cp -r /tmp/dp-export/contracts/checked-ops        /path/to/rattle-repo/rattle/contracts/checked-ops
 cp -r /tmp/dp-export/contracts/use-arithmetic     /path/to/rattle-repo/rattle/contracts/use-arithmetic
+cp -r /tmp/dp-export/contracts/rounded-div        /path/to/rattle-repo/rattle/contracts/rounded-div
 cp -r /tmp/dp-export/ports/use-arithmetic       /path/to/rattle-repo/rattle/ports/use-arithmetic
 cp -r /tmp/dp-export/rest-demo                 /path/to/rattle-repo/rattle/rest-demo
 cd /path/to/rattle-repo/rattle
@@ -180,7 +182,7 @@ bash rest-demo/run.sh               # HTTP server on 127.0.0.1:8097
 | Method | What it establishes | Boundaries |
 |---|---|---|
 | `cargo test --offline` / `dp native-tests` | native tests of the unmodified Rust crate; multi-function packages pin dependencies with `native/Cargo.lock` | auxiliary, not part of the proof; may be `not_run` or pinned separately |
-| `bounded-enumeration` | finite-domain enumeration and body mutants (computed by `dp`) | finite domain only: 50 triples (`clamp`), 5000 pairs (`resume`), 1e6 pairs (`dp-demo`), 274/307 inputs, 16 `partial-min-max`/`use-arithmetic`, 400 `checked-ops` |
+| `bounded-enumeration` | finite-domain enumeration and body mutants (computed by `dp`) | finite domain only: 50 triples (`clamp`), 5000 pairs (`resume`), 1e6 pairs (`dp-demo`), 274/307/378 inputs, 16 `partial-min-max`/`use-arithmetic`, 400 `checked-ops` |
 | `verify-adaptation` / `differential` | adapter drift check and bounded Rust-vs-AST oracle (`out/adaptation.json`, `out/differential.json`) | syntactic or empirical only; not a semantic proof |
 | Rattle (`build/rattle`) | contract proofs about MIR (including loop invariants) and rejection of mutants | source port, trusted frontend, x86/Linux model; `build/rattle` statically links AnTT |
 | Rattle mutants | universal rejection of each mutant (`proof_failure`) | concrete difference witnesses come from `bounded-enumeration` |
@@ -189,7 +191,7 @@ One function of `clamp` is verified at `T = u32` (other instantiations and the `
 not covered); `integer-sqrt` verifies `integer_sqrt` for `u32` (signed and other widths are not
 covered); `checked_int_cast` verifies `as_u8_checked` for `Self=u32` to `Option<u8>`; `checked_ops`
 covers `add/sub/mul/div/rem` for `Option<u32>`; `partial-min-max` covers `min` at `T=u32`;
-`use-arithmetic` covers `checked_is_divisible_by` for `u64 -> Option<bool>`. Contracts for `resume`
+`use-arithmetic` covers `checked_is_divisible_by` for `u64 -> Option<bool>`; `rounded-div` covers `rounded_div_u32` for `0 < divisor ≤ 2^31`. Contracts for `resume`
 and `dp-demo` hold only on their stated domains. Proofs are discharged by the stock `auto` tactic;
 the loop invariant/measure in `integer-sqrt` and the formal overflow-guard lemma in `checked_ops`
 are hand-written AnTT artifacts checked by Rattle. Bootstrap mode and compiler hashes are recorded

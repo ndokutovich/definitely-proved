@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ, ◌/◌, ◌%◌, ◌*◌, ◌+◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+
+abbrev pub rounded_div_u32 : ℕ → ℕ → ℕ
+rounded_div_u32 dividend divisor =
+  dividend / divisor + cond (leb divisor (2 * (dividend % divisor))) 1 0

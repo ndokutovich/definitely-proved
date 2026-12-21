@@ -1214,6 +1214,151 @@
     },
     {
       "contract": {
+        "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+        "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward); requires divisor in 1..=2^31",
+        "requires": "0 < divisor × divisor ≤ 2147483648"
+      },
+      "crate": "rounded-div",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/rounded-div/out/adaptation.json",
+          "semantic_status": "trusted_normalization",
+          "syntactic_match": null
+        },
+        "bounded_enumeration": {
+          "cases": 378,
+          "equivalent": 0,
+          "killed": 6,
+          "survived": 0
+        },
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [
+          {
+            "bounded": "killed",
+            "id": "always-zero",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "floor-only",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "ceil-only",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                3
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "tie-down",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "threshold-wrong",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "wrong-increment",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          }
+        ],
+        "native_tests": "not_run",
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_status": "accepted",
+          "summary": {
+            "accepted": 0,
+            "build_or_tool_errors": 0,
+            "proof_failures": 6,
+            "rejected": 6,
+            "tool_errors": 0,
+            "variants_total": 6
+          }
+        },
+        "report": "contracts/rounded-div/out/rattle.json"
+      },
+      "license": "MIT",
+      "package": "contracts/rounded-div",
+      "pin": {
+        "crate_sha256": "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3",
+        "source": "upstream/rounded-div-0.1.4/src/lib.rs",
+        "source_sha256": "a99efb688399d7b2f213d169d2abc45a90c1fce13e729b84298ac1d8c3d42fed"
+      },
+      "readme": "contracts/rounded-div/README.md",
+      "repository": "https://github.com/KSXGitHub/rounded-div",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and 0 < divisor ≤ 2147483648 (2^31). For divisor > 2^31 the upstream (remainder << 1) truncates in u32 and differs from exact rounded division; signed variants, other widths, and the RoundedDiv trait are not verified.",
+        "symbol": "rounded_div_u32",
+        "whole_crate": false
+      },
+      "symbol": "rounded_div_u32",
+      "version": "0.1.4"
+    },
+    {
+      "contract": {
         "ensures": "result ≡ specs.checked_is_divisible_by value divisor",
         "meaning": "Some(true) when divisor is non-zero and divides value; Some(false) when divisor is non-zero and does not divide value; None when divisor is zero",
         "requires": ""

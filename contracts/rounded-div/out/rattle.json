@@ -1,0 +1,379 @@
+{
+  "assumptions": [
+    "For 0 < divisor <= 2^31, quotient + (2*remainder >= divisor) is exact nearest rounding with ties away from zero and cannot overflow u32.",
+    "divisor > 2^31 is outside scope because upstream remainder << 1 truncates.",
+    "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
+  ],
+  "bounded_enumeration": {
+    "baseline_failure": null,
+    "cases": 378,
+    "domain": "u32 dividends and divisors in 1..=2^31 (finite boundary domain)",
+    "equivalent": 0,
+    "killed": 6,
+    "mutants_total": 6,
+    "report": "out/rounded-div.proofslop.json",
+    "survived": 0,
+    "tool": "bounded-enumeration"
+  },
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
+  },
+  "contract": {
+    "adaptation": {
+      "kind": "source-port with macro expansion and shift normalization",
+      "rules": [
+        "Expand unsigned_div_fn!(rounded_div_u32 -> u32) for u32.",
+        "Keep the quotient and remainder let bindings from the expanded upstream function.",
+        "Replace `quotient + (remainder << 1 >= divisor) as u32` with `if remainder * 2 >= divisor { quotient + 1 } else { quotient }`; equivalent under the contract premise 0 < divisor ≤ 2^31, where 2 * remainder < 2^32 fits in u32.",
+        "The precondition excludes divisor > 2^31 because the upstream `remainder << 1` truncates in u32 there."
+      ]
+    },
+    "crate": "rounded-div",
+    "crate_sha256": "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3",
+    "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+    "license": "MIT",
+    "requires": "0 < divisor × divisor ≤ 2147483648",
+    "scope": {
+      "instantiation": {},
+      "kind": "function",
+      "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and 0 < divisor ≤ 2147483648 (2^31). For divisor > 2^31 the upstream (remainder << 1) truncates in u32 and differs from exact rounded division; signed variants, other widths, and the RoundedDiv trait are not verified.",
+      "symbol": "rounded_div_u32",
+      "whole_crate": false
+    },
+    "source": "upstream/rounded-div-0.1.4/src/lib.rs",
+    "source_sha256": "a99efb688399d7b2f213d169d2abc45a90c1fce13e729b84298ac1d8c3d42fed",
+    "symbol": "rounded_div_u32",
+    "version": "0.1.4"
+  },
+  "mutation_results": [
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "always-zero",
+      "id": "always-zero",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/rounded-div/always-zero/BUILD.bazel:3:15: Checking the theorem of //proofslop/rounded-div/always-zero:rounded_div_always_zero failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/rounded-div/always-zero:rounded_div_always_zero) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name rounded_div_always_zero --output bazel-out/k8-fastbuild/bin/proofslop/rounded-div/always-zero/rounded_div_always_zero.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `rounded_div_u32` has goals that its tactic doesn't prove\n --> proofslop/rounded-div/always-zero/src/lib.rt:2:1\n  |\n2 | pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { dividend : ℕ; divisor : ℕ; }\n      requires : ⟦0 < divisor × divisor ≤ 2147483648⟧ where divisor = args.divisor\n      ranges : { dividend : args.dividend < (2 ^ 32); divisor : args.divisor < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ specs.rounded_div_u32 dividend divisor⟧ where dividend = args.dividend, divisor = args.divisor, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.rounded_div_always_zero.contracts.rounded_div_u32-ensures-as-written {𝓁} record {} known.this-call known.args.dividend known.args.divisor 0`\n      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))) 1 0` = `1`\n      -- `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `0`, `known.args.dividend` = `2`, `known.args.divisor` = `3`, `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor`\n      -- = `2`, `Prim.Native.Nat.compare known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `Prim.Native.Nat.lt`\n      -- `native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `std.Bool.true`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.rounded_div_always_zero.crate.needs use rounded_div_u32-returns-goal\n      pub rounded_div_u32-returns {𝓁} : rounded_div_u32-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      rounded_div_u32-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/rounded-div/always-zero:rounded_div_always_zero failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/rounded-div/always-zero:rounded_div_always_zero",
+        "rt": "out/variants/always-zero.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "floor-only",
+      "id": "floor-only",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/rounded-div/floor-only/BUILD.bazel:3:15: Checking the theorem of //proofslop/rounded-div/floor-only:rounded_div_floor_only failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/rounded-div/floor-only:rounded_div_floor_only) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name rounded_div_floor_only --output bazel-out/k8-fastbuild/bin/proofslop/rounded-div/floor-only/rounded_div_floor_only.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `rounded_div_u32` has goals that its tactic doesn't prove\n --> proofslop/rounded-div/floor-only/src/lib.rt:2:1\n  |\n2 | pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { dividend : ℕ; divisor : ℕ; }\n      requires : ⟦0 < divisor × divisor ≤ 2147483648⟧ where divisor = args.divisor\n      ranges : { dividend : args.dividend < (2 ^ 32); divisor : args.divisor < (2 ^ 32); }\n    goal returns, line 6 : ⟦result ≡ specs.rounded_div_u32 dividend divisor⟧ where dividend = args.dividend, divisor = args.divisor, result = args.dividend / args.divisor\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.rounded_div_floor_only.contracts.rounded_div_u32-ensures-as-written {𝓁} record {} known.this-call known.args.dividend known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)`\n      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))) 1 0` = `1`\n      -- `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `0`, `known.args.dividend` = `2`, `known.args.divisor` = `3`, `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor`\n      -- = `2`, `Prim.Native.Nat.compare known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `Prim.Native.Nat.lt`\n      -- `native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `std.Bool.true`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.rounded_div_floor_only.crate.needs use rounded_div_u32-returns-goal\n      pub rounded_div_u32-returns {𝓁} : rounded_div_u32-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      rounded_div_u32-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/rounded-div/floor-only:rounded_div_floor_only failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/rounded-div/floor-only:rounded_div_floor_only",
+        "rt": "out/variants/floor-only.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            3
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            3
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "ceil-only",
+      "id": "ceil-only",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/rounded-div/ceil-only/BUILD.bazel:3:15: Checking the theorem of //proofslop/rounded-div/ceil-only:rounded_div_ceil_only failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/rounded-div/ceil-only:rounded_div_ceil_only) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name rounded_div_ceil_only --output bazel-out/k8-fastbuild/bin/proofslop/rounded-div/ceil-only/rounded_div_ceil_only.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `rounded_div_u32` has goals that its tactic doesn't prove\n --> proofslop/rounded-div/ceil-only/src/lib.rt:2:1\n  |\n2 | pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { dividend : ℕ; divisor : ℕ; }\n      requires : ⟦0 < divisor × divisor ≤ 2147483648⟧ where divisor = args.divisor\n      ranges : { dividend : args.dividend < (2 ^ 32); divisor : args.divisor < (2 ^ 32); }\n      if-dividend-eq0 : { is : args.dividend % args.divisor ≡ 0; }\n      -- no longer known: if-dividend-eq0\n      if-dividend-eq0 : { is : ¬ (args.dividend % args.divisor ≡ 0); }\n      -- no longer known: if-dividend-eq0\n      if-dividend-eq0 : { value : ℕ; branch :\n      | inl way\n        if-dividend-eq0 : { is : args.dividend % args.divisor ≡ 0; }\n        value-is : if-dividend-eq0.value ≡ args.dividend / args.divisor\n      | inr way\n        if-dividend-eq0 : { is : ¬ (args.dividend % args.divisor ≡ 0); }\n        value-is : if-dividend-eq0.value ≡ (args.dividend / args.divisor) + 1\n      }\n      ranges-if-dividend-eq0 : { value : if-dividend-eq0.value < (2 ^ 32); }\n    goal returns, line 10 : ⟦result ≡ specs.rounded_div_u32 dividend divisor⟧ where dividend = args.dividend, divisor = args.divisor, result = if-dividend-eq0.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.rounded_div_ceil_only.contracts.rounded_div_u32-ensures-as-written {𝓁} record {} known.this-call known.args.dividend known.args.divisor known.if-dividend-eq0.value`\n      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))) 1 0` = `0`\n      -- `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `0`, `known.if-dividend-eq0.value` = `1`, `known.args.dividend` = `1`, `known.args.divisor` = `3`\n      -- `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor` = `1`\n      -- `Prim.Native.Nat.compare known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `Prim.Native.Nat.gt`\n      -- `native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `std.Bool.false`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.rounded_div_ceil_only.crate.needs use rounded_div_u32-returns-goal\n      pub rounded_div_u32-returns {𝓁} : rounded_div_u32-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      rounded_div_u32-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/rounded-div/ceil-only:rounded_div_ceil_only failed to build\nUse --verbose_failures to see the command lines of failed build steps.",
+        "exit_code": 1,
+        "label": "//proofslop/rounded-div/ceil-only:rounded_div_ceil_only",
+        "rt": "out/variants/ceil-only.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            3
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            1,
+            3
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "tie-down",
+      "id": "tie-down",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/rounded-div/tie-down/BUILD.bazel:3:15: Checking the theorem of //proofslop/rounded-div/tie-down:rounded_div_tie_down failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/rounded-div/tie-down:rounded_div_tie_down) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name rounded_div_tie_down --output bazel-out/k8-fastbuild/bin/proofslop/rounded-div/tie-down/rounded_div_tie_down.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)\n\nerror: `rounded_div_u32` has goals that its tactic doesn't prove\n --> proofslop/rounded-div/tie-down/src/lib.rt:2:1\n  |\n2 | pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { dividend : ℕ; divisor : ℕ; }\n      requires : ⟦0 < divisor × divisor ≤ 2147483648⟧ where divisor = args.divisor\n      ranges : { dividend : args.dividend < (2 ^ 32); divisor : args.divisor < (2 ^ 32); }\n      quotient : { result : ℕ; is : quotient.result ≡ args.dividend / args.divisor; range : quotient.result < (2 ^ 32); }\n      remainder : { result : ℕ; is : remainder.result ≡ args.dividend % args.divisor; range : remainder.result < (2 ^ 32); }\n      if-remainder-divisor : { is : args.divisor < (remainder.result * 2); }\n      -- no longer known: if-remainder-divisor\n      if-remainder-divisor : { value : ℕ; branch :\n      | inl way\n        if-remainder-divisor : { is : args.divisor < (remainder.result * 2); }\n        value-is : if-remainder-divisor.value ≡ quotient.result + 1\n      | inr way\n        if-remainder-divisor : { is : (remainder.result * 2) ≤ args.divisor; }\n        value-is : if-remainder-divisor.value ≡ quotient.result\n      }\n      ranges-if-remainder-divisor : { value : if-remainder-divisor.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.rounded_div_u32 dividend divisor⟧ where dividend = args.dividend, divisor = args.divisor, result = if-remainder-divisor.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.rounded_div_tie_down.contracts.rounded_div_u32-ensures-as-written {𝓁} record {} known.this-call known.args.dividend known.args.divisor known.if-remainder-divisor.value`\n      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))) 1 0` = `1`\n      -- `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `0`, `known.if-remainder-divisor.value` = `0`, `known.args.dividend` = `1`, `known.args.divisor` = `2`\n      -- `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor` = `1`, `known.remainder.result` = `1`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `0`, `known.quotient.result` = `0`\n      -- `Prim.Native.Nat.compare known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `Prim.Native.Nat.eq`\n      -- `native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `std.Bool.true`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.rounded_div_tie_down.crate.needs use rounded_div_u32-returns-goal\n      pub rounded_div_u32-returns {𝓁} : rounded_div_u32-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      rounded_div_u32-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/rounded-div/tie-down:rounded_div_tie_down failed to build\nUse --verbose_failures to see the command lines of failed build steps.",
+        "exit_code": 1,
+        "label": "//proofslop/rounded-div/tie-down:rounded_div_tie_down",
+        "rt": "out/variants/tie-down.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "threshold-wrong",
+      "id": "threshold-wrong",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/rounded-div/threshold-wrong/BUILD.bazel:3:15: Checking the theorem of //proofslop/rounded-div/threshold-wrong:rounded_div_threshold_wrong failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/rounded-div/threshold-wrong:rounded_div_threshold_wrong) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name rounded_div_threshold_wrong --output bazel-out/k8-fastbuild/bin/proofslop/rounded-div/threshold-wrong/rounded_div_threshold_wrong.theorem ... (remaining 112 arguments skipped)\n\nerror: `rounded_div_u32` has goals that its tactic doesn't prove\n --> proofslop/rounded-div/threshold-wrong/src/lib.rt:2:1\n  |\n2 | pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { dividend : ℕ; divisor : ℕ; }\n      requires : ⟦0 < divisor × divisor ≤ 2147483648⟧ where divisor = args.divisor\n      ranges : { dividend : args.dividend < (2 ^ 32); divisor : args.divisor < (2 ^ 32); }\n      quotient : { result : ℕ; is : quotient.result ≡ args.dividend / args.divisor; range : quotient.result < (2 ^ 32); }\n      remainder : { result : ℕ; is : remainder.result ≡ args.dividend % args.divisor; range : remainder.result < (2 ^ 32); }\n      if-remainder-divisor : { is : args.divisor ≤ ((remainder.result * 2) + 1); }\n    goal overflow_add-result, line 9 : (quotient.result + 1) < (2 ^ 32)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.quotient.result 1) (Prim.Native.Nat.◌^◌ 2 32)`, at `known.quotient.result`\n      -- = `4294967295`, `known.args.divisor` = `1`, `known.args.dividend` = `4294967295`, `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `4294967295`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `4294967295`, `known.remainder.result` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor` = `0`\n      -- no longer known: if-remainder-divisor\n      if-remainder-divisor : { value : ℕ; branch :\n      | inl way\n        if-remainder-divisor : { is : args.divisor ≤ ((remainder.result * 2) + 1); }\n        value-is : if-remainder-divisor.value ≡ quotient.result + 1\n      | inr way\n        if-remainder-divisor : { is : ((remainder.result * 2) + 1) < args.divisor; }\n        value-is : if-remainder-divisor.value ≡ quotient.result\n      }\n      ranges-if-remainder-divisor : { value : if-remainder-divisor.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.rounded_div_u32 dividend divisor⟧ where dividend = args.dividend, divisor = args.divisor, result = if-remainder-divisor.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.rounded_div_threshold_wrong.contracts.rounded_div_u32-ensures-as-written {𝓁} record {} known.this-call known.args.dividend known.args.divisor known.if-remainder-divisor.value`\n      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))) 1 0` = `0`\n      -- `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `0`, `known.if-remainder-divisor.value` = `1`, `known.args.divisor` = `1`, `known.args.dividend` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `0`\n      -- `known.remainder.result` = `0`, `known.quotient.result` = `0`, `Prim.Native.Nat.compare known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))`\n      -- = `Prim.Native.Nat.gt`, `native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `std.Bool.false`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.rounded_div_threshold_wrong.crate.needs use rounded_div_u32-overflow_add-result-goal\n      pub rounded_div_u32-overflow_add-result {𝓁} : rounded_div_u32-overflow_add-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.",
+        "exit_code": 1,
+        "label": "//proofslop/rounded-div/threshold-wrong:rounded_div_threshold_wrong",
+        "rt": "out/variants/threshold-wrong.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "wrong-increment",
+      "id": "wrong-increment",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/rounded-div/wrong-increment/BUILD.bazel:3:15: Checking the theorem of //proofslop/rounded-div/wrong-increment:rounded_div_wrong_increment failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/rounded-div/wrong-increment:rounded_div_wrong_increment) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name rounded_div_wrong_increment --output bazel-out/k8-fastbuild/bin/proofslop/rounded-div/wrong-increment/rounded_div_wrong_increment.theorem ... (remaining 112 arguments skipped)\n\nerror: `rounded_div_u32` has goals that its tactic doesn't prove\n --> proofslop/rounded-div/wrong-increment/src/lib.rt:2:1\n  |\n2 | pub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { dividend : ℕ; divisor : ℕ; }\n      requires : ⟦0 < divisor × divisor ≤ 2147483648⟧ where divisor = args.divisor\n      ranges : { dividend : args.dividend < (2 ^ 32); divisor : args.divisor < (2 ^ 32); }\n    goal overflow_add-result, line 6 : ((args.dividend / args.divisor) + 1) < (2 ^ 32)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor) 1) (Prim.Native.Nat.◌^◌ 2 32)`\n      -- at `Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor` = `4294967295`, `known.args.dividend` = `4294967295`, `known.args.divisor` = `1`\n      -- `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `4294967295`, `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor` = `0`\n    goal returns, line 6 : ⟦result ≡ specs.rounded_div_u32 dividend divisor⟧ where dividend = args.dividend, divisor = args.divisor, result = (args.dividend / args.divisor) + 1\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.rounded_div_wrong_increment.contracts.rounded_div_u32-ensures-as-written {𝓁} record {} known.this-call known.args.dividend known.args.divisor (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor) 1)`\n      -- at `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))) 1 0` = `0`\n      -- `known.args.divisor` = `1`, `Prim.Native.Nat.compare known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `Prim.Native.Nat.gt`\n      -- `native.Bool.leb known.args.divisor (Prim.Native.Nat.◌*◌ 2 (Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor))` = `std.Bool.false`, `known.args.dividend` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.args.dividend known.args.divisor` = `0`, `Prim.Native.Nat.◌*◌ known.args.divisor (Prim.Native.Nat.◌/◌ known.args.dividend known.args.divisor)` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.rounded_div_wrong_increment.crate.needs use rounded_div_u32-overflow_add-result-goal\n      pub rounded_div_u32-overflow_add-result {𝓁} : rounded_div_u32-overflow_add-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      rounded_div_u32-overflow_add-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/rounded-div/wrong-increment:rounded_div_wrong_increment failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/rounded-div/wrong-increment:rounded_div_wrong_increment",
+        "rt": "out/variants/wrong-increment.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    }
+  ],
+  "native_tests": {
+    "note": "Upstream tests require the decimal-rs dev-dependency, which is not vendored.",
+    "status": "not_run",
+    "tool": "cargo test --offline"
+  },
+  "rattle_check": {
+    "app": {
+      "category": "theorem_verified",
+      "diagnostics": "",
+      "exit_code": 0,
+      "label": "//contracts/rounded-div/app:rounded_div_app",
+      "status": "accepted",
+      "stdout": "rounded-div: 15 15 14 2",
+      "target": "//contracts/rounded-div/app:rounded_div_app"
+    },
+    "library": {
+      "category": "theorem_verified",
+      "diagnostics": "",
+      "exit_code": 0,
+      "label": "//contracts/rounded-div:rounded_div",
+      "status": "accepted",
+      "target": "//contracts/rounded-div:rounded_div"
+    },
+    "summary": {
+      "accepted": 0,
+      "build_or_tool_errors": 0,
+      "proof_failures": 6,
+      "rejected": 6,
+      "tool_errors": 0,
+      "variants_total": 6
+    },
+    "tool": "bazel + build/rattle"
+  },
+  "schema": "definitely-proved.rounded-div-rattle.v1",
+  "trust_boundaries": [
+    "Source-port: unsigned_div_fn macro expanded for rounded_div_u32; the boolean shift expression is normalized to if remainder * 2 >= divisor under the precondition divisor <= 2^31.",
+    "Only rounded_div_u32 for u32 dividends and 0 < divisor <= 2^31 is covered; signed variants, other widths, the RoundedDiv trait, and divisor > 2^31 are not verified.",
+    "Specs.rounded_div_u32 is the AnTT definition in specs/Lib.antt.",
+    "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply."
+  ]
+}

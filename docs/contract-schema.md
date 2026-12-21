@@ -23,7 +23,7 @@ the archive/source checksums before any generation or verification runs.
 | `scope` | `{ kind: "function" \| "crate", symbol, instantiation: { T: "u32", ... }, whole_crate: bool, note }` |
 | `contract` | `{ requires, ensures, meaning }` — AnTT propositions and a plain-language meaning |
 | `adaptation` | `{ kind, rules: [string, ...] }` — every specialization, dropped statement or algebraic normalization |
-| `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`, `checked-ops`; absent means inferred |
+| `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`, `checked-ops`, `rounded-div`; absent means inferred |
 | `functions` | optional array of additional `{ symbol, ensures, meaning }` entries for a multi-function package (primary symbol stays in `symbol`/`contract`) |
 | `native_tests` | optional auxiliary native-test pin `{ kind: "auxiliary", lock_file, lock_sha256, dependencies }`; lock hash is checked by `dp validate` / `dp verify` |
 | `loop_adapter` | optional loop-proof configuration `{ kind: "while", variable, measure, invariant_file, invariant_names }`; checked against `proofs/Invariants.antt` |
