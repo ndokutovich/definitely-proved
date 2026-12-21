@@ -160,8 +160,9 @@ If the function needs more than the restricted subset, follow the existing packa
   `loop-<var>` and `loop-<var>-measure`, checked by `dp check integer-sqrt` for original + 8 mutants.
 - `contracts/checked-int-cast/` — `Option`-returning function: `specs/Lib.antt` defines
   `as_u8 : ℕ → Option ℕ`; `dp check checked-int-cast` checks 6 mutants.
-- `contracts/checked-ops/` — `Option<u32>` input and return, nested `match`, checked-add overflow
-  guard, app consumer; `dp check checked-ops` checks 6 mutants.
+- `contracts/checked-ops/` — `Option<u32>` inputs/returns, nested `match`, overflow/zero guards; five
+  helpers (`add`, `sub`, `mul`, `div`, `rem`, declared via `functions` in `contract.json`), app
+  consumer; `dp check checked-ops` checks 30 mutants.
 - `contracts/partial-min-max/` — a live `dp add` example from crates.io (generic `min<T: PartialOrd>`
   specialized to `u32`, specs + auto proof, generic AST bounded enumeration and 14 Rattle-checked
   mutants via `dp check partial-min-max`).

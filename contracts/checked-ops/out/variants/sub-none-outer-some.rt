@@ -1,0 +1,86 @@
+#[total]
+pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>
+    ensures { result ≡ specs.add a b }
+{
+    match a {
+        Some(x) => match b {
+            Some(y) => if x > 4294967295 - y {
+                None
+            } else {
+                Some(x + y)
+            },
+            None => None,
+        },
+        None => None,
+    }
+}
+
+#[total]
+pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>
+    ensures { result ≡ specs.sub a b }
+{
+    match a {
+        Some(x) => match b {
+            Some(y) => if x < y {
+                None
+            } else {
+                Some(x - y)
+            },
+            None => None,
+        },
+        None => Some(0),
+    }
+}
+
+#[total]
+pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>
+    ensures { result ≡ specs.mul a b }
+{
+    match a {
+        Some(x) => match b {
+            Some(y) => if y == 0 {
+                Some(0)
+            } else if x > 4294967295 / y {
+                None
+            } else {
+                Some(x * y)
+            },
+            None => None,
+        },
+        None => None,
+    }
+}
+
+#[total]
+pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>
+    ensures { result ≡ specs.div a b }
+{
+    match a {
+        Some(x) => match b {
+            Some(y) => if y == 0 {
+                None
+            } else {
+                Some(x / y)
+            },
+            None => None,
+        },
+        None => None,
+    }
+}
+
+#[total]
+pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>
+    ensures { result ≡ specs.rem a b }
+{
+    match a {
+        Some(x) => match b {
+            Some(y) => if y == 0 {
+                None
+            } else {
+                Some(x % y)
+            },
+            None => None,
+        },
+        None => None,
+    }
+}

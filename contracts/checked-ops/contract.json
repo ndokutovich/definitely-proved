@@ -24,7 +24,7 @@
       "T": "u32"
     },
     "whole_crate": false,
-    "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified."
+    "note": "Checked: checked_ops helpers add, sub, mul, div, rem at T=u32 for all Option<u32> inputs. The checked_ops! macro, other T, and signed types are not verified."
   },
   "contract": {
     "requires": "",
@@ -34,10 +34,32 @@
   "adaptation": {
     "kind": "source-port with macro-free Option expansion",
     "rules": [
-      "Instantiate the generic helper add<T: CheckedAdd> at T=u32; its two Option<T> arguments and Option<T> result stay Option<u32>.",
-      "Replace the ? operators and checked_add with explicit nested match on both Options.",
-      "For u32, checked_add returns None exactly when x > u32::MAX - y; the remaining branch returns Some(x + y).",
+      "Instantiate the generic helpers add/sub/mul/div/rem at T=u32; Option<T> arguments and results stay Option<u32>.",
+      "Replace the ? operators and checked_add/sub/mul/div/rem with explicit nested match on both Options.",
+      "For u32: add/sub/mul guard overflow (x > u32::MAX - y, x < y, y == 0 or x > u32::MAX / y) and div/rem guard y == 0; the guarded branches return Some of the corresponding arithmetic result.",
       "No debug_asserts or other statements were present."
     ]
-  }
+  },
+  "functions": [
+    {
+      "symbol": "sub",
+      "ensures": "result ≡ specs.sub a b",
+      "meaning": "Some(x - y) when both inputs are Some and y ≤ x; otherwise None"
+    },
+    {
+      "symbol": "mul",
+      "ensures": "result ≡ specs.mul a b",
+      "meaning": "Some(x * y) when both inputs are Some and x * y fits in u32; otherwise None"
+    },
+    {
+      "symbol": "div",
+      "ensures": "result ≡ specs.div a b",
+      "meaning": "Some(x / y) when both inputs are Some and y is non-zero; otherwise None"
+    },
+    {
+      "symbol": "rem",
+      "ensures": "result ≡ specs.rem a b",
+      "meaning": "Some(x % y) when both inputs are Some and y is non-zero; otherwise None"
+    }
+  ]
 }

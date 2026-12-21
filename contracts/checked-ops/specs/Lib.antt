@@ -1,4 +1,4 @@
-from Prim.Native.Nat use ℕ, ◌+◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌
 from native.Bool use leb
 from std.Bool use cond
 from std.Option use Option, none, some
@@ -9,5 +9,41 @@ add a b = elim a [
   | some x ↦ elim b [
       none ↦ none
     | some y ↦ cond (leb (x + y) 4294967295) (some (x + y)) none
+    ]
+  ]
+
+abbrev pub sub : Option ℕ → Option ℕ → Option ℕ
+sub a b = elim a [
+    none ↦ none
+  | some x ↦ elim b [
+      none ↦ none
+    | some y ↦ cond (leb y x) (some (x - y)) none
+    ]
+  ]
+
+abbrev pub mul : Option ℕ → Option ℕ → Option ℕ
+mul a b = elim a [
+    none ↦ none
+  | some x ↦ elim b [
+      none ↦ none
+    | some y ↦ cond (leb (x * y) 4294967295) (some (x * y)) none
+    ]
+  ]
+
+abbrev pub div : Option ℕ → Option ℕ → Option ℕ
+div a b = elim a [
+    none ↦ none
+  | some x ↦ elim b [
+      none ↦ none
+    | some y ↦ cond (leb 1 y) (some (x / y)) none
+    ]
+  ]
+
+abbrev pub rem : Option ℕ → Option ℕ → Option ℕ
+rem a b = elim a [
+    none ↦ none
+  | some x ↦ elim b [
+      none ↦ none
+    | some y ↦ cond (leb 1 y) (some (x % y)) none
     ]
   ]

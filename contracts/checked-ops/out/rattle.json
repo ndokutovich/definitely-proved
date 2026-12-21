@@ -1,16 +1,16 @@
 {
   "assumptions": [
-    "For Some(x), Some(y), the result is Some(x + y) when x + y fits in u32 and None otherwise; any None input yields None.",
-    "The overflow guard x > u32::MAX - y prevents u32 addition overflow on the taken path.",
+    "For Some(x), Some(y), add/sub/mul/div/rem return Some of the matching u32 result when it fits/divisor is non-zero, and None otherwise; any None input yields None.",
+    "Overflow guards prevent u32 arithmetic overflow on guarded paths, and division/remainder guard y == 0.",
     "Concrete difference witnesses come from the bounded finite-domain enumeration; Rattle rejection is a universal proof failure under the contract."
   ],
   "bounded_enumeration": {
     "baseline_failure": null,
-    "cases": 121,
-    "domain": "Option<u32> values: None plus 10 boundary values (11×11 = 121 pairs)",
+    "cases": 400,
+    "domain": "Option<u32> values: None plus 19 boundary values (20×20 = 400 pairs per helper; 5 helpers)",
     "equivalent": 0,
-    "killed": 6,
-    "mutants_total": 6,
+    "killed": 30,
+    "mutants_total": 30,
     "report": "out/checked-ops.proofslop.json",
     "survived": 0,
     "tool": "bounded-enumeration"
@@ -29,15 +29,37 @@
     "adaptation": {
       "kind": "source-port with macro-free Option expansion",
       "rules": [
-        "Instantiate the generic helper add<T: CheckedAdd> at T=u32; its two Option<T> arguments and Option<T> result stay Option<u32>.",
-        "Replace the ? operators and checked_add with explicit nested match on both Options.",
-        "For u32, checked_add returns None exactly when x > u32::MAX - y; the remaining branch returns Some(x + y).",
+        "Instantiate the generic helpers add/sub/mul/div/rem at T=u32; Option<T> arguments and results stay Option<u32>.",
+        "Replace the ? operators and checked_add/sub/mul/div/rem with explicit nested match on both Options.",
+        "For u32: add/sub/mul guard overflow (x > u32::MAX - y, x < y, y == 0 or x > u32::MAX / y) and div/rem guard y == 0; the guarded branches return Some of the corresponding arithmetic result.",
         "No debug_asserts or other statements were present."
       ]
     },
     "crate": "checked_ops",
     "crate_sha256": "b491d76efc1d99d74de3c8529bee64c62312c275c7eb124f9185291de45801d5",
     "ensures": "result ≡ specs.add a b",
+    "functions": [
+      {
+        "ensures": "result ≡ specs.sub a b",
+        "meaning": "Some(x - y) when both inputs are Some and y ≤ x; otherwise None",
+        "symbol": "sub"
+      },
+      {
+        "ensures": "result ≡ specs.mul a b",
+        "meaning": "Some(x * y) when both inputs are Some and x * y fits in u32; otherwise None",
+        "symbol": "mul"
+      },
+      {
+        "ensures": "result ≡ specs.div a b",
+        "meaning": "Some(x / y) when both inputs are Some and y is non-zero; otherwise None",
+        "symbol": "div"
+      },
+      {
+        "ensures": "result ≡ specs.rem a b",
+        "meaning": "Some(x % y) when both inputs are Some and y is non-zero; otherwise None",
+        "symbol": "rem"
+      }
+    ],
     "license": "BSD-2-Clause",
     "requires": "",
     "scope": {
@@ -45,13 +67,20 @@
         "T": "u32"
       },
       "kind": "function",
-      "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified.",
+      "note": "Checked: checked_ops helpers add, sub, mul, div, rem at T=u32 for all Option<u32> inputs. The checked_ops! macro, other T, and signed types are not verified.",
       "symbol": "add",
       "whole_crate": false
     },
     "source": "upstream/checked_ops-0.1.0/src/lib.rs",
     "source_sha256": "f0848ecbf438c8a53185bd2a5cc6ed4bf7a88a39a68bfde6bed32a139def5f09",
     "symbol": "add",
+    "symbols": [
+      "add",
+      "sub",
+      "mul",
+      "div",
+      "rem"
+    ],
     "version": "0.1.0"
   },
   "mutation_results": [
@@ -74,14 +103,484 @@
         },
         "status": "killed"
       },
-      "code": "always-none",
-      "id": "always-none",
+      "code": "add-always-none",
+      "id": "add-always-none",
       "rattle": {
         "category": "proof_failure",
-        "diagnostics": "ERROR: proofslop/checked-ops/always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/always-none:checked_ops_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/always-none:checked_ops_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/always-none/checked_ops_always_none.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/always-none/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n    goal returns, line 5 : ⟦result ≡ specs.add a b⟧ where a = args.a, b = args.b, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_ops_always_none.contracts.add-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_ops_always_none.specs.add known.args.a known.args.b` = `std.Option.some 0`, `known.args.a` = `std.Option.some 0`, `known.args.b` = `std.Option.some 0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_always_none.crate.needs use add-returns-goal\n      pub add-returns {𝓁} : add-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      add-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/always-none:checked_ops_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "diagnostics": "ERROR: proofslop/checked-ops/add-always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/add-always-none:checked_ops_add_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/add-always-none:checked_ops_add_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_add_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/add-always-none/checked_ops_add_always_none.theorem ... (remaining 112 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/add-always-none/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n    goal returns, line 5 : ⟦result ≡ specs.add a b⟧ where a = args.a, b = args.b, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_ops_add_always_none.contracts.add-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_ops_add_always_none.specs.add known.args.a known.args.b` = `std.Option.some 0`, `known.args.a` = `std.Option.some 0`, `known.args.b` = `std.Option.some 0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_add_always_none.crate.needs use add-returns-goal\n      pub add-returns {𝓁} : add-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      add-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/add-always-none:checked_ops_add_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
         "exit_code": 1,
-        "label": "//proofslop/checked-ops/always-none:checked_ops_always_none",
-        "rt": "out/variants/always-none.rt",
+        "label": "//proofslop/checked-ops/add-always-none:checked_ops_add_always_none",
+        "rt": "out/variants/add-always-none.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "add-none-outer-some",
+      "id": "add-none-outer-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/add-none-outer-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/add-none-outer-some:checked_ops_add_none_outer_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/add-none-outer-some:checked_ops_add_none_outer_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_add_none_outer_some --output ... (remaining 113 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/add-none-outer-some/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 + in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-Some ℕ 0\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/add-none-outer-some:checked_ops_add_none_outer_some",
+        "rt": "out/variants/add-none-outer-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "add-none-inner-some",
+      "id": "add-none-inner-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/add-none-inner-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/add-none-inner-some:checked_ops_add_none_inner_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/add-none-inner-some:checked_ops_add_none_inner_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_add_none_inner_some --output ... (remaining 113 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/add-none-inner-some/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 + in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-Some ℕ in-Some.field-0\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/add-none-inner-some:checked_ops_add_none_inner_some",
+        "rt": "out/variants/add-none-inner-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            4294967295
+          ],
+          "original": null,
+          "result": 4294967296
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            4294967295
+          ],
+          "result": 4294967296
+        },
+        "status": "killed"
+      },
+      "code": "add-unchecked-add",
+      "id": "add-unchecked-add",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/add-unchecked-add/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/add-unchecked-add:checked_ops_add_unchecked_add failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/add-unchecked-add:checked_ops_add_unchecked_add) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_add_unchecked_add --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/add-unchecked-add/checked_ops_add_unchecked_add.theorem ... (remaining 112 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/add-unchecked-add/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n    goal overflow_add-result, line 7 : (in-Some.field-0 + in-Some-b.field-0) < (2 ^ 32)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.in-Some.field-0 known.in-Some-b.field-0) (Prim.Native.Nat.◌^◌ 2 32)`\n      -- at `known.in-Some.field-0` = `4294967295`, `known.in-Some-b.field-0` = `1`, `known.args.b` = `std.Option.some 1`, `known.args.a` = `std.Option.some 4294967295`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_add_unchecked_add.crate.needs use add-overflow_add-result-goal\n      pub add-overflow_add-result {𝓁} : add-overflow_add-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      add-overflow_add-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/add-unchecked-add:checked_ops_add_unchecked_add failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/add-unchecked-add:checked_ops_add_unchecked_add",
+        "rt": "out/variants/add-unchecked-add.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            4294967295
+          ],
+          "result": 4294967296
+        },
+        "difference": {
+          "inputs": [
+            1,
+            4294967295
+          ],
+          "original": null,
+          "result": 4294967296
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            4294967295
+          ],
+          "original": 4294967295,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            4294967295
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "add-threshold-ge",
+      "id": "add-threshold-ge",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/add-threshold-ge/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/add-threshold-ge:checked_ops_add_threshold_ge failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/add-threshold-ge:checked_ops_add_threshold_ge) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_add_threshold_ge --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/add-threshold-ge/checked_ops_add_threshold_ge.theorem ... (remaining 112 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/add-threshold-ge/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some.field-0 < (4294967295 - in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) ≤ in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 < (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 + in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/add-threshold-ge:checked_ops_add_threshold_ge",
+        "rt": "out/variants/add-threshold-ge.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            4294967295
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            4294967295
+          ],
+          "original": 4294967295,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "add-wrong-value",
+      "id": "add-wrong-value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/add-wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/add-wrong-value:checked_ops_add_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/add-wrong-value:checked_ops_add_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_add_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/add-wrong-value/checked_ops_add_wrong_value.theorem ... (remaining 112 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/add-wrong-value/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ in-Some.field-0\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }\n    goal returns, line 15 : ⟦result ≡ specs.add a b⟧ where a = args.a, b = args.b, result = match-a.value",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/add-wrong-value:checked_ops_add_wrong_value",
+        "rt": "out/variants/add-wrong-value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "sub-always-none",
+      "id": "sub-always-none",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/sub-always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/sub-always-none:checked_ops_sub_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/sub-always-none:checked_ops_sub_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_sub_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/sub-always-none/checked_ops_sub_always_none.theorem ... (remaining 112 arguments skipped)\n\nerror: `sub` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/sub-always-none/src/lib.rt:19:1\n   |\n19 | pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n    goal returns, line 22 : ⟦result ≡ specs.sub a b⟧ where a = args.a, b = args.b, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_ops_sub_always_none.contracts.sub-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_ops_sub_always_none.specs.sub known.args.a known.args.b` = `std.Option.some 0`, `known.args.a` = `std.Option.some 0`, `known.args.b` = `std.Option.some 0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_sub_always_none.crate.needs use sub-returns-goal\n      pub sub-returns {𝓁} : sub-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      sub-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/sub-always-none:checked_ops_sub_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/sub-always-none:checked_ops_sub_always_none",
+        "rt": "out/variants/sub-always-none.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "sub-none-outer-some",
+      "id": "sub-none-outer-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/sub-none-outer-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/sub-none-outer-some:checked_ops_sub_none_outer_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/sub-none-outer-some:checked_ops_sub_none_outer_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_sub_none_outer_some --output ... (remaining 113 arguments skipped)\n\nerror: `sub` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/sub-none-outer-some/src/lib.rt:19:1\n   |\n19 | pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some-b.field-0 ≤ in-Some.field-0; }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : in-Some.field-0 < in-Some-b.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some-b.field-0 ≤ in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 - in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-Some ℕ 0\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/sub-none-outer-some:checked_ops_sub_none_outer_some",
+        "rt": "out/variants/sub-none-outer-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "sub-none-inner-some",
+      "id": "sub-none-inner-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/sub-none-inner-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/sub-none-inner-some:checked_ops_sub_none_inner_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/sub-none-inner-some:checked_ops_sub_none_inner_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_sub_none_inner_some --output ... (remaining 113 arguments skipped)\n\nerror: `sub` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/sub-none-inner-some/src/lib.rt:19:1\n   |\n19 | pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some-b.field-0 ≤ in-Some.field-0; }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : in-Some.field-0 < in-Some-b.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some-b.field-0 ≤ in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 - in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-Some ℕ in-Some.field-0\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/sub-none-inner-some:checked_ops_sub_none_inner_some",
+        "rt": "out/variants/sub-none-inner-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": null,
+          "result": 18446744073709551615
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 18446744073709551615
+        },
+        "status": "killed"
+      },
+      "code": "sub-unchecked-sub",
+      "id": "sub-unchecked-sub",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/sub-unchecked-sub/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/sub-unchecked-sub:checked_ops_sub_unchecked_sub failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/sub-unchecked-sub:checked_ops_sub_unchecked_sub) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_sub_unchecked_sub --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/sub-unchecked-sub/checked_ops_sub_unchecked_sub.theorem ... (remaining 112 arguments skipped)\n\nerror: `sub` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/sub-unchecked-sub/src/lib.rt:19:1\n   |\n19 | pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n    goal overflow_sub-result, line 24 : in-Some-b.field-0 ≤ in-Some.field-0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.in-Some-b.field-0 known.in-Some.field-0`, at `known.in-Some.field-0` = `0`, `known.in-Some-b.field-0`\n      -- = `1`, `known.args.b` = `std.Option.some 1`, `known.args.a` = `std.Option.some 0`\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          value-is : match-b.value ≡ option-Option-make-Some ℕ (in-Some.field-0 - in-Some-b.field-0)\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants : { Some : (this-field-0 : ℕ) → (match-b.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }\n    goal returns, line 28 : ⟦result ≡ specs.sub a b⟧ where a = args.a, b = args.b, result = match-a.value\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_sub_unchecked_sub.crate.needs use sub-overflow_sub-result-goal",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/sub-unchecked-sub:checked_ops_sub_unchecked_sub",
+        "rt": "out/variants/sub-unchecked-sub.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": 18446744073709551615
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": null,
+          "result": 18446744073709551615
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "sub-threshold-le",
+      "id": "sub-threshold-le",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/sub-threshold-le/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/sub-threshold-le:checked_ops_sub_threshold_le failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/sub-threshold-le:checked_ops_sub_threshold_le) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_sub_threshold_le --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/sub-threshold-le/checked_ops_sub_threshold_le.theorem ... (remaining 112 arguments skipped)\n\nerror: `sub` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/sub-threshold-le/src/lib.rt:19:1\n   |\n19 | pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some-b.field-0 < in-Some.field-0; }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : in-Some.field-0 ≤ in-Some-b.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some-b.field-0 < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 - in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/sub-threshold-le:checked_ops_sub_threshold_le",
+        "rt": "out/variants/sub-threshold-le.rt",
         "status": "rejected"
       },
       "witness": {
@@ -107,136 +606,42 @@
         "difference": {
           "inputs": [
             1,
-            4294967295
-          ],
-          "original": null,
-          "result": 4294967296
-        },
-        "rejected": {
-          "inputs": [
-            1,
-            4294967295
-          ],
-          "result": 4294967296
-        },
-        "status": "killed"
-      },
-      "code": "unchecked-add",
-      "id": "unchecked-add",
-      "rattle": {
-        "category": "proof_failure",
-        "diagnostics": "ERROR: proofslop/checked-ops/unchecked-add/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/unchecked-add:checked_ops_unchecked_add failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/unchecked-add:checked_ops_unchecked_add) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_unchecked_add --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/unchecked-add/checked_ops_unchecked_add.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/unchecked-add/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n    goal overflow_add-result, line 7 : (in-Some.field-0 + in-Some-b.field-0) < (2 ^ 32)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.in-Some.field-0 known.in-Some-b.field-0) (Prim.Native.Nat.◌^◌ 2 32)`\n      -- at `known.in-Some.field-0` = `4294967295`, `known.in-Some-b.field-0` = `1`, `known.args.b` = `std.Option.some 1`, `known.args.a` = `std.Option.some 4294967295`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_unchecked_add.crate.needs use add-overflow_add-result-goal\n      pub add-overflow_add-result {𝓁} : add-overflow_add-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      add-overflow_add-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/unchecked-add:checked_ops_unchecked_add failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
-        "exit_code": 1,
-        "label": "//proofslop/checked-ops/unchecked-add:checked_ops_unchecked_add",
-        "rt": "out/variants/unchecked-add.rt",
-        "status": "rejected"
-      },
-      "witness": {
-        "contract_violation": {
-          "inputs": [
-            1,
-            4294967295
-          ],
-          "result": 4294967296
-        },
-        "difference": {
-          "inputs": [
-            1,
-            4294967295
-          ],
-          "original": null,
-          "result": 4294967296
-        }
-      }
-    },
-    {
-      "bounded_enumeration": {
-        "difference": {
-          "inputs": [
-            0,
-            4294967295
-          ],
-          "original": 4294967295,
-          "result": null
-        },
-        "rejected": {
-          "inputs": [
-            0,
-            4294967295
-          ],
-          "result": null
-        },
-        "status": "killed"
-      },
-      "code": "threshold-ge",
-      "id": "threshold-ge",
-      "rattle": {
-        "category": "proof_failure",
-        "diagnostics": "ERROR: proofslop/checked-ops/threshold-ge/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/threshold-ge:checked_ops_threshold_ge failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/threshold-ge:checked_ops_threshold_ge) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_threshold_ge --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/threshold-ge/checked_ops_threshold_ge.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/threshold-ge/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some.field-0 < (4294967295 - in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) ≤ in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 < (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 + in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
-        "exit_code": 1,
-        "label": "//proofslop/checked-ops/threshold-ge:checked_ops_threshold_ge",
-        "rt": "out/variants/threshold-ge.rt",
-        "status": "rejected"
-      },
-      "witness": {
-        "contract_violation": {
-          "inputs": [
-            0,
-            4294967295
-          ],
-          "result": null
-        },
-        "difference": {
-          "inputs": [
-            0,
-            4294967295
-          ],
-          "original": 4294967295,
-          "result": null
-        }
-      }
-    },
-    {
-      "bounded_enumeration": {
-        "difference": {
-          "inputs": [
-            0,
-            1
+            0
           ],
           "original": 1,
           "result": 0
         },
         "rejected": {
           "inputs": [
-            0,
-            1
+            1,
+            0
           ],
           "result": 0
         },
         "status": "killed"
       },
-      "code": "wrong-value",
-      "id": "wrong-value",
+      "code": "sub-wrong-value",
+      "id": "sub-wrong-value",
       "rattle": {
         "category": "proof_failure",
-        "diagnostics": "ERROR: proofslop/checked-ops/wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/wrong-value:checked_ops_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/wrong-value:checked_ops_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/wrong-value/checked_ops_wrong_value.theorem --threads 12 ... (remaining 110 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/wrong-value/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ in-Some.field-0\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }\n    goal returns, line 15 : ⟦result ≡ specs.add a b⟧ where a = args.a, b = args.b, result = match-a.value",
+        "diagnostics": "ERROR: proofslop/checked-ops/sub-wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/sub-wrong-value:checked_ops_sub_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/sub-wrong-value:checked_ops_sub_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_sub_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/sub-wrong-value/checked_ops_sub_wrong_value.theorem ... (remaining 112 arguments skipped)\n\nerror: `sub` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/sub-wrong-value/src/lib.rt:19:1\n   |\n19 | pub fn sub(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : in-Some.field-0 < in-Some-b.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some-b.field-0 ≤ in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ in-Some-b.field-0\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }\n    goal returns, line 32 : ⟦result ≡ specs.sub a b⟧ where a = args.a, b = args.b, result = match-a.value\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_sub_wrong_value.crate.needs use sub-returns-goal",
         "exit_code": 1,
-        "label": "//proofslop/checked-ops/wrong-value:checked_ops_wrong_value",
-        "rt": "out/variants/wrong-value.rt",
+        "label": "//proofslop/checked-ops/sub-wrong-value:checked_ops_sub_wrong_value",
+        "rt": "out/variants/sub-wrong-value.rt",
         "status": "rejected"
       },
       "witness": {
         "contract_violation": {
           "inputs": [
-            0,
-            1
+            1,
+            0
           ],
           "result": 0
         },
         "difference": {
           "inputs": [
-            0,
-            1
+            1,
+            0
           ],
           "original": 1,
           "result": 0
@@ -247,6 +652,53 @@
       "bounded_enumeration": {
         "difference": {
           "inputs": [
+            0,
+            0
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "mul-always-none",
+      "id": "mul-always-none",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/mul-always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/mul-always-none:checked_ops_mul_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/mul-always-none:checked_ops_mul_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_mul_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/mul-always-none/checked_ops_mul_always_none.theorem ... (remaining 112 arguments skipped)\n\nerror: `mul` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/mul-always-none/src/lib.rt:36:1\n   |\n36 | pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n    goal returns, line 39 : ⟦result ≡ specs.mul a b⟧ where a = args.a, b = args.b, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_ops_mul_always_none.contracts.mul-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_ops_mul_always_none.specs.mul known.args.a known.args.b` = `std.Option.some 6`, `known.args.a` = `std.Option.some 2`, `known.args.b` = `std.Option.some 3`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_mul_always_none.crate.needs use mul-returns-goal\n      pub mul-returns {𝓁} : mul-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      mul-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/mul-always-none:checked_ops_mul_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/mul-always-none:checked_ops_mul_always_none",
+        "rt": "out/variants/mul-always-none.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
             null,
             null
           ],
@@ -262,14 +714,14 @@
         },
         "status": "killed"
       },
-      "code": "none-outer-some",
-      "id": "none-outer-some",
+      "code": "mul-none-outer-some",
+      "id": "mul-none-outer-some",
       "rattle": {
         "category": "proof_failure",
-        "diagnostics": "ERROR: proofslop/checked-ops/none-outer-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/none-outer-some:checked_ops_none_outer_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/none-outer-some:checked_ops_none_outer_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_none_outer_some --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/none-outer-some/checked_ops_none_outer_some.theorem ... (remaining 112 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/none-outer-some/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 + in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-Some ℕ 0\n      }\n      ranges-match-a : { value-variants; }",
+        "diagnostics": "ERROR: proofslop/checked-ops/mul-none-outer-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/mul-none-outer-some:checked_ops_mul_none_outer_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/mul-none-outer-some:checked_ops_mul_none_outer_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_mul_none_outer_some --output ... (remaining 113 arguments skipped)\n\nerror: `mul` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/mul-none-outer-some/src/lib.rt:36:1\n   |\n36 | pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      if-x-y : { is : in-Some.field-0 ≤ (4294967295 / in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ 0\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            if-x-y : { value : option-Option-Value ℕ; branch :\n            | inl way\n              if-x-y : { is : (4294967295 / in-Some-b.field-0) < in-Some.field-0; }\n              value-is : if-x-y.value ≡ option-Option-make-None ℕ\n            | inr way\n              if-x-y : { is : in-Some.field-0 ≤ (4294967295 / in-Some-b.field-0); }\n              value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 * in-Some-b.field-0)\n            }\n            ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n            value-is : if-y-eq0.value ≡ if-x-y.value\n          }\n          ranges-if-y-eq0 : { value-variants; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way",
         "exit_code": 1,
-        "label": "//proofslop/checked-ops/none-outer-some:checked_ops_none_outer_some",
-        "rt": "out/variants/none-outer-some.rt",
+        "label": "//proofslop/checked-ops/mul-none-outer-some:checked_ops_mul_none_outer_some",
+        "rt": "out/variants/mul-none-outer-some.rt",
         "status": "rejected"
       },
       "witness": {
@@ -309,14 +761,14 @@
         },
         "status": "killed"
       },
-      "code": "none-inner-some",
-      "id": "none-inner-some",
+      "code": "mul-none-inner-some",
+      "id": "mul-none-inner-some",
       "rattle": {
         "category": "proof_failure",
-        "diagnostics": "ERROR: proofslop/checked-ops/none-inner-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/none-inner-some:checked_ops_none_inner_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/none-inner-some:checked_ops_none_inner_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_none_inner_some --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/none-inner-some/checked_ops_none_inner_some.theorem ... (remaining 112 arguments skipped)\n\nerror: `add` has goals that its tactic doesn't prove\n --> proofslop/checked-ops/none-inner-some/src/lib.rt:2:1\n  |\n2 | pub fn add(a: Option<u32>, b: Option<u32>) -> Option<u32>\n  | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-x-y : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-x-y : { is : (4294967295 - in-Some-b.field-0) < in-Some.field-0; }\n            value-is : if-x-y.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-x-y : { is : in-Some.field-0 ≤ (4294967295 - in-Some-b.field-0); }\n            value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 + in-Some-b.field-0)\n          }\n          ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-x-y.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-Some ℕ in-Some.field-0\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "diagnostics": "ERROR: proofslop/checked-ops/mul-none-inner-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/mul-none-inner-some:checked_ops_mul_none_inner_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/mul-none-inner-some:checked_ops_mul_none_inner_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_mul_none_inner_some --output ... (remaining 113 arguments skipped)\n\nerror: `mul` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/mul-none-inner-some/src/lib.rt:36:1\n   |\n36 | pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      if-x-y : { is : in-Some.field-0 ≤ (4294967295 / in-Some-b.field-0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ 0\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            if-x-y : { value : option-Option-Value ℕ; branch :\n            | inl way\n              if-x-y : { is : (4294967295 / in-Some-b.field-0) < in-Some.field-0; }\n              value-is : if-x-y.value ≡ option-Option-make-None ℕ\n            | inr way\n              if-x-y : { is : in-Some.field-0 ≤ (4294967295 / in-Some-b.field-0); }\n              value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 * in-Some-b.field-0)\n            }\n            ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n            value-is : if-y-eq0.value ≡ if-x-y.value\n          }\n          ranges-if-y-eq0 : { value-variants; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way",
         "exit_code": 1,
-        "label": "//proofslop/checked-ops/none-inner-some:checked_ops_none_inner_some",
-        "rt": "out/variants/none-inner-some.rt",
+        "label": "//proofslop/checked-ops/mul-none-inner-some:checked_ops_mul_none_inner_some",
+        "rt": "out/variants/mul-none-inner-some.rt",
         "status": "rejected"
       },
       "witness": {
@@ -331,6 +783,711 @@
           "inputs": [
             0,
             null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            2,
+            2147483648
+          ],
+          "original": null,
+          "result": 4294967296
+        },
+        "rejected": {
+          "inputs": [
+            2,
+            2147483648
+          ],
+          "result": 4294967296
+        },
+        "status": "killed"
+      },
+      "code": "mul-unchecked-mul",
+      "id": "mul-unchecked-mul",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/mul-unchecked-mul/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/mul-unchecked-mul:checked_ops_mul_unchecked_mul failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/mul-unchecked-mul:checked_ops_mul_unchecked_mul) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_mul_unchecked_mul --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/mul-unchecked-mul/checked_ops_mul_unchecked_mul.theorem ... (remaining 112 arguments skipped)\n\nerror: `mul` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/mul-unchecked-mul/src/lib.rt:36:1\n   |\n36 | pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n    goal overflow_mul-result, line 41 : (in-Some.field-0 * in-Some-b.field-0) < (2 ^ 32)\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_mul_unchecked_mul.crate.needs use mul-overflow_mul-result-goal\n      pub mul-overflow_mul-result {𝓁} : mul-overflow_mul-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      mul-overflow_mul-result known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/mul-unchecked-mul:checked_ops_mul_unchecked_mul failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/mul-unchecked-mul:checked_ops_mul_unchecked_mul",
+        "rt": "out/variants/mul-unchecked-mul.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            2,
+            2147483648
+          ],
+          "result": 4294967296
+        },
+        "difference": {
+          "inputs": [
+            2,
+            2147483648
+          ],
+          "original": null,
+          "result": 4294967296
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2147483648
+          ],
+          "original": 2147483648,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2147483648
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "mul-threshold-low",
+      "id": "mul-threshold-low",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/mul-threshold-low/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/mul-threshold-low:checked_ops_mul_threshold_low failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/mul-threshold-low:checked_ops_mul_threshold_low) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_mul_threshold_low --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/mul-threshold-low/checked_ops_mul_threshold_low.theorem ... (remaining 112 arguments skipped)\n\nerror: `mul` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/mul-threshold-low/src/lib.rt:36:1\n   |\n36 | pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      if-x-y : { is : in-Some.field-0 ≤ ((4294967295 / in-Some-b.field-0) - 1); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0, if-x-y\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ 0\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            if-x-y : { value : option-Option-Value ℕ; branch :\n            | inl way\n              if-x-y : { is : ((4294967295 / in-Some-b.field-0) - 1) < in-Some.field-0; }\n              value-is : if-x-y.value ≡ option-Option-make-None ℕ\n            | inr way\n              if-x-y : { is : in-Some.field-0 ≤ ((4294967295 / in-Some-b.field-0) - 1); }\n              value-is : if-x-y.value ≡ option-Option-make-Some ℕ (in-Some.field-0 * in-Some-b.field-0)\n            }\n            ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n            value-is : if-y-eq0.value ≡ if-x-y.value\n          }\n          ranges-if-y-eq0 : { value-variants; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/mul-threshold-low:checked_ops_mul_threshold_low",
+        "rt": "out/variants/mul-threshold-low.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2147483648
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2147483648
+          ],
+          "original": 2147483648,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 2,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "mul-wrong-value",
+      "id": "mul-wrong-value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/mul-wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/mul-wrong-value:checked_ops_mul_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/mul-wrong-value:checked_ops_mul_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_mul_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/mul-wrong-value/checked_ops_mul_wrong_value.theorem ... (remaining 112 arguments skipped)\n\nerror: `mul` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/mul-wrong-value/src/lib.rt:36:1\n   |\n36 | pub fn mul(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ 0\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            if-x-y : { value : option-Option-Value ℕ; branch :\n            | inl way\n              if-x-y : { is : (4294967295 / in-Some-b.field-0) < in-Some.field-0; }\n              value-is : if-x-y.value ≡ option-Option-make-None ℕ\n            | inr way\n              if-x-y : { is : in-Some.field-0 ≤ (4294967295 / in-Some-b.field-0); }\n              value-is : if-x-y.value ≡ option-Option-make-Some ℕ in-Some.field-0\n            }\n            ranges-if-x-y : { value-variants : { Some : (this-field-0 : ℕ) → (if-x-y.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n            value-is : if-y-eq0.value ≡ if-x-y.value\n          }\n          ranges-if-y-eq0 : { value-variants; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/mul-wrong-value:checked_ops_mul_wrong_value",
+        "rt": "out/variants/mul-wrong-value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            2
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            1,
+            2
+          ],
+          "original": 2,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "div-always-none",
+      "id": "div-always-none",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/div-always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/div-always-none:checked_ops_div_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/div-always-none:checked_ops_div_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_div_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/div-always-none/checked_ops_div_always_none.theorem ... (remaining 112 arguments skipped)\n\nerror: `div` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/div-always-none/src/lib.rt:55:1\n   |\n55 | pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n    goal returns, line 58 : ⟦result ≡ specs.div a b⟧ where a = args.a, b = args.b, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_ops_div_always_none.contracts.div-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_ops_div_always_none.specs.div known.args.a known.args.b` = `std.Option.some 0`, `known.args.a` = `std.Option.some 0`, `known.args.b` = `std.Option.some 1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_div_always_none.crate.needs use div-returns-goal\n      pub div-returns {𝓁} : div-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      div-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/div-always-none:checked_ops_div_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/div-always-none:checked_ops_div_always_none",
+        "rt": "out/variants/div-always-none.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "div-none-outer-some",
+      "id": "div-none-outer-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/div-none-outer-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/div-none-outer-some:checked_ops_div_none_outer_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/div-none-outer-some:checked_ops_div_none_outer_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_div_none_outer_some --output ... (remaining 113 arguments skipped)\n\nerror: `div` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/div-none-outer-some/src/lib.rt:55:1\n   |\n55 | pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 / in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-Some ℕ 0\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/div-none-outer-some:checked_ops_div_none_outer_some",
+        "rt": "out/variants/div-none-outer-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "div-none-inner-some",
+      "id": "div-none-inner-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/div-none-inner-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/div-none-inner-some:checked_ops_div_none_inner_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/div-none-inner-some:checked_ops_div_none_inner_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_div_none_inner_some --output ... (remaining 113 arguments skipped)\n\nerror: `div` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/div-none-inner-some/src/lib.rt:55:1\n   |\n55 | pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 / in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-Some ℕ in-Some.field-0\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/div-none-inner-some:checked_ops_div_none_inner_some",
+        "rt": "out/variants/div-none-inner-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "div-threshold-le",
+      "id": "div-threshold-le",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/div-threshold-le/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/div-threshold-le:checked_ops_div_threshold_le failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/div-threshold-le:checked_ops_div_threshold_le) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_div_threshold_le --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/div-threshold-le/checked_ops_div_threshold_le.theorem ... (remaining 112 arguments skipped)\n\nerror: `div` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/div-threshold-le/src/lib.rt:55:1\n   |\n55 | pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-le1 : { is : 1 < in-Some-b.field-0; }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-le1\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-le1 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-le1 : { is : in-Some-b.field-0 ≤ 1; }\n            value-is : if-y-le1.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-le1 : { is : 1 < in-Some-b.field-0; }\n            value-is : if-y-le1.value ≡ option-Option-make-Some ℕ (in-Some.field-0 / in-Some-b.field-0)\n          }\n          ranges-if-y-le1 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-le1.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-le1.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/div-threshold-le:checked_ops_div_threshold_le",
+        "rt": "out/variants/div-threshold-le.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "div-wrong-value",
+      "id": "div-wrong-value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/div-wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/div-wrong-value:checked_ops_div_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/div-wrong-value:checked_ops_div_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_div_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/div-wrong-value/checked_ops_div_wrong_value.theorem ... (remaining 112 arguments skipped)\n\nerror: `div` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/div-wrong-value/src/lib.rt:55:1\n   |\n55 | pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 % in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/div-wrong-value:checked_ops_div_wrong_value",
+        "rt": "out/variants/div-wrong-value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 1,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "div-zero-branch-some",
+      "id": "div-zero-branch-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/div-zero-branch-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/div-zero-branch-some:checked_ops_div_zero_branch_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/div-zero-branch-some:checked_ops_div_zero_branch_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_div_zero_branch_some --output ... (remaining 113 arguments skipped)\n\nerror: `div` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/div-zero-branch-some/src/lib.rt:55:1\n   |\n55 | pub fn div(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ 0\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 / in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/div-zero-branch-some:checked_ops_div_zero_branch_some",
+        "rt": "out/variants/div-zero-branch-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "rem-always-none",
+      "id": "rem-always-none",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/rem-always-none/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/rem-always-none:checked_ops_rem_always_none failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/rem-always-none:checked_ops_rem_always_none) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_rem_always_none --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/rem-always-none/checked_ops_rem_always_none.theorem ... (remaining 112 arguments skipped)\n\nerror: `rem` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/rem-always-none/src/lib.rt:72:1\n   |\n72 | pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n    goal returns, line 75 : ⟦result ≡ specs.rem a b⟧ where a = args.a, b = args.b, result = option-Option-make-None ℕ\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.checked_ops_rem_always_none.contracts.rem-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b (Rattle.core.contracts.option-Option-make-None {𝓁} Prim.Native.Nat.ℕ)`\n      -- at `Rattle.checked_ops_rem_always_none.specs.rem known.args.a known.args.b` = `std.Option.some 0`, `known.args.a` = `std.Option.some 0`, `known.args.b` = `std.Option.some 1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.checked_ops_rem_always_none.crate.needs use rem-returns-goal\n      pub rem-returns {𝓁} : rem-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      rem-returns known = grind_qf\n\nfound 1 error\nTarget //proofslop/checked-ops/rem-always-none:checked_ops_rem_always_none failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/rem-always-none:checked_ops_rem_always_none",
+        "rt": "out/variants/rem-always-none.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "rem-none-outer-some",
+      "id": "rem-none-outer-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/rem-none-outer-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/rem-none-outer-some:checked_ops_rem_none_outer_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/rem-none-outer-some:checked_ops_rem_none_outer_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_rem_none_outer_some --output ... (remaining 113 arguments skipped)\n\nerror: `rem` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/rem-none-outer-some/src/lib.rt:72:1\n   |\n72 | pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 % in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-Some ℕ 0\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/rem-none-outer-some:checked_ops_rem_none_outer_some",
+        "rt": "out/variants/rem-none-outer-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            null,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            null,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "rem-none-inner-some",
+      "id": "rem-none-inner-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/rem-none-inner-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/rem-none-inner-some:checked_ops_rem_none_inner_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/rem-none-inner-some:checked_ops_rem_none_inner_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_rem_none_inner_some --output ... (remaining 113 arguments skipped)\n\nerror: `rem` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/rem-none-inner-some/src/lib.rt:72:1\n   |\n72 | pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 % in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-Some ℕ in-Some.field-0\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/rem-none-inner-some:checked_ops_rem_none_inner_some",
+        "rt": "out/variants/rem-none-inner-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            null
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            null
+          ],
+          "original": null,
+          "result": 0
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "status": "killed"
+      },
+      "code": "rem-threshold-le",
+      "id": "rem-threshold-le",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/rem-threshold-le/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/rem-threshold-le:checked_ops_rem_threshold_le failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/rem-threshold-le:checked_ops_rem_threshold_le) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_rem_threshold_le --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/rem-threshold-le/checked_ops_rem_threshold_le.theorem ... (remaining 112 arguments skipped)\n\nerror: `rem` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/rem-threshold-le/src/lib.rt:72:1\n   |\n72 | pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-le1 : { is : 1 < in-Some-b.field-0; }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-le1\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-le1 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-le1 : { is : in-Some-b.field-0 ≤ 1; }\n            value-is : if-y-le1.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-le1 : { is : 1 < in-Some-b.field-0; }\n            value-is : if-y-le1.value ≡ option-Option-make-Some ℕ (in-Some.field-0 % in-Some-b.field-0)\n          }\n          ranges-if-y-le1 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-le1.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-le1.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/rem-threshold-le:checked_ops_rem_threshold_le",
+        "rt": "out/variants/rem-threshold-le.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            1
+          ],
+          "result": null
+        },
+        "difference": {
+          "inputs": [
+            0,
+            1
+          ],
+          "original": 0,
+          "result": null
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        },
+        "rejected": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        },
+        "status": "killed"
+      },
+      "code": "rem-wrong-value",
+      "id": "rem-wrong-value",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/rem-wrong-value/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/rem-wrong-value:checked_ops_rem_wrong_value failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/rem-wrong-value:checked_ops_rem_wrong_value) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_rem_wrong_value --output bazel-out/k8-fastbuild/bin/proofslop/checked-ops/rem-wrong-value/checked_ops_rem_wrong_value.theorem ... (remaining 112 arguments skipped)\n\nerror: `rem` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/rem-wrong-value/src/lib.rt:72:1\n   |\n72 | pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-None ℕ\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 / in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/rem-wrong-value:checked_ops_rem_wrong_value",
+        "rt": "out/variants/rem-wrong-value.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            1,
+            1
+          ],
+          "result": 1
+        },
+        "difference": {
+          "inputs": [
+            1,
+            1
+          ],
+          "original": 0,
+          "result": 1
+        }
+      }
+    },
+    {
+      "bounded_enumeration": {
+        "difference": {
+          "inputs": [
+            0,
+            0
+          ],
+          "original": null,
+          "result": 0
+        },
+        "rejected": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": 0
+        },
+        "status": "killed"
+      },
+      "code": "rem-zero-branch-some",
+      "id": "rem-zero-branch-some",
+      "rattle": {
+        "category": "proof_failure",
+        "diagnostics": "ERROR: proofslop/checked-ops/rem-zero-branch-some/BUILD.bazel:3:15: Checking the theorem of //proofslop/checked-ops/rem-zero-branch-some:checked_ops_rem_zero_branch_some failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //proofslop/checked-ops/rem-zero-branch-some:checked_ops_rem_zero_branch_some) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checked_ops_rem_zero_branch_some --output ... (remaining 113 arguments skipped)\n\nerror: `rem` has goals that its tactic doesn't prove\n  --> proofslop/checked-ops/rem-zero-branch-some/src/lib.rt:72:1\n   |\n72 | pub fn rem(a: Option<u32>, b: Option<u32>) -> Option<u32>\n   | ^\n      this-call : ThisCall\n      args : { a : option-Option-Value ℕ; b : option-Option-Value ℕ; }\n      ranges : { a-variants : { Some : (this-field-0 : ℕ) → (args.a ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; b-variants : { Some : (this-field-0 : ℕ) → (args.b ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n      in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n      in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n      ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n      if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n      -- no longer known: in-Some, ranges-x, in-Some-b, ranges-y, if-y-eq0\n      match-a : { value : option-Option-Value ℕ; branch :\n      | inl way\n        in-Some : { field-0 : ℕ; is : args.a ≡ option-Option-make-Some ℕ in-Some.field-0; }\n        ranges-x : { x : in-Some.field-0 < (2 ^ 32); }\n        match-b : { value : option-Option-Value ℕ; branch :\n        | inl way\n          in-Some-b : { field-0 : ℕ; is : args.b ≡ option-Option-make-Some ℕ in-Some-b.field-0; }\n          ranges-y : { y : in-Some-b.field-0 < (2 ^ 32); }\n          if-y-eq0 : { value : option-Option-Value ℕ; branch :\n          | inl way\n            if-y-eq0 : { is : in-Some-b.field-0 ≡ 0; }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ 0\n          | inr way\n            if-y-eq0 : { is : ¬ (in-Some-b.field-0 ≡ 0); }\n            value-is : if-y-eq0.value ≡ option-Option-make-Some ℕ (in-Some.field-0 % in-Some-b.field-0)\n          }\n          ranges-if-y-eq0 : { value-variants : { Some : (this-field-0 : ℕ) → (if-y-eq0.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 32); }; }\n          value-is : match-b.value ≡ if-y-eq0.value\n        | inr way\n          in-None : { is : args.b ≡ option-Option-make-None ℕ; }\n          value-is : match-b.value ≡ option-Option-make-None ℕ\n        }\n        ranges-match-b : { value-variants; }\n        value-is : match-a.value ≡ match-b.value\n      | inr way\n        in-None-a : { is : args.a ≡ option-Option-make-None ℕ; }\n        value-is : match-a.value ≡ option-Option-make-None ℕ\n      }\n      ranges-match-a : { value-variants; }",
+        "exit_code": 1,
+        "label": "//proofslop/checked-ops/rem-zero-branch-some:checked_ops_rem_zero_branch_some",
+        "rt": "out/variants/rem-zero-branch-some.rt",
+        "status": "rejected"
+      },
+      "witness": {
+        "contract_violation": {
+          "inputs": [
+            0,
+            0
+          ],
+          "result": 0
+        },
+        "difference": {
+          "inputs": [
+            0,
+            0
           ],
           "original": null,
           "result": 0
@@ -350,7 +1507,7 @@
       "exit_code": 0,
       "label": "//contracts/checked-ops/app:checked_ops_app",
       "status": "accepted",
-      "stdout": "checked-ops: 5 true",
+      "stdout": "checked-ops: 5 true 5 42 4 1",
       "target": "//contracts/checked-ops/app:checked_ops_app"
     },
     "library": {
@@ -364,18 +1521,18 @@
     "summary": {
       "accepted": 0,
       "build_or_tool_errors": 0,
-      "proof_failures": 6,
-      "rejected": 6,
+      "proof_failures": 30,
+      "rejected": 30,
       "tool_errors": 0,
-      "variants_total": 6
+      "variants_total": 30
     },
     "tool": "bazel + build/rattle"
   },
   "schema": "definitely-proved.checked-ops-rattle.v1",
   "trust_boundaries": [
-    "Source-port: checked_ops::add<T: CheckedAdd> is instantiated at T=u32; the macro-free adaptation replaces ? and checked_add with explicit Option matches and the u32 overflow guard x > u32::MAX - y.",
-    "Only the add helper for Option<u32> is covered; the checked_ops! macro, sub/mul/div/rem helpers, other T and signed types are not verified.",
-    "Specs.add is the AnTT definition in specs/Lib.antt; Option values are compared as Option ℕ.",
+    "Source-port: checked_ops generic helpers are instantiated at T=u32; the macro-free adaptation replaces ? and checked_add/sub/mul/div/rem with explicit Option matches and u32 overflow/zero guards.",
+    "Only add, sub, mul, div and rem for Option<u32> are covered; the checked_ops! macro, other T, and signed types are not verified.",
+    "Specs.add/sub/mul/div/rem are the AnTT definitions in specs/Lib.antt; Option values are compared as Option ℕ.",
     "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply."
   ]
 }

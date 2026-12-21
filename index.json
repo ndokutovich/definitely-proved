@@ -145,9 +145,9 @@
       "crate": "checked_ops",
       "evidence": {
         "bounded_enumeration": {
-          "cases": 121,
+          "cases": 400,
           "equivalent": 0,
-          "killed": 6,
+          "killed": 30,
           "survived": 0
         },
         "compiler": {
@@ -158,7 +158,7 @@
         "mutants": [
           {
             "bounded": "killed",
-            "id": "always-none",
+            "id": "add-always-none",
             "rattle_category": "proof_failure",
             "rattle_status": "rejected",
             "witness": {
@@ -172,49 +172,7 @@
           },
           {
             "bounded": "killed",
-            "id": "unchecked-add",
-            "rattle_category": "proof_failure",
-            "rattle_status": "rejected",
-            "witness": {
-              "inputs": [
-                1,
-                4294967295
-              ],
-              "original": null,
-              "result": 4294967296
-            }
-          },
-          {
-            "bounded": "killed",
-            "id": "threshold-ge",
-            "rattle_category": "proof_failure",
-            "rattle_status": "rejected",
-            "witness": {
-              "inputs": [
-                0,
-                4294967295
-              ],
-              "original": 4294967295,
-              "result": null
-            }
-          },
-          {
-            "bounded": "killed",
-            "id": "wrong-value",
-            "rattle_category": "proof_failure",
-            "rattle_status": "rejected",
-            "witness": {
-              "inputs": [
-                0,
-                1
-              ],
-              "original": 1,
-              "result": 0
-            }
-          },
-          {
-            "bounded": "killed",
-            "id": "none-outer-some",
+            "id": "add-none-outer-some",
             "rattle_category": "proof_failure",
             "rattle_status": "rejected",
             "witness": {
@@ -228,13 +186,391 @@
           },
           {
             "bounded": "killed",
-            "id": "none-inner-some",
+            "id": "add-none-inner-some",
             "rattle_category": "proof_failure",
             "rattle_status": "rejected",
             "witness": {
               "inputs": [
                 0,
                 null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "add-unchecked-add",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                4294967295
+              ],
+              "original": null,
+              "result": 4294967296
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "add-threshold-ge",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                4294967295
+              ],
+              "original": 4294967295,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "add-wrong-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "sub-always-none",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "sub-none-outer-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                null,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "sub-none-inner-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "sub-unchecked-sub",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": null,
+              "result": 18446744073709551615
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "sub-threshold-le",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "sub-wrong-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                0
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "mul-always-none",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "mul-none-outer-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                null,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "mul-none-inner-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "mul-unchecked-mul",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                2,
+                2147483648
+              ],
+              "original": null,
+              "result": 4294967296
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "mul-threshold-low",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2147483648
+              ],
+              "original": 2147483648,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "mul-wrong-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": 2,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "div-always-none",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "div-none-outer-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                null,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "div-none-inner-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "div-threshold-le",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "div-wrong-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "div-zero-branch-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "rem-always-none",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "rem-none-outer-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                null,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "rem-none-inner-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                null
+              ],
+              "original": null,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "rem-threshold-le",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": null
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "rem-wrong-value",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "rem-zero-branch-some",
+            "rattle_category": "proof_failure",
+            "rattle_status": "rejected",
+            "witness": {
+              "inputs": [
+                0,
+                0
               ],
               "original": null,
               "result": 0
@@ -249,10 +585,10 @@
           "summary": {
             "accepted": 0,
             "build_or_tool_errors": 0,
-            "proof_failures": 6,
-            "rejected": 6,
+            "proof_failures": 30,
+            "rejected": 30,
             "tool_errors": 0,
-            "variants_total": 6
+            "variants_total": 30
           }
         },
         "report": "contracts/checked-ops/out/rattle.json"
@@ -271,7 +607,7 @@
           "T": "u32"
         },
         "kind": "function",
-        "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified.",
+        "note": "Checked: checked_ops helpers add, sub, mul, div, rem at T=u32 for all Option<u32> inputs. The checked_ops! macro, other T, and signed types are not verified.",
         "symbol": "add",
         "whole_crate": false
       },

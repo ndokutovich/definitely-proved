@@ -1,5 +1,6 @@
 mod ast;
 mod ast_audit;
+mod checked_ops;
 mod checks;
 mod contract;
 mod rattle;

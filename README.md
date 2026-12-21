@@ -62,7 +62,7 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `contracts/integer-sqrt/` | third-party crate `integer-sqrt` 0.1.5: loop contract `result² ≤ value < (result+1)²` for `u32`, loop invariant, 8 mutants |
 | `contracts/checked-int-cast/` | third-party crate `checked_int_cast` 1.0.0: Option-returning `as_u8_checked` for `u32`, specs + proofs, 6 mutants |
 | `contracts/partial-min-max/` | third-party crate `partial-min-max` 0.4.0: `min` for `u32`, scaffolded live from crates.io by `dp add`, specs + generic AST mutant suite (14 mutants) |
-| `contracts/checked-ops/` | third-party crate `checked_ops` 0.1.0: `Option<u32>` checked add with match/overflow guard, app consumer, 6 mutants |
+| `contracts/checked-ops/` | third-party crate `checked_ops` 0.1.0: `add/sub/mul/div/rem` for `Option<u32>` with match, overflow/zero guards, app consumer, 30 mutants |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
 | `scripts/` | `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
 | `docs/guide.md` | user guide: consuming contracts, adding a contract, reading evidence and trust boundaries |

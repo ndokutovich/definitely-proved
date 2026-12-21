@@ -24,6 +24,7 @@ archive/source checksums before any generation or verification runs.
 | `contract` | `{ requires, ensures, meaning }` — AnTT propositions and a plain-language meaning |
 | `adaptation` | `{ kind, rules: [string, ...] }` — every specialization, dropped statement or algebraic normalization |
 | `adapter` | optional generator adapter: `ast` (restricted AST subset), `integer-sqrt`, `checked-int-cast`, `checked-ops`; absent means inferred |
+| `functions` | optional array of additional `{ symbol, ensures, meaning }` entries for a multi-function package (primary symbol stays in `symbol`/`contract`) |
 
 Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after

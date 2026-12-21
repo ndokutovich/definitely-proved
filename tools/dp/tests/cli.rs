@@ -147,7 +147,7 @@ fn add_contract_offline_generates_generic_ast_report() {
 }
 
 #[test]
-fn checked_ops_bounded_audit_has_six_killed_mutants() {
+fn checked_ops_bounded_audit_has_thirty_killed_mutants() {
     let (ok, _, stderr) = run(&["generate", "contracts/checked-ops"]);
     assert!(ok, "generate checked-ops failed: {stderr}");
     let path = repo_root()
@@ -156,10 +156,10 @@ fn checked_ops_bounded_audit_has_six_killed_mutants() {
         .join("out")
         .join("checked-ops.proofslop.json");
     let report: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(report["cases"], 121);
+    assert_eq!(report["cases"], 400);
     assert!(report["failure"].is_null());
     let rows = report["rows"].as_array().unwrap();
-    assert_eq!(rows.len(), 6);
+    assert_eq!(rows.len(), 30);
     assert!(rows.iter().all(|row| row["status"] == "killed"));
 }
 

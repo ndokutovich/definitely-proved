@@ -1,6 +1,6 @@
 {
   "backend": "bounded-enumeration",
-  "cases": 121,
+  "cases": 400,
   "claim": "result ≡ specs.add a b",
   "contract": {
     "crate": "checked_ops",
@@ -18,7 +18,7 @@
   "rattle": "unchecked",
   "rows": [
     {
-      "code": "always-none",
+      "code": "add-always-none",
       "difference": {
         "inputs": [
           0,
@@ -27,6 +27,7 @@
         "original": 0,
         "result": null
       },
+      "id": "add-always-none",
       "rejected": {
         "inputs": [
           0,
@@ -37,7 +38,47 @@
       "status": "killed"
     },
     {
-      "code": "unchecked-add",
+      "code": "add-none-outer-some",
+      "difference": {
+        "inputs": [
+          null,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "add-none-outer-some",
+      "rejected": {
+        "inputs": [
+          null,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "add-none-inner-some",
+      "difference": {
+        "inputs": [
+          0,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "add-none-inner-some",
+      "rejected": {
+        "inputs": [
+          0,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "add-unchecked-add",
       "difference": {
         "inputs": [
           1,
@@ -46,6 +87,7 @@
         "original": null,
         "result": 4294967296
       },
+      "id": "add-unchecked-add",
       "rejected": {
         "inputs": [
           1,
@@ -56,7 +98,7 @@
       "status": "killed"
     },
     {
-      "code": "threshold-ge",
+      "code": "add-threshold-ge",
       "difference": {
         "inputs": [
           0,
@@ -65,6 +107,7 @@
         "original": 4294967295,
         "result": null
       },
+      "id": "add-threshold-ge",
       "rejected": {
         "inputs": [
           0,
@@ -75,7 +118,7 @@
       "status": "killed"
     },
     {
-      "code": "wrong-value",
+      "code": "add-wrong-value",
       "difference": {
         "inputs": [
           0,
@@ -84,6 +127,7 @@
         "original": 1,
         "result": 0
       },
+      "id": "add-wrong-value",
       "rejected": {
         "inputs": [
           0,
@@ -94,7 +138,27 @@
       "status": "killed"
     },
     {
-      "code": "none-outer-some",
+      "code": "sub-always-none",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "sub-always-none",
+      "rejected": {
+        "inputs": [
+          0,
+          0
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "sub-none-outer-some",
       "difference": {
         "inputs": [
           null,
@@ -103,6 +167,7 @@
         "original": null,
         "result": 0
       },
+      "id": "sub-none-outer-some",
       "rejected": {
         "inputs": [
           null,
@@ -113,7 +178,7 @@
       "status": "killed"
     },
     {
-      "code": "none-inner-some",
+      "code": "sub-none-inner-some",
       "difference": {
         "inputs": [
           0,
@@ -122,10 +187,431 @@
         "original": null,
         "result": 0
       },
+      "id": "sub-none-inner-some",
       "rejected": {
         "inputs": [
           0,
           null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "sub-unchecked-sub",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": null,
+        "result": 18446744073709551615
+      },
+      "id": "sub-unchecked-sub",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 18446744073709551615
+      },
+      "status": "killed"
+    },
+    {
+      "code": "sub-threshold-le",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "sub-threshold-le",
+      "rejected": {
+        "inputs": [
+          0,
+          0
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "sub-wrong-value",
+      "difference": {
+        "inputs": [
+          1,
+          0
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "id": "sub-wrong-value",
+      "rejected": {
+        "inputs": [
+          1,
+          0
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "mul-always-none",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "mul-always-none",
+      "rejected": {
+        "inputs": [
+          0,
+          0
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "mul-none-outer-some",
+      "difference": {
+        "inputs": [
+          null,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "mul-none-outer-some",
+      "rejected": {
+        "inputs": [
+          null,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "mul-none-inner-some",
+      "difference": {
+        "inputs": [
+          0,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "mul-none-inner-some",
+      "rejected": {
+        "inputs": [
+          0,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "mul-unchecked-mul",
+      "difference": {
+        "inputs": [
+          2,
+          2147483648
+        ],
+        "original": null,
+        "result": 4294967296
+      },
+      "id": "mul-unchecked-mul",
+      "rejected": {
+        "inputs": [
+          2,
+          2147483648
+        ],
+        "result": 4294967296
+      },
+      "status": "killed"
+    },
+    {
+      "code": "mul-threshold-low",
+      "difference": {
+        "inputs": [
+          1,
+          2147483648
+        ],
+        "original": 2147483648,
+        "result": null
+      },
+      "id": "mul-threshold-low",
+      "rejected": {
+        "inputs": [
+          1,
+          2147483648
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "mul-wrong-value",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": 2,
+        "result": 1
+      },
+      "id": "mul-wrong-value",
+      "rejected": {
+        "inputs": [
+          1,
+          2
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "div-always-none",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "div-always-none",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "div-none-outer-some",
+      "difference": {
+        "inputs": [
+          null,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "div-none-outer-some",
+      "rejected": {
+        "inputs": [
+          null,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "div-none-inner-some",
+      "difference": {
+        "inputs": [
+          0,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "div-none-inner-some",
+      "rejected": {
+        "inputs": [
+          0,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "div-threshold-le",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "div-threshold-le",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "div-wrong-value",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "id": "div-wrong-value",
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "div-zero-branch-some",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "div-zero-branch-some",
+      "rejected": {
+        "inputs": [
+          0,
+          0
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "rem-always-none",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "rem-always-none",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "rem-none-outer-some",
+      "difference": {
+        "inputs": [
+          null,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "rem-none-outer-some",
+      "rejected": {
+        "inputs": [
+          null,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "rem-none-inner-some",
+      "difference": {
+        "inputs": [
+          0,
+          null
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "rem-none-inner-some",
+      "rejected": {
+        "inputs": [
+          0,
+          null
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "rem-threshold-le",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": null
+      },
+      "id": "rem-threshold-le",
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": null
+      },
+      "status": "killed"
+    },
+    {
+      "code": "rem-wrong-value",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "id": "rem-wrong-value",
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "rem-zero-branch-some",
+      "difference": {
+        "inputs": [
+          0,
+          0
+        ],
+        "original": null,
+        "result": 0
+      },
+      "id": "rem-zero-branch-some",
+      "rejected": {
+        "inputs": [
+          0,
+          0
         ],
         "result": 0
       },
@@ -137,7 +623,7 @@
       "T": "u32"
     },
     "kind": "function",
-    "note": "Checked: checked_ops::add at T=u32 for all Option<u32> inputs. The checked_ops! macro, sub/mul/div/rem helpers, other T, and signed types are not verified.",
+    "note": "Checked: checked_ops helpers add, sub, mul, div, rem at T=u32 for all Option<u32> inputs. The checked_ops! macro, other T, and signed types are not verified.",
     "symbol": "add",
     "whole_crate": false
   },
