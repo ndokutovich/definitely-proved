@@ -25,6 +25,10 @@
   "license_note": "License declared in Cargo.toml and/or crates.io metadata; check whether the crate archive ships license files.",
   "manifest": "upstream/use-arithmetic-0.0.6/Cargo.toml",
   "repository": "https://github.com/RustUse/use-math",
+  "rattle": {
+    "package": "ports/use-arithmetic",
+    "target": "use_arithmetic"
+  },
   "schema": "definitely-proved.contract.v1",
   "scope": {
     "instantiation": {},

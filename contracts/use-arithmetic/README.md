@@ -53,6 +53,17 @@ Observed with `build/rattle` SHA-256 `f33002fb…` (full stages 0–5 bootstrap)
 - Native upstream tests are not run automatically because the manifest requires `rust-version`
   1.95.0, newer than the pinned verification toolchain 1.93.1 (`native_tests.status = not_run`).
 
+## Rattle library
+
+The registry entry also exposes the complete multi-file Rattle port from
+[`ports/use-arithmetic`](../../ports/use-arithmetic/) through `rattle.package` in `contract.json`
+(`rattle.target = "use_arithmetic"`). `dp add use-arithmetic@0.0.6` materializes all ten `src/*.rt`
+modules, `specs/Lib.antt`, `proofs/Lib.antt`, `proofs/Invariants.antt`, and the app/README files;
+the package is verified by Rattle and was clean-installed from an HTTP registry in the 0.2.1
+stabilization check (`gcd=6 even=true`). The verification contract above remains scoped to
+`checked_is_divisible_by`; the full port's wider proved API and its trust boundaries are described in
+`ports/use-arithmetic/README.md`.
+
 ## Boundaries
 
 Source-port with restricted AST extraction and `is_multiple_of` normalization; only

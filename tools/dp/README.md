@@ -84,14 +84,18 @@ dp run [--rattle-dir <dir>] [-- app-args...]
 `dp add` resolves an exact contract and its transitive dependencies from `contract.json`
 `rattle.dependencies`, rejects version conflicts and Kani-only contracts, verifies crate/source
 pins, materializes the full multi-file Rattle package tree (`src/`, `specs/`, `proofs/`,
-`lemmas/`) into `third_party/rattle/<crate>-<version>/`, records crate/source/tree hashes and
-dependencies in `Rattle.lock`, and wires the generated `lib/`/`app/` and per-package Bazel deps.
-`dp install` verifies locked trees and restores missing direct or transitive packages. `dp
-prove`/`dp build`/`dp run` verify the Rattle checkout commit and compiler SHA-256 before invoking
-Bazel with `--override_module=rattle=<path>` and a shared disk cache (`DP_BAZEL_DISK_CACHE`, default
-`$HOME/.cache/definitely-proved/bazel-disk`); `dp build` writes `out/<name>` and `dp run` passes
+`lemmas/`) using the explicit `rattle.files` manifest in `index.json` into
+`third_party/rattle/<crate>-<version>/`, records crate/source/tree hashes and dependencies in
+`Rattle.lock`, and wires the generated `lib/`/`app/` and per-package Bazel deps. `dp install`
+verifies locked trees and restores missing direct or transitive packages. `dp prove`/`dp build`/
+`dp run` verify the Rattle checkout commit via `git -C <rattle> rev-parse HEAD` and the compiler
+SHA-256 before invoking Bazel with `--override_module=rattle=<path>` and a shared disk cache
+(`DP_BAZEL_DISK_CACHE`, default `$HOME/.cache/definitely-proved/bazel-disk`). `dp prove` writes
+`out/prove.json` (`definitely-proved.prove.v1`: target, dependency scopes/properties, app
+functions, assumptions, trust boundaries); `dp build` writes `out/<name>` and `dp run` passes
 arguments after `--` to that executable. `dp doctor` checks platform, Bazel, checkout commit,
-compiler SHA-256, and the `Rattle.toml` pin.
+compiler SHA-256, and the `Rattle.toml` pin. `dp add use-arithmetic@0.0.6` installs the full
+multi-file use-arithmetic Rattle port from the registry.
 
 ## Author and verify contracts
 

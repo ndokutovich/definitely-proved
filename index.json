@@ -137,6 +137,17 @@
           "requires": ""
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/checked-int-cast",
+        "target": "checked_int_cast"
+      },
       "readme": "contracts/checked-int-cast/README.md",
       "repository": "https://github.com/PeterReid/checked_int_cast",
       "scope": {
@@ -654,6 +665,17 @@
           "meaning": "Some(x % y) when both inputs are Some and y is non-zero; otherwise None"
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/checked-ops",
+        "target": "checked_ops"
+      },
       "readme": "contracts/checked-ops/README.md",
       "repository": "https://github.com/kamadak/checked_ops-rs",
       "scope": {
@@ -823,6 +845,17 @@
           "requires": "low ≤ high"
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/clamp",
+        "target": "clamp"
+      },
       "readme": "contracts/clamp/README.md",
       "repository": "https://github.com/TyOverby/clamp",
       "scope": {
@@ -1062,6 +1095,17 @@
           "requires": ""
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Invariants.antt",
+          "proofs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/integer-sqrt",
+        "target": "isqrt"
+      },
       "readme": "contracts/integer-sqrt/README.md",
       "repository": "https://github.com/derekdreery/integer-sqrt-rs",
       "scope": {
@@ -1827,6 +1871,17 @@
           "requires": ""
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/partial-min-max",
+        "target": "partial_min_max"
+      },
       "readme": "contracts/partial-min-max/README.md",
       "repository": "https://github.com/fitzgen/fart/tree/master/crates/partial-min-max",
       "scope": {
@@ -2002,6 +2057,17 @@
           }
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/rounded-div",
+        "target": "rounded_div"
+      },
       "readme": "contracts/rounded-div/README.md",
       "repository": "https://github.com/KSXGitHub/rounded-div",
       "scope": {
@@ -2061,6 +2127,17 @@
           "requires": "0 < divisor"
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "contracts/rounded-div-0.1.5",
+        "target": "rounded_div"
+      },
       "readme": "contracts/rounded-div-0.1.5/README.md",
       "repository": "https://github.com/KSXGitHub/rounded-div",
       "scope": {
@@ -2452,6 +2529,27 @@
           "requires": ""
         }
       ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Invariants.antt",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/checked.rt",
+          "src/divisibility.rt",
+          "src/division.rt",
+          "src/gcd.rt",
+          "src/lcm.rt",
+          "src/lib.rt",
+          "src/parity.rt",
+          "src/prelude.rt",
+          "src/saturating.rt",
+          "src/wrapping.rt"
+        ],
+        "package": "ports/use-arithmetic",
+        "target": "use_arithmetic"
+      },
       "readme": "contracts/use-arithmetic/README.md",
       "repository": "https://github.com/RustUse/use-math",
       "scope": {

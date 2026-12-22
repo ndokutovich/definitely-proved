@@ -71,11 +71,18 @@ verifies crate/source pins, materializes the full multi-file package tree (`src/
 `proofs/`, `lemmas/`) under `third_party/rattle/<crate>-<version>/`, records SHA-256 tree hashes
 and dependency edges in `Rattle.lock`, and updates the generated per-package, `lib/` and `app/`
 Bazel targets. `dp install` verifies locked trees, rejects tampering, and restores missing direct
-or transitive packages. `dp prove`/`dp build`/`dp run` verify the checkout commit and compiler
-SHA-256, pass `--override_module=rattle=<path>` to Bazel, and use the shared disk cache
+or transitive packages. Package contents come from the explicit `rattle.files` manifest in
+`index.json` (falling back to local scanning; remote registries without a manifest require a
+GitHub API tree listing and fail loudly if it cannot be listed). `dp prove`/`dp build`/`dp run`
+verify the checkout commit via `git -C <rattle> rev-parse HEAD` and the compiler SHA-256, pass
+`--override_module=rattle=<path>` to Bazel, and use the shared disk cache
 (`$HOME/.cache/definitely-proved/bazel-disk`, override with `DP_BAZEL_DISK_CACHE`); the first build
-in a fresh cache proves Rattle's `core`/`std` libraries and takes several minutes. `dp add` with
-`--symbol` or `--ensures` remains a compatibility alias for `dp contract add`.
+in a fresh cache proves Rattle's `core`/`std` libraries and takes several minutes. `dp prove`
+writes `out/prove.json` (`definitely-proved.prove.v1`) with the verified target, dependency
+scopes/properties, scanned app functions, assumptions, and trust boundaries. `dp add
+use-arithmetic@0.0.6` installs the full multi-file `ports/use-arithmetic` Rattle library declared
+in the registry metadata. `dp add` with `--symbol` or `--ensures` remains a compatibility alias
+for `dp contract add`.
 
 ### Use Rattle packages directly
 

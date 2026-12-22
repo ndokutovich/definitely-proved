@@ -99,12 +99,15 @@ and an `app/` package (`src/main.rt`, `proofs/`). Rattle checks proofs per packa
 library and binary stay separate. `dp add <crate>@<version>` resolves the exact contract and its
 transitive `contract.json` `rattle.dependencies`, rejects version conflicts and Kani-only
 contracts, materializes the full multi-file Rattle package tree (`src/`, `specs/`, `proofs/`,
-`lemmas/`) into `third_party/rattle/<crate>-<version>/`, records tree SHA-256 and dependency edges
-in `Rattle.lock`, and updates per-package, `lib/` and `app/` Bazel targets. `dp install` verifies
-and restores locked trees. `dp prove`/`dp build`/`dp run` verify the checkout commit and compiler
-SHA-256, pass `--override_module=rattle=<path>` plus the shared Bazel disk cache; the first build
-in a fresh cache proves Rattle `core`/`std` and is slow. `dp build` writes `out/<name>`; pass app
-arguments after `--`.
+`lemmas/`) using the `rattle.files` manifest from `index.json` into
+`third_party/rattle/<crate>-<version>/`, records tree SHA-256 and dependency edges in
+`Rattle.lock`, and updates per-package, `lib/` and `app/` Bazel targets. `dp install` verifies and
+restores locked trees. `dp prove`/`dp build`/`dp run` verify the checkout commit via
+`git -C <rattle> rev-parse HEAD` and compiler SHA-256, pass `--override_module=rattle=<path>` plus
+the shared Bazel disk cache; the first build in a fresh cache proves Rattle `core`/`std` and is
+slow. `dp prove` writes `out/prove.json` (`definitely-proved.prove.v1`) with target, dependency
+scopes/properties, scanned app functions, assumptions, and trust boundaries; trust that report,
+not a bare success message. `dp build` writes `out/<name>`; pass app arguments after `--`.
 
 ## Add or update a contract
 

@@ -594,11 +594,26 @@ fn write_rattle_fixture_package(
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, content).unwrap();
     }
+    let mut files = vec![
+        "src/lib.rt".to_string(),
+        "specs/Lib.antt".to_string(),
+        "proofs/Lib.antt".to_string(),
+    ];
+    for (rel, _) in extra_files {
+        files.push(rel.to_string());
+    }
+    files.sort();
     serde_json::json!({
         "crate": name,
         "version": version,
         "package": format!("contracts/{dir_name}"),
-        "pin": {"crate_sha256": crate_sha, "source_sha256": source_sha}
+        "pin": {"crate_sha256": crate_sha, "source_sha256": source_sha},
+        "rattle": {
+            "package": format!("contracts/{dir_name}"),
+            "target": target,
+            "files": files,
+            "dependencies": dependencies
+        }
     })
 }
 

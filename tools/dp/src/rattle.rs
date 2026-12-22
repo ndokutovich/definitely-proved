@@ -289,6 +289,84 @@ pub fn verify_package(package_arg: &str, rattle_dir: &Path, target_override: Opt
     }
 }
 
+
+fn rattle_package_files(root: &Path, dir: &Path, relative: &str, contract: &Value) -> Vec<String> {
+    let rattle_pkg = contract
+        .pointer("/rattle/package")
+        .and_then(|v| v.as_str())
+        .unwrap_or(relative);
+    let pkg_root = root.join(rattle_pkg);
+    if let Some(items) = contract.pointer("/rattle/files").and_then(|v| v.as_array()) {
+        let mut files: Vec<String> = items
+            .iter()
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .collect();
+        files.sort();
+        files.dedup();
+        return files;
+    }
+    let mut files = Vec::new();
+    fn walk(base: &Path, dir: &Path, out: &mut Vec<String>) {
+        let Ok(entries) = fs::read_dir(dir) else { return };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(base, &path, out);
+            } else if path.is_file() {
+                if let Ok(rel) = path.strip_prefix(base) {
+                    out.push(rel.to_string_lossy().replace('\\', "/"));
+                }
+            }
+        }
+    }
+    for sub in ["src", "specs", "proofs", "lemmas"] {
+        let subdir = pkg_root.join(sub);
+        if subdir.is_dir() {
+            walk(&pkg_root, &subdir, &mut files);
+        }
+    }
+    if pkg_root.join("README.md").is_file() {
+        files.push("README.md".into());
+    }
+    let _ = dir;
+    files.sort();
+    files.dedup();
+    files
+}
+
+fn rattle_index_metadata(root: &Path, dir: &Path, relative: &str, contract: &Value) -> Result<Option<Value>, String> {
+    if contract.get("adapter").and_then(|v| v.as_str()) == Some("kani") {
+        return Ok(None);
+    }
+    let rattle_pkg = contract
+        .pointer("/rattle/package")
+        .and_then(|v| v.as_str())
+        .unwrap_or(relative)
+        .to_string();
+    let pkg_root = root.join(&rattle_pkg);
+    if !pkg_root.join("src/lib.rt").is_file() {
+        return Ok(None);
+    }
+    let files = rattle_package_files(root, dir, relative, contract);
+    let target = contract
+        .pointer("/rattle/target")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .or_else(|| parse_build_name(&pkg_root.join("BUILD.bazel"), "rattle_library").ok());
+    let dependencies = contract
+        .pointer("/rattle/dependencies")
+        .cloned()
+        .unwrap_or(json!([]));
+    let mut meta = Map::new();
+    meta.insert("package".into(), Value::String(rattle_pkg));
+    meta.insert("files".into(), json!(files));
+    meta.insert("dependencies".into(), dependencies);
+    if let Some(target) = target {
+        meta.insert("target".into(), Value::String(target));
+    }
+    Ok(Some(Value::Object(meta)))
+}
+
 pub fn build_index(check_only: bool) -> Result<(), String> {
     let root = project_root();
     let contracts_dir = root.join("contracts");
@@ -505,6 +583,9 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
             "source":contract["source"]
         }));
         map.insert("package".into(), Value::String(relative.clone()));
+        if let Some(rattle) = rattle_index_metadata(&root, &dir, &relative, &contract)? {
+            map.insert("rattle".into(), rattle);
+        }
         map.insert("readme".into(), if dir.join("README.md").is_file() {
             Value::String(format!("{relative}/README.md"))
         } else { Value::Null });

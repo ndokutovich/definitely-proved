@@ -179,18 +179,23 @@ dp run -- <args...>                         # run the built executable with app 
 `dp new` creates separate Rattle packages under `lib/` and `app/` (Rattle checks proofs per
 package, so a library and binary cannot share one package directory). `dp add <crate>@<version>`
 copies the full Rattle package tree (`src/`, `specs/`, `proofs/`, `lemmas/`, multi-file modules)
-under `third_party/rattle/<crate>-<version>/`, records crate/source/tree SHA-256 in `Rattle.lock`,
-and resolves transitive dependencies declared in `contract.json` under
-`rattle.dependencies` (for example `["rounded-div@0.1.5"]`). Conflicting versions of the same
-crate are rejected. Generated package, `lib/` and `app/` Bazel targets wire the dependency graph;
-`dp install` verifies locked trees, rejects tampering, and restores missing direct or transitive
-packages. The generated Bazel module depends on the pinned Rattle checkout via `--rattle-dir` or
-`RATTLE_DIR`; before every build `dp` verifies the checkout commit, compiler SHA-256
-(`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`), Bazel 9.3.1 via Bazelisk, and
-the Linux x86-64 target. Kani-only contracts are rejected for Rattle dependencies. Builds use a
-shared Bazel disk cache at `$HOME/.cache/definitely-proved/bazel-disk` by default (override with
-`DP_BAZEL_DISK_CACHE=<dir>` or disable with `DP_BAZEL_DISK_CACHE=off`). The first build in a fresh
-cache proves Rattle's `core` and `std` crates and can take several minutes.
+under `third_party/rattle/<crate>-<version>/` using the explicit `rattle.files` manifest from
+`index.json`, records crate/source/tree SHA-256 in `Rattle.lock`, and resolves transitive
+dependencies declared in `contract.json` under `rattle.dependencies` (for example
+`["rounded-div@0.1.5"]`). Conflicting versions of the same crate are rejected. Generated package,
+`lib/` and `app/` Bazel targets wire the dependency graph; `dp install` verifies locked trees,
+rejects tampering, and restores missing direct or transitive packages. The full multi-file
+`use-arithmetic` port is available as an Rattle registry dependency (`dp add use-arithmetic@0.0.6`).
+The generated Bazel module depends on the pinned Rattle checkout via `--rattle-dir` or `RATTLE_DIR`;
+before every build `dp` verifies the checkout commit (always via `git -C <rattle> rev-parse HEAD`),
+compiler SHA-256 (`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`), Bazel 9.3.1 via
+Bazelisk, and the Linux x86-64 target. Kani-only contracts are rejected for Rattle dependencies.
+Builds use a shared Bazel disk cache at `$HOME/.cache/definitely-proved/bazel-disk` by default
+(override with `DP_BAZEL_DISK_CACHE=<dir>` or disable with `DP_BAZEL_DISK_CACHE=off`). The first
+build in a fresh cache proves Rattle's `core` and `std` crates and can take several minutes.
+`dp prove` writes `out/prove.json` (`definitely-proved.prove.v1`) with the verified target, pinned
+dependency scopes/properties, scanned app functions, assumptions, and trust boundaries; the human
+message is derived from that structured report.
 
 Contract authoring uses `dp contract add` (`dp add` with authoring flags remains a compatibility
 alias).
