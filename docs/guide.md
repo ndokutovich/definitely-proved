@@ -49,6 +49,7 @@ On Linux x86-64 or WSL2, with Bazel 9.3.1 via Bazelisk and a pinned Rattle check
 contracts without manual copying:
 
 ```sh
+dp toolchain install
 dp doctor
 dp new my-app
 cd my-app
@@ -59,17 +60,22 @@ dp build
 dp run -- 10000 3,2,1,1
 ```
 
-`dp new` creates `Rattle.toml`, `Rattle.lock`, `.bazelversion`, `MODULE.bazel`, and separate Rattle
-packages `lib/` (`src/lib.rt`, `specs/`, `proofs/`) and `app/` (`src/main.rt`, `proofs/`). Rattle
-checks proofs per package directory, so a library and binary cannot share one package directory.
-`dp add <crate>@<version>` resolves the exact registry entry (local `index.json` or the pinned remote
-tag), verifies crate/source pins, materializes the adapted library under
-`third_party/rattle/<crate>-<version>/`, records its SHA-256 tree hash in `Rattle.lock`, and updates
-`lib/BUILD.bazel` and `app/BUILD.bazel`. `dp install` verifies locked trees, rejects tampering, and
-restores missing packages. `dp prove`/`dp build`/`dp run` pass `--override_module=rattle=<path>` to
-Bazel; the first build in a fresh project proves Rattle's `core`/`std` libraries and takes several
-minutes. Kani-only contracts cannot be installed as Rattle dependencies. `dp add` with `--symbol`
-or `--ensures` remains a compatibility alias for `dp contract add`.
+`dp toolchain install` fetches the pinned Rattle checkout and compiler asset (or use an existing
+checkout with `--rattle-dir`/`RATTLE_DIR`). `dp new` creates `Rattle.toml`, `Rattle.lock`,
+`.bazelversion`, `MODULE.bazel`, and separate Rattle packages `lib/` (`src/lib.rt`, `specs/`,
+`proofs/`) and `app/` (`src/main.rt`, `proofs/`). Rattle checks proofs per package directory, so a
+library and binary cannot share one package directory. `dp add <crate>@<version>` resolves the exact
+registry entry (local `index.json` or the pinned remote tag) and its transitive dependencies from
+`contract.json` `rattle.dependencies`, rejects conflicting versions and Kani-only contracts,
+verifies crate/source pins, materializes the full multi-file package tree (`src/`, `specs/`,
+`proofs/`, `lemmas/`) under `third_party/rattle/<crate>-<version>/`, records SHA-256 tree hashes
+and dependency edges in `Rattle.lock`, and updates the generated per-package, `lib/` and `app/`
+Bazel targets. `dp install` verifies locked trees, rejects tampering, and restores missing direct
+or transitive packages. `dp prove`/`dp build`/`dp run` verify the checkout commit and compiler
+SHA-256, pass `--override_module=rattle=<path>` to Bazel, and use the shared disk cache
+(`$HOME/.cache/definitely-proved/bazel-disk`, override with `DP_BAZEL_DISK_CACHE`); the first build
+in a fresh cache proves Rattle's `core`/`std` libraries and takes several minutes. `dp add` with
+`--symbol` or `--ensures` remains a compatibility alias for `dp contract add`.
 
 ### Use Rattle packages directly
 

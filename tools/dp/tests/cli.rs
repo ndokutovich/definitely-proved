@@ -529,3 +529,226 @@ fn rattle_project_new_add_and_install_dependencies() {
     assert!(dep.join("src/lib.rt").is_file());
     let _ = fs::remove_dir_all(&tmp);
 }
+
+
+fn write_rattle_fixture_package(
+    registry_root: &Path,
+    dir_name: &str,
+    name: &str,
+    version: &str,
+    target: &str,
+    dependencies: &[&str],
+    extra_files: &[(&str, &str)],
+) -> Value {
+    let pkg = registry_root.join("contracts").join(dir_name);
+    fs::create_dir_all(pkg.join("src")).unwrap();
+    fs::create_dir_all(pkg.join("specs")).unwrap();
+    fs::create_dir_all(pkg.join("proofs")).unwrap();
+    let seed = |salt: u8| -> String {
+        name.bytes()
+            .chain(version.bytes())
+            .chain(std::iter::once(salt))
+            .fold(String::new(), |mut acc, b| {
+                acc.push_str(&format!("{b:02x}"));
+                acc
+            })
+            .chars()
+            .cycle()
+            .take(64)
+            .collect()
+    };
+    let crate_sha = seed(1);
+    let source_sha = seed(2);
+    let mut contract = serde_json::json!({
+        "schema": "definitely-proved.contract.v1",
+        "adapter": "ast",
+        "crate": name,
+        "version": version,
+        "crate_sha256": crate_sha,
+        "source_sha256": source_sha,
+    });
+    if !dependencies.is_empty() {
+        contract["rattle"] = serde_json::json!({ "dependencies": dependencies });
+    }
+    fs::write(
+        pkg.join("contract.json"),
+        serde_json::to_string_pretty(&contract).unwrap() + "\n",
+    )
+    .unwrap();
+    fs::write(
+        pkg.join("BUILD.bazel"),
+        format!(
+            "load(\"//bazel:rules.bzl\", \"rattle_library\")\n\nrattle_library(\n    name = \"{target}\",\n    deps = [\"//library/std\"],\n)\n"
+        ),
+    )
+    .unwrap();
+    fs::write(pkg.join("src/lib.rt"), format!("// {name} root\n")).unwrap();
+    fs::write(pkg.join("specs/Lib.antt"), "from Prim.Native.Nat use ℕ\n").unwrap();
+    fs::write(
+        pkg.join("proofs/Lib.antt"),
+        "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n",
+    )
+    .unwrap();
+    for (rel, content) in extra_files {
+        let path = pkg.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, content).unwrap();
+    }
+    serde_json::json!({
+        "crate": name,
+        "version": version,
+        "package": format!("contracts/{dir_name}"),
+        "pin": {"crate_sha256": crate_sha, "source_sha256": source_sha}
+    })
+}
+
+#[test]
+fn rattle_project_materializes_multifile_and_transitive_dependencies() {
+    let tmp = temp_dir("dp-rattle-transitive");
+    let registry_root = tmp.join("registry");
+    fs::create_dir_all(&registry_root).unwrap();
+    let mut contracts = Vec::new();
+    contracts.push(write_rattle_fixture_package(
+        &registry_root,
+        "leaf-alpha-1.0.0",
+        "leaf-alpha",
+        "1.0.0",
+        "leaf_alpha",
+        &[],
+        &[
+            ("src/helper.rt", "pub fn helper() -> u32 { 1 }\n"),
+            ("proofs/Invariants.antt", "-- invariants\n"),
+            ("lemmas/Shared.antt", "-- shared lemmas\n"),
+        ],
+    ));
+    contracts.push(write_rattle_fixture_package(
+        &registry_root,
+        "leaf-alpha-2.0.0",
+        "leaf-alpha",
+        "2.0.0",
+        "leaf_alpha",
+        &[],
+        &[],
+    ));
+    contracts.push(write_rattle_fixture_package(
+        &registry_root,
+        "leaf-beta-1.0.0",
+        "leaf-beta",
+        "1.0.0",
+        "leaf_beta",
+        &["leaf-alpha@1.0.0"],
+        &[("src/extra.rt", "pub fn extra() -> u32 { 2 }\n")],
+    ));
+    contracts.push(write_rattle_fixture_package(
+        &registry_root,
+        "top-lib-1.0.0",
+        "top-lib",
+        "1.0.0",
+        "top_lib",
+        &["leaf-beta@1.0.0"],
+        &[("src/top_extra.rt", "pub fn top_extra() -> u32 { 3 }\n")],
+    ));
+    contracts.push(write_rattle_fixture_package(
+        &registry_root,
+        "conflict-lib-1.0.0",
+        "conflict-lib",
+        "1.0.0",
+        "conflict_lib",
+        &["leaf-alpha@2.0.0"],
+        &[],
+    ));
+    fs::write(
+        registry_root.join("index.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "definitely-proved.index.v1",
+            "contracts": contracts
+        }))
+        .unwrap()
+        + "\n",
+    )
+    .unwrap();
+
+    let project = tmp.join("demo-app");
+    let (ok, _, stderr) = run(&["new", project.to_str().unwrap(), "--name", "demo-app"]);
+    assert!(ok, "dp new failed: {stderr}");
+    let registry = registry_root.join("index.json");
+    let add = |spec: &str| {
+        Command::new(binary())
+            .args([
+                "add",
+                spec,
+                "--registry",
+                registry.to_str().unwrap(),
+            ])
+            .current_dir(&project)
+            .output()
+            .unwrap()
+    };
+    let output = add("top-lib@1.0.0");
+    assert!(
+        output.status.success(),
+        "dp add top-lib failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("3 locked packages, 2 transitive"), "{stdout}");
+
+    let lock = fs::read_to_string(project.join("Rattle.lock")).unwrap();
+    assert!(lock.contains("name = \"leaf-alpha\""));
+    assert!(lock.contains("name = \"leaf-beta\""));
+    assert!(lock.contains("dependencies = \"leaf-alpha@1.0.0\""));
+    assert!(lock.contains("dependencies = \"leaf-beta@1.0.0\""));
+    let alpha = project.join("third_party/rattle/leaf-alpha-1.0.0");
+    let beta = project.join("third_party/rattle/leaf-beta-1.0.0");
+    let top = project.join("third_party/rattle/top-lib-1.0.0");
+    assert!(alpha.join("src/helper.rt").is_file());
+    assert!(alpha.join("proofs/Invariants.antt").is_file());
+    assert!(alpha.join("lemmas/Shared.antt").is_file());
+    assert!(beta.join("src/extra.rt").is_file());
+    assert!(top.join("src/top_extra.rt").is_file());
+    let beta_build = fs::read_to_string(beta.join("BUILD.bazel")).unwrap();
+    assert!(beta_build.contains("//third_party/rattle/leaf-alpha-1.0.0:leaf_alpha"));
+    assert!(beta_build.contains("@rattle//library/std"));
+    let top_build = fs::read_to_string(top.join("BUILD.bazel")).unwrap();
+    assert!(top_build.contains("//third_party/rattle/leaf-beta-1.0.0:leaf_beta"));
+    let lib_build = fs::read_to_string(project.join("lib/BUILD.bazel")).unwrap();
+    assert!(lib_build.contains("//third_party/rattle/top-lib-1.0.0:top_lib"));
+    assert!(!lib_build.contains("leaf-beta"));
+    assert!(!lib_build.contains("leaf-alpha"));
+
+    let conflict = add("conflict-lib@1.0.0");
+    assert!(!conflict.status.success(), "version conflict must fail");
+    assert!(
+        String::from_utf8_lossy(&conflict.stderr).contains("version conflict"),
+        "{}",
+        String::from_utf8_lossy(&conflict.stderr)
+    );
+    let manifest = fs::read_to_string(project.join("Rattle.toml")).unwrap();
+    assert!(!manifest.contains("conflict-lib"));
+
+    fs::remove_dir_all(&beta).unwrap();
+    let restore = Command::new(binary())
+        .args(["install"])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(
+        restore.status.success(),
+        "dp install did not restore transitive dependency: {}",
+        String::from_utf8_lossy(&restore.stderr)
+    );
+    assert!(beta.join("src/extra.rt").is_file());
+    fs::write(alpha.join("src/helper.rt"), "tampered\n").unwrap();
+    let tampered = Command::new(binary())
+        .args(["install"])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(!tampered.status.success(), "tampered transitive tree must be rejected");
+    assert!(
+        String::from_utf8_lossy(&tampered.stderr).contains("tree hash mismatch"),
+        "{}",
+        String::from_utf8_lossy(&tampered.stderr)
+    );
+    let _ = fs::remove_dir_all(&tmp);
+}

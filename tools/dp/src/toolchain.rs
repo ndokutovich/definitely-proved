@@ -28,6 +28,7 @@ pub struct LockedDep {
     pub crate_sha256: String,
     pub source_sha256: String,
     pub tree_sha256: String,
+    pub dependencies: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,6 +132,7 @@ pub fn parse_lock(text: &str) -> Result<LockFile, String> {
                 crate_sha256: String::new(),
                 source_sha256: String::new(),
                 tree_sha256: String::new(),
+                dependencies: Vec::new(),
             });
             continue;
         }
@@ -151,6 +153,14 @@ pub fn parse_lock(text: &str) -> Result<LockFile, String> {
                 "crate_sha256" => package.crate_sha256 = value,
                 "source_sha256" => package.source_sha256 = value,
                 "tree_sha256" => package.tree_sha256 = value,
+                "dependencies" => {
+                    package.dependencies = value
+                        .split(',')
+                        .map(str::trim)
+                        .filter(|item| !item.is_empty())
+                        .map(str::to_string)
+                        .collect();
+                }
                 _ => {}
             }
         } else {
@@ -199,6 +209,12 @@ fn render_lock(lock: &LockFile) -> String {
             quote(&package.source_sha256)
         ));
         out.push_str(&format!("tree_sha256 = {}\n", quote(&package.tree_sha256)));
+        if !package.dependencies.is_empty() {
+            out.push_str(&format!(
+                "dependencies = {}\n",
+                quote(&package.dependencies.join(","))
+            ));
+        }
     }
     out
 }
@@ -264,7 +280,12 @@ fn dep_dir(root: &Path, package: &LockedDep) -> PathBuf {
 fn render_build(root: &Path, manifest: &Manifest, lock: &LockFile) -> Result<(), String> {
     let lib_name = format!("{}_lib", sanitize_name(&manifest.name));
     let mut deps = Vec::new();
-    for package in &lock.packages {
+    for (name, version) in &manifest.dependencies {
+        let package = lock
+            .packages
+            .iter()
+            .find(|p| &p.name == name && &p.version == version)
+            .ok_or_else(|| format!("{name} {version} is missing from Rattle.lock"))?;
         deps.push(format!(
             "//third_party/rattle/{}-{}:{}",
             package.name, package.version, package.target
@@ -419,15 +440,6 @@ fn fetch_required(registry: &Registry, package_rel: &str, rel: &str) -> Result<V
     http_get(&url).map_err(|e| format!("fetch {url}: {e}"))
 }
 
-fn fetch_optional(registry: &Registry, package_rel: &str, rel: &str) -> Option<Vec<u8>> {
-    if let Some(root) = &registry.local_root {
-        return fs::read(root.join(package_rel).join(rel)).ok();
-    }
-    let base = registry.remote_base.as_deref()?;
-    let url = format!("{base}/{package_rel}/{rel}");
-    http_get(&url).ok()
-}
-
 fn parse_build_target(text: &str) -> Option<String> {
     for line in text.lines() {
         let trimmed = line.trim();
@@ -480,21 +492,164 @@ fn tree_sha256(dir: &Path) -> Result<String, String> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
-fn materialize_dependency(
-    root: &Path,
-    entry: &Value,
+#[derive(Debug, Clone)]
+struct PackageSource {
+    name: String,
+    version: String,
+    package: String,
+    target: String,
+    crate_sha256: String,
+    source_sha256: String,
+    dependencies: Vec<String>,
+    dependency_specs: Vec<(String, String)>,
+    files: Vec<(String, Vec<u8>)>,
+}
+
+fn package_file_allowed(rel: &str) -> bool {
+    if rel.is_empty() || rel.starts_with('/') || rel.contains("..") {
+        return false;
+    }
+    rel == "BUILD.bazel"
+        || rel == "contract.json"
+        || rel == "README.md"
+        || rel.starts_with("src/")
+        || rel.starts_with("specs/")
+        || rel.starts_with("proofs/")
+        || rel.starts_with("lemmas/")
+}
+
+fn parse_dep_spec(spec: &str) -> Result<(String, String), String> {
+    let (name, version) = spec
+        .split_once('@')
+        .ok_or_else(|| format!("expected crate@version dependency, got {spec}"))?;
+    if name.is_empty()
+        || version.is_empty()
+        || !name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        return Err(format!("invalid dependency specification: {spec}"));
+    }
+    Ok((name.to_string(), version.to_string()))
+}
+
+fn rattle_dependency_specs(contract: &Value) -> Result<Vec<(String, String)>, String> {
+    let Some(value) = contract.pointer("/rattle/dependencies") else {
+        return Ok(Vec::new());
+    };
+    let items = value
+        .as_array()
+        .ok_or_else(|| "contract.json rattle.dependencies must be an array".to_string())?;
+    let mut deps = Vec::new();
+    for item in items {
+        let spec = if let Some(text) = item.as_str() {
+            text.to_string()
+        } else if let Some(object) = item.as_object() {
+            let name = object
+                .get("crate")
+                .or_else(|| object.get("name"))
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| "rattle.dependencies object needs crate".to_string())?;
+            let version = object
+                .get("version")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| format!("rattle.dependencies object for {name} needs version"))?;
+            format!("{name}@{version}")
+        } else {
+            return Err("rattle.dependencies entries must be strings or objects".into());
+        };
+        deps.push(parse_dep_spec(&spec)?);
+    }
+    deps.sort();
+    deps.dedup();
+    Ok(deps)
+}
+
+fn collect_local_package_files(
+    package_root: &Path,
+    rel_dir: &str,
+    out: &mut Vec<String>,
+) -> Result<(), String> {
+    let dir = package_root.join(rel_dir);
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    fn walk(base: &Path, current: &Path, out: &mut Vec<String>) -> Result<(), String> {
+        for entry in fs::read_dir(current)
+            .map_err(|e| format!("read {}: {e}", current.display()))?
+            .flatten()
+        {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(base, &path, out)?;
+            } else if path.is_file() {
+                let rel = path
+                    .strip_prefix(base)
+                    .map_err(|e| e.to_string())?
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                if package_file_allowed(&rel) {
+                    out.push(rel);
+                }
+            }
+        }
+        Ok(())
+    }
+    walk(package_root, &dir, out)
+}
+
+fn github_repo_ref(remote_base: &str) -> Option<(String, String, String)> {
+    let rest = remote_base.strip_prefix("https://raw.githubusercontent.com/")?;
+    let parts: Vec<&str> = rest.split('/').collect();
+    if parts.len() < 3 {
+        return None;
+    }
+    Some((
+        parts[0].to_string(),
+        parts[1].to_string(),
+        parts[2..].join("/"),
+    ))
+}
+
+fn remote_package_file_list(registry: &Registry, package_rel: &str) -> Option<Vec<String>> {
+    let base = registry.remote_base.as_deref()?;
+    let (owner, repo, reference) = github_repo_ref(base)?;
+    let api = format!(
+        "https://api.github.com/repos/{owner}/{repo}/git/trees/{reference}?recursive=1"
+    );
+    let data = http_get(&api).ok()?;
+    let json: Value = serde_json::from_slice(&data).ok()?;
+    let prefix = format!("{package_rel}/");
+    let mut rels = Vec::new();
+    for item in json.get("tree")?.as_array()? {
+        if item.get("type").and_then(|v| v.as_str()) != Some("blob") {
+            continue;
+        }
+        let Some(path) = item.get("path").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        let Some(rel) = path.strip_prefix(&prefix) else {
+            continue;
+        };
+        if package_file_allowed(rel) && rel != "BUILD.bazel" && rel != "contract.json" {
+            rels.push(rel.to_string());
+        }
+    }
+    rels.sort();
+    rels.dedup();
+    if rels.iter().any(|rel| rel == "src/lib.rt") {
+        Some(rels)
+    } else {
+        None
+    }
+}
+
+fn fetch_package_source(
     registry: &Registry,
-) -> Result<LockedDep, String> {
-    let name = entry
-        .get("crate")
-        .and_then(|v| v.as_str())
-        .ok_or("index entry has no crate")?
-        .to_string();
-    let version = entry
-        .get("version")
-        .and_then(|v| v.as_str())
-        .ok_or("index entry has no version")?
-        .to_string();
+    name: &str,
+    version: &str,
+) -> Result<PackageSource, String> {
+    let entry = find_entry(registry, name, version)?;
     let package_rel = entry
         .get("package")
         .and_then(|v| v.as_str())
@@ -521,8 +676,8 @@ fn materialize_dependency(
             "{name} {version} is a Kani-only contract and has no Rattle library"
         ));
     }
-    if contract.get("crate").and_then(|v| v.as_str()) != Some(&name)
-        || contract.get("version").and_then(|v| v.as_str()) != Some(&version)
+    if contract.get("crate").and_then(|v| v.as_str()) != Some(name)
+        || contract.get("version").and_then(|v| v.as_str()) != Some(version)
     {
         return Err(format!(
             "{package_rel}/contract.json does not match {name} {version}"
@@ -538,58 +693,222 @@ fn materialize_dependency(
             "{package_rel}/contract.json source_sha256 does not match index pin"
         ));
     }
+    let dependency_specs = rattle_dependency_specs(&contract)?;
+    let dependencies = dependency_specs
+        .iter()
+        .map(|(dep_name, dep_version)| format!("{dep_name}@{dep_version}"))
+        .collect::<Vec<_>>();
     let build_source = fetch_required(registry, &package_rel, "BUILD.bazel")?;
     let build_text = String::from_utf8_lossy(&build_source);
-    let target = parse_build_target(&build_text).unwrap_or_else(|| sanitize_name(&name));
+    let target = contract
+        .pointer("/rattle/target")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .or_else(|| parse_build_target(&build_text))
+        .unwrap_or_else(|| sanitize_name(name));
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
     files.push(("contract.json".into(), contract_bytes));
-    for required in ["src/lib.rt", "specs/Lib.antt", "proofs/Lib.antt"] {
-        files.push((
-            required.into(),
-            fetch_required(registry, &package_rel, required)?,
-        ));
-    }
-    for optional in ["proofs/Invariants.antt", "README.md"] {
-        if let Some(bytes) = fetch_optional(registry, &package_rel, optional) {
-            files.push((optional.into(), bytes));
+    if let Some(local_root) = &registry.local_root {
+        let package_root = local_root.join(&package_rel);
+        let mut rels = Vec::new();
+        for dir in ["src", "specs", "proofs", "lemmas"] {
+            collect_local_package_files(&package_root, dir, &mut rels)?;
+        }
+        if package_root.join("README.md").is_file() {
+            rels.push("README.md".into());
+        }
+        rels.sort();
+        rels.dedup();
+        for rel in rels {
+            if rel == "contract.json" || rel == "BUILD.bazel" {
+                continue;
+            }
+            let bytes = fs::read(package_root.join(&rel))
+                .map_err(|e| format!("read {}: {e}", package_root.join(&rel).display()))?;
+            files.push((rel, bytes));
+        }
+    } else if let Some(rels) = remote_package_file_list(registry, &package_rel) {
+        for rel in rels {
+            let bytes = fetch_required(registry, &package_rel, &rel)?;
+            files.push((rel, bytes));
+        }
+    } else {
+        for rel in [
+            "src/lib.rt",
+            "specs/Lib.antt",
+            "proofs/Lib.antt",
+            "proofs/Invariants.antt",
+            "README.md",
+        ] {
+            if let Ok(bytes) = fetch_required(registry, &package_rel, rel) {
+                files.push((rel.into(), bytes));
+            }
         }
     }
-    let generated_build = format!(
-        "load(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n\nrattle_library(\n    name = \"{target}\",\n    deps = [\"@rattle//library/std\"],\n)\n"
+    if !files.iter().any(|(rel, _)| rel == "src/lib.rt") {
+        return Err(format!("{package_rel} has no src/lib.rt; not a Rattle library package"));
+    }
+    Ok(PackageSource {
+        name: name.to_string(),
+        version: version.to_string(),
+        package: package_rel,
+        target,
+        crate_sha256: crate_pin.into(),
+        source_sha256: source_pin.into(),
+        dependencies,
+        dependency_specs,
+        files,
+    })
+}
+
+fn write_package(
+    root: &Path,
+    source: &PackageSource,
+    dep_labels: &[String],
+) -> Result<LockedDep, String> {
+    let mut deps = dep_labels.to_vec();
+    deps.push("@rattle//library/std".into());
+    deps.sort();
+    deps.dedup();
+    let mut generated_build = String::from(
+        "load(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n\nrattle_library(\n",
     );
-    files.push(("BUILD.bazel".into(), generated_build.into_bytes()));
-    let dir = dep_dir(
-        root,
-        &LockedDep {
-            name: name.clone(),
-            version: version.clone(),
-            package: package_rel.clone(),
-            target: target.clone(),
-            crate_sha256: crate_pin.into(),
-            source_sha256: source_pin.into(),
-            tree_sha256: String::new(),
-        },
-    );
+    generated_build.push_str(&format!("    name = \"{}\",\n", source.target));
+    generated_build.push_str("    deps = [\n");
+    for dep in &deps {
+        generated_build.push_str(&format!("        \"{dep}\",\n"));
+    }
+    generated_build.push_str("    ],\n)\n");
+    let placeholder = LockedDep {
+        name: source.name.clone(),
+        version: source.version.clone(),
+        package: source.package.clone(),
+        target: source.target.clone(),
+        crate_sha256: source.crate_sha256.clone(),
+        source_sha256: source.source_sha256.clone(),
+        tree_sha256: String::new(),
+        dependencies: source.dependencies.clone(),
+    };
+    let dir = dep_dir(root, &placeholder);
     if dir.exists() {
         fs::remove_dir_all(&dir).map_err(|e| format!("remove {}: {e}", dir.display()))?;
     }
-    for (rel, bytes) in &files {
+    for (rel, bytes) in &source.files {
+        if rel == "BUILD.bazel" || rel == "contract.json" {
+            continue;
+        }
         let path = dir.join(rel);
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
         fs::write(&path, bytes).map_err(|e| format!("write {}: {e}", path.display()))?;
     }
+    let contract_bytes = source
+        .files
+        .iter()
+        .find(|(rel, _)| rel == "contract.json")
+        .map(|(_, bytes)| bytes.clone())
+        .ok_or_else(|| format!("{} has no contract.json", source.name))?;
+    let contract_path = dir.join("contract.json");
+    fs::write(&contract_path, contract_bytes).map_err(|e| e.to_string())?;
+    let build_path = dir.join("BUILD.bazel");
+    fs::write(&build_path, generated_build).map_err(|e| e.to_string())?;
     let tree = tree_sha256(&dir)?;
     Ok(LockedDep {
-        name,
-        version,
-        package: package_rel,
-        target,
-        crate_sha256: crate_pin.into(),
-        source_sha256: source_pin.into(),
         tree_sha256: tree,
+        ..placeholder
     })
+}
+
+fn resolve_sources(
+    registry: &Registry,
+    direct: &BTreeMap<String, String>,
+) -> Result<BTreeMap<String, PackageSource>, String> {
+    fn visit(
+        registry: &Registry,
+        name: &str,
+        version: &str,
+        sources: &mut BTreeMap<String, PackageSource>,
+        stack: &mut Vec<String>,
+    ) -> Result<(), String> {
+        if let Some(existing) = sources.get(name) {
+            if existing.version == version {
+                return Ok(());
+            }
+            return Err(format!(
+                "dependency version conflict for {name}: {} vs {version}",
+                existing.version
+            ));
+        }
+        let key = format!("{name}@{version}");
+        if stack.contains(&key) {
+            return Err(format!("dependency cycle detected at {key}: {}", stack.join(" -> ")));
+        }
+        let source = fetch_package_source(registry, name, version)?;
+        stack.push(key);
+        for (dep_name, dep_version) in &source.dependency_specs {
+            visit(registry, dep_name, dep_version, sources, stack)?;
+        }
+        stack.pop();
+        sources.insert(name.to_string(), source);
+        Ok(())
+    }
+    let mut sources = BTreeMap::new();
+    let mut stack = Vec::new();
+    for (name, version) in direct {
+        visit(registry, name, version, &mut sources, &mut stack)?;
+    }
+    Ok(sources)
+}
+
+fn write_sources(
+    root: &Path,
+    sources: &BTreeMap<String, PackageSource>,
+) -> Result<Vec<LockedDep>, String> {
+    let mut packages = Vec::new();
+    for source in sources.values() {
+        let mut labels = Vec::new();
+        for (dep_name, dep_version) in &source.dependency_specs {
+            let dep = sources
+                .get(dep_name)
+                .ok_or_else(|| format!("missing resolved dependency {dep_name} {dep_version}"))?;
+            if &dep.version != dep_version {
+                return Err(format!(
+                    "resolved {} version {} does not match required {dep_version}",
+                    dep_name, dep.version
+                ));
+            }
+            labels.push(format!(
+                "//third_party/rattle/{}-{}:{}",
+                dep.name, dep.version, dep.target
+            ));
+        }
+        labels.sort();
+        packages.push(write_package(root, source, &labels)?);
+    }
+    packages.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(packages)
+}
+
+fn labels_for_locked_deps(
+    package: &LockedDep,
+    lock: &LockFile,
+) -> Result<Vec<String>, String> {
+    let mut labels = Vec::new();
+    for spec in &package.dependencies {
+        let (dep_name, dep_version) = parse_dep_spec(spec)?;
+        let dep = lock
+            .packages
+            .iter()
+            .find(|p| p.name == dep_name && p.version == dep_version)
+            .ok_or_else(|| format!("locked dependency {spec} required by {} is missing", package.name))?;
+        labels.push(format!(
+            "//third_party/rattle/{}-{}:{}",
+            dep.name, dep.version, dep.target
+        ));
+    }
+    labels.sort();
+    Ok(labels)
 }
 
 pub fn cmd_new(args: &[String]) -> Result<(), String> {
@@ -619,7 +938,7 @@ pub fn cmd_new(args: &[String]) -> Result<(), String> {
     };
     write_text(&root.join("Rattle.toml"), &render_manifest(&manifest))?;
     let lock = LockFile {
-        version: 1,
+        version: 2,
         rattle: RATTLE_COMMIT.into(),
         registry: None,
         packages: Vec::new(),
@@ -710,6 +1029,109 @@ fn bazel_program() -> String {
     "bazel".into()
 }
 
+fn home_dir() -> Option<PathBuf> {
+    std::env::var("HOME")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .or_else(|| std::env::var("USERPROFILE").ok().filter(|v| !v.is_empty()))
+        .map(PathBuf::from)
+}
+
+fn mark_executable(path: &Path) -> Result<(), String> {
+    #[cfg(not(unix))]
+    let _ = path;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = fs::metadata(path).map_err(|e| e.to_string())?.permissions();
+        permissions.set_mode(0o755);
+        fs::set_permissions(path, permissions).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+pub fn cmd_toolchain_install(args: &[String]) -> Result<(), String> {
+    let (_, flags, _) = parse_flags(args);
+    let dest = flags
+        .get("dest")
+        .map(PathBuf::from)
+        .or_else(|| home_dir().map(|home| home.join("rattle-repo")))
+        .ok_or_else(|| "cannot determine toolchain destination; pass --dest DIR".to_string())?;
+    if !dest.join(".git").is_dir() {
+        if dest.exists() && dest.read_dir().map_err(|e| e.to_string())?.next().is_some() {
+            return Err(format!("destination is not empty and is not a Rattle checkout: {}", dest.display()));
+        }
+        let status = Command::new("git")
+            .args([
+                "clone",
+                "https://github.com/anthropics/rattle.git",
+                &dest.display().to_string(),
+            ])
+            .status()
+            .map_err(|e| format!("run git clone: {e}"))?;
+        if !status.success() {
+            return Err(format!("git clone failed with {status}"));
+        }
+    }
+    let status = Command::new("git")
+        .args([
+            "-C",
+            &dest.display().to_string(),
+            "fetch",
+            "--depth",
+            "1",
+            "origin",
+            RATTLE_COMMIT,
+        ])
+        .status()
+        .map_err(|e| format!("run git fetch: {e}"))?;
+    if !status.success() {
+        return Err(format!("git fetch of pinned Rattle commit failed with {status}"));
+    }
+    let status = Command::new("git")
+        .args([
+            "-C",
+            &dest.display().to_string(),
+            "checkout",
+            "--detach",
+            RATTLE_COMMIT,
+        ])
+        .status()
+        .map_err(|e| format!("run git checkout: {e}"))?;
+    if !status.success() {
+        return Err(format!("git checkout of pinned Rattle commit failed with {status}"));
+    }
+    let compiler = dest.join("rattle").join("build").join("rattle");
+    let compiler_ok = compiler
+        .is_file()
+        .then(|| crate::util::sha256_file(&compiler).ok())
+        .flatten()
+        .map(|hash| hash == RATTLE_COMPILER_SHA256)
+        .unwrap_or(false);
+    if !compiler_ok {
+        if let Some(parent) = compiler.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let url = "https://github.com/ndokutovich/definitely-proved/releases/download/rattle-3237c14/rattle";
+        println!("downloading pinned Rattle compiler from {url}");
+        let bytes = http_get(url)?;
+        let hash = crate::util::sha256_bytes(&bytes);
+        if hash != RATTLE_COMPILER_SHA256 {
+            return Err(format!(
+                "downloaded Rattle compiler SHA-256 {hash} does not match {RATTLE_COMPILER_SHA256}"
+            ));
+        }
+        fs::write(&compiler, &bytes).map_err(|e| e.to_string())?;
+        mark_executable(&compiler)?;
+    }
+    println!(
+        "Rattle toolchain ready: {} (compiler {})",
+        dest.join("rattle").display(),
+        RATTLE_COMPILER_SHA256
+    );
+    Ok(())
+}
+
 fn run_capture(program: &str, args: &[&str], cwd: Option<&Path>) -> Result<(bool, String), String> {
     let mut command = Command::new(program);
     command.args(args);
@@ -794,6 +1216,28 @@ pub fn cmd_doctor(args: &[String]) -> Result<(), String> {
                             "rattle",
                             format!("{} (pinned compiler)", dir.display()),
                         );
+                        if dir.join(".git").exists() {
+                            let expected = manifest
+                                .as_ref()
+                                .map(|m| m.rattle.clone())
+                                .unwrap_or_else(|| RATTLE_COMMIT.to_string());
+                            match run_capture(
+                                "git",
+                                &["-C", &dir.display().to_string(), "rev-parse", "HEAD"],
+                                None,
+                            ) {
+                                Ok((true, text)) if text.trim() == expected => {
+                                    report(true, "rattle commit", expected)
+                                }
+                                Ok((true, text)) => report(
+                                    false,
+                                    "rattle commit",
+                                    format!("{} does not match pinned {expected}", text.trim()),
+                                ),
+                                Ok((false, text)) => report(false, "rattle commit", text),
+                                Err(error) => report(false, "rattle commit", error),
+                            }
+                        }
                         true
                     }
                     Ok(hash) => {
@@ -865,33 +1309,47 @@ pub fn cmd_add_dependency(args: &[String]) -> Result<(), String> {
         ));
     }
     let registry = load_registry(flags.get("registry").map(|s| s.as_str()))?;
-    let entry = find_entry(&registry, name, version)?;
-    let locked = materialize_dependency(&root, entry, &registry)?;
-    if let Some(old) = lock.packages.iter().find(|p| p.name == name) {
-        if old.version != version {
+    manifest
+        .dependencies
+        .insert(name.to_string(), version.to_string());
+    let sources = resolve_sources(&registry, &manifest.dependencies)?;
+    let packages = write_sources(&root, &sources)?;
+    for old in &lock.packages {
+        if !packages
+            .iter()
+            .any(|p| p.name == old.name && p.version == old.version)
+        {
             let old_dir = dep_dir(&root, old);
             if old_dir.exists() {
                 fs::remove_dir_all(&old_dir).map_err(|e| e.to_string())?;
             }
         }
     }
-    lock.packages.retain(|p| p.name != name);
-    lock.packages.push(locked.clone());
-    lock.packages.sort_by(|a, b| a.name.cmp(&b.name));
-    lock.rattle = manifest.rattle.clone();
-    lock.registry = Some(registry.label.clone());
-    manifest
-        .dependencies
-        .insert(name.to_string(), version.to_string());
+    let direct = packages
+        .iter()
+        .find(|p| p.name == name)
+        .ok_or_else(|| format!("resolved packages do not contain {name}"))?;
+    let direct_target = direct.target.clone();
+    let direct_dir = dep_dir(&root, direct);
+    let total = packages.len();
+    let transitive = total.saturating_sub(manifest.dependencies.len());
+    lock = LockFile {
+        version: 2,
+        rattle: manifest.rattle.clone(),
+        registry: Some(registry.label.clone()),
+        packages,
+    };
     let manifest_text = render_manifest(&manifest);
     let lock_text = render_lock(&lock);
     write_text(&root.join("Rattle.toml"), &manifest_text)?;
     write_text(&root.join("Rattle.lock"), &lock_text)?;
     render_build(&root, &manifest, &lock)?;
     println!(
-        "added {name} {version}: target {} -> {}",
-        locked.target,
-        dep_dir(&root, &locked).display()
+        "added {name} {version}: target {} -> {} ({} locked packages, {} transitive)",
+        direct_target,
+        direct_dir.display(),
+        total,
+        transitive
     );
     Ok(())
 }
@@ -908,6 +1366,9 @@ fn ensure_dependencies(
             lock.rattle, manifest.rattle
         ));
     }
+    if lock.version > 2 {
+        return Err(format!("unsupported Rattle.lock version {}", lock.version));
+    }
     for (name, version) in &manifest.dependencies {
         let found = lock
             .packages
@@ -915,6 +1376,21 @@ fn ensure_dependencies(
             .find(|p| &p.name == name && &p.version == version);
         if found.is_none() {
             return Err(format!("{name} {version} is in Rattle.toml but not Rattle.lock; run `dp add {name}@{version}`"));
+        }
+    }
+    for package in &lock.packages {
+        for spec in &package.dependencies {
+            let (dep_name, dep_version) = parse_dep_spec(spec)?;
+            let found = lock
+                .packages
+                .iter()
+                .find(|p| p.name == dep_name && p.version == dep_version);
+            if found.is_none() {
+                return Err(format!(
+                    "{} {} requires {spec}, but Rattle.lock has no matching package",
+                    package.name, package.version
+                ));
+            }
         }
     }
     for package in &lock.packages {
@@ -936,13 +1412,65 @@ fn ensure_dependencies(
             .map(str::to_string)
             .or_else(|| lock.registry.clone());
         let registry = load_registry(registry_source.as_deref())?;
-        let entry = find_entry(&registry, &package.name, &package.version)?;
-        let rebuilt = materialize_dependency(root, entry, &registry)?;
+        let source = fetch_package_source(&registry, &package.name, &package.version)?;
+        if source.dependencies != package.dependencies {
+            return Err(format!(
+                "{} {} dependency metadata differs from Rattle.lock; run `dp add` to refresh the lock",
+                package.name, package.version
+            ));
+        }
+        let labels = labels_for_locked_deps(package, lock)?;
+        let rebuilt = write_package(root, &source, &labels)?;
         if rebuilt.tree_sha256 != package.tree_sha256 {
             return Err(format!(
                 "reinstalled dependency {} {} does not match Rattle.lock tree hash",
                 package.name, package.version
             ));
+        }
+    }
+    Ok(())
+}
+
+fn verify_rattle_toolchain(manifest: &Manifest, rattle: &Path) -> Result<(), String> {
+    if manifest.rattle != RATTLE_COMMIT {
+        return Err(format!(
+            "Rattle.toml pins {}; this dp supports {}",
+            manifest.rattle, RATTLE_COMMIT
+        ));
+    }
+    if !rattle.join("bazel").join("rules.bzl").is_file()
+        || !rattle.join("build").join("rattle").is_file()
+    {
+        return Err(format!(
+            "Rattle checkout at {} is incomplete (bazel/rules.bzl or build/rattle missing)",
+            rattle.display()
+        ));
+    }
+    let compiler = rattle.join("build").join("rattle");
+    let hash = crate::util::sha256_file(&compiler)?;
+    if hash != RATTLE_COMPILER_SHA256 {
+        return Err(format!(
+            "Rattle compiler SHA-256 {hash} does not match pinned {RATTLE_COMPILER_SHA256}"
+        ));
+    }
+    if rattle.join(".git").exists() {
+        let output = Command::new("git")
+            .args([
+                "-C",
+                &rattle.display().to_string(),
+                "rev-parse",
+                "HEAD",
+            ])
+            .output()
+            .map_err(|e| format!("run git rev-parse: {e}"))?;
+        if output.status.success() {
+            let head = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if head != manifest.rattle {
+                return Err(format!(
+                    "Rattle checkout HEAD is {head}, but Rattle.toml pins {}",
+                    manifest.rattle
+                ));
+            }
         }
     }
     Ok(())
@@ -958,17 +1486,20 @@ fn prepare_project(args: &[String]) -> Result<(PathBuf, Manifest, PathBuf), Stri
     let rattle = resolve_rattle_dir(&flags).ok_or_else(|| {
         "Rattle checkout not found; pass --rattle-dir or set RATTLE_DIR".to_string()
     })?;
-    if !rattle.join("bazel").join("rules.bzl").is_file()
-        || !rattle.join("build").join("rattle").is_file()
-    {
-        return Err(format!(
-            "Rattle checkout at {} is incomplete (bazel/rules.bzl or build/rattle missing)",
-            rattle.display()
-        ));
-    }
+    verify_rattle_toolchain(&manifest, &rattle)?;
     render_module_bazel(&root, &manifest)?;
     render_build(&root, &manifest, &lock)?;
     Ok((root, manifest, rattle))
+}
+
+fn bazel_disk_cache() -> Option<PathBuf> {
+    if let Ok(value) = std::env::var("DP_BAZEL_DISK_CACHE") {
+        if value == "off" || value.is_empty() {
+            return None;
+        }
+        return Some(PathBuf::from(value));
+    }
+    home_dir().map(|home| home.join(".cache").join("definitely-proved").join("bazel-disk"))
 }
 
 fn run_bazel(root: &Path, rattle: &Path, args: &[&str]) -> Result<(), String> {
@@ -981,7 +1512,11 @@ fn run_bazel(root: &Path, rattle: &Path, args: &[&str]) -> Result<(), String> {
     );
     let mut command = Command::new(bazel_program());
     if let Some((first, rest)) = args.split_first() {
-        command.arg(first).arg(&override_flag).args(rest);
+        command.arg(first).arg(&override_flag);
+        if let Some(cache) = bazel_disk_cache() {
+            command.arg(format!("--disk_cache={}", cache.display()));
+        }
+        command.args(rest);
     } else {
         command.arg(&override_flag);
     }
@@ -1088,7 +1623,7 @@ mod tests {
         let text = render_manifest(&manifest);
         assert_eq!(parse_manifest(&text).unwrap(), manifest);
         let lock = LockFile {
-            version: 1,
+            version: 2,
             rattle: RATTLE_COMMIT.into(),
             registry: Some("/tmp/index.json".into()),
             packages: vec![LockedDep {
@@ -1099,6 +1634,7 @@ mod tests {
                 crate_sha256: "a".repeat(64),
                 source_sha256: "b".repeat(64),
                 tree_sha256: "c".repeat(64),
+                dependencies: vec!["checked_ops@0.1.0".into()],
             }],
         };
         let text = render_lock(&lock);

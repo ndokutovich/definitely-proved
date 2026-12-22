@@ -82,6 +82,7 @@ Inside a Rattle project (`Rattle.toml` present), on Linux x86-64/WSL with Bazel 
 Rattle checkout (`--rattle-dir` or `RATTLE_DIR`):
 
 ```sh
+dp toolchain install
 dp doctor
 dp new my-app
 cd my-app
@@ -91,15 +92,19 @@ dp build
 dp run -- <app args...>
 ```
 
-`dp new` scaffolds `Rattle.toml`, `Rattle.lock`, `.bazelversion`, `MODULE.bazel`, a `lib/` package
-(`src/lib.rt`, `specs/`, `proofs/`) and an `app/` package (`src/main.rt`, `proofs/`). Rattle checks
-proofs per package directory, so library and binary stay separate. `dp add <crate>@<version>` is the
-application dependency command: it resolves the exact contract from a local index or the pinned
-remote registry, verifies pins, materializes `third_party/rattle/<crate>-<version>/`, records its
-tree SHA-256 in `Rattle.lock`, and updates both Bazel packages. `dp install` verifies and restores
-locked trees. Kani-only contracts cannot be Rattle dependencies. `dp prove`/`dp build`/`dp run` pass
-`--override_module=rattle=<path>` to Bazel; the first build in a fresh project proves Rattle
-`core`/`std` and is slow. `dp build` writes `out/<name>`; pass app arguments after `--`.
+`dp toolchain install` clones the pinned Rattle commit and downloads the checksum-verified compiler
+(or use `--rattle-dir`/`RATTLE_DIR` with an existing checkout). `dp new` scaffolds `Rattle.toml`,
+`Rattle.lock`, `.bazelversion`, `MODULE.bazel`, a `lib/` package (`src/lib.rt`, `specs/`, `proofs/`)
+and an `app/` package (`src/main.rt`, `proofs/`). Rattle checks proofs per package directory, so
+library and binary stay separate. `dp add <crate>@<version>` resolves the exact contract and its
+transitive `contract.json` `rattle.dependencies`, rejects version conflicts and Kani-only
+contracts, materializes the full multi-file Rattle package tree (`src/`, `specs/`, `proofs/`,
+`lemmas/`) into `third_party/rattle/<crate>-<version>/`, records tree SHA-256 and dependency edges
+in `Rattle.lock`, and updates per-package, `lib/` and `app/` Bazel targets. `dp install` verifies
+and restores locked trees. `dp prove`/`dp build`/`dp run` verify the checkout commit and compiler
+SHA-256, pass `--override_module=rattle=<path>` plus the shared Bazel disk cache; the first build
+in a fresh cache proves Rattle `core`/`std` and is slow. `dp build` writes `out/<name>`; pass app
+arguments after `--`.
 
 ## Add or update a contract
 

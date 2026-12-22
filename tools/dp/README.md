@@ -68,6 +68,7 @@ On Linux x86-64 or WSL2, with a pinned Rattle checkout (`--rattle-dir` or `RATTL
 9.3.1 via Bazelisk:
 
 ```text
+dp toolchain install [--dest DIR]
 dp doctor [--rattle-dir <dir>]
 dp new <project-dir> [--name NAME]
 dp add crate@version [--registry index.json|URL]
@@ -77,15 +78,20 @@ dp build [--rattle-dir <dir>] [--registry index.json|URL]
 dp run [--rattle-dir <dir>] [-- app-args...]
 ```
 
+`dp toolchain install` clones the pinned Rattle commit and downloads the checksum-verified compiler.
 `dp new` scaffolds `Rattle.toml`, `Rattle.lock`, a Bazel module, a `lib/` Rattle library package
 (`src/lib.rt`, `specs/`, `proofs/`) and an `app/` binary package (`src/main.rt`, `proofs/`).
-`dp add` resolves an exact contract from the registry, verifies its pins,
-materializes the Rattle package into `third_party/rattle/<crate>-<version>/`, records its tree hash
-in `Rattle.lock`, and updates the generated `BUILD.bazel` dependencies. `dp install` verifies
-locked trees and restores missing ones. `dp prove`/`dp build`/`dp run` invoke Bazel against the
-pinned Rattle checkout; `dp build` writes `out/<name>` and `dp run` passes arguments after `--` to
-that executable. `dp doctor` checks the platform, Bazel, Rattle checkout, compiler SHA-256, and
-`Rattle.toml` pin. Kani-only contracts cannot be installed as Rattle libraries.
+`dp add` resolves an exact contract and its transitive dependencies from `contract.json`
+`rattle.dependencies`, rejects version conflicts and Kani-only contracts, verifies crate/source
+pins, materializes the full multi-file Rattle package tree (`src/`, `specs/`, `proofs/`,
+`lemmas/`) into `third_party/rattle/<crate>-<version>/`, records crate/source/tree hashes and
+dependencies in `Rattle.lock`, and wires the generated `lib/`/`app/` and per-package Bazel deps.
+`dp install` verifies locked trees and restores missing direct or transitive packages. `dp
+prove`/`dp build`/`dp run` verify the Rattle checkout commit and compiler SHA-256 before invoking
+Bazel with `--override_module=rattle=<path>` and a shared disk cache (`DP_BAZEL_DISK_CACHE`, default
+`$HOME/.cache/definitely-proved/bazel-disk`); `dp build` writes `out/<name>` and `dp run` passes
+arguments after `--` to that executable. `dp doctor` checks platform, Bazel, checkout commit,
+compiler SHA-256, and the `Rattle.toml` pin.
 
 ## Author and verify contracts
 

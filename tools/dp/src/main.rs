@@ -31,6 +31,7 @@ fn usage() -> &'static str {
        check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--mode attested|local|replay] [--rattle-dir <dir>] [--all] [--json]\n\
        new <project-dir> [--name NAME]\n\
        doctor [--rattle-dir <dir>]\n\
+       toolchain install [--dest DIR]\n\
        add <crate>@<version> [--registry index.json|URL]\n\
        install [--registry index.json|URL]\n\
        prove [--rattle-dir <dir>] [--registry index.json|URL]\n\
@@ -535,6 +536,10 @@ fn main() {
     let result = match command {
         "new" => toolchain::cmd_new(rest),
         "doctor" => toolchain::cmd_doctor(rest),
+        "toolchain" => match rest.first().map(|s| s.as_str()) {
+            Some("install") => toolchain::cmd_toolchain_install(&rest[1..]),
+            _ => Err("usage: dp toolchain install [--dest DIR]".into()),
+        },
         "install" => toolchain::cmd_install(rest),
         "prove" => toolchain::cmd_prove(rest),
         "build" => toolchain::cmd_build(rest),
