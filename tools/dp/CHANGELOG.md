@@ -4,6 +4,17 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.8] - 2026-12-22
+
+- Strict dependency source identity: positive status now requires a crates.io registry source and
+  a matching Cargo.lock package checksum; missing/unknown sources never become PROVED.
+- Multi-property consumer reports: all `functions` and recorded `known_failures` are reported
+  separately; `rounded-div 0.1.4` now shows both its scoped PROVED property and the recorded
+  FAILED witness for unrestricted rounding.
+- Remote registry fallback: without a local `index.json`, attested mode fetches the canonical
+  registry over HTTPS; `--registry URL` is accepted explicitly.
+- Added a composite GitHub Action (`action.yml`) for `dp check --locked`.
+
 ## [0.1.7] - 2026-12-22
 
 - Added `--mode attested|local|replay` (and `--local`/`--replay` aliases) to
