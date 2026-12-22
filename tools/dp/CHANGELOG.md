@@ -4,6 +4,11 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.10] - 2026-12-22
+
+- Human `dp check --locked` report now hides dependencies without contracts by default;
+  `--all` lists every unchecked package. JSON output remains complete.
+
 ## [0.1.9] - 2026-12-22
 
 - Pinned the default remote registry URL to the release tag matching the CLI version.
