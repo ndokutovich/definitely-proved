@@ -30,7 +30,7 @@ the archive/source checksums before any generation or verification runs.
 | `known_failures` | optional array of `{ id, property, witness, detail }` counterexamples recorded for behavior outside the proved scope; indexed as `FAILED [witness; attested]` in consumer reports |
 | `properties` | optional array of `{ id, meaning, harness? }` named properties; `harness` maps a property to a Kani harness result so each property has its own evidence status |
 
-Packages created by `dp add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
+Packages created by `dp contract add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after
 verification `out/verify.json`; Rattle check runs add `out/rattle.json` and `out/variants/`.
 `dp verify-adaptation` writes `out/adaptation.json`, `dp differential` writes `out/differential.json`,

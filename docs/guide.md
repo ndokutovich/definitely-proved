@@ -42,11 +42,41 @@ Positive results require a crates.io source and a matching Cargo.lock checksum. 
 not. `local` and `replay` modes never fall back to registry evidence and do not run auxiliary
 native tests or mutant suites.
 
+### Build a Rattle project
+
+On Linux x86-64 or WSL2, with Bazel 9.3.1 via Bazelisk and a pinned Rattle checkout
+(`--rattle-dir` or `RATTLE_DIR`), `dp` can scaffold and build a project that consumes registry
+contracts without manual copying:
+
+```sh
+dp doctor
+dp new my-app
+cd my-app
+dp add rounded-div@0.1.5
+dp add checked_ops@0.1.0
+dp prove
+dp build
+dp run -- 10000 3,2,1,1
+```
+
+`dp new` creates `Rattle.toml`, `Rattle.lock`, `.bazelversion`, `MODULE.bazel`, and separate Rattle
+packages `lib/` (`src/lib.rt`, `specs/`, `proofs/`) and `app/` (`src/main.rt`, `proofs/`). Rattle
+checks proofs per package directory, so a library and binary cannot share one package directory.
+`dp add <crate>@<version>` resolves the exact registry entry (local `index.json` or the pinned remote
+tag), verifies crate/source pins, materializes the adapted library under
+`third_party/rattle/<crate>-<version>/`, records its SHA-256 tree hash in `Rattle.lock`, and updates
+`lib/BUILD.bazel` and `app/BUILD.bazel`. `dp install` verifies locked trees, rejects tampering, and
+restores missing packages. `dp prove`/`dp build`/`dp run` pass `--override_module=rattle=<path>` to
+Bazel; the first build in a fresh project proves Rattle's `core`/`std` libraries and takes several
+minutes. Kani-only contracts cannot be installed as Rattle dependencies. `dp add` with `--symbol`
+or `--ensures` remains a compatibility alias for `dp contract add`.
+
 ### Use Rattle packages directly
 
 Kani contracts (`hex`, `ipnet`) are checked directly against their pinned upstream source and need
 no import. Rattle contracts are plain crates (`src/lib.rt`, `specs/`, `proofs/`) plus Bazel targets;
-use the standalone export to bring those packages into a Rattle checkout.
+use the standalone export to bring those packages into a Rattle checkout when you need the raw
+Bazel packages rather than a `dp` project.
 
 ```sh
 # from this repository root
@@ -208,7 +238,7 @@ If the function needs more than the restricted subset, follow the existing packa
 - `ports/use-arithmetic/` — full port of the whole crate public API (generic checked/saturating/
   wrapping wrappers across all 12 primitive integer types, divisibility/parity, gcd/lcm with loop
   invariant, signed floor division) plus a compiled consumer app; `dp check use-arithmetic-port`.
-- `contracts/partial-min-max/` — a live `dp add` example from crates.io (generic `min<T: PartialOrd>`
+- `contracts/partial-min-max/` — a live `dp contract add` example from crates.io (generic `min<T: PartialOrd>`
   specialized to `u32`, specs + auto proof, generic AST bounded enumeration and 14 Rattle-checked
   mutants via `dp check partial-min-max`).
 - `contracts/resume/` and `dp-demo/` — generated from the two-argument `+`/`*` shape.
