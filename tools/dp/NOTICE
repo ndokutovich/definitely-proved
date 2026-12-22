@@ -18,10 +18,11 @@ Licensed under MIT.
 Vendored, unmodified upstream archive, manifest and source: contracts/rounded-div/upstream/
 Repository: https://github.com/KSXGitHub/rounded-div
 
-ipnet v2.12.3
+ipnet v2.12.0, v2.12.2, v2.12.3
 Copyright Kris Price
 Licensed under MIT OR Apache-2.0 (at your option).
-Vendored, unmodified upstream archive, manifest and source: contracts/ipnet-2.12.3/upstream/
+Vendored, unmodified upstream archives, manifests and sources:
+  contracts/ipnet-2.12.0/upstream/, contracts/ipnet-2.12.2/upstream/, contracts/ipnet-2.12.3/upstream/
 Repository: https://github.com/krisprice/ipnet
 
 use-arithmetic v0.0.6

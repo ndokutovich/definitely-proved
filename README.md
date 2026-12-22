@@ -87,7 +87,7 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `contracts/rounded-div/` | third-party crate `rounded-div` 0.1.4: `rounded_div_u32` with divisor-range precondition, 6 mutants, app consumer |
 | `contracts/rounded-div/repro/` | native regression tests exposing upstream `rounded-div` 0.1.4 shift truncation for all unsigned integer types |
 | `spikes/rounded-div-fix/` | full-range Rattle proof of overflow-free unsigned rounded division (`requires { 0 < divisor }`) for all six unsigned integer types |
-| `contracts/ipnet-2.12.3/` | third-party crate `ipnet` 2.12.3: direct Kani harness for `Ipv4Net::contains` (address + network), pinned source, `out/kani.json` |
+| `contracts/ipnet-2.12.{0,2,3}/` | third-party crate `ipnet` 2.12.0/2.12.2/2.12.3: direct Kani harnesses for `Ipv4Net::contains` (address + network), pinned sources, `out/kani.json` |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
 | `ports/use-arithmetic/` | full Rattle port of `use-arithmetic` 0.0.6: all public functions contracted across 12 primitive types, gcd loop invariant, app consumer |
 | `scripts/` | `check-site.js`, `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |

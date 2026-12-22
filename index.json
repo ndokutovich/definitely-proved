@@ -1023,6 +1023,148 @@
       "crate": "ipnet",
       "evidence": {
         "adaptation": {
+          "report": "contracts/ipnet-2.12.0/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.12.0/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.12.0",
+      "pin": {
+        "crate_sha256": "d98f6fed1fde3f8c21bc40a1abb88dd75e67924f9cffc3ef95607bad8017f8e2",
+        "source": "upstream/ipnet-2.12.0/src/ipnet.rs",
+        "source_sha256": "74a6179545e0db8f33786ee3037e80553b9de8e0ba043d6f0c6101f3240b72b2"
+      },
+      "properties": [
+        {
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        }
+      ],
+      "readme": "contracts/ipnet-2.12.0/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.12.0"
+    },
+    {
+      "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/ipnet-2.12.2/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.12.2/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.12.2",
+      "pin": {
+        "crate_sha256": "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0",
+        "source": "upstream/ipnet-2.12.2/src/ipnet.rs",
+        "source_sha256": "4e06ef158eac44a601808ad8eae2b59c48eb5fb30d79616f936ef011ce428417"
+      },
+      "properties": [
+        {
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        }
+      ],
+      "readme": "contracts/ipnet-2.12.2/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.12.2"
+    },
+    {
+      "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
           "report": "contracts/ipnet-2.12.3/out/adaptation.json",
           "semantic_status": "direct_harness",
           "syntactic_match": null

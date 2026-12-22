@@ -1,0 +1,64 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "adapter": "kani",
+  "crate": "ipnet",
+  "version": "2.12.2",
+  "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/krisprice/ipnet",
+  "crate_sha256": "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0",
+  "archive": "upstream/ipnet-2.12.2.crate",
+  "manifest": "upstream/ipnet-2.12.2/Cargo.toml",
+  "source": "upstream/ipnet-2.12.2/src/ipnet.rs",
+  "source_sha256": "4e06ef158eac44a601808ad8eae2b59c48eb5fb30d79616f936ef011ce428417",
+  "files": {
+    "Cargo.toml": "bdea4abbfc8d54f3b1ef43530abb5facd0bba113eee702a6a45439ad2cb23a07",
+    "src/ipnet.rs": "4e06ef158eac44a601808ad8eae2b59c48eb5fb30d79616f936ef011ce428417",
+    "src/mask.rs": "eac453f58776b7d84eaf5e640306cd3c3651c602f19bbfb1b3e9a7aeee5917d8",
+    "src/lib.rs": "7ef7b84cf6d2756917510d75af003e8143c253884304b68577b8f006bc588b47",
+    "src/parser.rs": "72da58631a055246b685d1b6c84ef3e5e35ea8d5ecb6c5a3b4a2f8318bfa1d94",
+    "LICENSE-APACHE": "87d9feb9238c6bd8e0024fc4733b06cff036f89f36d93b7df1c8a0549bbb7a5b",
+    "LICENSE-MIT": "47dc9ff29128ddfb4d6a0435383c9f89120bc374dbcc1dd00b933a0b28aa7865",
+    "README.md": "6f965e6c27554f806ad1530d9bf75d2eb07f8f806e564e430752771690327335"
+  },
+  "symbol": "Ipv4Net::contains",
+  "scope": {
+    "kind": "function",
+    "symbol": "Ipv4Net::contains",
+    "instantiation": {},
+    "whole_crate": false,
+    "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "Ipv4Net::contains matches prefix-mask membership",
+    "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes"
+  },
+  "adaptation": {
+    "kind": "direct Kani harness on the pinned Rust crate",
+    "rules": [
+      "No source port: the Kani harness depends directly on the vendored ipnet 2.12.3 crate.",
+      "Harness references use independent mask formulas rather than the implementation's network/broadcast interval formula.",
+      "Symbolic prefix lengths are constrained to 0..=32; IPv6 and other ipnet methods are outside this contract.",
+      "Kani/CBMC model-checking is separate evidence from Rattle and native tests."
+    ]
+  },
+  "kani": {
+    "manifest_path": "kani/Cargo.toml",
+    "harnesses": [
+      "ipv4_contains_addr_matches_mask",
+      "ipv4_contains_net_matches_mask"
+    ]
+  },
+  "properties": [
+    {
+      "id": "ipv4_contains_addr",
+      "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32",
+      "harness": "ipv4_contains_addr_matches_mask"
+    },
+    {
+      "id": "ipv4_contains_net",
+      "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks",
+      "harness": "ipv4_contains_net_matches_mask"
+    }
+  ]
+}
