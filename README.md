@@ -101,6 +101,12 @@ The composite action installs `dp` from the action checkout, runs `dp check --lo
 the report even when the check fails, and preserves the exit status. It requires a Rust toolchain on
 the runner.
 
+### Agent skill
+
+Coding agents can load `.claude/skills/definitely-proved/SKILL.md`: it teaches the `dp check
+--locked` workflow, status and provenance rules, and the add/reverify loop without weakening
+contracts.
+
 ## What is in the registry today
 
 The registry is intentionally narrow and version-pinned. At `dp 0.1.13` it contains **16 contract
@@ -190,6 +196,7 @@ static index.
 | `dp-demo/`, `rest-demo/`, `resume-demo/` | Rattle demos and the browser resume demo |
 | `site/` | GitHub Pages static site and interactive case study |
 | `scripts/` | Export, packaging, release-notes, Rattle bootstrap, and site/demo checks |
+| `.claude/skills/` | Agent skills: vendored Rattle/AnTT skills plus the Definitely Proved workflow skill |
 
 ## Development
 

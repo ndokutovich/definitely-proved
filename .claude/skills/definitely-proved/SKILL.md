@@ -1,0 +1,103 @@
+---
+name: definitely-proved
+description: Audit Rust dependencies with Definitely Proved (dp check --locked), interpret PROVED/MODEL_CHECKED/STALE/UNCHECKED reports, and add or reverify external contracts with Rattle or Kani. Use when asked to verify a Cargo.lock, check dependency proofs, or work in a definitely-proved repository.
+license: Apache-2.0
+---
+
+# Definitely Proved
+
+`dp` checks an unmodified Rust project against version-pinned external contracts. It never edits
+upstream sources. Reports are per property, not per crate: always carry the status, method, scope,
+and verification mode together.
+
+## Audit a project
+
+Run from the Cargo project directory:
+
+```sh
+dp check --locked
+dp check --locked --json        # schema definitely-proved.consumer-report.v1
+```
+
+If `dp` is not installed: `cargo install definitely-proved --locked`, or in a checkout of this
+repository use `cargo run -q -p definitely-proved -- <args>`. Do not build Rattle or Kani just to
+read attested evidence.
+
+Registry resolution:
+
+1. `--registry <path|URL>` when given.
+2. A local `index.json` in the working directory, or in the project root.
+3. Otherwise the registry pinned to this CLI version:
+   `https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v<version>/index.json`.
+
+Modes:
+
+- `attested` (default) — uses pinned evidence from the index; works with the remote registry.
+- `local` — requires a local registry checkout; runs local Kani/native checks where available.
+- `replay` — requires a local registry checkout and `--rattle-dir`; re-runs Rattle proofs and
+  mutants.
+
+Local and replay modes never fall back to registry evidence. If a local package is missing or the
+tool fails to start, report `UNCHECKED` or `TOOL_ERROR`; do not silently report `MODEL_CHECKED`.
+
+## Read the report correctly
+
+| Status | Meaning | What to tell the user |
+|---|---|---|
+| `PROVED` | Rattle accepted the contract proof | Say what property is proved and its scope; do not imply whole-crate verification |
+| `MODEL_CHECKED` | Kani verified the named harness | Name the harness, bounds, and scope |
+| `FAILED` | Recorded counterexample witness | Report the witness inputs/expected/actual; it is a real counterexample, not a tool failure |
+| `STALE` | No exact version, checksum mismatch, or stale evidence | Explain which version/pin differs; reverification is required |
+| `UNCHECKED` | No contract or local evidence unavailable | It is not a passing verification; `--all` lists hidden dependencies |
+| `BUILD_ERROR` / `TOOL_ERROR` | Verifier could not build or run | Fix setup; do not reinterpret as proof failure |
+| `TESTED` | Auxiliary native tests only | Not a proof |
+
+Positive statuses require a crates.io source in `Cargo.lock` and a checksum equal to the contract
+pin. A missing/unknown source or checksum is `UNCHECKED`, never positive. Exit code is non-zero for
+`FAILED`, `STALE`, `BUILD_ERROR`, and `TOOL_ERROR`; ordinary `UNCHECKED` dependencies do not fail.
+
+Useful JSON fields: `package`, `version`, `property`, `status`, `method`, `verification_mode`,
+`scope`, `detail`, `witness`. `--all` includes dependencies without contracts in human output.
+Never collapse statuses into one green badge or turn repository reach into dependency/property
+coverage.
+
+## Triage and next action
+
+- `STALE` because the version is absent: check whether a pin for that exact version can be added.
+  Never weaken `requires`/`ensures`, drop a property, or reuse an old proof to make it green.
+- `STALE` because checksum or source changed: inspect the pin and source; reverify before trusting
+  old evidence. Identity errors are real.
+- `FAILED` known failure: the contract records a counterexample on purpose (for example
+  `rounded-div` 0.1.4); report it and point to the fix/limited scope instead of hiding it.
+- `UNCHECKED` in `local`/`replay`: missing package directory or unavailable Rattle replay. Retry
+  with the right local registry checkout or `--mode attested` only if the user asked for attested
+  evidence.
+- `TOOL_ERROR`: check `cargo kani --version` / Kani setup, or Rattle/Bazel setup for replay.
+
+## Add or update a contract
+
+For a public function in the restricted AST subset:
+
+```sh
+dp add crate@version --symbol fn_name --ensures "..." \
+  [--requires "..."] [--instantiation T=u32] [--specs path/to/Lib.antt]
+dp generate <package>
+dp validate <package>
+dp verify --package <package> --rattle-dir /path/to/rattle
+dp check <package> --rattle-dir /path/to/rattle
+dp verify-adaptation --all
+dp index --check
+```
+
+For a Kani package, add `kani/Cargo.toml`, `kani/src/lib.rs` with explicit harnesses, map each
+property to its harness in `contract.json`, and run:
+
+```sh
+dp verify --package <package> --backend kani
+```
+
+For Rattle packages with loops/invariants/manual normalization, edit the package directly, keep
+`contract.json` pins and adaptation rules truthful, and rerun generation, adaptation checks,
+verifier, and `dp index`. `dp check --locked` consumes the committed `index.json`; never
+hand-edit index entries. See `docs/guide.md` and `docs/contract-schema.md` in the project
+repository for the evidence schema and trust boundaries.

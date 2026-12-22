@@ -1,12 +1,17 @@
-# Agent Skills (vendored from Rattle)
+# Agent Skills
 
-Copied unchanged from the pinned Rattle commit
+Vendored unchanged from the pinned Rattle commit
 `3237c1496bb7566637d2bacf51c67d8c984d4e56` (`anthropics/rattle`), paths
-`skills/rattle/` and `skills/antt/` (Apache-2.0).
+`skills/rattle/` and `skills/antt/` (Apache-2.0):
 
 - `rattle/SKILL.md` + `rattle/references/{errors,large,lemmas}.md` — writing and proving
   Rattle programs, contracts, loop invariants, answering goals.
 - `antt/SKILL.md` — writing, checking and fixing AnTT definitions and proofs.
+
+Project-authored:
+
+- `definitely-proved/SKILL.md` — auditing a `Cargo.lock` with `dp check --locked`, reading
+  status/method/scope/provenance correctly, and adding or reverifying Rattle/Kani contracts.
 
 The skill texts refer to paths from the root of a Rattle checkout (`rattle/`, `antt/`). In this
 repository the Rattle checkout is external (see `scripts/rattle-bootstrap.sh`); adjust paths when
