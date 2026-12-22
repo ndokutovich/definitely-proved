@@ -58,6 +58,8 @@ packages `dp-<version>-<host-triple>.tar.gz` (binary + `LICENSE` + `NOTICE`) wit
 `SHA256SUMS` file. Pushing a tag `dp-v<version>` matching `tools/dp/Cargo.toml` publishes a GitHub
 Release with those assets and publishes the crate `definitely-proved` to crates.io
 (using the `CARGO_REGISTRY_TOKEN` repository secret; skipped if that version is already published).
+Release notes are extracted from `tools/dp/CHANGELOG.md` by `scripts/release-notes.sh`
+(the `## [X.Y.Z]` section matching the tag); a release fails if its section is missing.
 `workflow_dispatch` produces the same files as workflow artifacts without publishing. Local
 packaging equivalent:
 
