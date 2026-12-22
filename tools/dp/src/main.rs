@@ -8,6 +8,7 @@ mod contract;
 mod differential;
 #[allow(dead_code)]
 mod evidence;
+mod kani;
 mod native;
 mod rattle;
 mod util;
@@ -30,6 +31,7 @@ fn usage() -> &'static str {
        generate <package-dir> | --all\n\
        index [--check]\n\
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
+       verify --package <dir> --backend kani\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
        check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>\n\
@@ -532,12 +534,19 @@ fn main() {
         "verify" => {
             let (_, flags, _) = parse_flags(rest);
             let package = flags.get("package").ok_or_else(|| "--package is required".to_string());
-            let rattle = flags.get("rattle-dir").ok_or_else(|| "--rattle-dir is required".to_string());
-            match (package, rattle) {
-                (Ok(package), Ok(rattle)) => {
-                    verify_package(package, Path::new(rattle), flags.get("target").map(|s| s.as_str()))
+            if flags.get("backend").map(|s| s.as_str()) == Some("kani") {
+                match package {
+                    Ok(package) => kani::verify_package(package),
+                    Err(e) => Err(e),
                 }
-                (Err(e), _) | (_, Err(e)) => Err(e),
+            } else {
+                let rattle = flags.get("rattle-dir").ok_or_else(|| "--rattle-dir is required".to_string());
+                match (package, rattle) {
+                    (Ok(package), Ok(rattle)) => {
+                        verify_package(package, Path::new(rattle), flags.get("target").map(|s| s.as_str()))
+                    }
+                    (Err(e), _) | (_, Err(e)) => Err(e),
+                }
             }
         }
         "check" => {

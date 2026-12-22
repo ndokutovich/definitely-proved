@@ -964,6 +964,65 @@
     },
     {
       "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/ipnet-2.12.3/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd contracts/ipnet-2.12.3/kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.12.3/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.12.3",
+      "pin": {
+        "crate_sha256": "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433",
+        "source": "upstream/ipnet-2.12.3/src/ipnet.rs",
+        "source_sha256": "e0ad1dea09b8f3fad30f18b465e19433570dbf7fed4ba7f4e6ce6e1e05ec35ba"
+      },
+      "readme": "contracts/ipnet-2.12.3/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.12.3"
+    },
+    {
+      "contract": {
         "ensures": "result ≡ specs.min a b",
         "meaning": "result is the smaller of a and b (a when a < b, otherwise b)",
         "requires": ""

@@ -40,6 +40,7 @@ dp validate <package-dir> | --all
 dp generate <package-dir> | --all
 dp index [--check]
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
+dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
 dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>
@@ -56,7 +57,8 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
   results stale when the source pin no longer matches.
 - `index` builds the static registry index from contract packages and reports.
 - `verify` installs a package into a Rattle checkout, builds it with Bazel and writes
-  `out/verify.json`.
+  `out/verify.json`; with `--backend kani` it runs the package's Kani harnesses directly
+  (`out/kani.json`, requires `cargo kani` on PATH).
 - `verify-adaptation` regenerates AST/template adapters and writes `out/adaptation.json`.
 - `differential` compares pinned upstream Rust execution with adapted AST semantics on the bounded
   domain and writes `out/differential.json`.

@@ -342,6 +342,32 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
                 })),
                 "mutants":mutants
             }))
+        } else if dir.join("out").join("kani.json").is_file() {
+            let kani: Value =
+                serde_json::from_str(&read_text(&dir.join("out").join("kani.json"))?)
+                    .map_err(|e| e.to_string())?;
+            let harnesses: Vec<Value> = kani
+                .get("harnesses")
+                .and_then(|v| v.as_array())
+                .map(|items| {
+                    items
+                        .iter()
+                        .map(|h| json!({"name": h["name"], "status": h["status"]}))
+                        .collect()
+                })
+                .unwrap_or_default();
+            Some(json!({
+                "report": format!("{relative}/out/kani.json"),
+                "stale": kani.get("stale").and_then(|v| v.as_bool()).unwrap_or(false),
+                "stale_reason": kani.get("stale_reason").cloned().unwrap_or(Value::Null),
+                "kani": {
+                    "status": kani.get("status").cloned().unwrap_or(Value::Null),
+                    "evidence_status": kani.get("evidence_status").cloned().unwrap_or(Value::Null),
+                    "tool": kani.get("tool").cloned().unwrap_or(Value::Null),
+                    "trust_boundaries": kani.get("trust_boundaries").cloned().unwrap_or(json!([])),
+                    "harnesses": harnesses
+                }
+            }))
         } else if dir.join("out").join("verify.json").is_file() {
             let verify: Value =
                 serde_json::from_str(&read_text(&dir.join("out").join("verify.json"))?)

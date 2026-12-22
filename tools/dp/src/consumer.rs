@@ -185,6 +185,33 @@ pub fn evaluate(
             continue;
         }
 
+        if let Some(kani) = entry.pointer("/evidence/kani") {
+            let raw = kani
+                .get("status")
+                .and_then(|v| v.as_str())
+                .unwrap_or("not_run");
+            let status = classify_result(EvidenceMethod::Kani, raw, None);
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: entry
+                    .pointer("/contract/meaning")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("contract")
+                    .to_string(),
+                status,
+                method: "kani".into(),
+                scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
+                detail: if status == EvidenceStatus::ModelChecked {
+                    "harness properties model-checked by Kani".into()
+                } else {
+                    format!("kani result: {raw}")
+                },
+                witness: None,
+            });
+            continue;
+        }
+
         let rattle = entry.pointer("/evidence/rattle");
         if let Some(rattle) = rattle {
             let raw = rattle
@@ -440,6 +467,28 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         let items = evaluate(&locked, &wrong_checksum).unwrap();
         assert_eq!(items[1].status, EvidenceStatus::Stale);
         assert!(items[1].detail.contains("checksum mismatch"));
+    }
+
+    #[test]
+    fn classifies_kani_model_checked() {
+        let lock = "version = 4\n\n[[package]]\nname = \"ipnet\"\nversion = \"2.12.3\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433\"\n";
+        let locked = parse_cargo_lock(lock).unwrap();
+        let index = json!({
+            "schema": "definitely-proved.index.v1",
+            "contracts": [{
+                "crate": "ipnet",
+                "version": "2.12.3",
+                "pin": {"crate_sha256": "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"},
+                "contract": {"meaning": "IPv4 containment"},
+                "scope": {"note": "IPv4 only"},
+                "evidence": {"kani": {"status": "verified", "evidence_status": "model_checked"}}
+            }]
+        });
+        let items = evaluate(&locked, &index).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].status, EvidenceStatus::ModelChecked);
+        assert_eq!(items[0].method, "kani");
+        assert_eq!(items[0].property, "IPv4 containment");
     }
 
     #[test]

@@ -96,6 +96,33 @@ pub fn validate_contract(contract: &Value) -> Result<(), String> {
             return Err(fail("native_tests.lock_sha256 must be 64 lowercase hex"));
         }
     }
+    if contract.get("adapter").and_then(|v| v.as_str()) == Some("kani") {
+        let obj = contract
+            .get("kani")
+            .and_then(|v| v.as_object())
+            .ok_or_else(|| fail("kani must be an object for adapter \"kani\""))?;
+        let manifest = obj
+            .get("manifest_path")
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| fail("kani.manifest_path must be a non-empty string"))?;
+        if Path::new(manifest).is_absolute()
+            || Path::new(manifest).components().any(|c| c.as_os_str() == "..")
+        {
+            return Err(fail("kani.manifest_path must be relative and inside the package"));
+        }
+        let harnesses = obj
+            .get("harnesses")
+            .and_then(|v| v.as_array())
+            .ok_or_else(|| fail("kani.harnesses must be a non-empty array"))?;
+        if harnesses.is_empty()
+            || harnesses
+                .iter()
+                .any(|h| h.as_str().map(|s| s.is_empty()).unwrap_or(true))
+        {
+            return Err(fail("kani.harnesses must contain non-empty strings"));
+        }
+    }
     if let Some(loop_cfg) = contract.get("loop_adapter") {
         let obj = loop_cfg
             .as_object()
@@ -609,6 +636,10 @@ pub fn generate_contract(dir: &Path) -> Result<Vec<PathBuf>, String> {
             "rounded-div" => "rounded-div".into(),
             _ => "ast".into(),
         });
+    if adapter == "kani" {
+        crate::kani::validate_config(&contract, dir)?;
+        return Ok(Vec::new());
+    }
     let crate_name = contract["crate"].as_str().unwrap();
     let out_dir = dir.join("out");
     fs::create_dir_all(&out_dir).map_err(|e| format!("mkdir out: {e}"))?;

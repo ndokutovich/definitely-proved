@@ -20,9 +20,6 @@ pub fn verify_adaptation(package_arg: &str) -> Result<(), String> {
     let contract = verify_contract(&dir)?;
     let source_rel = contract["source"].as_str().unwrap_or("");
     let source = read_text(&dir.join(source_rel))?;
-    let src_lib_path = dir.join("src").join("lib.rt");
-    let src_lib = read_text(&src_lib_path)?;
-    let src_lib_sha = sha256_bytes(src_lib.as_bytes());
     let adapter = contract
         .get("adapter")
         .and_then(|v| v.as_str())
@@ -37,6 +34,37 @@ pub fn verify_adaptation(package_arg: &str) -> Result<(), String> {
         .and_then(|v| v.as_array())
         .cloned()
         .unwrap_or_default();
+    if adapter == "kani" {
+        let harnesses = crate::kani::validate_config(&contract, &dir)?;
+        let report = json!({
+            "schema": "definitely-proved.adaptation.v1",
+            "package": relative,
+            "adapter": adapter,
+            "kind": "kani-direct-harness",
+            "source": source_rel,
+            "source_sha256": contract["source_sha256"],
+            "src_lib_sha256": null,
+            "generated_rattle_sha256": null,
+            "syntactic_match": null,
+            "semantic_status": "direct_harness",
+            "adaptation_rules": rules,
+            "checks": [
+                "Pinned source SHA-256 matches contract.json",
+                "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+                format!("Harnesses: {}", harnesses.join(", "))
+            ],
+            "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle."
+        });
+        write_text(
+            &dir.join("out").join("adaptation.json"),
+            &(serde_json::to_string_pretty(&report).unwrap() + "\n"),
+        )?;
+        println!("adaptation {} {} syntactic_match=null semantic={}", relative, report["adapter"], report["semantic_status"]);
+        return Ok(());
+    }
+    let src_lib_path = dir.join("src").join("lib.rt");
+    let src_lib = read_text(&src_lib_path)?;
+    let src_lib_sha = sha256_bytes(src_lib.as_bytes());
 
     let (kind, generated_sha, syntactic_match, semantic_status, checks) = match adapter.as_str() {
         "ast" => {
