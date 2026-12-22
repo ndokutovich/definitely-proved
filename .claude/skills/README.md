@@ -11,7 +11,8 @@ Vendored unchanged from the pinned Rattle commit
 Project-authored:
 
 - `definitely-proved/SKILL.md` — auditing a `Cargo.lock` with `dp check --locked`, reading
-  status/method/scope/provenance correctly, and adding or reverifying Rattle/Kani contracts.
+  status/method/scope/provenance correctly, building a Rattle project with
+  `dp doctor/new/add/install/prove/build/run`, and adding or reverifying Rattle/Kani contracts.
   The same skill is mirrored at `.agents/skills/definitely-proved/SKILL.md` for Codex and other
   agents that discover `.agents/skills/`.
 

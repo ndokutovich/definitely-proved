@@ -1,6 +1,6 @@
 ---
 name: definitely-proved
-description: Audit Rust dependencies with Definitely Proved (dp check --locked), interpret PROVED/MODEL_CHECKED/STALE/UNCHECKED reports, and add or reverify external contracts with Rattle or Kani. Use when asked to verify a Cargo.lock, check dependency proofs, or work in a definitely-proved repository.
+description: Audit Rust dependencies with Definitely Proved (dp check --locked), interpret PROVED/MODEL_CHECKED/STALE/UNCHECKED reports, build a Rattle project with dp new/add/prove/build/run, and add or reverify external contracts with Rattle or Kani. Use when asked to verify a Cargo.lock, check dependency proofs, build a Rattle app, or work in a definitely-proved repository.
 license: Apache-2.0
 ---
 
@@ -33,9 +33,11 @@ Registry resolution:
 Modes:
 
 - `attested` (default) — uses pinned evidence from the index; works with the remote registry.
-- `local` — requires a local registry checkout; runs local Kani/native checks where available.
-- `replay` — requires a local registry checkout and `--rattle-dir`; re-runs Rattle proofs and
-  mutants.
+- `local` — requires a local registry checkout; runs local Kani harnesses and Rattle package
+  verification when `--rattle-dir` is supplied. Auxiliary native tests and mutant suites are not
+  run here.
+- `replay` — requires a local registry checkout and `--rattle-dir`; re-runs Rattle package
+  verification (original proof and app build). Mutant suites are a separate `dp check <package>`.
 
 Local and replay modes never fall back to registry evidence. If a local package is missing or the
 tool fails to start, report `UNCHECKED` or `TOOL_ERROR`; do not silently report `MODEL_CHECKED`.
@@ -83,17 +85,21 @@ Rattle checkout (`--rattle-dir` or `RATTLE_DIR`):
 dp doctor
 dp new my-app
 cd my-app
-dp add rounded-div@0.1.5 --registry index.json
+dp add rounded-div@0.1.5
 dp prove
 dp build
-dp run -- 10000 --weights 3,2,1,1
+dp run -- <app args...>
 ```
 
-`dp add <crate>@<version>` is the application dependency command: it resolves the exact contract
-from the registry, verifies pins, materializes `third_party/rattle/<crate>-<version>/`, and pins
-its tree SHA-256 in `Rattle.lock`. `dp install` verifies and restores locked trees. Kani-only
-contracts cannot be Rattle dependencies. `dp prove`/`dp build`/`dp run` generate a Bazel module
-dependency on the Rattle checkout and invoke Bazel; the first build in a fresh project is slow.
+`dp new` scaffolds `Rattle.toml`, `Rattle.lock`, `.bazelversion`, `MODULE.bazel`, a `lib/` package
+(`src/lib.rt`, `specs/`, `proofs/`) and an `app/` package (`src/main.rt`, `proofs/`). Rattle checks
+proofs per package directory, so library and binary stay separate. `dp add <crate>@<version>` is the
+application dependency command: it resolves the exact contract from a local index or the pinned
+remote registry, verifies pins, materializes `third_party/rattle/<crate>-<version>/`, records its
+tree SHA-256 in `Rattle.lock`, and updates both Bazel packages. `dp install` verifies and restores
+locked trees. Kani-only contracts cannot be Rattle dependencies. `dp prove`/`dp build`/`dp run` pass
+`--override_module=rattle=<path>` to Bazel; the first build in a fresh project proves Rattle
+`core`/`std` and is slow. `dp build` writes `out/<name>`; pass app arguments after `--`.
 
 ## Add or update a contract
 
