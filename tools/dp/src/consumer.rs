@@ -72,6 +72,7 @@ pub struct ConsumerProperty {
     pub property: String,
     pub status: EvidenceStatus,
     pub method: String,
+    pub verification_mode: String,
     pub scope: Option<String>,
     pub detail: String,
     pub witness: Option<Value>,
@@ -105,6 +106,7 @@ pub fn evaluate(
                 property: "contract coverage".into(),
                 status: EvidenceStatus::Unchecked,
                 method: "none".into(),
+                verification_mode: "attested".into(),
                 scope: None,
                 detail: "no contract for this crate".into(),
                 witness: None,
@@ -125,6 +127,7 @@ pub fn evaluate(
                 property: "contract coverage".into(),
                 status: EvidenceStatus::Stale,
                 method: "none".into(),
+                verification_mode: "attested".into(),
                 scope: None,
                 detail: format!(
                     "no contract for version {}; pinned versions: {}",
@@ -151,6 +154,7 @@ pub fn evaluate(
                         .to_string(),
                     status: EvidenceStatus::Stale,
                     method: "none".into(),
+                    verification_mode: "attested".into(),
                     scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
                     detail: format!(
                         "crate checksum mismatch: Cargo.lock {actual}, contract {expected}; reverification required"
@@ -172,6 +176,7 @@ pub fn evaluate(
                     .to_string(),
                 status: EvidenceStatus::Stale,
                 method: "none".into(),
+                verification_mode: "attested".into(),
                 scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
                 detail: format!(
                     "contract evidence marked stale: {}",
@@ -201,6 +206,7 @@ pub fn evaluate(
                     .to_string(),
                 status,
                 method: "kani".into(),
+                verification_mode: "attested".into(),
                 scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
                 detail: if status == EvidenceStatus::ModelChecked {
                     "harness properties model-checked by Kani".into()
@@ -233,6 +239,7 @@ pub fn evaluate(
                     .to_string(),
                 status,
                 method: "rattle".into(),
+                verification_mode: "attested".into(),
                 scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
                 detail: if status == EvidenceStatus::Proved {
                     "contract proof accepted by Rattle".into()
@@ -254,6 +261,7 @@ pub fn evaluate(
                 .to_string(),
             status: EvidenceStatus::Unchecked,
             method: "none".into(),
+            verification_mode: "attested".into(),
             scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
             detail: "contract has no recorded verifier result".into(),
             witness: None,
@@ -282,10 +290,11 @@ pub fn render_human(lockfile: &Path, registry: &Path, items: &[ConsumerProperty]
     for item in items {
         out.push_str(&format!("{} {}\n", item.package, item.version));
         out.push_str(&format!(
-            "  {:<13} {} [{}]\n",
+            "  {:<13} {} [{}; {}]\n",
             status_label(item.status),
             item.property,
-            item.method
+            item.method,
+            item.verification_mode
         ));
         out.push_str(&format!("  {:<13} {}\n", "", item.detail));
         if let Some(scope) = &item.scope {
@@ -318,6 +327,7 @@ pub fn render_json(lockfile: &Path, registry: &Path, items: &[ConsumerProperty])
                 "status": item.status.as_str(),
                 "label": status_label(item.status),
                 "method": item.method,
+                "verification_mode": item.verification_mode,
                 "scope": item.scope,
                 "detail": item.detail,
                 "witness": item.witness
@@ -504,7 +514,7 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         .unwrap();
         let human = render_human(Path::new("Cargo.lock"), Path::new("index.json"), &items);
         assert!(human.contains("PROVED"));
-        assert!(human.contains("[rattle]"));
+        assert!(human.contains("[rattle; attested]"));
         assert!(human.contains("scope: u32"));
         let json = render_json(Path::new("Cargo.lock"), Path::new("index.json"), &items);
         assert_eq!(json["items"][1]["method"], "rattle");
