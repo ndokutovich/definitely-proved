@@ -45,7 +45,7 @@ dp verify-adaptation <package> | --all
 dp differential <package> | --all
 dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>
 dp check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json|URL]
-    [--mode attested|local|replay] [--rattle-dir <dir>] [--json]
+    [--mode attested|local|replay] [--rattle-dir <dir>] [--all] [--json]
 dp native-tests <package>
 dp build-demo
 dp check-public <dir>
@@ -70,6 +70,7 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
   property with method and provenance mode: `--mode attested` (default, index evidence),
   `--mode local` (run local Kani/native checks where available), or `--mode replay`
   (re-run Rattle proofs, requires `--rattle-dir`); `--json` emits the machine-readable report.
+  The human report hides dependencies without contracts by default (use `--all` to list them).
   Without `--registry`, a local `index.json` is used when present, otherwise the index at the
   release tag matching this CLI version (`raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v<version>/index.json`)
   is fetched over HTTPS;

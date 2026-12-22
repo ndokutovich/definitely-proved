@@ -541,11 +541,24 @@ fn status_label(status: EvidenceStatus) -> &'static str {
     }
 }
 
-pub fn render_human(lockfile: &Path, registry: &Path, items: &[ConsumerProperty]) -> String {
+pub fn render_human_with_unchecked(
+    lockfile: &Path,
+    registry: &Path,
+    items: &[ConsumerProperty],
+    include_unchecked: bool,
+) -> String {
     let mut out = String::from("Dependency verification report\n");
     out.push_str(&format!("lockfile: {}\n", lockfile.display()));
     out.push_str(&format!("registry: {}\n\n", registry.display()));
+    let mut hidden_unchecked = 0usize;
     for item in items {
+        if !include_unchecked
+            && item.status == EvidenceStatus::Unchecked
+            && item.property == "contract coverage"
+        {
+            hidden_unchecked += 1;
+            continue;
+        }
         out.push_str(&format!("{} {}\n", item.package, item.version));
         out.push_str(&format!(
             "  {:<13} {} [{}; {}]\n",
@@ -558,6 +571,12 @@ pub fn render_human(lockfile: &Path, registry: &Path, items: &[ConsumerProperty]
         if let Some(scope) = &item.scope {
             out.push_str(&format!("  {:<13} scope: {}\n", "", scope));
         }
+    }
+    if hidden_unchecked > 0 {
+        out.push_str(&format!(
+            "\n{} dependencies without contracts hidden; rerun with --all to list them.\n",
+            hidden_unchecked
+        ));
     }
     let count = |status: EvidenceStatus| items.iter().filter(|i| i.status == status).count();
     out.push_str(&format!(
@@ -698,7 +717,15 @@ pub fn check_locked(
             serde_json::to_string_pretty(&render_json(&lockfile, &registry, &items)).unwrap()
         );
     } else {
-        print!("{}", render_human(&lockfile, &registry, &items));
+        print!(
+            "{}",
+            render_human_with_unchecked(
+                &lockfile,
+                &registry,
+                &items,
+                switches.iter().any(|s| s == "--all")
+            )
+        );
     }
 
     let blocking = items.iter().any(|item| {
@@ -866,10 +893,12 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
             ),
         )
         .unwrap();
-        let human = render_human(Path::new("Cargo.lock"), Path::new("index.json"), &items);
+        let human = render_human_with_unchecked(Path::new("Cargo.lock"), Path::new("index.json"), &items, false);
         assert!(human.contains("PROVED"));
         assert!(human.contains("[rattle; attested]"));
         assert!(human.contains("scope: u32"));
+        assert!(!human.contains("demo 0.1.0"));
+        assert!(human.contains("dependencies without contracts hidden"));
         let json = render_json(Path::new("Cargo.lock"), Path::new("index.json"), &items);
         assert_eq!(json["items"][1]["method"], "rattle");
         assert_eq!(json["items"][1]["status"], "proved");
