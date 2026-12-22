@@ -4,6 +4,18 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.15] - 2026-12-23
+
+- Added the experimental Rattle project toolchain: `dp doctor`, `dp new`, `dp install`,
+  `dp prove`, `dp build`, and `dp run`. Projects use `Rattle.toml` / `Rattle.lock`, resolve
+  exact registry contracts, materialize dependencies under `third_party/rattle/` with pinned
+  tree hashes, and consume a local pinned Rattle checkout through Bazel `--override_module`.
+- `dp add <crate>@<version>` now adds an application dependency inside a Rattle project;
+  contract authoring is `dp contract add` (legacy `dp add --symbol ...` remains compatible).
+- Documented the `lib/` + `app/` project layout, Rattle toolchain workflow, trust boundaries,
+  and updated Claude/Codex agent skills. Validated end-to-end on an external budget-allocator
+  project using `rounded-div` 0.1.5 and `checked_ops` 0.1.0.
+
 ## [0.1.14] - 2026-12-22
 
 - Redirected Kani and Rattle verification progress messages to stderr so
