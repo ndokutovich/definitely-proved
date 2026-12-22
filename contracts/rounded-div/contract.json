@@ -55,5 +55,20 @@
       }
     },
     "note": "Auxiliary empirical evidence about the unmodified upstream crate; not part of the Rattle proof."
-  }
+  },
+  "known_failures": [
+    {
+      "id": "unrestricted-nearest-rounding",
+      "property": "unrestricted nearest rounding over all nonzero u32 divisors",
+      "witness": {
+        "inputs": [
+          2147483648,
+          2147483649
+        ],
+        "expected": 1,
+        "actual": 0
+      },
+      "detail": "Upstream rounded_div_u32 computes remainder << 1; when divisor > 2^31 and remainder >= 2^31 the shift truncates in u32, so (2147483648, 2147483649) returns 0 instead of 1."
+    }
+  ]
 }

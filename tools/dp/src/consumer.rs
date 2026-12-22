@@ -78,6 +78,201 @@ pub struct ConsumerProperty {
     pub witness: Option<Value>,
 }
 
+fn contract_properties(entry: &Value) -> Vec<Value> {
+    if let Some(items) = entry.get("properties").and_then(|v| v.as_array()) {
+        if !items.is_empty() {
+            return items.clone();
+        }
+    }
+    vec![json!({
+        "id": entry.get("symbol").cloned().unwrap_or(Value::Null),
+        "meaning": entry.pointer("/contract/meaning").cloned().unwrap_or(Value::Null)
+    })]
+}
+
+fn property_label(property: &Value) -> String {
+    property
+        .get("meaning")
+        .and_then(|v| v.as_str())
+        .or_else(|| property.get("id").and_then(|v| v.as_str()))
+        .unwrap_or("contract")
+        .to_string()
+}
+
+fn is_crates_io_source(source: Option<&str>) -> bool {
+    let Some(source) = source else { return false };
+    source.starts_with("registry+https://github.com/rust-lang/crates.io-index")
+        || source.starts_with("sparse+https://index.crates.io/")
+}
+
+fn identity_problem(
+    package: &LockedPackage,
+    entry: &Value,
+    mode: &str,
+) -> Option<ConsumerProperty> {
+    let scope = entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string);
+    if !is_crates_io_source(package.source.as_deref()) {
+        return Some(ConsumerProperty {
+            package: package.name.clone(),
+            version: package.version.clone(),
+            property: "source identity".into(),
+            status: EvidenceStatus::Unchecked,
+            method: "none".into(),
+            verification_mode: mode.into(),
+            scope,
+            detail: format!(
+                "source identity unconfirmed: Cargo.lock source is {:?}, expected a crates.io registry source",
+                package.source
+            ),
+            witness: None,
+        });
+    }
+    let Some(actual) = package.checksum.as_deref() else {
+        return Some(ConsumerProperty {
+            package: package.name.clone(),
+            version: package.version.clone(),
+            property: "source identity".into(),
+            status: EvidenceStatus::Unchecked,
+            method: "none".into(),
+            verification_mode: mode.into(),
+            scope,
+            detail: "source identity unconfirmed: Cargo.lock has no package checksum".into(),
+            witness: None,
+        });
+    };
+    let Some(expected) = entry.pointer("/pin/crate_sha256").and_then(|v| v.as_str()) else {
+        return Some(ConsumerProperty {
+            package: package.name.clone(),
+            version: package.version.clone(),
+            property: "source identity".into(),
+            status: EvidenceStatus::Unchecked,
+            method: "none".into(),
+            verification_mode: mode.into(),
+            scope,
+            detail: "source identity unconfirmed: contract has no crate_sha256 pin".into(),
+            witness: None,
+        });
+    };
+    if actual != expected {
+        return Some(ConsumerProperty {
+            package: package.name.clone(),
+            version: package.version.clone(),
+            property: "source identity".into(),
+            status: EvidenceStatus::Stale,
+            method: "none".into(),
+            verification_mode: mode.into(),
+            scope,
+            detail: format!(
+                "crate checksum mismatch: Cargo.lock {actual}, contract {expected}; reverification required"
+            ),
+            witness: None,
+        });
+    }
+    None
+}
+
+fn push_contract_properties(
+    results: &mut Vec<ConsumerProperty>,
+    package: &LockedPackage,
+    entry: &Value,
+    status: EvidenceStatus,
+    method: &str,
+    verification_mode: &str,
+    detail: &str,
+) {
+    let scope = entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string);
+    for property in contract_properties(entry) {
+        if property.get("known_failure").and_then(|v| v.as_bool()) == Some(true) {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: property_label(&property),
+                status: EvidenceStatus::Failed,
+                method: "witness".into(),
+                verification_mode: "attested".into(),
+                scope: scope.clone(),
+                detail: property
+                    .get("detail")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("known counterexample recorded in contract")
+                    .to_string(),
+                witness: property.get("witness").cloned(),
+            });
+        } else {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: property_label(&property),
+                status,
+                method: method.into(),
+                verification_mode: verification_mode.into(),
+                scope: scope.clone(),
+                detail: detail.into(),
+                witness: None,
+            });
+        }
+    }
+}
+
+fn attested_base(entry: &Value) -> (EvidenceStatus, String, String) {
+    if entry.pointer("/evidence/stale").and_then(|v| v.as_bool()) == Some(true) {
+        return (
+            EvidenceStatus::Stale,
+            "none".into(),
+            format!(
+                "contract evidence marked stale: {}",
+                entry
+                    .pointer("/evidence/stale_reason")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("source pin changed")
+            ),
+        );
+    }
+    if let Some(kani) = entry.pointer("/evidence/kani") {
+        let raw = kani.get("status").and_then(|v| v.as_str()).unwrap_or("not_run");
+        let status = classify_result(EvidenceMethod::Kani, raw, None);
+        let detail = if status == EvidenceStatus::ModelChecked {
+            "harness properties model-checked by Kani".to_string()
+        } else {
+            format!("kani result: {raw}")
+        };
+        return (status, "kani".into(), detail);
+    }
+    if let Some(rattle) = entry.pointer("/evidence/rattle") {
+        let raw = rattle
+            .get("original_status")
+            .and_then(|v| v.as_str())
+            .unwrap_or("not_run");
+        let category = rattle
+            .get("original_category")
+            .and_then(|v| v.as_str())
+            .or_else(|| rattle.get("negative_category").and_then(|v| v.as_str()));
+        let status = classify_result(EvidenceMethod::Rattle, raw, category);
+        let detail = if status == EvidenceStatus::Proved {
+            "contract proof accepted by Rattle".to_string()
+        } else {
+            format!("rattle result: {raw}")
+        };
+        return (status, "rattle".into(), detail);
+    }
+    (
+        EvidenceStatus::Unchecked,
+        "none".into(),
+        "contract has no recorded verifier result".into(),
+    )
+}
+
+fn find_candidates<'a>(by_crate: &HashMap<&str, Vec<&'a Value>>, name: &str) -> Vec<&'a Value> {
+    by_crate.get(name).cloned().unwrap_or_default()
+}
+
+fn select_exact<'a>(candidates: &[&'a Value], version: &str) -> Option<&'a Value> {
+    candidates
+        .iter()
+        .copied()
+        .find(|entry| entry.get("version").and_then(|v| v.as_str()) == Some(version))
+}
+
 pub fn evaluate(
     locked: &[LockedPackage],
     index: &Value,
@@ -92,13 +287,11 @@ pub fn evaluate(
             by_crate.entry(name).or_default().push(entry);
         }
     }
-
     let mut packages = locked.to_vec();
     packages.sort_by(|a, b| (&a.name, &a.version).cmp(&(&b.name, &b.version)));
-
     let mut results = Vec::new();
     for package in &packages {
-        let candidates = by_crate.get(package.name.as_str()).cloned().unwrap_or_default();
+        let candidates = find_candidates(&by_crate, &package.name);
         if candidates.is_empty() {
             results.push(ConsumerProperty {
                 package: package.name.clone(),
@@ -113,10 +306,7 @@ pub fn evaluate(
             });
             continue;
         }
-        let exact = candidates
-            .iter()
-            .find(|entry| entry.get("version").and_then(|v| v.as_str()) == Some(package.version.as_str()));
-        let Some(entry) = exact else {
+        let Some(entry) = select_exact(&candidates, &package.version) else {
             let versions: Vec<String> = candidates
                 .iter()
                 .filter_map(|e| e.get("version").and_then(|v| v.as_str()).map(str::to_string))
@@ -138,149 +328,14 @@ pub fn evaluate(
             });
             continue;
         };
-
-        if let (Some(actual), Some(expected)) = (
-            package.checksum.as_deref(),
-            entry.pointer("/pin/crate_sha256").and_then(|v| v.as_str()),
-        ) {
-            if actual != expected {
-                results.push(ConsumerProperty {
-                    package: package.name.clone(),
-                    version: package.version.clone(),
-                    property: entry
-                        .pointer("/contract/meaning")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("contract")
-                        .to_string(),
-                    status: EvidenceStatus::Stale,
-                    method: "none".into(),
-                    verification_mode: "attested".into(),
-                    scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
-                    detail: format!(
-                        "crate checksum mismatch: Cargo.lock {actual}, contract {expected}; reverification required"
-                    ),
-                    witness: None,
-                });
-                continue;
-            }
-        }
-
-        if entry.pointer("/evidence/stale").and_then(|v| v.as_bool()) == Some(true) {
-            results.push(ConsumerProperty {
-                package: package.name.clone(),
-                version: package.version.clone(),
-                property: entry
-                    .pointer("/contract/meaning")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("contract")
-                    .to_string(),
-                status: EvidenceStatus::Stale,
-                method: "none".into(),
-                verification_mode: "attested".into(),
-                scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
-                detail: format!(
-                    "contract evidence marked stale: {}",
-                    entry
-                        .pointer("/evidence/stale_reason")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("source pin changed")
-                ),
-                witness: None,
-            });
+        if let Some(problem) = identity_problem(package, entry, "attested") {
+            results.push(problem);
             continue;
         }
-
-        if let Some(kani) = entry.pointer("/evidence/kani") {
-            let raw = kani
-                .get("status")
-                .and_then(|v| v.as_str())
-                .unwrap_or("not_run");
-            let status = classify_result(EvidenceMethod::Kani, raw, None);
-            results.push(ConsumerProperty {
-                package: package.name.clone(),
-                version: package.version.clone(),
-                property: entry
-                    .pointer("/contract/meaning")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("contract")
-                    .to_string(),
-                status,
-                method: "kani".into(),
-                verification_mode: "attested".into(),
-                scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
-                detail: if status == EvidenceStatus::ModelChecked {
-                    "harness properties model-checked by Kani".into()
-                } else {
-                    format!("kani result: {raw}")
-                },
-                witness: None,
-            });
-            continue;
-        }
-
-        let rattle = entry.pointer("/evidence/rattle");
-        if let Some(rattle) = rattle {
-            let raw = rattle
-                .get("original_status")
-                .and_then(|v| v.as_str())
-                .unwrap_or("not_run");
-            let category = rattle
-                .get("original_category")
-                .and_then(|v| v.as_str())
-                .or_else(|| rattle.get("negative_category").and_then(|v| v.as_str()));
-            let status = classify_result(EvidenceMethod::Rattle, raw, category);
-            results.push(ConsumerProperty {
-                package: package.name.clone(),
-                version: package.version.clone(),
-                property: entry
-                    .pointer("/contract/meaning")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("contract")
-                    .to_string(),
-                status,
-                method: "rattle".into(),
-                verification_mode: "attested".into(),
-                scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
-                detail: if status == EvidenceStatus::Proved {
-                    "contract proof accepted by Rattle".into()
-                } else {
-                    format!("rattle result: {raw}")
-                },
-                witness: None,
-            });
-            continue;
-        }
-
-        results.push(ConsumerProperty {
-            package: package.name.clone(),
-            version: package.version.clone(),
-            property: entry
-                .pointer("/contract/meaning")
-                .and_then(|v| v.as_str())
-                .unwrap_or("contract")
-                .to_string(),
-            status: EvidenceStatus::Unchecked,
-            method: "none".into(),
-            verification_mode: "attested".into(),
-            scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
-            detail: "contract has no recorded verifier result".into(),
-            witness: None,
-        });
+        let (status, method, detail) = attested_base(entry);
+        push_contract_properties(&mut results, package, entry, status, &method, "attested", &detail);
     }
     Ok(results)
-}
-
-fn status_label(status: EvidenceStatus) -> &'static str {
-    match status {
-        EvidenceStatus::Proved => "PROVED",
-        EvidenceStatus::ModelChecked => "MODEL_CHECKED",
-        EvidenceStatus::Tested => "TESTED",
-        EvidenceStatus::Failed => "FAILED",
-        EvidenceStatus::Unchecked => "UNCHECKED",
-        EvidenceStatus::Stale => "STALE",
-        EvidenceStatus::BuildError => "BUILD_ERROR",
-        EvidenceStatus::ToolError => "TOOL_ERROR",
-    }
 }
 
 pub fn evaluate_local(
@@ -304,7 +359,7 @@ pub fn evaluate_local(
     packages.sort_by(|a, b| (&a.name, &a.version).cmp(&(&b.name, &b.version)));
     let mut results = Vec::new();
     for package in &packages {
-        let candidates = by_crate.get(package.name.as_str()).cloned().unwrap_or_default();
+        let candidates = find_candidates(&by_crate, &package.name);
         if candidates.is_empty() {
             results.push(ConsumerProperty {
                 package: package.name.clone(),
@@ -319,10 +374,7 @@ pub fn evaluate_local(
             });
             continue;
         }
-        let exact = candidates
-            .iter()
-            .find(|entry| entry.get("version").and_then(|v| v.as_str()) == Some(package.version.as_str()));
-        let Some(entry) = exact else {
+        let Some(entry) = select_exact(&candidates, &package.version) else {
             results.push(ConsumerProperty {
                 package: package.name.clone(),
                 version: package.version.clone(),
@@ -336,49 +388,24 @@ pub fn evaluate_local(
             });
             continue;
         };
-        if let (Some(actual), Some(expected)) = (
-            package.checksum.as_deref(),
-            entry.pointer("/pin/crate_sha256").and_then(|v| v.as_str()),
-        ) {
-            if actual != expected {
-                results.push(ConsumerProperty {
-                    package: package.name.clone(),
-                    version: package.version.clone(),
-                    property: entry
-                        .pointer("/contract/meaning")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("contract")
-                        .to_string(),
-                    status: EvidenceStatus::Stale,
-                    method: "none".into(),
-                    verification_mode: mode.into(),
-                    scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
-                    detail: format!("crate checksum mismatch: Cargo.lock {actual}, contract {expected}"),
-                    witness: None,
-                });
-                continue;
-            }
+        if let Some(problem) = identity_problem(package, entry, mode) {
+            results.push(problem);
+            continue;
         }
-        let property = entry
-            .pointer("/contract/meaning")
-            .and_then(|v| v.as_str())
-            .unwrap_or("contract")
-            .to_string();
-        let scope = entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string);
         let package_rel = entry.get("package").and_then(|v| v.as_str()).unwrap_or("");
         let pkg_dir = registry_root.join(package_rel);
         if package_rel.is_empty() || !pkg_dir.join("contract.json").is_file() {
-            results.push(ConsumerProperty {
-                package: package.name.clone(),
-                version: package.version.clone(),
-                property,
-                status: EvidenceStatus::Unchecked,
-                method: "none".into(),
-                verification_mode: mode.into(),
-                scope,
-                detail: format!("local verification unavailable: contract package directory {package_rel:?} not found under registry root"),
-                witness: None,
-            });
+            push_contract_properties(
+                &mut results,
+                package,
+                entry,
+                EvidenceStatus::Unchecked,
+                "none",
+                mode,
+                &format!(
+                    "local verification unavailable: contract package directory {package_rel:?} not found under registry root"
+                ),
+            );
             continue;
         }
         let contract: Value = serde_json::from_str(
@@ -398,34 +425,22 @@ pub fn evaluate_local(
                 }
                 Err(error) => (EvidenceStatus::ToolError, format!("local Kani setup error: {error}")),
             };
-            results.push(ConsumerProperty {
-                package: package.name.clone(),
-                version: package.version.clone(),
-                property,
-                status,
-                method: "kani".into(),
-                verification_mode: "local".into(),
-                scope,
-                detail,
-                witness: None,
-            });
+            push_contract_properties(&mut results, package, entry, status, "kani", "local", &detail);
             continue;
         }
         let Some(rattle_path) = rattle_dir else {
             if mode == "replay" {
                 return Err("--mode replay requires --rattle-dir".into());
             }
-            results.push(ConsumerProperty {
-                package: package.name.clone(),
-                version: package.version.clone(),
-                property,
-                status: EvidenceStatus::Unchecked,
-                method: "rattle".into(),
-                verification_mode: "local".into(),
-                scope,
-                detail: "Rattle proof requires --mode replay --rattle-dir".into(),
-                witness: None,
-            });
+            push_contract_properties(
+                &mut results,
+                package,
+                entry,
+                EvidenceStatus::Unchecked,
+                "rattle",
+                "local",
+                "Rattle proof requires --mode replay --rattle-dir",
+            );
             continue;
         };
         let (status, detail) = match crate::rattle::verify_package_at(&pkg_dir, registry_root, rattle_path, None) {
@@ -440,19 +455,22 @@ pub fn evaluate_local(
             }
             Err(error) => (EvidenceStatus::ToolError, format!("local Rattle replay error: {error}")),
         };
-        results.push(ConsumerProperty {
-            package: package.name.clone(),
-            version: package.version.clone(),
-            property,
-            status,
-            method: "rattle".into(),
-            verification_mode: "replay".into(),
-            scope,
-            detail,
-            witness: None,
-        });
+        push_contract_properties(&mut results, package, entry, status, "rattle", "replay", &detail);
     }
     Ok(results)
+}
+
+fn status_label(status: EvidenceStatus) -> &'static str {
+    match status {
+        EvidenceStatus::Proved => "PROVED",
+        EvidenceStatus::ModelChecked => "MODEL_CHECKED",
+        EvidenceStatus::Tested => "TESTED",
+        EvidenceStatus::Failed => "FAILED",
+        EvidenceStatus::Unchecked => "UNCHECKED",
+        EvidenceStatus::Stale => "STALE",
+        EvidenceStatus::BuildError => "BUILD_ERROR",
+        EvidenceStatus::ToolError => "TOOL_ERROR",
+    }
 }
 
 pub fn render_human(lockfile: &Path, registry: &Path, items: &[ConsumerProperty]) -> String {
@@ -680,6 +698,38 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         let items = evaluate(&locked, &wrong_checksum).unwrap();
         assert_eq!(items[1].status, EvidenceStatus::Stale);
         assert!(items[1].detail.contains("checksum mismatch"));
+    }
+
+    #[test]
+    fn unconfirmed_identity_never_becomes_proved() {
+        let entry = json!({
+            "schema": "definitely-proved.index.v1",
+            "contracts": [{
+                "crate": "rounded-div",
+                "version": "0.1.4",
+                "pin": {"crate_sha256": "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"},
+                "contract": {"meaning": "rounded"},
+                "scope": {"note": "scope"},
+                "evidence": {"rattle": {"original_status": "accepted"}}
+            }]
+        });
+        let missing_checksum = parse_cargo_lock(
+            "version = 4\n\n[[package]]\nname = \"rounded-div\"\nversion = \"0.1.4\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n",
+        )
+        .unwrap();
+        let items = evaluate(&missing_checksum, &entry).unwrap();
+        assert_eq!(items[0].status, EvidenceStatus::Unchecked);
+        assert!(items[0].detail.contains("no package checksum"));
+        assert_ne!(items[0].status, EvidenceStatus::Proved);
+
+        let git_source = parse_cargo_lock(
+            "version = 4\n\n[[package]]\nname = \"rounded-div\"\nversion = \"0.1.4\"\nsource = \"git+https://example.com/rounded-div\"\nchecksum = \"11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3\"\n",
+        )
+        .unwrap();
+        let items = evaluate(&git_source, &entry).unwrap();
+        assert_eq!(items[0].status, EvidenceStatus::Unchecked);
+        assert!(items[0].detail.contains("source identity unconfirmed"));
+        assert_ne!(items[0].status, EvidenceStatus::Proved);
     }
 
     #[test]

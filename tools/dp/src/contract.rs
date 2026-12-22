@@ -123,6 +123,21 @@ pub fn validate_contract(contract: &Value) -> Result<(), String> {
             return Err(fail("kani.harnesses must contain non-empty strings"));
         }
     }
+    if let Some(known) = contract.get("known_failures") {
+        let items = known
+            .as_array()
+            .ok_or_else(|| fail("known_failures must be an array"))?;
+        for item in items {
+            for key in ["id", "property", "detail"] {
+                if item.get(key).and_then(|v| v.as_str()).map(|s| s.is_empty()).unwrap_or(true) {
+                    return Err(fail(&format!("known_failures[].{key} must be a non-empty string")));
+                }
+            }
+            if !item.get("witness").map(|v| v.is_object()).unwrap_or(false) {
+                return Err(fail("known_failures[].witness must be an object"));
+            }
+        }
+    }
     if let Some(loop_cfg) = contract.get("loop_adapter") {
         let obj = loop_cfg
             .as_object()

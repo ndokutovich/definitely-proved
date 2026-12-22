@@ -466,6 +466,33 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
             "ensures":contract.pointer("/contract/ensures").cloned().unwrap_or(Value::Null),
             "meaning":contract.pointer("/contract/meaning").cloned().unwrap_or(Value::Null)
         }));
+        let mut properties = vec![json!({
+            "id": contract["symbol"],
+            "meaning": contract.pointer("/contract/meaning").cloned().unwrap_or(Value::Null),
+            "requires": contract.pointer("/contract/requires").cloned().unwrap_or(json!("")),
+            "ensures": contract.pointer("/contract/ensures").cloned().unwrap_or(Value::Null)
+        })];
+        if let Some(functions) = contract.get("functions").and_then(|v| v.as_array()) {
+            for function in functions {
+                properties.push(json!({
+                    "id": function["symbol"],
+                    "meaning": function["meaning"],
+                    "ensures": function["ensures"]
+                }));
+            }
+        }
+        if let Some(known) = contract.get("known_failures").and_then(|v| v.as_array()) {
+            for failure in known {
+                properties.push(json!({
+                    "id": failure["id"],
+                    "meaning": failure["property"],
+                    "known_failure": true,
+                    "witness": failure["witness"],
+                    "detail": failure["detail"]
+                }));
+            }
+        }
+        map.insert("properties".into(), Value::Array(properties));
         map.insert("pin".into(), json!({
             "crate_sha256":contract["crate_sha256"],
             "source_sha256":contract["source_sha256"],

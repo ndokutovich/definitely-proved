@@ -348,17 +348,28 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         "--json",
     ];
     let (ok, stdout, stderr) = run(&args);
-    assert!(ok, "check --locked failed: {stderr}");
+    assert!(!ok, "known failure must block: {stderr}");
     let report: Value = serde_json::from_str(&stdout).unwrap();
     assert_eq!(report["schema"], "definitely-proved.consumer-report.v1");
-    let item = report["items"]
-        .as_array()
-        .unwrap()
+    let items = report["items"].as_array().unwrap();
+    let proved = items
         .iter()
-        .find(|item| item["package"] == "rounded-div")
+        .find(|item| {
+            item["package"] == "rounded-div"
+                && item["property"].as_str().unwrap_or("").contains("unsigned integer division")
+        })
         .unwrap();
-    assert_eq!(item["status"], "proved");
-    assert_eq!(item["method"], "rattle");
+    assert_eq!(proved["status"], "proved");
+    assert_eq!(proved["method"], "rattle");
+    let failed = items
+        .iter()
+        .find(|item| item["property"].as_str().unwrap_or("").contains("unrestricted nearest rounding"))
+        .unwrap();
+    assert_eq!(failed["status"], "failed");
+    assert_eq!(failed["method"], "witness");
+    assert_eq!(failed["witness"]["inputs"][0], 2147483648u64);
+    assert_eq!(failed["witness"]["expected"], 1);
+    assert_eq!(failed["witness"]["actual"], 0);
 
     fs::write(
         &lock,
@@ -409,11 +420,23 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
     let mut local = base.to_vec();
     local.extend(["--mode", "local"]);
     let (ok, stdout, stderr) = run(&local);
-    assert!(ok, "local mode unchecked should exit 0: {stderr}");
+    assert!(!ok, "known failure must still block in local mode: {stderr}");
     let report: Value = serde_json::from_str(&stdout).unwrap();
-    assert_eq!(report["items"][0]["status"], "unchecked");
-    assert_eq!(report["items"][0]["verification_mode"], "local");
-    assert!(report["items"][0]["detail"].as_str().unwrap().contains("--mode replay"));
+    let local_item = report["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["verification_mode"] == "local")
+        .unwrap();
+    assert_eq!(local_item["status"], "unchecked");
+    assert!(local_item["detail"].as_str().unwrap().contains("--mode replay"));
+    let failed = report["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["status"] == "failed")
+        .unwrap();
+    assert_eq!(failed["method"], "witness");
 
     let mut replay = base.to_vec();
     replay.extend(["--mode", "replay"]);

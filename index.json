@@ -129,6 +129,14 @@
         "source": "upstream/checked_int_cast-1.0.0/src/lib.rs",
         "source_sha256": "7870c0c7498b3151b8a2f76c39030974d4cfdda6ff66842f6d00857a45cc8eda"
       },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.as_u8 value",
+          "id": "CheckedIntCast::as_u8_checked",
+          "meaning": "Some(value as u8) when value fits in u8 (0..=255), otherwise None",
+          "requires": ""
+        }
+      ],
       "readme": "contracts/checked-int-cast/README.md",
       "repository": "https://github.com/PeterReid/checked_int_cast",
       "scope": {
@@ -618,6 +626,34 @@
         "source": "upstream/checked_ops-0.1.0/src/lib.rs",
         "source_sha256": "f0848ecbf438c8a53185bd2a5cc6ed4bf7a88a39a68bfde6bed32a139def5f09"
       },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.add a b",
+          "id": "add",
+          "meaning": "Some(x + y) when both inputs are Some and x + y fits in u32; None otherwise",
+          "requires": ""
+        },
+        {
+          "ensures": "result ≡ specs.sub a b",
+          "id": "sub",
+          "meaning": "Some(x - y) when both inputs are Some and y ≤ x; otherwise None"
+        },
+        {
+          "ensures": "result ≡ specs.mul a b",
+          "id": "mul",
+          "meaning": "Some(x * y) when both inputs are Some and x * y fits in u32; otherwise None"
+        },
+        {
+          "ensures": "result ≡ specs.div a b",
+          "id": "div",
+          "meaning": "Some(x / y) when both inputs are Some and y is non-zero; otherwise None"
+        },
+        {
+          "ensures": "result ≡ specs.rem a b",
+          "id": "rem",
+          "meaning": "Some(x % y) when both inputs are Some and y is non-zero; otherwise None"
+        }
+      ],
       "readme": "contracts/checked-ops/README.md",
       "repository": "https://github.com/kamadak/checked_ops-rs",
       "scope": {
@@ -779,6 +815,14 @@
         "source": "upstream/clamp-0.1.0/src/lib.rs",
         "source_sha256": "cf7ebc3ad80a092d3147fe9304b74ae2863d491d458a849c7449d9a3cfba4e48"
       },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.clamp low value high",
+          "id": "clamp",
+          "meaning": "result is value clamped to the inclusive interval [low, high]",
+          "requires": "low ≤ high"
+        }
+      ],
       "readme": "contracts/clamp/README.md",
       "repository": "https://github.com/TyOverby/clamp",
       "scope": {
@@ -948,6 +992,14 @@
         "source": "upstream/integer-sqrt-0.1.5/src/lib.rs",
         "source_sha256": "c050ace5e20b354ed771efe06e169ea89057556fc5b422e180c37b0b38848012"
       },
+      "properties": [
+        {
+          "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
+          "id": "IntegerSquareRoot::integer_sqrt",
+          "meaning": "result is floor(sqrt(value)) for every u32 value",
+          "requires": ""
+        }
+      ],
       "readme": "contracts/integer-sqrt/README.md",
       "repository": "https://github.com/derekdreery/integer-sqrt-rs",
       "scope": {
@@ -1009,6 +1061,14 @@
         "source": "upstream/ipnet-2.12.3/src/ipnet.rs",
         "source_sha256": "e0ad1dea09b8f3fad30f18b465e19433570dbf7fed4ba7f4e6ce6e1e05ec35ba"
       },
+      "properties": [
+        {
+          "ensures": "Ipv4Net::contains matches prefix-mask membership",
+          "id": "Ipv4Net::contains",
+          "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+          "requires": ""
+        }
+      ],
       "readme": "contracts/ipnet-2.12.3/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1267,6 +1327,14 @@
         "source": "upstream/partial-min-max-0.4.0/src/lib.rs",
         "source_sha256": "0f48f65ca34e7a012b150d4792524660a96efddf1520bf1eae66224ec8f84760"
       },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.min a b",
+          "id": "min",
+          "meaning": "result is the smaller of a and b (a when a < b, otherwise b)",
+          "requires": ""
+        }
+      ],
       "readme": "contracts/partial-min-max/README.md",
       "repository": "https://github.com/fitzgen/fart/tree/master/crates/partial-min-max",
       "scope": {
@@ -1420,6 +1488,28 @@
         "source": "upstream/rounded-div-0.1.4/src/lib.rs",
         "source_sha256": "a99efb688399d7b2f213d169d2abc45a90c1fce13e729b84298ac1d8c3d42fed"
       },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+          "id": "rounded_div_u32",
+          "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward); requires divisor in 1..=2^31",
+          "requires": "0 < divisor × divisor ≤ 2147483648"
+        },
+        {
+          "detail": "Upstream rounded_div_u32 computes remainder << 1; when divisor > 2^31 and remainder >= 2^31 the shift truncates in u32, so (2147483648, 2147483649) returns 0 instead of 1.",
+          "id": "unrestricted-nearest-rounding",
+          "known_failure": true,
+          "meaning": "unrestricted nearest rounding over all nonzero u32 divisors",
+          "witness": {
+            "actual": 0,
+            "expected": 1,
+            "inputs": [
+              2147483648,
+              2147483649
+            ]
+          }
+        }
+      ],
       "readme": "contracts/rounded-div/README.md",
       "repository": "https://github.com/KSXGitHub/rounded-div",
       "scope": {
@@ -1803,6 +1893,14 @@
         "source": "upstream/use-arithmetic-0.0.6/src/divisibility.rs",
         "source_sha256": "2ed8e1d8661847fcd7aee620a757ddbb7a5b1b9b9ac6c6ca17f9b4f5694f1039"
       },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.checked_is_divisible_by value divisor",
+          "id": "checked_is_divisible_by",
+          "meaning": "Some(true) when divisor is non-zero and divides value; Some(false) when divisor is non-zero and does not divide value; None when divisor is zero",
+          "requires": ""
+        }
+      ],
       "readme": "contracts/use-arithmetic/README.md",
       "repository": "https://github.com/RustUse/use-math",
       "scope": {
