@@ -839,6 +839,68 @@
     },
     {
       "contract": {
+        "ensures": "hex encode_to_slice followed by decode_to_slice returns the original 4 bytes",
+        "meaning": "Hex encoding round-trip: encode_to_slice then decode_to_slice preserves every byte of a 4-byte input array",
+        "requires": ""
+      },
+      "crate": "hex",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/hex-0.4.3/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "hex_encode_decode_roundtrip_4",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/hex-0.4.3/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/hex-0.4.3",
+      "pin": {
+        "crate_sha256": "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70",
+        "source": "upstream/hex-0.4.3/src/lib.rs",
+        "source_sha256": "bc16c851822629225d2d2653ea080f131b0f2c4704d3ff27fed955c9b8b42f71"
+      },
+      "properties": [
+        {
+          "harness": "hex_encode_decode_roundtrip_4",
+          "id": "hex_encode_decode_roundtrip_4",
+          "meaning": "Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array"
+        }
+      ],
+      "readme": "contracts/hex-0.4.3/README.md",
+      "repository": "https://github.com/KokaKiwi/rust-hex",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: for every 4-byte input array, lowercase hex encode_to_slice followed by decode_to_slice round-trips to the original bytes. Other lengths, uppercase encoding, streaming/serde traits, and error-message variants are not verified.",
+        "symbol": "hex::encode_to_slice",
+        "whole_crate": false
+      },
+      "symbol": "hex::encode_to_slice",
+      "version": "0.4.3"
+    },
+    {
+      "contract": {
         "ensures": "result * result ≤ value × value < (result + 1) * (result + 1)",
         "meaning": "result is floor(sqrt(value)) for every u32 value",
         "requires": ""
@@ -1023,6 +1085,148 @@
       "crate": "ipnet",
       "evidence": {
         "adaptation": {
+          "report": "contracts/ipnet-2.10.1/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.10.1/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.10.1",
+      "pin": {
+        "crate_sha256": "ddc24109865250148c2e0f3d25d4f0f479571723792d3802153c60922a4fb708",
+        "source": "upstream/ipnet-2.10.1/src/ipnet.rs",
+        "source_sha256": "789dc930db18c44b6f5edd679f4e561d67a9787aed6dfa31fea224622dfa8fa8"
+      },
+      "properties": [
+        {
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        }
+      ],
+      "readme": "contracts/ipnet-2.10.1/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.10.1"
+    },
+    {
+      "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/ipnet-2.11.0/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.11.0/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.11.0",
+      "pin": {
+        "crate_sha256": "469fb0b9cefa57e3ef31275ee7cacb78f2fdca44e4765491884a2b119d4eb130",
+        "source": "upstream/ipnet-2.11.0/src/ipnet.rs",
+        "source_sha256": "74a6179545e0db8f33786ee3037e80553b9de8e0ba043d6f0c6101f3240b72b2"
+      },
+      "properties": [
+        {
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        }
+      ],
+      "readme": "contracts/ipnet-2.11.0/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.11.0"
+    },
+    {
+      "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
           "report": "contracts/ipnet-2.12.0/out/adaptation.json",
           "semantic_status": "direct_harness",
           "syntactic_match": null
@@ -1084,6 +1288,77 @@
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.12.0"
+    },
+    {
+      "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/ipnet-2.12.1/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.12.1/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.12.1",
+      "pin": {
+        "crate_sha256": "6a756c3fac73139e83f14c2d742155dd2b78d3ee56597b419a0579b7bdd6dd78",
+        "source": "upstream/ipnet-2.12.1/src/ipnet.rs",
+        "source_sha256": "9ce4419dea178ed3a62c8765746d316f00047e47675a1049e2348b971303e8ab"
+      },
+      "properties": [
+        {
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        }
+      ],
+      "readme": "contracts/ipnet-2.12.1/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.12.1"
     },
     {
       "contract": {
@@ -1226,6 +1501,77 @@
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.12.3"
+    },
+    {
+      "contract": {
+        "ensures": "Ipv4Net::contains matches prefix-mask membership",
+        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "requires": ""
+      },
+      "crate": "ipnet",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/ipnet-2.9.0/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ipv4_contains_addr_matches_mask",
+              "status": "verified"
+            },
+            {
+              "name": "ipv4_contains_net_matches_mask",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/ipnet-2.9.0/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/ipnet-2.9.0",
+      "pin": {
+        "crate_sha256": "8f518f335dce6725a761382244631d86cf0ccb2863413590b31338feb467f9c3",
+        "source": "upstream/ipnet-2.9.0/src/ipnet.rs",
+        "source_sha256": "a2f2e2c6db97d231b1f07e630ae36b2d1073cb4e5cf8ca25428b595c5cc56a8f"
+      },
+      "properties": [
+        {
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        }
+      ],
+      "readme": "contracts/ipnet-2.9.0/README.md",
+      "repository": "https://github.com/krisprice/ipnet",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "symbol": "Ipv4Net::contains",
+        "whole_crate": false
+      },
+      "symbol": "Ipv4Net::contains",
+      "version": "2.9.0"
     },
     {
       "contract": {
@@ -1667,6 +2013,65 @@
       },
       "symbol": "rounded_div_u32",
       "version": "0.1.4"
+    },
+    {
+      "contract": {
+        "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+        "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward), over the full non-zero u32 divisor range",
+        "requires": "0 < divisor"
+      },
+      "crate": "rounded-div",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/rounded-div-0.1.5/out/adaptation.json",
+          "semantic_status": "trusted_normalization",
+          "syntactic_match": null
+        },
+        "bounded_enumeration": null,
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [],
+        "native_tests": null,
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_category": "theorem_verified",
+          "original_status": "accepted",
+          "summary": null
+        },
+        "report": "contracts/rounded-div-0.1.5/out/verify.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT",
+      "package": "contracts/rounded-div-0.1.5",
+      "pin": {
+        "crate_sha256": "e1df72bc2a0443ec3105f3cfb109434c9541864b3b5d60f29ada88b2cd7c5055",
+        "source": "upstream/rounded-div-0.1.5/src/lib.rs",
+        "source_sha256": "38b67903a268b615d6cb7ff09ee533c2cdaab6c7237cc6c45138a139dd6748fe"
+      },
+      "properties": [
+        {
+          "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+          "id": "rounded_div_u32",
+          "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward), over the full non-zero u32 divisor range",
+          "requires": "0 < divisor"
+        }
+      ],
+      "readme": "contracts/rounded-div-0.1.5/README.md",
+      "repository": "https://github.com/KSXGitHub/rounded-div",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and all non-zero divisors (0 < divisor). The merged 0.1.5 formula is remainder > (divisor - 1) / 2. Signed variants, other widths, and the RoundedDiv trait are not verified in this package; the full-range spike covers all six unsigned integer types.",
+        "symbol": "rounded_div_u32",
+        "whole_crate": false
+      },
+      "symbol": "rounded_div_u32",
+      "version": "0.1.5"
     },
     {
       "contract": {

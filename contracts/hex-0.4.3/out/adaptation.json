@@ -1,0 +1,24 @@
+{
+  "adaptation_rules": [
+    "No source port: the Kani harness depends directly on the vendored hex 0.4.3 crate.",
+    "Symbolic input is a 4-byte array; encoded buffer is 8 bytes and decoded buffer is 4 bytes.",
+    "Only the lowercase slice encode/decode round-trip for length 4 is checked; other APIs are outside this contract.",
+    "Kani/CBMC model-checking is separate evidence from Rattle and native tests."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: hex_encode_decode_roundtrip_4"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/hex-0.4.3",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/hex-0.4.3/src/lib.rs",
+  "source_sha256": "bc16c851822629225d2d2653ea080f131b0f2c4704d3ff27fed955c9b8b42f71",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

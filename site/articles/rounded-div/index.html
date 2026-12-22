@@ -33,7 +33,7 @@
     <article class="article">
       <div class="meta">
         <span class="pill amber">EXPERIMENT 01</span>
-        <span class="pill">rounded-div 0.1.4</span>
+        <span class="pill">rounded-div 0.1.4 → 0.1.5</span>
         <span class="pill">CONTRACT PRECONDITION</span>
         <span class="pill green">FULL-RANGE PROOF</span>
       </div>
@@ -54,7 +54,7 @@
       </div>
 
       <div class="cta-row">
-        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Upstream PR #35</a>
+        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Merged PR #35</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/rounded-div/repro">Native reproducer</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">Rattle proof</a>
       </div>
@@ -224,13 +224,15 @@ quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
       </div>
 
       <h2>The fix</h2>
-      <p>Replace the shift with a comparison that cannot overflow:</p>
+      <p>Our first patch replaced the shift with a comparison that cannot overflow:</p>
       <pre><code>quotient + (remainder &gt;= divisor - remainder) as $data</code></pre>
       <p>For a non-zero divisor, <code>remainder &lt; divisor</code>, so <code>divisor - remainder</code> cannot underflow. Algebraically:</p>
       <pre><code>remainder &gt;= divisor - remainder
 remainder + remainder &gt;= divisor
 2 * remainder &gt;= divisor</code></pre>
-      <p>So the condition is equivalent to the intended <code>2 * remainder &gt;= divisor</code>, ties still round upward, and no widening cast is needed. It remains usable in <code>pub const fn</code> and introduces no dependencies.</p>
+      <p>Upstream merged the fix in PR #35 and released <code>rounded-div</code> 0.1.5 with an equivalent form that lets compilers precompute the threshold for constant divisors:</p>
+      <pre><code>quotient + (remainder &gt; (divisor - 1) / 2) as $data</code></pre>
+      <p>For even <code>divisor = 2k</code>, <code>(divisor - 1) / 2 = k - 1</code>, so <code>remainder &gt; k - 1</code> is <code>remainder ≥ k</code>; for odd <code>divisor = 2k + 1</code>, it is <code>remainder &gt; k</code>. Both give exactly <code>2 * remainder &gt;= divisor</code>, with ties rounding upward, no overflow, and no widening cast. The expression remains usable in <code>pub const fn</code> and introduces no dependencies.</p>
       <p>The upstream patch adds <code>tests/unsigned_high_divisor.rs</code>:</p>
       <pre><code>macro_rules! test_unsigned {
     ($name:ident) =&gt; {
@@ -290,7 +292,7 @@ remainder + remainder &gt;= divisor
         <li>The Rattle proof is about the adapted Rattle functions and their MIR, not directly about the upstream Rust crate. The upstream patch is validated by the shared formula and native tests.</li>
         <li>The proof covers all six unsigned integer types over every dividend of each type and every non-zero divisor. Signed helpers are unchanged and are not formally proved in this note.</li>
         <li>The usual trust boundaries apply: proofs are about MIR, with Rattle’s trusted frontend, the verified backend and x86/Linux model, and the linked AnTT prover; <code>build/rattle</code> itself is not verified.</li>
-        <li>The fix is open as upstream PR <a href="https://github.com/KSXGitHub/rounded-div/pull/35">#35</a>.</li>
+        <li>The fix was merged as upstream PR <a href="https://github.com/KSXGitHub/rounded-div/pull/35">#35</a> and released in <code>rounded-div</code> 0.1.5; the repository includes a full-range 0.1.5 contract package.</li>
       </ul>
 
       <h2>Reproducing it natively</h2>
@@ -330,7 +332,7 @@ remainder + remainder &gt;= divisor
       </p>
 
       <div class="cta-row">
-        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Open PR #35</a>
+        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Merged PR #35</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved">Definitely Proved on GitHub</a>
         <a class="cta" href="../../">All case studies</a>
       </div>

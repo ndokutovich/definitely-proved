@@ -174,12 +174,17 @@ If the function needs more than the restricted subset, follow the existing packa
   consumer; `dp check checked-ops` checks 30 mutants.
 - `contracts/use-arithmetic/` — extended AST (`u64`, `bool`, `Option<bool>`, `%`, comparisons,
   `Some`/`None`, `is_multiple_of` normalization); `dp check use-arithmetic` and differential oracle.
-- `contracts/rounded-div/` — `rounded_div_u32` with divisor-range precondition, 6 mutants and app
-  consumer; `dp check rounded-div`. `contracts/rounded-div/repro/` reproduces the upstream
-  shift-truncation bug natively for all six unsigned integer types; `spikes/rounded-div-fix/`
-  proves the overflow-free fix over `0 < divisor` for those types.
-- `contracts/ipnet-2.12.{0,2,3}/` — direct Kani harnesses for `Ipv4Net::contains` on pinned
-  `ipnet` releases; `dp verify --package contracts/ipnet-<version> --backend kani`. IPv6 is out of scope.
+- `contracts/rounded-div/` — `rounded_div_u32` 0.1.4 with divisor-range precondition, known failure
+  witness, 6 mutants and app consumer; `dp check rounded-div`. `contracts/rounded-div/repro/`
+  reproduces the upstream shift-truncation bug natively for all six unsigned integer types;
+  `contracts/rounded-div-0.1.5/` covers the merged upstream formula `remainder > (divisor - 1) / 2`
+  over the full range `0 < divisor`; `spikes/rounded-div-fix/` proves it for all six unsigned
+  integer types.
+- `contracts/ipnet-{2.9.0,2.10.1,2.11.0,2.12.0,2.12.1,2.12.2,2.12.3}/` — direct Kani harnesses for
+  `Ipv4Net::contains` on pinned `ipnet` releases; `dp verify --package contracts/ipnet-<version> --backend kani`.
+  IPv6 is out of scope.
+- `contracts/hex-0.4.3/` — direct Kani harness for the lowercase `encode_to_slice` + `decode_to_slice`
+  round-trip on 4-byte inputs; `dp verify --package contracts/hex-0.4.3 --backend kani`.
 - `ports/use-arithmetic/` — full port of the whole crate public API (generic checked/saturating/
   wrapping wrappers across all 12 primitive integer types, divisibility/parity, gcd/lcm with loop
   invariant, signed floor division) plus a compiled consumer app; `dp check use-arithmetic-port`.

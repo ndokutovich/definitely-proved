@@ -1,0 +1,38 @@
+{
+  "adapter": "kani",
+  "crate": "ipnet",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.7405237s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "ipv4_contains_addr_matches_mask",
+      "seconds": 3.100032255,
+      "status": "verified"
+    },
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 1.2153131s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "ipv4_contains_net_matches_mask",
+      "seconds": 3.079759316,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/ipnet-2.9.0",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "a2f2e2c6db97d231b1f07e630ae36b2d1073cb4e5cf8ca25428b595c5cc56a8f",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+  ],
+  "version": "2.9.0"
+}

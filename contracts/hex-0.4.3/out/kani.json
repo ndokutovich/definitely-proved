@@ -1,0 +1,30 @@
+{
+  "adapter": "kani",
+  "crate": "hex",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 3.637512s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "hex_encode_decode_roundtrip_4",
+      "seconds": 7.045335569,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/hex-0.4.3",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "bc16c851822629225d2d2653ea080f131b0f2c4704d3ff27fed955c9b8b42f71",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+  ],
+  "version": "0.4.3"
+}

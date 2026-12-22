@@ -1,0 +1,42 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "adapter": "rounded-div",
+  "crate": "rounded-div",
+  "version": "0.1.5",
+  "license": "MIT",
+  "license_note": "Declared in Cargo.toml; LICENSE.md is included in the published .crate.",
+  "repository": "https://github.com/KSXGitHub/rounded-div",
+  "crate_sha256": "e1df72bc2a0443ec3105f3cfb109434c9541864b3b5d60f29ada88b2cd7c5055",
+  "archive": "upstream/rounded-div-0.1.5.crate",
+  "manifest": "upstream/rounded-div-0.1.5/Cargo.toml",
+  "source": "upstream/rounded-div-0.1.5/src/lib.rs",
+  "source_sha256": "38b67903a268b615d6cb7ff09ee533c2cdaab6c7237cc6c45138a139dd6748fe",
+  "files": {
+    "Cargo.toml": "c93c3c85adb162bcadce4a2cd1d50d19bc52a3264dfb85073de722f824fc5989",
+    "src/lib.rs": "38b67903a268b615d6cb7ff09ee533c2cdaab6c7237cc6c45138a139dd6748fe",
+    "LICENSE.md": "ab9621ff26dcf4ac7bce71b41fae1db5835ac5674d1e5a9d10967aa50e57602f",
+    "README.md": "1242bb3f603ede154729ac2c271d9ee01c1f2c2c5e5296aaa1a7435c99f876c1"
+  },
+  "symbol": "rounded_div_u32",
+  "scope": {
+    "kind": "function",
+    "symbol": "rounded_div_u32",
+    "instantiation": {},
+    "whole_crate": false,
+    "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and all non-zero divisors (0 < divisor). The merged 0.1.5 formula is remainder > (divisor - 1) / 2. Signed variants, other widths, and the RoundedDiv trait are not verified in this package; the full-range spike covers all six unsigned integer types."
+  },
+  "contract": {
+    "requires": "0 < divisor",
+    "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+    "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward), over the full non-zero u32 divisor range"
+  },
+  "adaptation": {
+    "kind": "source-port with macro expansion for the merged 0.1.5 formula",
+    "rules": [
+      "Expand unsigned_div_fn!(rounded_div_u32 -> u32) for u32.",
+      "Keep the quotient and remainder let bindings from the expanded upstream function.",
+      "Keep the merged upstream formula `quotient + (remainder > (divisor - 1) / 2) as u32` unchanged in the Rattle if/else form.",
+      "The precondition requires only 0 < divisor: no upper divisor bound."
+    ]
+  }
+}

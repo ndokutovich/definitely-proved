@@ -79,6 +79,7 @@ fn generate_all_keeps_sources_in_sync() {
         "contracts/checked-ops",
         "contracts/use-arithmetic",
         "contracts/rounded-div",
+        "contracts/rounded-div-0.1.5",
     ] {
         let src = fs::read_to_string(root.join(package).join("src").join("lib.rt")).unwrap();
         let rt = fs::read_to_string(root.join(package).join("out").join(format!(

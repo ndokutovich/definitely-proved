@@ -1,0 +1,143 @@
+{
+  "backend": "bounded-enumeration",
+  "cases": 441,
+  "claim": "result ≡ specs.rounded_div_u32 dividend divisor",
+  "contract": {
+    "crate": "rounded-div",
+    "crate_sha256": "e1df72bc2a0443ec3105f3cfb109434c9541864b3b5d60f29ada88b2cd7c5055",
+    "license": "MIT",
+    "source_sha256": "38b67903a268b615d6cb7ff09ee533c2cdaab6c7237cc6c45138a139dd6748fe",
+    "version": "0.1.5"
+  },
+  "failure": null,
+  "limits": [
+    4294967295,
+    4294967295
+  ],
+  "policy": "rounded-div-fixed",
+  "rattle": "unchecked",
+  "rows": [
+    {
+      "code": "always-zero",
+      "difference": {
+        "inputs": [
+          1,
+          1
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          1
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "floor-only",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          2
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "ceil-only",
+      "difference": {
+        "inputs": [
+          1,
+          3
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          3
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "tie-down",
+      "difference": {
+        "inputs": [
+          1,
+          2
+        ],
+        "original": 1,
+        "result": 0
+      },
+      "rejected": {
+        "inputs": [
+          1,
+          2
+        ],
+        "result": 0
+      },
+      "status": "killed"
+    },
+    {
+      "code": "threshold-wrong",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    },
+    {
+      "code": "wrong-increment",
+      "difference": {
+        "inputs": [
+          0,
+          1
+        ],
+        "original": 0,
+        "result": 1
+      },
+      "rejected": {
+        "inputs": [
+          0,
+          1
+        ],
+        "result": 1
+      },
+      "status": "killed"
+    }
+  ],
+  "scope": {
+    "instantiation": {},
+    "kind": "function",
+    "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and all non-zero divisors (0 < divisor). The merged 0.1.5 formula is remainder > (divisor - 1) / 2. Signed variants, other widths, and the RoundedDiv trait are not verified in this package; the full-range spike covers all six unsigned integer types.",
+    "symbol": "rounded_div_u32",
+    "whole_crate": false
+  },
+  "sha256": "38b67903a268b615d6cb7ff09ee533c2cdaab6c7237cc6c45138a139dd6748fe"
+}

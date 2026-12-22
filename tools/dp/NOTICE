@@ -12,18 +12,24 @@ Licensed under MIT/Apache-2.0 (at your option).
 Vendored, unmodified source: contracts/clamp/upstream/clamp-0.1.0/
 Repository: https://github.com/TyOverby/clamp
 
-rounded-div v0.1.4
+rounded-div v0.1.4, v0.1.5
 Copyright Hoàng Văn Khải
 Licensed under MIT.
-Vendored, unmodified upstream archive, manifest and source: contracts/rounded-div/upstream/
+Vendored, unmodified upstream archives, manifests and sources: contracts/rounded-div/upstream/, contracts/rounded-div-0.1.5/upstream/
 Repository: https://github.com/KSXGitHub/rounded-div
 
-ipnet v2.12.0, v2.12.2, v2.12.3
+ipnet v2.9.0, v2.10.1, v2.11.0, v2.12.0, v2.12.1, v2.12.2, v2.12.3
 Copyright Kris Price
 Licensed under MIT OR Apache-2.0 (at your option).
 Vendored, unmodified upstream archives, manifests and sources:
-  contracts/ipnet-2.12.0/upstream/, contracts/ipnet-2.12.2/upstream/, contracts/ipnet-2.12.3/upstream/
+  contracts/ipnet-*/upstream/
 Repository: https://github.com/krisprice/ipnet
+
+hex v0.4.3
+Copyright rust-hex developers
+Licensed under MIT OR Apache-2.0 (at your option).
+Vendored, unmodified upstream archive, manifest and source: contracts/hex-0.4.3/upstream/
+Repository: https://github.com/KokaKiwi/rust-hex
 
 use-arithmetic v0.0.6
 Copyright RustUse Contributors

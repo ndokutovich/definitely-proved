@@ -1,0 +1,54 @@
+{
+  "app": {
+    "category": "theorem_verified",
+    "diagnostics": "",
+    "exit_code": 0,
+    "label": "//contracts/rounded-div-0.1.5/app:rounded_div_app",
+    "status": "accepted",
+    "target": "//contracts/rounded-div-0.1.5/app:rounded_div_app"
+  },
+  "assumptions": [
+    "The contract formula and scope were chosen by a human and recorded in contract.json.",
+    "No axioms were added; open goals must be answered in proofs/ or reported as failure."
+  ],
+  "build": {
+    "category": "theorem_verified",
+    "diagnostics": "",
+    "exit_code": 0,
+    "label": "//contracts/rounded-div-0.1.5:rounded_div",
+    "status": "accepted"
+  },
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
+  },
+  "contract": {
+    "crate": "rounded-div",
+    "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
+    "license": "MIT",
+    "requires": "0 < divisor",
+    "scope": {
+      "instantiation": {},
+      "kind": "function",
+      "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and all non-zero divisors (0 < divisor). The merged 0.1.5 formula is remainder > (divisor - 1) / 2. Signed variants, other widths, and the RoundedDiv trait are not verified in this package; the full-range spike covers all six unsigned integer types.",
+      "symbol": "rounded_div_u32",
+      "whole_crate": false
+    },
+    "symbol": "rounded_div_u32",
+    "version": "0.1.5"
+  },
+  "package": "contracts/rounded-div-0.1.5",
+  "schema": "definitely-proved.package-verification.v1",
+  "target": "//contracts/rounded-div-0.1.5:rounded_div",
+  "trust_boundaries": [
+    "Source-port adapted from the pinned upstream source; Rattle checks the generated crate and its proofs, not source equivalence.",
+    "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply.",
+    "build/rattle itself is unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ]
+}

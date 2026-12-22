@@ -1,0 +1,23 @@
+{
+  "adaptation_rules": [
+    "Expand unsigned_div_fn!(rounded_div_u32 -> u32) for u32.",
+    "Keep the quotient and remainder let bindings from the expanded upstream function.",
+    "Keep the merged upstream formula `quotient + (remainder > (divisor - 1) / 2) as u32` unchanged in the Rattle if/else form.",
+    "The precondition requires only 0 < divisor: no upper divisor bound."
+  ],
+  "adapter": "rounded-div",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Manual source-port normalization recorded in contract.json.adaptation.rules; not mechanically re-proved"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "manual-rounded-div",
+  "note": "Syntactic regeneration proves the checked Rattle source matches the declared adapter output; it does not by itself prove semantic equivalence of manual normalizations.",
+  "package": "contracts/rounded-div-0.1.5",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "trusted_normalization",
+  "source": "upstream/rounded-div-0.1.5/src/lib.rs",
+  "source_sha256": "38b67903a268b615d6cb7ff09ee533c2cdaab6c7237cc6c45138a139dd6748fe",
+  "src_lib_sha256": "1cb058e11fac65f9471b041f80ff43fa3b57ae72126a4e006c82aeb550d4fcc3",
+  "syntactic_match": null
+}

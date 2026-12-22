@@ -11,21 +11,22 @@ exact nearest rounding = 1
 remainder = 2147483648  (remainder << 1 == 0)
 ```
 
-The candidate fix compares without widening or shifting:
+Upstream merged the fix in PR #35 and released it in `rounded-div` 0.1.5. The maintainer
+replaced our initial predicate with an equivalent form that lets compilers precompute the threshold
+for constant divisors:
 
 ```rust
-quotient + (remainder >= divisor - remainder) as $data
+quotient + (remainder > (divisor - 1) / 2) as $data
 ```
 
-For any non-zero divisor, `remainder < divisor`, so `divisor - remainder` cannot underflow and the
-predicate is equivalent to `2 * remainder >= divisor`, preserving round-to-nearest with ties upward
-(away from zero for unsigned values). The expression remains `const`-compatible and introduces no
-new dependencies.
+For a non-zero divisor this is equivalent to `2 * remainder >= divisor`: it preserves
+round-to-nearest with ties upward (away from zero for unsigned values), remains `const`-compatible,
+and introduces no dependencies.
 
 ## Full-range proof
 
-`src/lib.rt` ports the corrected expression for all six unsigned widths (`u8`, `u16`, `u32`, `u64`,
-`u128`, `usize`) with:
+`src/lib.rt` ports the merged 0.1.5 expression `remainder > (divisor - 1) / 2` for all six unsigned
+integer types (`u8`, `u16`, `u32`, `u64`, `u128`, `usize`) with:
 
 ```text
 requires { 0 < divisor }
@@ -47,12 +48,13 @@ boundary still applies.
 
 ## Native patch
 
-The candidate upstream patch changes the macro to
-`quotient + (remainder >= divisor - remainder) as $data` and adds
-`tests/unsigned_high_divisor.rs` covering all six unsigned widths and tie rounding. Against upstream
-`master`, the new tests fail on six widths before the patch and the full `cargo test --locked` suite
-(112 tests) passes after it. The native reproducer is in
-[`contracts/rounded-div/repro/`](../../contracts/rounded-div/repro/README.md).
+The merged upstream patch (PR #35, released in 0.1.5) changes the macro to
+`quotient + (remainder > (divisor - 1) / 2) as $data` and adds
+`tests/unsigned_high_divisor.rs` covering all six unsigned integer types and tie rounding. Our
+original patch used `remainder >= divisor - remainder`; the maintainer kept correctness and changed
+only the comparison form for constant-divisor codegen. The native reproducer for the old 0.1.4 bug
+is in [`contracts/rounded-div/repro/`](../../contracts/rounded-div/repro/README.md), and the new
+full-range contract package is [`contracts/rounded-div-0.1.5/`](../../contracts/rounded-div-0.1.5/README.md).
 
 ## Boundaries
 

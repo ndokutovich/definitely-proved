@@ -84,10 +84,12 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 | `contracts/partial-min-max/` | third-party crate `partial-min-max` 0.4.0: `min` for `u32`, scaffolded live from crates.io by `dp add`, specs + generic AST mutant suite (14 mutants) |
 | `contracts/checked-ops/` | third-party crate `checked_ops` 0.1.0: `add/sub/mul/div/rem` for `Option<u32>` with match, overflow/zero guards, app consumer, 30 mutants |
 | `contracts/use-arithmetic/` | third-party crate `use-arithmetic` 0.0.6: `checked_is_divisible_by` (`u64 -> Option<bool>`), extended AST with arithmetic/boolean/Option, 22 mutants |
-| `contracts/rounded-div/` | third-party crate `rounded-div` 0.1.4: `rounded_div_u32` with divisor-range precondition, 6 mutants, app consumer |
+| `contracts/rounded-div/` | third-party crate `rounded-div` 0.1.4: `rounded_div_u32` with divisor-range precondition, 6 mutants, app consumer, recorded known failure |
+| `contracts/rounded-div-0.1.5/` | merged upstream fix: `rounded_div_u32` over the full range `0 < divisor`, merged formula `remainder > (divisor - 1) / 2`, 6 mutants, app consumer |
+| `contracts/hex-0.4.3/` | third-party crate `hex` 0.4.3: direct Kani harness for lowercase 4-byte encode/decode round-trip, pinned source, `out/kani.json` |
 | `contracts/rounded-div/repro/` | native regression tests exposing upstream `rounded-div` 0.1.4 shift truncation for all unsigned integer types |
 | `spikes/rounded-div-fix/` | full-range Rattle proof of overflow-free unsigned rounded division (`requires { 0 < divisor }`) for all six unsigned integer types |
-| `contracts/ipnet-2.12.{0,2,3}/` | third-party crate `ipnet` 2.12.0/2.12.2/2.12.3: direct Kani harnesses for `Ipv4Net::contains` (address + network), pinned sources, `out/kani.json` |
+| `contracts/ipnet-{2.9.0,2.10.1,2.11.0,2.12.0,2.12.1,2.12.2,2.12.3}/` | third-party crate `ipnet` pinned versions: direct Kani harnesses for `Ipv4Net::contains` (address + network), pinned sources, `out/kani.json` |
 | `rest-demo/` | REST controller on Rattle: verified business logic (`api/`) + dialect HTTP server (`server/`), `out/e2e.json` |
 | `ports/use-arithmetic/` | full Rattle port of `use-arithmetic` 0.0.6: all public functions contracted across 12 primitive types, gcd loop invariant, app consumer |
 | `scripts/` | `check-site.js`, `check-resume-ui.js` (zero-dependency Chrome DevTools Protocol check), `export-standalone.sh`, `export-public.sh`, `rattle-bootstrap.sh` |
@@ -102,12 +104,13 @@ The pinned Rattle compiler is already distributed as a checksum-verified release
 Upstream `rounded-div` 0.1.4 returns `0` for `rounded_div_u32(2147483648, 2147483649)` although
 `2147483648 / 2147483649` is `0.9999999995…` and should round to `1`: `remainder << 1` discards the
 high bit in `u32`. The same bug affects `u8`, `u16`, `u64`, `u128`, and `usize` on upstream `master`
-(`fc8d726`). The pinned contract limits `divisor ≤ 2^31` for exactly this reason;
-[`contracts/rounded-div/repro/`](contracts/rounded-div/repro/README.md) reproduces the failure
-natively, [`spikes/rounded-div-fix/`](spikes/rounded-div-fix/README.md) proves
-`remainder >= divisor - remainder` for the full domain `0 < divisor` across all six unsigned integer
-types, and the interactive case study is published at
-<https://ndokutovich.github.io/definitely-proved/articles/rounded-div/>.
+(`fc8d726`). The 0.1.4 contract limits `divisor ≤ 2^31` for exactly this reason and records the
+known failure witness; [`contracts/rounded-div/repro/`](contracts/rounded-div/repro/README.md)
+reproduces the failure natively. Upstream merged the fix in PR #35 and released `0.1.5` with
+`remainder > (divisor - 1) / 2`; [`contracts/rounded-div-0.1.5/`](contracts/rounded-div-0.1.5/README.md)
+and [`spikes/rounded-div-fix/`](spikes/rounded-div-fix/README.md) prove the corrected formula over
+the full domain `0 < divisor` across all six unsigned integer types. The interactive case study is
+published at <https://ndokutovich.github.io/definitely-proved/articles/rounded-div/>.
 
 ## Local checks (no Rattle needed)
 

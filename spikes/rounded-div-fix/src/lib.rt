@@ -5,7 +5,7 @@ pub fn rounded_div_u8_fixed(dividend: u8, divisor: u8) -> u8
 {
     let quotient = dividend / divisor;
     let remainder = dividend % divisor;
-    if remainder >= divisor - remainder {
+    if remainder > (divisor - 1) / 2 {
         quotient + 1
     } else {
         quotient
@@ -19,7 +19,7 @@ pub fn rounded_div_u16_fixed(dividend: u16, divisor: u16) -> u16
 {
     let quotient = dividend / divisor;
     let remainder = dividend % divisor;
-    if remainder >= divisor - remainder {
+    if remainder > (divisor - 1) / 2 {
         quotient + 1
     } else {
         quotient
@@ -33,7 +33,7 @@ pub fn rounded_div_u32_fixed(dividend: u32, divisor: u32) -> u32
 {
     let quotient = dividend / divisor;
     let remainder = dividend % divisor;
-    if remainder >= divisor - remainder {
+    if remainder > (divisor - 1) / 2 {
         quotient + 1
     } else {
         quotient
@@ -47,7 +47,7 @@ pub fn rounded_div_u64_fixed(dividend: u64, divisor: u64) -> u64
 {
     let quotient = dividend / divisor;
     let remainder = dividend % divisor;
-    if remainder >= divisor - remainder {
+    if remainder > (divisor - 1) / 2 {
         quotient + 1
     } else {
         quotient
@@ -61,7 +61,7 @@ pub fn rounded_div_u128_fixed(dividend: u128, divisor: u128) -> u128
 {
     let quotient = dividend / divisor;
     let remainder = dividend % divisor;
-    if remainder >= divisor - remainder {
+    if remainder > (divisor - 1) / 2 {
         quotient + 1
     } else {
         quotient
@@ -75,7 +75,7 @@ pub fn rounded_div_usize_fixed(dividend: usize, divisor: usize) -> usize
 {
     let quotient = dividend / divisor;
     let remainder = dividend % divisor;
-    if remainder >= divisor - remainder {
+    if remainder > (divisor - 1) / 2 {
         quotient + 1
     } else {
         quotient

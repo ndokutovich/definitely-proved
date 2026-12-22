@@ -1542,6 +1542,7 @@ pub fn check_all(root: &Path, rattle_dir: &Path) -> Result<(), String> {
         "contracts/checked-ops",
         "contracts/use-arithmetic",
         "contracts/rounded-div",
+        "contracts/rounded-div-0.1.5",
     ] {
         verify_package(package, rattle_dir, None)?;
     }

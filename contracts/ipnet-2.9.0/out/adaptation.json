@@ -1,0 +1,24 @@
+{
+  "adaptation_rules": [
+    "No source port: the Kani harness depends directly on the vendored ipnet 2.12.3 crate.",
+    "Harness references use independent mask formulas rather than the implementation's network/broadcast interval formula.",
+    "Symbolic prefix lengths are constrained to 0..=32; IPv6 and other ipnet methods are outside this contract.",
+    "Kani/CBMC model-checking is separate evidence from Rattle and native tests."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: ipv4_contains_addr_matches_mask, ipv4_contains_net_matches_mask"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/ipnet-2.9.0",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/ipnet-2.9.0/src/ipnet.rs",
+  "source_sha256": "a2f2e2c6db97d231b1f07e630ae36b2d1073cb4e5cf8ca25428b595c5cc56a8f",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

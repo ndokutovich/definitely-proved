@@ -599,6 +599,78 @@ fn audit_rounded_div() -> Value {
     json!({"claim":"result ≡ specs.rounded_div_u32 dividend divisor","cases":cases,"failure":Value::Null,"rows":rows})
 }
 
+fn audit_rounded_div_fixed() -> Value {
+    let mut dividends: Vec<u64> = (0..=8).collect();
+    dividends.extend([
+        9,
+        10,
+        100,
+        255,
+        256,
+        1000,
+        65535,
+        65536,
+        2147483647,
+        2147483648,
+        4294967294,
+        4294967295,
+    ]);
+    let divisors = [
+        1u64, 2, 3, 4, 5, 6, 7, 8, 9, 10, 100, 255, 256, 1000, 65535, 65536, 2147483647,
+        2147483648, 2147483649, 4294967294, 4294967295,
+    ];
+    let modes = [
+        "always-zero",
+        "floor-only",
+        "ceil-only",
+        "tie-down",
+        "threshold-wrong",
+        "wrong-increment",
+    ];
+    let mut rows: Vec<Map<String, Value>> = modes
+        .iter()
+        .map(|code| {
+            let mut row = Map::new();
+            row.insert("code".into(), Value::String((*code).into()));
+            row
+        })
+        .collect();
+    let mut cases = 0u64;
+    for dividend in &dividends {
+        for divisor in &divisors {
+            cases += 1;
+            let expected = rounded_div_base(*dividend, *divisor);
+            for (index, mode) in modes.iter().enumerate() {
+                let result = rounded_div_run(*dividend, *divisor, mode);
+                let row = &mut rows[index];
+                if result != expected && !row.contains_key("difference") {
+                    row.insert(
+                        "difference".into(),
+                        json!({"inputs":[dividend, divisor],"original":expected,"result":result}),
+                    );
+                }
+                if result != expected && !row.contains_key("rejected") {
+                    row.insert(
+                        "rejected".into(),
+                        json!({"inputs":[dividend, divisor],"result":result}),
+                    );
+                }
+            }
+        }
+    }
+    for row in &mut rows {
+        let status = if row.contains_key("rejected") {
+            "killed"
+        } else if row.contains_key("difference") {
+            "survived"
+        } else {
+            "equivalent"
+        };
+        row.insert("status".into(), Value::String(status.into()));
+    }
+    json!({"claim":"result ≡ specs.rounded_div_u32 dividend divisor","cases":cases,"failure":Value::Null,"rows":rows})
+}
+
 fn report_from_contract(contract: &Value, policy: &str, limits: Value, audit: Value) -> Value {
     let mut report = Map::new();
     report.insert("sha256".into(), contract["source_sha256"].clone());
@@ -755,16 +827,6 @@ pub fn generate_contract(dir: &Path) -> Result<Vec<PathBuf>, String> {
             (rt, Some(report))
         }
         "rounded-div" => {
-            check_fragments(
-                &source,
-                &[
-                    "unsigned_div_fn!(rounded_div_u32 -> u32);",
-                    "let quotient = dividend / divisor;",
-                    "let remainder = dividend % divisor;",
-                    "quotient + (remainder << 1 >= divisor) as $data",
-                ],
-                "rounded_div",
-            )?;
             let requires = contract
                 .pointer("/contract/requires")
                 .and_then(|v| v.as_str())
@@ -773,16 +835,51 @@ pub fn generate_contract(dir: &Path) -> Result<Vec<PathBuf>, String> {
                 .pointer("/contract/ensures")
                 .and_then(|v| v.as_str())
                 .unwrap_or("");
-            let rt = format!(
-                "#[total]\npub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n    requires {{ {requires} }}\n    ensures {{ {ensures} }}\n{{\n    let quotient = dividend / divisor;\n    let remainder = dividend % divisor;\n    if remainder * 2 >= divisor {{\n        quotient + 1\n    }} else {{\n        quotient\n    }}\n}}\n"
-            );
-            let report = report_from_contract(
-                &contract,
-                "rounded-div",
-                json!([4294967295u32, 2147483648u32]),
-                audit_rounded_div(),
-            );
-            (rt, Some(report))
+            let fixed = source.contains("remainder > (divisor - 1) / 2");
+            let (rt, report) = if fixed {
+                check_fragments(
+                    &source,
+                    &[
+                        "unsigned_div_fn!(rounded_div_u32 -> u32);",
+                        "let quotient = dividend / divisor;",
+                        "let remainder = dividend % divisor;",
+                        "quotient + (remainder > (divisor - 1) / 2) as $data",
+                    ],
+                    "rounded_div_fixed",
+                )?;
+                let rt = format!(
+                    "#[total]\npub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n    requires {{ {requires} }}\n    ensures {{ {ensures} }}\n{{\n    let quotient = dividend / divisor;\n    let remainder = dividend % divisor;\n    if remainder > (divisor - 1) / 2 {{\n        quotient + 1\n    }} else {{\n        quotient\n    }}\n}}\n"
+                );
+                let report = report_from_contract(
+                    &contract,
+                    "rounded-div-fixed",
+                    json!([4294967295u32, 4294967295u32]),
+                    audit_rounded_div_fixed(),
+                );
+                (rt, Some(report))
+            } else {
+                check_fragments(
+                    &source,
+                    &[
+                        "unsigned_div_fn!(rounded_div_u32 -> u32);",
+                        "let quotient = dividend / divisor;",
+                        "let remainder = dividend % divisor;",
+                        "quotient + (remainder << 1 >= divisor) as $data",
+                    ],
+                    "rounded_div",
+                )?;
+                let rt = format!(
+                    "#[total]\npub fn rounded_div_u32(dividend: u32, divisor: u32) -> u32\n    requires {{ {requires} }}\n    ensures {{ {ensures} }}\n{{\n    let quotient = dividend / divisor;\n    let remainder = dividend % divisor;\n    if remainder * 2 >= divisor {{\n        quotient + 1\n    }} else {{\n        quotient\n    }}\n}}\n"
+                );
+                let report = report_from_contract(
+                    &contract,
+                    "rounded-div",
+                    json!([4294967295u32, 2147483648u32]),
+                    audit_rounded_div(),
+                );
+                (rt, Some(report))
+            };
+            (rt, report)
         }
         other => return Err(format!("Unsupported adapter: {other}")),
     };
