@@ -1,0 +1,23 @@
+#![dialect(Rust)]
+
+#[total]
+pub fn add_money(a: u32, b: u32) -> Option<u32>
+    ensures { result ≡ specs.money_add a b }
+{
+    checked_ops::add(Some(a), Some(b))
+}
+
+#[total]
+pub fn sub_money(a: u32, b: u32) -> Option<u32>
+    ensures { result ≡ specs.money_sub a b }
+{
+    checked_ops::sub(Some(a), Some(b))
+}
+
+#[total]
+pub fn average_money(total: u32, parts: u32) -> u32
+    requires { 0 < parts }
+    ensures { result ≡ specs.rounded_div_u32 total parts }
+{
+    rounded_div::rounded_div_u32(total, parts)
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "definitely-proved.rattle-library.v1",
+  "crate": "rattle-allocation",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "symbol": "rattle-allocation",
+  "scope": {
+    "kind": "crate",
+    "symbol": "rattle-allocation",
+    "instantiation": {},
+    "whole_crate": true,
+    "note": "Rattle-native allocation helpers: floor share/remainder decomposition and rounded share composed through rattle-money."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "",
+    "meaning": "Deterministic floor/remainder allocation parts and nearest rounded share."
+  },
+  "properties": [
+    {
+      "id": "allocate_equal",
+      "meaning": "allocate_equal(total, count) returns (floor(total / count), total % count) for 0 < count"
+    },
+    {
+      "id": "rounded_share",
+      "meaning": "rounded_share(total, count) returns rattle-money average_money(total, count) for 0 < count"
+    }
+  ],
+  "rattle": {
+    "target": "rattle_allocation",
+    "dependencies": ["rattle-money@0.1.0"]
+  }
+}

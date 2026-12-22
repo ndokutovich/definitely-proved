@@ -650,6 +650,7 @@ fn fetch_package_source(
     version: &str,
 ) -> Result<PackageSource, String> {
     let entry = find_entry(registry, name, version)?;
+    let native = entry.get("kind").and_then(|v| v.as_str()) == Some("rattle-library");
     let package_rel = entry
         .get("package")
         .and_then(|v| v.as_str())
@@ -663,7 +664,7 @@ fn fetch_package_source(
         .pointer("/pin/source_sha256")
         .and_then(|v| v.as_str())
         .unwrap_or("");
-    if !is_hex64(crate_pin) || !is_hex64(source_pin) {
+    if !native && (!is_hex64(crate_pin) || !is_hex64(source_pin)) {
         return Err(format!(
             "index entry for {name} {version} is missing valid pins"
         ));
@@ -683,12 +684,12 @@ fn fetch_package_source(
             "{package_rel}/contract.json does not match {name} {version}"
         ));
     }
-    if contract.get("crate_sha256").and_then(|v| v.as_str()) != Some(crate_pin) {
+    if !native && contract.get("crate_sha256").and_then(|v| v.as_str()) != Some(crate_pin) {
         return Err(format!(
             "{package_rel}/contract.json crate_sha256 does not match index pin"
         ));
     }
-    if contract.get("source_sha256").and_then(|v| v.as_str()) != Some(source_pin) {
+    if !native && contract.get("source_sha256").and_then(|v| v.as_str()) != Some(source_pin) {
         return Err(format!(
             "{package_rel}/contract.json source_sha256 does not match index pin"
         ));
@@ -979,7 +980,7 @@ pub fn cmd_new(args: &[String]) -> Result<(), String> {
     write_text(&root.join(".bazelversion"), "9.3.1\n")?;
     write_text(
         &root.join(".gitignore"),
-        "/bazel-*/\n/third_party/rattle/\n/out/\n",
+        "/bazel-*\n/third_party/rattle/\n/out/\n",
     )?;
     render_module_bazel(&root, &manifest)?;
     render_build(&root, &manifest, &lock)?;

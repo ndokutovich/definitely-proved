@@ -1898,6 +1898,146 @@
     },
     {
       "contract": {
+        "ensures": "",
+        "meaning": "Deterministic floor/remainder allocation parts and nearest rounded share.",
+        "requires": ""
+      },
+      "crate": "rattle-allocation",
+      "evidence": null,
+      "kind": "rattle-library",
+      "license": "Apache-2.0",
+      "package": "rattle-libs/rattle-allocation",
+      "properties": [
+        {
+          "id": "allocate_equal",
+          "meaning": "allocate_equal(total, count) returns (floor(total / count), total % count) for 0 < count"
+        },
+        {
+          "id": "rounded_share",
+          "meaning": "rounded_share(total, count) returns rattle-money average_money(total, count) for 0 < count"
+        }
+      ],
+      "rattle": {
+        "dependencies": [
+          "rattle-money@0.1.0"
+        ],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "rattle-libs/rattle-allocation",
+        "target": "rattle_allocation"
+      },
+      "readme": "rattle-libs/rattle-allocation/README.md",
+      "repository": "https://github.com/ndokutovich/definitely-proved",
+      "scope": {
+        "instantiation": {},
+        "kind": "crate",
+        "note": "Rattle-native allocation helpers: floor share/remainder decomposition and rounded share composed through rattle-money.",
+        "symbol": "rattle-allocation",
+        "whole_crate": true
+      },
+      "symbol": "rattle-allocation",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "",
+        "meaning": "Capped rounded budget share that never exceeds the requested cap or the rounded quotient.",
+        "requires": ""
+      },
+      "crate": "rattle-budget",
+      "evidence": null,
+      "kind": "rattle-library",
+      "license": "Apache-2.0",
+      "package": "rattle-libs/rattle-budget",
+      "properties": [
+        {
+          "id": "capped_rounded_share",
+          "meaning": "capped_rounded_share(budget, parts, cap) returns min(cap, rounded_share(budget, parts)) for 0 < parts and budget <= 1000000"
+        }
+      ],
+      "rattle": {
+        "dependencies": [
+          "rattle-allocation@0.1.0",
+          "rattle-money@0.1.0"
+        ],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "rattle-libs/rattle-budget",
+        "target": "rattle_budget"
+      },
+      "readme": "rattle-libs/rattle-budget/README.md",
+      "repository": "https://github.com/ndokutovich/definitely-proved",
+      "scope": {
+        "instantiation": {},
+        "kind": "crate",
+        "note": "Rattle-native budget constraint helper composed through rattle-allocation and rattle-money.",
+        "symbol": "rattle-budget",
+        "whole_crate": true
+      },
+      "symbol": "rattle-budget",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "",
+        "meaning": "Checked u32 money arithmetic with explicit overflow behavior and rounded per-part average.",
+        "requires": ""
+      },
+      "crate": "rattle-money",
+      "evidence": null,
+      "kind": "rattle-library",
+      "license": "Apache-2.0",
+      "package": "rattle-libs/rattle-money",
+      "properties": [
+        {
+          "id": "add_money",
+          "meaning": "add_money(a, b) is Some(a + b) when it fits in u32, otherwise None"
+        },
+        {
+          "id": "sub_money",
+          "meaning": "sub_money(a, b) is Some(a - b) when b <= a, otherwise None"
+        },
+        {
+          "id": "average_money",
+          "meaning": "average_money(total, parts) is the nearest rounded quotient for 0 < parts"
+        }
+      ],
+      "rattle": {
+        "dependencies": [
+          "rounded-div@0.1.5",
+          "checked_ops@0.1.0"
+        ],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "package": "rattle-libs/rattle-money",
+        "target": "rattle_money"
+      },
+      "readme": "rattle-libs/rattle-money/README.md",
+      "repository": "https://github.com/ndokutovich/definitely-proved",
+      "scope": {
+        "instantiation": {},
+        "kind": "crate",
+        "note": "Rattle-native money helpers over u32 cents: checked add/sub and rounded average; external contracts rounded-div 0.1.5 and checked_ops 0.1.0 are pinned dependencies.",
+        "symbol": "rattle-money",
+        "whole_crate": true
+      },
+      "symbol": "rattle-money",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
         "ensures": "result ≡ specs.rounded_div_u32 dividend divisor",
         "meaning": "unsigned integer division rounded to nearest, ties away from zero (upward); requires divisor in 1..=2^31",
         "requires": "0 < divisor × divisor ≤ 2147483648"

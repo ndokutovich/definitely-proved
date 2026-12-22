@@ -369,18 +369,27 @@ fn rattle_index_metadata(root: &Path, dir: &Path, relative: &str, contract: &Val
 
 pub fn build_index(check_only: bool) -> Result<(), String> {
     let root = project_root();
-    let contracts_dir = root.join("contracts");
     let mut entries: Vec<(String, String, Value)> = Vec::new();
-    let read_dir = fs::read_dir(&contracts_dir).map_err(|e| e.to_string())?;
-    for entry in read_dir.flatten() {
-        let dir = entry.path();
-        if !dir.is_dir() || !dir.join("contract.json").is_file() {
+    let mut package_dirs = Vec::new();
+    for sub in ["contracts", "rattle-libs"] {
+        let base = root.join(sub);
+        if !base.is_dir() {
             continue;
         }
+        let read_dir = fs::read_dir(&base).map_err(|e| e.to_string())?;
+        for entry in read_dir.flatten() {
+            let dir = entry.path();
+            if !dir.is_dir() || !dir.join("contract.json").is_file() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().to_string();
+            package_dirs.push((dir, format!("{sub}/{name}")));
+        }
+    }
+    package_dirs.sort_by(|a, b| a.1.cmp(&b.1));
+    for (dir, relative) in package_dirs {
         let contract: Value = serde_json::from_str(&read_text(&dir.join("contract.json"))?)
             .map_err(|e| e.to_string())?;
-        let name = entry.file_name().to_string_lossy().to_string();
-        let relative = format!("contracts/{name}");
         let report_path = dir.join("out").join("rattle.json");
         let mut evidence = if report_path.is_file() {
             let report: Value = serde_json::from_str(&read_text(&report_path)?)
@@ -577,12 +586,19 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
             }
         }
         map.insert("properties".into(), Value::Array(properties));
-        map.insert("pin".into(), json!({
-            "crate_sha256":contract["crate_sha256"],
-            "source_sha256":contract["source_sha256"],
-            "source":contract["source"]
-        }));
+        if contract.get("crate_sha256").is_some() {
+            map.insert("pin".into(), json!({
+                "crate_sha256":contract["crate_sha256"],
+                "source_sha256":contract["source_sha256"],
+                "source":contract["source"]
+            }));
+        }
         map.insert("package".into(), Value::String(relative.clone()));
+        if contract.get("schema").and_then(|v| v.as_str())
+            == Some("definitely-proved.rattle-library.v1")
+        {
+            map.insert("kind".into(), Value::String("rattle-library".into()));
+        }
         if let Some(rattle) = rattle_index_metadata(&root, &dir, &relative, &contract)? {
             map.insert("rattle".into(), rattle);
         }

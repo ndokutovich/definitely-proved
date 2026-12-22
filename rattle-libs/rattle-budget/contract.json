@@ -1,0 +1,30 @@
+{
+  "schema": "definitely-proved.rattle-library.v1",
+  "crate": "rattle-budget",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "symbol": "rattle-budget",
+  "scope": {
+    "kind": "crate",
+    "symbol": "rattle-budget",
+    "instantiation": {},
+    "whole_crate": true,
+    "note": "Rattle-native budget constraint helper composed through rattle-allocation and rattle-money."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "",
+    "meaning": "Capped rounded budget share that never exceeds the requested cap or the rounded quotient."
+  },
+  "properties": [
+    {
+      "id": "capped_rounded_share",
+      "meaning": "capped_rounded_share(budget, parts, cap) returns min(cap, rounded_share(budget, parts)) for 0 < parts and budget <= 1000000"
+    }
+  ],
+  "rattle": {
+    "target": "rattle_budget",
+    "dependencies": ["rattle-allocation@0.1.0", "rattle-money@0.1.0"]
+  }
+}

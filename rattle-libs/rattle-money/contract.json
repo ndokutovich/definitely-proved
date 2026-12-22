@@ -1,0 +1,38 @@
+{
+  "schema": "definitely-proved.rattle-library.v1",
+  "crate": "rattle-money",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "symbol": "rattle-money",
+  "scope": {
+    "kind": "crate",
+    "symbol": "rattle-money",
+    "instantiation": {},
+    "whole_crate": true,
+    "note": "Rattle-native money helpers over u32 cents: checked add/sub and rounded average; external contracts rounded-div 0.1.5 and checked_ops 0.1.0 are pinned dependencies."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "",
+    "meaning": "Checked u32 money arithmetic with explicit overflow behavior and rounded per-part average."
+  },
+  "properties": [
+    {
+      "id": "add_money",
+      "meaning": "add_money(a, b) is Some(a + b) when it fits in u32, otherwise None"
+    },
+    {
+      "id": "sub_money",
+      "meaning": "sub_money(a, b) is Some(a - b) when b <= a, otherwise None"
+    },
+    {
+      "id": "average_money",
+      "meaning": "average_money(total, parts) is the nearest rounded quotient for 0 < parts"
+    }
+  ],
+  "rattle": {
+    "target": "rattle_money",
+    "dependencies": ["rounded-div@0.1.5", "checked_ops@0.1.0"]
+  }
+}

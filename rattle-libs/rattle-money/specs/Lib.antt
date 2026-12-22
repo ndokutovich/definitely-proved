@@ -1,0 +1,14 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
+from std.Option use Option, none, some
+
+abbrev pub money_add : ℕ → ℕ → Option ℕ
+money_add a b = cond (leb (a + b) 4294967295) (some (a + b)) none
+
+abbrev pub money_sub : ℕ → ℕ → Option ℕ
+money_sub a b = cond (leb b a) (some (a - b)) none
+
+abbrev pub rounded_div_u32 : ℕ → ℕ → ℕ
+rounded_div_u32 dividend divisor =
+  dividend / divisor + cond (leb divisor (2 * (dividend % divisor))) 1 0

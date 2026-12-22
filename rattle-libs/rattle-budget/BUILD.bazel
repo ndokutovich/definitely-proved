@@ -1,0 +1,10 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "rattle_budget",
+    deps = [
+        "//rattle-libs/rattle-allocation:rattle_allocation",
+        "//rattle-libs/rattle-money:rattle_money",
+        "//library/std",
+    ],
+)

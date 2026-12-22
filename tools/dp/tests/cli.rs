@@ -767,3 +767,71 @@ fn rattle_project_materializes_multifile_and_transitive_dependencies() {
     );
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn rattle_native_registry_composes_five_packages() {
+    let tmp = temp_dir("dp-rattle-composed");
+    let project = tmp.join("composed-app");
+    let (ok, _, stderr) = run(&["new", project.to_str().unwrap(), "--name", "composed-app"]);
+    assert!(ok, "dp new failed: {stderr}");
+    let registry = repo_root().join("index.json");
+    let output = Command::new(binary())
+        .args([
+            "add",
+            "rattle-budget@0.1.0",
+            "--registry",
+            registry.to_str().unwrap(),
+        ])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "dp add composed library failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("5 locked packages, 4 transitive"), "{stdout}");
+    let lock = fs::read_to_string(project.join("Rattle.lock")).unwrap();
+    assert_eq!(lock.matches("[[package]]").count(), 5);
+    for name in [
+        "rattle-budget",
+        "rattle-allocation",
+        "rattle-money",
+        "rounded-div",
+        "checked_ops",
+    ] {
+        assert!(lock.contains(&format!("name = \"{name}\"")), "missing {name}");
+    }
+    assert!(lock.contains("dependencies = \"rattle-allocation@0.1.0,rattle-money@0.1.0\""));
+    assert!(lock.contains("dependencies = \"checked_ops@0.1.0,rounded-div@0.1.5\""));
+    let manifest = fs::read_to_string(project.join("Rattle.toml")).unwrap();
+    assert!(manifest.contains("rattle-budget = \"0.1.0\""));
+    assert!(!manifest.contains("rattle-allocation"));
+    let budget_build = fs::read_to_string(
+        project.join("third_party/rattle/rattle-budget-0.1.0/BUILD.bazel"),
+    )
+    .unwrap();
+    assert!(budget_build.contains("//third_party/rattle/rattle-allocation-0.1.0:rattle_allocation"));
+    assert!(budget_build.contains("//third_party/rattle/rattle-money-0.1.0:rattle_money"));
+    let lib_build = fs::read_to_string(project.join("lib/BUILD.bazel")).unwrap();
+    assert!(lib_build.contains("//third_party/rattle/rattle-budget-0.1.0:rattle_budget"));
+    assert!(!lib_build.contains("rattle-money"));
+    let money_build = fs::read_to_string(
+        project.join("third_party/rattle/rattle-money-0.1.0/BUILD.bazel"),
+    )
+    .unwrap();
+    assert!(money_build.contains("//third_party/rattle/rounded-div-0.1.5:rounded_div"));
+    assert!(money_build.contains("//third_party/rattle/checked_ops-0.1.0:checked_ops"));
+    let install = Command::new(binary())
+        .args(["install"])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(
+        install.status.success(),
+        "dp install failed: {}",
+        String::from_utf8_lossy(&install.stderr)
+    );
+    let _ = fs::remove_dir_all(&tmp);
+}

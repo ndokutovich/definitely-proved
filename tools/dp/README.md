@@ -95,7 +95,10 @@ SHA-256 before invoking Bazel with `--override_module=rattle=<path>` and a share
 functions, assumptions, trust boundaries); `dp build` writes `out/<name>` and `dp run` passes
 arguments after `--` to that executable. `dp doctor` checks platform, Bazel, checkout commit,
 compiler SHA-256, and the `Rattle.toml` pin. `dp add use-arithmetic@0.0.6` installs the full
-multi-file use-arithmetic Rattle port from the registry.
+multi-file use-arithmetic Rattle port from the registry. `dp add rattle-budget@0.1.0` resolves the
+composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-money` ->
+`rounded-div`/`checked_ops`) to five locked packages. `dp index` scans both `contracts/*` and
+`rattle-libs/*` for schema `definitely-proved.rattle-library.v1`.
 
 ## Author and verify contracts
 
