@@ -460,6 +460,16 @@ pub fn evaluate_local(
     Ok(results)
 }
 
+fn fetch_text(url: &str) -> Result<String, String> {
+    let response = ureq::get(url)
+        .set("User-Agent", "definitely-proved consumer registry")
+        .call()
+        .map_err(|e| format!("request {url} failed: {e}"))?;
+    response
+        .into_string()
+        .map_err(|e| format!("read {url}: {e}"))
+}
+
 fn status_label(status: EvidenceStatus) -> &'static str {
     match status {
         EvidenceStatus::Proved => "PROVED",
@@ -550,21 +560,43 @@ pub fn check_locked(
             .map_err(|e| e.to_string())?
             .join("Cargo.lock")
     };
-    let registry = if let Some(path) = flags.get("registry") {
-        let path = PathBuf::from(path);
-        if path.is_dir() {
-            path.join("index.json")
+    const DEFAULT_REGISTRY_URL: &str =
+        "https://raw.githubusercontent.com/ndokutovich/definitely-proved/main/index.json";
+    let (registry, index_text, registry_root): (PathBuf, String, Option<PathBuf>) =
+        if let Some(path) = flags.get("registry") {
+            if path.starts_with("http://") || path.starts_with("https://") {
+                (PathBuf::from(path), fetch_text(path)?, None)
+            } else {
+                let path = PathBuf::from(path);
+                let path = if path.is_dir() { path.join("index.json") } else { path };
+                let text = fs::read_to_string(&path)
+                    .map_err(|e| format!("read {}: {e}", path.display()))?;
+                let root = path
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .map(Path::to_path_buf);
+                (path, text, root)
+            }
+        } else if Path::new("index.json").is_file() {
+            let path = PathBuf::from("index.json");
+            let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let root = Some(PathBuf::from("."));
+            (path, text, root)
+        } else if crate::util::project_root().join("index.json").is_file() {
+            let path = crate::util::project_root().join("index.json");
+            let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+            let root = path.parent().map(Path::to_path_buf);
+            (path, text, root)
         } else {
-            path
-        }
-    } else {
-        crate::util::project_root().join("index.json")
-    };
+            (
+                PathBuf::from(DEFAULT_REGISTRY_URL),
+                fetch_text(DEFAULT_REGISTRY_URL)?,
+                None,
+            )
+        };
 
     let lock_text = fs::read_to_string(&lockfile)
         .map_err(|e| format!("read {}: {e}", lockfile.display()))?;
-    let index_text = fs::read_to_string(&registry)
-        .map_err(|e| format!("read {}: {e}", registry.display()))?;
     let locked = parse_cargo_lock(&lock_text)?;
     let index: Value = serde_json::from_str(&index_text)
         .map_err(|e| format!("{}: {e}", registry.display()))?;
@@ -587,17 +619,12 @@ pub fn check_locked(
     let items = match mode.as_str() {
         "attested" => evaluate(&locked, &index)?,
         _ => {
-            let registry_root = registry
-                .parent()
-                .filter(|p| !p.as_os_str().is_empty())
-                .unwrap_or_else(|| Path::new("."));
-            evaluate_local(
-                &locked,
-                &index,
-                registry_root,
-                &mode,
-                rattle_dir.as_deref(),
-            )?
+            let Some(root) = registry_root.as_deref() else {
+                return Err(format!(
+                    "--mode {mode} requires a local --registry <index.json>; remote registries only support attested mode"
+                ));
+            };
+            evaluate_local(&locked, &index, root, &mode, rattle_dir.as_deref())?
         }
     };
 

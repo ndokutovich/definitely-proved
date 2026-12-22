@@ -1,0 +1,23 @@
+name: 'Definitely Proved Check'
+description: 'Run dp check --locked against the repository Cargo.lock and write a verification report'
+inputs:
+  args:
+    description: 'Additional arguments passed to dp check --locked (e.g. --registry index.json --mode attested)'
+    required: false
+    default: ''
+  output:
+    description: 'Path for the JSON report'
+    required: false
+    default: 'dp-report.json'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: cargo install --path "$GITHUB_ACTION_PATH/tools/dp" --locked
+    - shell: bash
+      env:
+        DP_ARGS: ${{ inputs.args }}
+        DP_OUTPUT: ${{ inputs.output }}
+      run: |
+        dp check --locked --json ${DP_ARGS} > "$DP_OUTPUT"
+        cat "$DP_OUTPUT"

@@ -44,7 +44,7 @@ dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
 dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>
-dp check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json]
+dp check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json|URL]
     [--mode attested|local|replay] [--rattle-dir <dir>] [--json]
 dp native-tests <package>
 dp build-demo
@@ -70,6 +70,10 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
   property with method and provenance mode: `--mode attested` (default, index evidence),
   `--mode local` (run local Kani/native checks where available), or `--mode replay`
   (re-run Rattle proofs, requires `--rattle-dir`); `--json` emits the machine-readable report.
+  Without `--registry`, a local `index.json` is used when present, otherwise the canonical index at
+  `raw.githubusercontent.com/ndokutovich/definitely-proved/main/index.json` is fetched over HTTPS;
+  `--mode local`/`replay` require a local registry checkout. A composite GitHub Action is provided
+  in `action.yml`.
 - `build-demo` builds the browser demo; `check-public` scans an export for leaked internal paths
   and non-public text.
 - `add` onboards a crate from crates.io (or `--archive`), verifies the checksum and scaffolds a
