@@ -160,14 +160,43 @@ upstream `u32` overflow, the failure was recorded as a witness, and the merged f
 types). Read the interactive write-up at
 <https://ndokutovich.github.io/definitely-proved/articles/rounded-div/>.
 
+## Build a Rattle project (experimental)
+
+`dp` includes a thin Rattle toolchain for Linux x86-64 (WSL2 on Windows). It consumes the same
+pinned registry and does not copy files into a Rattle checkout by hand:
+
+```sh
+dp doctor                                   # check Linux/WSL, Bazel, Rattle checkout and pinned compiler
+dp new my-app                               # Rattle.toml, Rattle.lock, Bazel module, lib/, app/
+cd my-app
+dp add rounded-div@0.1.5                    # resolve exact contract, verify pins, materialize dep, update lock
+dp prove                                    # prove app and pinned dependencies through Bazel/Rattle
+dp build                                    # produce out/<name>
+dp run -- 10000 --weights 3,2,1,1           # run the built executable with app arguments
+```
+
+`dp new` creates separate Rattle packages under `lib/` and `app/` (Rattle checks proofs per
+package, so a library and binary cannot share one package directory). `dp add <crate>@<version>`
+stores the adapted Rattle library under `third_party/rattle/<crate>-<version>/` and records its
+crate/source/tree SHA-256 in `Rattle.lock`; `dp install` restores missing packages and rejects
+tampered trees. The generated Bazel module depends on the pinned Rattle checkout via
+`--rattle-dir` or `RATTLE_DIR`; Kani-only contracts are
+rejected for Rattle dependencies. The first build in a fresh project proves Rattle's `core` and
+`std` crates and can take several minutes. `dp doctor` checks the pinned compiler SHA-256
+(`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`), Bazel 9.3.1 via Bazelisk, and
+the Linux x86-64 target.
+
+Contract authoring uses `dp contract add` (`dp add` with authoring flags remains a compatibility
+alias).
+
 ## Add or update a contract
 
 Contracts are plain Rattle packages (`src/lib.rt`, `specs/`, `proofs/`) or pinned Kani packages, plus
-metadata in `contract.json`. For the restricted AST subset, `dp add` pins a crate, extracts the
-function, and scaffolds a package:
+metadata in `contract.json`. For the restricted AST subset, `dp contract add` pins a crate,
+extracts the function, and scaffolds a package:
 
 ```sh
-dp add crate@version --symbol fn --ensures "..." \
+dp contract add crate@version --symbol fn --ensures "..." \
   [--requires "..."] [--instantiation T=u32] [--specs path/to/Lib.antt]
 ```
 

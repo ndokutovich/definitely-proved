@@ -135,7 +135,7 @@ For a public function whose body fits the restricted AST subset (optional generi
 extraction, source parse and package scaffold in one step:
 
 ```sh
-dp add midpoint@0.1.5 \
+dp contract add midpoint@0.1.5 \
   --symbol naive_midpoint \
   --requires "0 < a" \
   --ensures "..." \

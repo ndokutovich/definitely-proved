@@ -11,6 +11,7 @@ mod evidence;
 mod kani;
 mod native;
 mod rattle;
+mod toolchain;
 mod util;
 
 use crate::ast::{compile_function, parse_function, tokenize_rust};
@@ -27,6 +28,17 @@ use std::path::{Path, PathBuf};
 fn usage() -> &'static str {
     "usage: dp <command>\n\
      commands:\n\
+       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--mode attested|local|replay] [--rattle-dir <dir>] [--all] [--json]\n\
+       new <project-dir> [--name NAME]\n\
+       doctor [--rattle-dir <dir>]\n\
+       add <crate>@<version> [--registry index.json|URL]\n\
+       install [--registry index.json|URL]\n\
+       prove [--rattle-dir <dir>] [--registry index.json|URL]\n\
+       build [--rattle-dir <dir>] [--registry index.json|URL]\n\
+       run [--rattle-dir <dir>] [-- app-args...]\n\
+       contract add crate@version --symbol NAME --ensures \"...\" [--requires \"...\"]\n\
+           [--instantiation T=u32] [--specs FILE] [--meaning \"...\"]\n\
+           [--archive FILE] [--out DIR] [--force]\n\
        validate <package-dir> | --all\n\
        generate <package-dir> | --all\n\
        index [--check]\n\
@@ -34,17 +46,13 @@ fn usage() -> &'static str {
        verify --package <dir> --backend kani\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
-       check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>\n\
-       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--mode attested|local|replay] [--rattle-dir <dir>] [--json]\n\
+       check <package> --rattle-dir <dir>\n\
        native-tests <package>\n\
        build-demo\n\
-       check-public <dir>\n\
-       add crate@version --symbol NAME --ensures \"...\" [--requires \"...\"]\n\
-           [--instantiation T=u32] [--specs FILE] [--meaning \"...\"]\n\
-           [--archive FILE] [--out DIR] [--force]"
+       check-public <dir>"
 }
 
-fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, String>, Vec<String>) {
+pub(crate) fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, String>, Vec<String>) {
     let mut positional = Vec::new();
     let mut flags = HashMap::new();
     let mut switches = Vec::new();
@@ -172,7 +180,7 @@ fn walk_rs(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
     Ok(())
 }
 
-fn http_get(url: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn http_get(url: &str) -> Result<Vec<u8>, String> {
     let response = ureq::get(url)
         .set("User-Agent", "definitely-proved (contract onboarding)")
         .call()
@@ -525,6 +533,16 @@ fn main() {
     let command = args[0].as_str();
     let rest = &args[1..];
     let result = match command {
+        "new" => toolchain::cmd_new(rest),
+        "doctor" => toolchain::cmd_doctor(rest),
+        "install" => toolchain::cmd_install(rest),
+        "prove" => toolchain::cmd_prove(rest),
+        "build" => toolchain::cmd_build(rest),
+        "run" => toolchain::cmd_run(rest),
+        "contract" => match rest.first().map(|s| s.as_str()) {
+            Some("add") => cmd_add(rest),
+            _ => Err("usage: dp contract add crate@version --symbol NAME --ensures \"...\"".into()),
+        },
         "validate" => cmd_validate(rest),
         "generate" => cmd_generate(rest),
         "index" => {
@@ -614,7 +632,18 @@ fn main() {
                 None => Err("check-public needs a directory".into()),
             }
         }
-        "add" => cmd_add(&args),
+        "add" => {
+            let (_, flags, _) = parse_flags(rest);
+            if flags.contains_key("symbol")
+                || flags.contains_key("ensures")
+                || flags.contains_key("archive")
+                || flags.contains_key("instantiation")
+            {
+                cmd_add(&args)
+            } else {
+                toolchain::cmd_add_dependency(rest)
+            }
+        }
         other => Err(format!("unknown command {other}\n{}", usage())),
     };
     if let Err(error) = result {

@@ -74,12 +74,33 @@ coverage.
   evidence.
 - `TOOL_ERROR`: check `cargo kani --version` / Kani setup, or Rattle/Bazel setup for replay.
 
+## Build a Rattle project
+
+Inside a Rattle project (`Rattle.toml` present), on Linux x86-64/WSL with Bazel 9.3.1 and a pinned
+Rattle checkout (`--rattle-dir` or `RATTLE_DIR`):
+
+```sh
+dp doctor
+dp new my-app
+cd my-app
+dp add rounded-div@0.1.5 --registry index.json
+dp prove
+dp build
+dp run -- 10000 --weights 3,2,1,1
+```
+
+`dp add <crate>@<version>` is the application dependency command: it resolves the exact contract
+from the registry, verifies pins, materializes `third_party/rattle/<crate>-<version>/`, and pins
+its tree SHA-256 in `Rattle.lock`. `dp install` verifies and restores locked trees. Kani-only
+contracts cannot be Rattle dependencies. `dp prove`/`dp build`/`dp run` generate a Bazel module
+dependency on the Rattle checkout and invoke Bazel; the first build in a fresh project is slow.
+
 ## Add or update a contract
 
 For a public function in the restricted AST subset:
 
 ```sh
-dp add crate@version --symbol fn_name --ensures "..." \
+dp contract add crate@version --symbol fn_name --ensures "..." \
   [--requires "..."] [--instantiation T=u32] [--specs path/to/Lib.antt]
 dp generate <package>
 dp validate <package>
@@ -88,6 +109,8 @@ dp check <package> --rattle-dir /path/to/rattle
 dp verify-adaptation --all
 dp index --check
 ```
+
+Legacy `dp add` with `--symbol`/`--ensures` still routes to contract authoring.
 
 For a Kani package, add `kani/Cargo.toml`, `kani/src/lib.rs` with explicit harnesses, map each
 property to its harness in `contract.json`, and run:

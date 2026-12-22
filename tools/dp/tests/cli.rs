@@ -116,6 +116,7 @@ fn add_contract_offline_generates_generic_ast_report() {
     let root = repo_root();
     let package = root.join("contracts").join("partial-min-max");
     let (ok, _, stderr) = run(&[
+        "contract",
         "add",
         "partial-min-max@0.4.0",
         "--symbol",
@@ -443,5 +444,88 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
     let (ok, _, stderr) = run(&replay);
     assert!(!ok, "replay without rattle dir must fail");
     assert!(stderr.contains("--rattle-dir"));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn rattle_project_new_add_and_install_dependencies() {
+    let tmp = temp_dir("dp-rattle-project");
+    let project = tmp.join("budget-demo");
+    let (ok, _, stderr) = run(&["new", project.to_str().unwrap(), "--name", "budget-demo"]);
+    assert!(ok, "dp new failed: {stderr}");
+    assert!(project.join("Rattle.toml").is_file());
+    assert!(project.join("Rattle.lock").is_file());
+    assert!(project.join("MODULE.bazel").is_file());
+    assert!(project.join("app/src/main.rt").is_file());
+    assert!(project.join("lib/proofs/Lib.antt").is_file());
+
+    let registry = repo_root().join("index.json");
+    let output = Command::new(binary())
+        .args([
+            "add",
+            "rounded-div@0.1.5",
+            "--registry",
+            registry.to_str().unwrap(),
+        ])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "dp add failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let manifest = fs::read_to_string(project.join("Rattle.toml")).unwrap();
+    assert!(manifest.contains("rounded-div = \"0.1.5\""));
+    let lock = fs::read_to_string(project.join("Rattle.lock")).unwrap();
+    assert!(lock.contains("name = \"rounded-div\""));
+    assert!(lock.contains("target = \"rounded_div\""));
+    assert!(lock.contains("tree_sha256"));
+    let dep = project.join("third_party/rattle/rounded-div-0.1.5");
+    assert!(dep.join("src/lib.rt").is_file());
+    assert!(dep.join("specs/Lib.antt").is_file());
+    assert!(dep.join("proofs/Lib.antt").is_file());
+    let lib_build = fs::read_to_string(project.join("lib/BUILD.bazel")).unwrap();
+    let app_build = fs::read_to_string(project.join("app/BUILD.bazel")).unwrap();
+    assert!(lib_build.contains("\"@rattle//bazel:rules.bzl\""));
+    assert!(lib_build.contains("//third_party/rattle/rounded-div-0.1.5:rounded_div"));
+    assert!(lib_build.contains("@rattle//library/std"));
+    assert!(app_build.contains("//lib:budget_demo_lib"));
+    assert!(app_build.contains("//third_party/rattle/rounded-div-0.1.5:rounded_div"));
+
+    let kani_only = Command::new(binary())
+        .args([
+            "add",
+            "hex@0.4.3",
+            "--registry",
+            registry.to_str().unwrap(),
+        ])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(!kani_only.status.success(), "Kani-only contract must not install as Rattle");
+    assert!(String::from_utf8_lossy(&kani_only.stderr).contains("Kani-only"));
+
+    fs::write(dep.join("src/lib.rt"), "tampered\n").unwrap();
+    let tampered = Command::new(binary())
+        .args(["install"])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(!tampered.status.success(), "tampered tree must be rejected");
+    assert!(String::from_utf8_lossy(&tampered.stderr).contains("tree hash mismatch"));
+
+    fs::remove_dir_all(project.join("third_party")).unwrap();
+    let restored = Command::new(binary())
+        .args(["install"])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(
+        restored.status.success(),
+        "dp install did not restore dependencies: {}",
+        String::from_utf8_lossy(&restored.stderr)
+    );
+    assert!(dep.join("src/lib.rt").is_file());
     let _ = fs::remove_dir_all(&tmp);
 }

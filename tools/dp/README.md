@@ -62,10 +62,35 @@ A composite GitHub Action is provided at the repository root (`action.yml`):
     output: dp-report.json
 ```
 
+## Build a Rattle project (experimental)
+
+On Linux x86-64 or WSL2, with a pinned Rattle checkout (`--rattle-dir` or `RATTLE_DIR`) and Bazel
+9.3.1 via Bazelisk:
+
+```text
+dp doctor [--rattle-dir <dir>]
+dp new <project-dir> [--name NAME]
+dp add crate@version [--registry index.json|URL]
+dp install [--registry index.json|URL]
+dp prove [--rattle-dir <dir>] [--registry index.json|URL]
+dp build [--rattle-dir <dir>] [--registry index.json|URL]
+dp run [--rattle-dir <dir>] [-- app-args...]
+```
+
+`dp new` scaffolds `Rattle.toml`, `Rattle.lock`, a Bazel module, a `lib/` Rattle library package
+(`src/lib.rt`, `specs/`, `proofs/`) and an `app/` binary package (`src/main.rt`, `proofs/`).
+`dp add` resolves an exact contract from the registry, verifies its pins,
+materializes the Rattle package into `third_party/rattle/<crate>-<version>/`, records its tree hash
+in `Rattle.lock`, and updates the generated `BUILD.bazel` dependencies. `dp install` verifies
+locked trees and restores missing ones. `dp prove`/`dp build`/`dp run` invoke Bazel against the
+pinned Rattle checkout; `dp build` writes `out/<name>` and `dp run` passes arguments after `--` to
+that executable. `dp doctor` checks the platform, Bazel, Rattle checkout, compiler SHA-256, and
+`Rattle.toml` pin. Kani-only contracts cannot be installed as Rattle libraries.
+
 ## Author and verify contracts
 
 ```text
-dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
+dp contract add crate@version --symbol NAME --ensures "..." [--requires "..."]
     [--instantiation T=u32] [--specs FILE] [--meaning "..."]
     [--archive FILE] [--out DIR] [--force]
 
@@ -80,8 +105,10 @@ dp index [--check]
 dp native-tests <package>
 ```
 
-- `add` pins a crate from crates.io (or a local `.crate` archive), verifies its checksum, and
-  scaffolds a contract package for the restricted AST subset.
+- `contract add` pins a crate from crates.io (or a local `.crate` archive), verifies its checksum,
+  and scaffolds a contract package for the restricted AST subset. `dp add` with `--symbol` /
+  `--ensures` remains a compatibility alias; without authoring flags, `dp add <crate>@<version>`
+  adds an application dependency inside a Rattle project.
 - `validate` checks contract schema, archive/source/manifest hashes, and pins.
 - `generate` regenerates adapted Rattle sources and bounded reports and marks stale results when
   the source pin no longer matches.
