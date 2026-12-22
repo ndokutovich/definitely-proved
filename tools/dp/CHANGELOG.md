@@ -4,6 +4,15 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.13] - 2026-12-22
+
+- Fixed consumer status precedence and provenance: registry Kani harness results no
+  longer override `STALE`, `TOOL_ERROR`, or `UNCHECKED`, and local/replay mode never falls
+  back to registry harnesses when local evidence is absent or fails to run.
+- Recorded `known_failure` witnesses no longer override `STALE` evidence.
+- Added regression tests for stale Kani evidence, local Kani setup errors and missing local
+  packages.
+
 ## [0.1.12] - 2026-12-22
 
 - Registry: added `rounded-div` 0.1.5 (merged upstream formula, full non-zero `u32`
