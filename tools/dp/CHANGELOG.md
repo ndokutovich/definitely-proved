@@ -4,6 +4,19 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.2.0] - 2026-12-23
+
+- Rattle toolchain: support multi-file Rattle library packages (`src/`, `specs/`, `proofs/`,
+  `lemmas/`), transitive `contract.json` `rattle.dependencies`, version-conflict and cycle
+  detection, lock format v2 dependency edges, and per-package Bazel dependency wiring.
+- `dp install` verifies and restores missing direct and transitive packages, rejecting tampered
+  trees; `dp add` resolves full dependency graphs and updates only direct manifest dependencies.
+- Added `dp toolchain install`, pinned Rattle checkout commit verification and compiler SHA-256
+  checks before every build, and a shared Bazel disk cache
+  (`$HOME/.cache/definitely-proved/bazel-disk`, override with `DP_BAZEL_DISK_CACHE`).
+- Updated README, guide, contract schema, and Claude/Codex skills. Validated on the external
+  `rattle-budget` application with `rounded-div` 0.1.5 and `checked_ops` 0.1.0.
+
 ## [0.1.15] - 2026-12-23
 
 - Added the experimental Rattle project toolchain: `dp doctor`, `dp new`, `dp install`,
