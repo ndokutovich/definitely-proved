@@ -5,6 +5,8 @@ mod checked_ops;
 mod checks;
 mod contract;
 mod differential;
+#[allow(dead_code)]
+mod evidence;
 mod native;
 mod rattle;
 mod util;
