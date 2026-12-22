@@ -4,12 +4,14 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.1.5] - 2026-12-22
 
-- Internal backend-agnostic evidence schema (`definitely-proved.evidence.v1`).
-- `dp check --locked` dependency report prototype over a local registry index (PROVED/UNCHECKED/STALE/FAILED); JSON + human output.
-- Generalized staleness marking across generated reports; index/consumer report stale evidence instead of treating it as current.
-- Next release notes go here; rename this section to the released version before tagging.
+- Added backend-agnostic evidence schema (`definitely-proved.evidence.v1`).
+- Added `dp check --locked` dependency report prototype over a local registry index
+  (PROVED/UNCHECKED/STALE/FAILED); human and JSON output.
+- Generalized staleness marking across generated reports; index and consumer report stale
+  evidence instead of treating it as current.
+- Added CHANGELOG extraction for GitHub Release notes and a docs.rs library target.
 
 ## [0.1.4] - 2026-12-21
 
