@@ -4,6 +4,19 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.2.1] - 2026-12-23
+
+- Fixed Rattle checkout revision verification: always run `git -C <rattle> rev-parse HEAD`
+  (works when `.git` is in a parent directory); failure aborts `dp doctor` and builds.
+- Added explicit `rattle.files` / `rattle.package` / `rattle.target` metadata to `index.json`;
+  `dp add` materializes from the manifest and remote registries fail loudly instead of installing
+  a partial fixed file list when enumeration fails.
+- `dp prove` writes structured `out/prove.json` (`definitely-proved.prove.v1`) with target,
+  dependency scopes and properties, scanned app functions, assumptions, and trust boundaries;
+  the human summary is derived from that report.
+- Exposed the full multi-file `use-arithmetic` Rattle port (`ports/use-arithmetic`) through the
+  registry and documented it; clean install/proof from an HTTP registry validated.
+
 ## [0.2.0] - 2026-12-23
 
 - Rattle toolchain: support multi-file Rattle library packages (`src/`, `specs/`, `proofs/`,
