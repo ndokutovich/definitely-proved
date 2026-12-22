@@ -4,6 +4,17 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.14] - 2026-12-22
+
+- Redirected Kani and Rattle verification progress messages to stderr so
+  `dp check --locked --local --json` stdout remains valid JSON.
+- Missing per-harness Kani results in a local report or registry evidence now report
+  `UNCHECKED` with the missing harness name instead of inheriting the package status.
+- Clarified `local` and `replay` mode docs: they verify pinned packages; auxiliary native
+  tests and mutant suites remain separate commands.
+- Mirrored the Definitely Proved agent skill at `.agents/skills/definitely-proved/SKILL.md`
+  for Codex and other `.agents/skills` clients.
+
 ## [0.1.13] - 2026-12-22
 
 - Fixed consumer status precedence and provenance: registry Kani harness results no
