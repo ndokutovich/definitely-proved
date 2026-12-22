@@ -19,5 +19,7 @@ runs:
         DP_ARGS: ${{ inputs.args }}
         DP_OUTPUT: ${{ inputs.output }}
       run: |
-        dp check --locked --json ${DP_ARGS} > "$DP_OUTPUT"
+        status=0
+        dp check --locked --json ${DP_ARGS} > "$DP_OUTPUT" || status=$?
         cat "$DP_OUTPUT"
+        exit "$status"
