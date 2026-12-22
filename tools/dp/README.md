@@ -44,6 +44,8 @@ dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
 dp check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>
+dp check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json]
+    [--mode attested|local|replay] [--rattle-dir <dir>] [--json]
 dp native-tests <package>
 dp build-demo
 dp check-public <dir>
@@ -64,7 +66,10 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
   domain and writes `out/differential.json`.
 - `native-tests` runs auxiliary upstream tests with a pinned `Cargo.lock` (`out/native-tests.json`).
 - `check` runs ProofSlop-style mutants and negative checks with Rattle, writing `out/rattle.json`
-  or `out/e2e.json`.
+  or `out/e2e.json`. With `--locked`, it reads a consumer `Cargo.lock` and reports each matched
+  property with method and provenance mode: `--mode attested` (default, index evidence),
+  `--mode local` (run local Kani/native checks where available), or `--mode replay`
+  (re-run Rattle proofs, requires `--rattle-dir`); `--json` emits the machine-readable report.
 - `build-demo` builds the browser demo; `check-public` scans an export for leaked internal paths
   and non-public text.
 - `add` onboards a crate from crates.io (or `--archive`), verifies the checksum and scaffolds a

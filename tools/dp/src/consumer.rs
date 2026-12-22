@@ -283,6 +283,178 @@ fn status_label(status: EvidenceStatus) -> &'static str {
     }
 }
 
+pub fn evaluate_local(
+    locked: &[LockedPackage],
+    index: &Value,
+    registry_root: &Path,
+    mode: &str,
+    rattle_dir: Option<&Path>,
+) -> Result<Vec<ConsumerProperty>, String> {
+    let contracts = index
+        .get("contracts")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| "index.json: contracts array is missing".to_string())?;
+    let mut by_crate: HashMap<&str, Vec<&Value>> = HashMap::new();
+    for entry in contracts {
+        if let Some(name) = entry.get("crate").and_then(|v| v.as_str()) {
+            by_crate.entry(name).or_default().push(entry);
+        }
+    }
+    let mut packages = locked.to_vec();
+    packages.sort_by(|a, b| (&a.name, &a.version).cmp(&(&b.name, &b.version)));
+    let mut results = Vec::new();
+    for package in &packages {
+        let candidates = by_crate.get(package.name.as_str()).cloned().unwrap_or_default();
+        if candidates.is_empty() {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: "contract coverage".into(),
+                status: EvidenceStatus::Unchecked,
+                method: "none".into(),
+                verification_mode: mode.into(),
+                scope: None,
+                detail: "no contract for this crate".into(),
+                witness: None,
+            });
+            continue;
+        }
+        let exact = candidates
+            .iter()
+            .find(|entry| entry.get("version").and_then(|v| v.as_str()) == Some(package.version.as_str()));
+        let Some(entry) = exact else {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: "contract coverage".into(),
+                status: EvidenceStatus::Stale,
+                method: "none".into(),
+                verification_mode: mode.into(),
+                scope: None,
+                detail: format!("no contract for version {}", package.version),
+                witness: None,
+            });
+            continue;
+        };
+        if let (Some(actual), Some(expected)) = (
+            package.checksum.as_deref(),
+            entry.pointer("/pin/crate_sha256").and_then(|v| v.as_str()),
+        ) {
+            if actual != expected {
+                results.push(ConsumerProperty {
+                    package: package.name.clone(),
+                    version: package.version.clone(),
+                    property: entry
+                        .pointer("/contract/meaning")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("contract")
+                        .to_string(),
+                    status: EvidenceStatus::Stale,
+                    method: "none".into(),
+                    verification_mode: mode.into(),
+                    scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
+                    detail: format!("crate checksum mismatch: Cargo.lock {actual}, contract {expected}"),
+                    witness: None,
+                });
+                continue;
+            }
+        }
+        let property = entry
+            .pointer("/contract/meaning")
+            .and_then(|v| v.as_str())
+            .unwrap_or("contract")
+            .to_string();
+        let scope = entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string);
+        let package_rel = entry.get("package").and_then(|v| v.as_str()).unwrap_or("");
+        let pkg_dir = registry_root.join(package_rel);
+        if package_rel.is_empty() || !pkg_dir.join("contract.json").is_file() {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property,
+                status: EvidenceStatus::Unchecked,
+                method: "none".into(),
+                verification_mode: mode.into(),
+                scope,
+                detail: format!("local verification unavailable: contract package directory {package_rel:?} not found under registry root"),
+                witness: None,
+            });
+            continue;
+        }
+        let contract: Value = serde_json::from_str(
+            &fs::read_to_string(pkg_dir.join("contract.json"))
+                .map_err(|e| format!("read {}: {e}", pkg_dir.join("contract.json").display()))?,
+        )
+        .map_err(|e| e.to_string())?;
+        let adapter = contract
+            .get("adapter")
+            .and_then(|v| v.as_str())
+            .unwrap_or("ast");
+        if adapter == "kani" {
+            let (status, detail) = match crate::kani::verify_package_at(&pkg_dir, package_rel) {
+                Ok(report) => {
+                    let raw = report.get("status").and_then(|v| v.as_str()).unwrap_or("tool_error");
+                    (classify_result(EvidenceMethod::Kani, raw, None), format!("local Kani result: {raw}"))
+                }
+                Err(error) => (EvidenceStatus::ToolError, format!("local Kani setup error: {error}")),
+            };
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property,
+                status,
+                method: "kani".into(),
+                verification_mode: "local".into(),
+                scope,
+                detail,
+                witness: None,
+            });
+            continue;
+        }
+        let Some(rattle_path) = rattle_dir else {
+            if mode == "replay" {
+                return Err("--mode replay requires --rattle-dir".into());
+            }
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property,
+                status: EvidenceStatus::Unchecked,
+                method: "rattle".into(),
+                verification_mode: "local".into(),
+                scope,
+                detail: "Rattle proof requires --mode replay --rattle-dir".into(),
+                witness: None,
+            });
+            continue;
+        };
+        let (status, detail) = match crate::rattle::verify_package_at(&pkg_dir, registry_root, rattle_path, None) {
+            Ok(report) => {
+                let build = &report["build"];
+                let raw = build.get("status").and_then(|v| v.as_str()).unwrap_or("tool_error");
+                let category = build.get("category").and_then(|v| v.as_str());
+                (
+                    classify_result(EvidenceMethod::Rattle, raw, category),
+                    format!("local Rattle replay: {raw} / {}", category.unwrap_or("")),
+                )
+            }
+            Err(error) => (EvidenceStatus::ToolError, format!("local Rattle replay error: {error}")),
+        };
+        results.push(ConsumerProperty {
+            package: package.name.clone(),
+            version: package.version.clone(),
+            property,
+            status,
+            method: "rattle".into(),
+            verification_mode: "replay".into(),
+            scope,
+            detail,
+            witness: None,
+        });
+    }
+    Ok(results)
+}
+
 pub fn render_human(lockfile: &Path, registry: &Path, items: &[ConsumerProperty]) -> String {
     let mut out = String::from("Dependency verification report\n");
     out.push_str(&format!("lockfile: {}\n", lockfile.display()));
@@ -378,7 +550,38 @@ pub fn check_locked(
     let locked = parse_cargo_lock(&lock_text)?;
     let index: Value = serde_json::from_str(&index_text)
         .map_err(|e| format!("{}: {e}", registry.display()))?;
-    let items = evaluate(&locked, &index)?;
+    let mode = if let Some(mode) = flags.get("mode") {
+        match mode.as_str() {
+            "attested" | "local" | "replay" => mode.clone(),
+            other => return Err(format!("unknown --mode {other}; expected attested|local|replay")),
+        }
+    } else if switches.iter().any(|s| s == "--replay") {
+        "replay".to_string()
+    } else if switches.iter().any(|s| s == "--local") {
+        "local".to_string()
+    } else {
+        "attested".to_string()
+    };
+    let rattle_dir = flags.get("rattle-dir").map(PathBuf::from);
+    if mode == "replay" && rattle_dir.is_none() {
+        return Err("--mode replay requires --rattle-dir".into());
+    }
+    let items = match mode.as_str() {
+        "attested" => evaluate(&locked, &index)?,
+        _ => {
+            let registry_root = registry
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or_else(|| Path::new("."));
+            evaluate_local(
+                &locked,
+                &index,
+                registry_root,
+                &mode,
+                rattle_dir.as_deref(),
+            )?
+        }
+    };
 
     if switches.iter().any(|s| s == "--json") {
         println!(

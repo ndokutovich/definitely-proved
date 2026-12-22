@@ -85,21 +85,15 @@ fn diagnostics_summary(text: &str) -> String {
     lines.join("\n")
 }
 
-pub fn verify_package(package_arg: &str) -> Result<(), String> {
-    let root = project_root();
-    let relative = package_relative(package_arg);
-    let dir = root.join(&relative);
-    if !dir.is_dir() {
-        return Err(format!("package not found: {relative}"));
-    }
-    let contract = verify_contract(&dir)?;
-    let harnesses = validate_config(&contract, &dir)?;
+pub fn verify_package_at(dir: &Path, relative: &str) -> Result<Value, String> {
+    let contract = verify_contract(dir)?;
+    let harnesses = validate_config(&contract, dir)?;
     let manifest_rel = contract
         .pointer("/kani/manifest_path")
         .and_then(|v| v.as_str())
         .unwrap();
     let manifest = dir.join(manifest_rel);
-    let harness_dir = manifest.parent().unwrap_or(&dir);
+    let harness_dir = manifest.parent().unwrap_or(dir);
     let version = kani_version();
 
     let mut results = Vec::new();
@@ -171,7 +165,7 @@ pub fn verify_package(package_arg: &str) -> Result<(), String> {
         "evidence_status": if aggregate_ok { "model_checked" } else { "failed" },
         "tool": {
             "kani": version,
-            "command": format!("cargo kani --harness <name> (cwd {})", manifest.parent().map(|p| p.strip_prefix(&root).unwrap_or(p).to_string_lossy().to_string()).unwrap_or_default())
+            "command": format!("cargo kani --harness <name> (cwd {})", harness_dir.strip_prefix(dir).unwrap_or(harness_dir).display())
         },
         "trust_boundaries": [
             "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
@@ -185,7 +179,18 @@ pub fn verify_package(package_arg: &str) -> Result<(), String> {
         &dir.join("out").join("kani.json"),
         &(serde_json::to_string_pretty(&report).unwrap() + "\n"),
     )?;
-    if aggregate_ok {
+    Ok(report)
+}
+
+pub fn verify_package(package_arg: &str) -> Result<(), String> {
+    let root = project_root();
+    let relative = package_relative(package_arg);
+    let dir = root.join(&relative);
+    if !dir.is_dir() {
+        return Err(format!("package not found: {relative}"));
+    }
+    let report = verify_package_at(&dir, &relative)?;
+    if report["status"] == "verified" {
         Ok(())
     } else {
         Err(format!("{relative}: Kani verification failed"))

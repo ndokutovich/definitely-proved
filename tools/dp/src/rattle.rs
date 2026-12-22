@@ -209,13 +209,9 @@ fn parse_build_name(file: &Path, kind: &str) -> Result<String, String> {
     Ok(after_quote[..quote_end].to_string())
 }
 
-pub fn verify_package(package_arg: &str, rattle_dir: &Path, target_override: Option<&str>) -> Result<(), String> {
-    let root = project_root();
-    let package_dir = if Path::new(package_arg).exists() {
-        Path::new(package_arg).canonicalize().map_err(|e| e.to_string())?
-    } else {
-        root.join(package_arg).canonicalize().map_err(|e| format!("package not found: {package_arg}: {e}"))?
-    };
+pub fn verify_package_at(package_dir: &Path, root: &Path, rattle_dir: &Path, target_override: Option<&str>) -> Result<Value, String> {
+    let root = root.canonicalize().map_err(|e| e.to_string())?;
+    let package_dir = package_dir.canonicalize().map_err(|e| e.to_string())?;
     let rel = package_dir
         .strip_prefix(&root)
         .map_err(|_| "package must live inside the repository".to_string())?;
@@ -273,8 +269,24 @@ pub fn verify_package(package_arg: &str, rattle_dir: &Path, target_override: Opt
     write_text(&package_dir.join("out").join("verify.json"), &text)?;
     write_text(&checkout_package.join("out").join("verify.json"), &text)?;
     println!("wrote {}/out/verify.json", rel_str);
-    let ok = build["status"] == "accepted" && (app.is_null() || app["status"] == "accepted");
-    if ok { Ok(()) } else { Err("verification failed".into()) }
+    Ok(report)
+}
+
+pub fn verify_package(package_arg: &str, rattle_dir: &Path, target_override: Option<&str>) -> Result<(), String> {
+    let root = project_root();
+    let package_dir = if Path::new(package_arg).exists() {
+        Path::new(package_arg).canonicalize().map_err(|e| e.to_string())?
+    } else {
+        root.join(package_arg).canonicalize().map_err(|e| format!("package not found: {package_arg}: {e}"))?
+    };
+    let report = verify_package_at(&package_dir, &root, rattle_dir, target_override)?;
+    let build = &report["build"];
+    let app = &report["app"];
+    if build["status"] == "accepted" && (app.is_null() || app["status"] == "accepted") {
+        Ok(())
+    } else {
+        Err("verification failed".into())
+    }
 }
 
 pub fn build_index(check_only: bool) -> Result<(), String> {

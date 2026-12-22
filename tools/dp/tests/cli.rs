@@ -379,3 +379,46 @@ checksum = "1111111111111111111111111111111111111111111111111111111111111111"
     assert!(stderr.contains("failed or stale"));
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn check_locked_modes_are_explicit() {
+    let tmp = temp_dir("dp-consumer-modes");
+    let lock = tmp.join("Cargo.lock");
+    fs::write(
+        &lock,
+        r#"version = 4
+
+[[package]]
+name = "rounded-div"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
+"#,
+    )
+    .unwrap();
+    let index = repo_root().join("index.json");
+    let base = [
+        "check",
+        "--locked",
+        "--lockfile",
+        lock.to_str().unwrap(),
+        "--registry",
+        index.to_str().unwrap(),
+        "--json",
+    ];
+    let mut local = base.to_vec();
+    local.extend(["--mode", "local"]);
+    let (ok, stdout, stderr) = run(&local);
+    assert!(ok, "local mode unchecked should exit 0: {stderr}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["items"][0]["status"], "unchecked");
+    assert_eq!(report["items"][0]["verification_mode"], "local");
+    assert!(report["items"][0]["detail"].as_str().unwrap().contains("--mode replay"));
+
+    let mut replay = base.to_vec();
+    replay.extend(["--mode", "replay"]);
+    let (ok, _, stderr) = run(&replay);
+    assert!(!ok, "replay without rattle dir must fail");
+    assert!(stderr.contains("--rattle-dir"));
+    let _ = fs::remove_dir_all(&tmp);
+}

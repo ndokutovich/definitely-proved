@@ -35,7 +35,7 @@ fn usage() -> &'static str {
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
        check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>\n\
-       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--json]\n\
+       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--mode attested|local|replay] [--rattle-dir <dir>] [--json]\n\
        native-tests <package>\n\
        build-demo\n\
        check-public <dir>\n\
@@ -51,7 +51,7 @@ fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, String>, Vec<St
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
-        if arg == "--force" || arg == "--all" || arg == "--check" || arg == "--locked" || arg == "--json" {
+        if arg == "--force" || arg == "--all" || arg == "--check" || arg == "--locked" || arg == "--json" || arg == "--local" || arg == "--replay" || arg == "--attested" {
             switches.push(arg.clone());
             i += 1;
         } else if let Some(key) = arg.strip_prefix("--") {
