@@ -3,6 +3,7 @@ mod ast;
 mod ast_audit;
 mod checked_ops;
 mod checks;
+mod consumer;
 mod contract;
 mod differential;
 #[allow(dead_code)]
@@ -32,6 +33,7 @@ fn usage() -> &'static str {
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
        check <clamp|resume|dp-demo|integer-sqrt|checked-int-cast|checked-ops|rounded-div|use-arithmetic-port|rest-demo|package|all> --rattle-dir <dir>\n\
+       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--json]\n\
        native-tests <package>\n\
        build-demo\n\
        check-public <dir>\n\
@@ -47,7 +49,7 @@ fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, String>, Vec<St
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
-        if arg == "--force" || arg == "--all" || arg == "--check" {
+        if arg == "--force" || arg == "--all" || arg == "--check" || arg == "--locked" || arg == "--json" {
             switches.push(arg.clone());
             i += 1;
         } else if let Some(key) = arg.strip_prefix("--") {
@@ -539,7 +541,10 @@ fn main() {
             }
         }
         "check" => {
-            let (positional, flags, _) = parse_flags(rest);
+            let (positional, flags, switches) = parse_flags(rest);
+            if switches.iter().any(|s| s == "--locked") {
+                consumer::check_locked(&flags, &switches)
+            } else {
             let rattle = flags.get("rattle-dir").ok_or_else(|| "--rattle-dir is required".to_string());
             match rattle {
                 Ok(rattle_dir) => {
@@ -560,6 +565,7 @@ fn main() {
                     }
                 }
                 Err(e) => Err(e),
+            }
             }
         }
         "native-tests" => {
