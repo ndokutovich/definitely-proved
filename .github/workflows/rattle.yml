@@ -11,6 +11,7 @@ on:
       - 'dp-demo/**'
       - 'rest-demo/**'
       - 'ports/**'
+      - 'rattle-libs/**'
       - 'tools/dp/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
