@@ -25,8 +25,27 @@ every `out/rattle.json`.
 
 ## 1. Use an existing contract
 
-Contracts are plain Rattle crates (`src/lib.rt`, `specs/`, `proofs/`) plus Bazel targets. There is no
-package registry yet; use the standalone export to bring the packages into a Rattle checkout.
+### Check a Cargo.lock
+
+The published registry is the static `index.json` at the release tag matching the `dp` version.
+From any Cargo project:
+
+```sh
+dp check --locked                 # attested evidence from the pinned registry
+dp check --locked --json          # machine-readable report
+dp check --locked --registry index.json --mode local   # local Kani/native checks
+dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
+```
+
+Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
+`FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do
+not. `local` and `replay` modes never fall back to registry evidence.
+
+### Use Rattle packages directly
+
+Kani contracts (`hex`, `ipnet`) are checked directly against their pinned upstream source and need
+no import. Rattle contracts are plain crates (`src/lib.rt`, `specs/`, `proofs/`) plus Bazel targets;
+use the standalone export to bring those packages into a Rattle checkout.
 
 ```sh
 # from this repository root
