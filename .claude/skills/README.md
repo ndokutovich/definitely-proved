@@ -12,6 +12,8 @@ Project-authored:
 
 - `definitely-proved/SKILL.md` — auditing a `Cargo.lock` with `dp check --locked`, reading
   status/method/scope/provenance correctly, and adding or reverifying Rattle/Kani contracts.
+  The same skill is mirrored at `.agents/skills/definitely-proved/SKILL.md` for Codex and other
+  agents that discover `.agents/skills/`.
 
 The skill texts refer to paths from the root of a Rattle checkout (`rattle/`, `antt/`). In this
 repository the Rattle checkout is external (see `scripts/rattle-bootstrap.sh`); adjust paths when

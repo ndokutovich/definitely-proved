@@ -180,17 +180,43 @@ fn harness_result(
 ) -> Option<(EvidenceStatus, String)> {
     let harness = property.get("harness").and_then(|v| v.as_str())?;
     let value = if let Some(report) = local_report {
-        report.get("harnesses")?
-            .as_array()?
-            .iter()
-            .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))?
+        let found = report
+            .get("harnesses")
+            .and_then(|v| v.as_array())
+            .and_then(|items| {
+                items
+                    .iter()
+                    .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))
+            });
+        match found {
+            Some(value) => value,
+            None => {
+                return Some((
+                    EvidenceStatus::Unchecked,
+                    format!("Kani harness {harness} missing from local Kani report"),
+                ))
+            }
+        }
     } else if allow_registry
         && matches!(base_status, EvidenceStatus::ModelChecked | EvidenceStatus::Failed)
     {
-        entry.pointer("/evidence/kani/harnesses")?
-            .as_array()?
-            .iter()
-            .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))?
+        let found = entry
+            .pointer("/evidence/kani/harnesses")
+            .and_then(|v| v.as_array())
+            .and_then(|items| {
+                items
+                    .iter()
+                    .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))
+            });
+        match found {
+            Some(value) => value,
+            None => {
+                return Some((
+                    EvidenceStatus::Unchecked,
+                    format!("Kani harness {harness} missing from registry Kani evidence"),
+                ))
+            }
+        }
     } else {
         return None;
     };
@@ -985,6 +1011,50 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         assert_eq!(items[0].method, "none");
         assert!(items[0].detail.contains("local verification unavailable"));
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn missing_registry_harness_is_unchecked() {
+        let mut evidence = kani_evidence("verified");
+        evidence["kani"]["harnesses"] = json!([{"name": "other_harness", "status": "verified"}]);
+        let index = kani_index(evidence);
+        let items = evaluate(&kani_lock(), &index).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].status, EvidenceStatus::Unchecked);
+        assert_ne!(items[0].status, EvidenceStatus::ModelChecked);
+        assert_eq!(items[0].method, "kani");
+        assert_eq!(items[0].verification_mode, "attested");
+        assert!(items[0].detail.contains("h_addr"));
+        assert!(items[0].detail.contains("missing from registry Kani evidence"));
+    }
+
+    #[test]
+    fn missing_local_harness_is_unchecked() {
+        let index = kani_index(kani_evidence("verified"));
+        let entry = &index["contracts"][0];
+        let report = json!({
+            "status": "verified",
+            "harnesses": [{"name": "other_harness", "status": "verified"}]
+        });
+        let locked = kani_lock();
+        let mut results = Vec::new();
+        push_contract_properties(
+            &mut results,
+            &locked[0],
+            entry,
+            EvidenceStatus::ModelChecked,
+            "kani",
+            "local",
+            "local Kani result: verified",
+            Some(&report),
+        );
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].status, EvidenceStatus::Unchecked);
+        assert_ne!(results[0].status, EvidenceStatus::ModelChecked);
+        assert_eq!(results[0].method, "kani");
+        assert_eq!(results[0].verification_mode, "local");
+        assert!(results[0].detail.contains("h_addr"));
+        assert!(results[0].detail.contains("missing from local Kani report"));
     }
 
     #[test]

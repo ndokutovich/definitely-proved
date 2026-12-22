@@ -33,13 +33,14 @@ From any Cargo project:
 ```sh
 dp check --locked                 # attested evidence from the pinned registry
 dp check --locked --json          # machine-readable report
-dp check --locked --registry index.json --mode local   # local Kani/native checks
+dp check --locked --registry index.json --mode local   # local Kani/Rattle package checks
 dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
 ```
 
 Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do
-not. `local` and `replay` modes never fall back to registry evidence.
+not. `local` and `replay` modes never fall back to registry evidence and do not run auxiliary
+native tests or mutant suites.
 
 ### Use Rattle packages directly
 

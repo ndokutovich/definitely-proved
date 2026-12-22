@@ -80,11 +80,13 @@ The command exits non-zero when any property is `FAILED`, `STALE`, `BUILD_ERROR`
 | Mode | Evidence source | Requires |
 |---|---|---|
 | `attested` (default) | Pinned evidence recorded in the registry index | Nothing beyond `dp` and the lockfile |
-| `local` | Runs local Kani/native checks where the registry checkout has the package | Local registry (`--registry index.json`) |
-| `replay` | Re-runs Rattle proofs and mutant rejection | Local registry and `--rattle-dir` |
+| `local` | Runs local Kani harnesses, and Rattle package verification when `--rattle-dir` is supplied | Local registry (`--registry index.json`) |
+| `replay` | Re-runs Rattle package verification and the app build | Local registry and `--rattle-dir` |
 
 `--local`, `--replay`, and `--attested` are accepted as aliases for `--mode`. Local and replay modes
 never fall back to registry evidence: if local verification is missing or fails, the report says so.
+These modes verify the pinned package itself; auxiliary native tests and mutant suites are separate
+commands (`dp native-tests`, `dp check <package>`).
 
 ### GitHub Action
 
@@ -103,9 +105,10 @@ the runner.
 
 ### Agent skill
 
-Coding agents can load `.claude/skills/definitely-proved/SKILL.md`: it teaches the `dp check
---locked` workflow, status and provenance rules, and the add/reverify loop without weakening
-contracts.
+Coding agents can load `.claude/skills/definitely-proved/SKILL.md` (Claude Code) or
+`.agents/skills/definitely-proved/SKILL.md` (Codex and other `.agents/skills` clients): the skill
+teaches the `dp check --locked` workflow, status and provenance rules, and the add/reverify loop
+without weakening contracts.
 
 ## What is in the registry today
 

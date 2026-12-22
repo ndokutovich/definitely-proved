@@ -227,7 +227,7 @@ pub fn verify_package_at(package_dir: &Path, root: &Path, rattle_dir: &Path, tar
     copy_dir_excluding(&package_dir, &checkout_package, &["tools", "out", "node_modules"])?;
     let label = format!("//{rel_str}:{target}");
     let build = run_bazel(rattle_dir, &label);
-    println!("build {label} {} {}", build["status"], build["category"]);
+    eprintln!("build {label} {} {}", build["status"], build["category"]);
     let mut app = Value::Null;
     let app_build = package_dir.join("app").join("BUILD.bazel");
     if build["status"] == "accepted" && app_build.is_file() {
@@ -237,7 +237,7 @@ pub fn verify_package_at(package_dir: &Path, root: &Path, rattle_dir: &Path, tar
             if let Some(obj) = result.as_object_mut() {
                 obj.insert("target".into(), Value::String(app_label.clone()));
             }
-            println!("app {app_label} {} {}", result["status"], result["category"]);
+            eprintln!("app {app_label} {} {}", result["status"], result["category"]);
             app = result;
         }
     }
@@ -268,7 +268,7 @@ pub fn verify_package_at(package_dir: &Path, root: &Path, rattle_dir: &Path, tar
     let text = serde_json::to_string_pretty(&report).unwrap() + "\n";
     write_text(&package_dir.join("out").join("verify.json"), &text)?;
     write_text(&checkout_package.join("out").join("verify.json"), &text)?;
-    println!("wrote {}/out/verify.json", rel_str);
+    eprintln!("wrote {}/out/verify.json", rel_str);
     Ok(report)
 }
 

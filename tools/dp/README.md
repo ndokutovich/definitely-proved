@@ -44,10 +44,11 @@ fetches the registry pinned to this CLI release tag:
 Modes:
 
 - `attested` (default) — use pinned evidence from the registry index.
-- `local` — require a local registry checkout and run local Kani/native verification where
-  available. Rattle packages report `UNCHECKED` unless `replay` is selected.
-- `replay` — require a local registry checkout and `--rattle-dir`; re-run Rattle proofs and mutant
-  rejection.
+- `local` — require a local registry checkout; run local Kani harnesses and Rattle package
+  verification when `--rattle-dir` is supplied. Rattle packages report `UNCHECKED` without a
+  Rattle checkout. Auxiliary native tests and mutant suites are not run here.
+- `replay` — require a local registry checkout and `--rattle-dir`; re-run Rattle package
+  verification (original proof and app build). Mutant suites are a separate `dp check <package>`.
 
 Human output hides dependencies without contracts by default; `--all` lists them. `--json` emits the
 `definitely-proved.consumer-report.v1` report. The command exits non-zero for `FAILED`, `STALE`,

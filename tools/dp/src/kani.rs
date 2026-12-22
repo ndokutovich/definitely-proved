@@ -136,7 +136,7 @@ pub fn verify_package_at(dir: &Path, relative: &str) -> Result<Value, String> {
         if status != EvidenceStatus::ModelChecked {
             aggregate_ok = false;
         }
-        println!("kani {harness} {} {}", raw, status.as_str());
+        eprintln!("kani {harness} {} {}", raw, status.as_str());
         results.push(json!({
             "name": harness,
             "status": raw,
