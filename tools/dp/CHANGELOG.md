@@ -4,6 +4,12 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.11] - 2026-12-22
+
+- Registry: added `ipnet` 2.12.0 and 2.12.2 contract packages with Kani harnesses alongside
+  2.12.3; the default pinned registry now covers 12/30 repositories (up from 3/30) in the
+  field-evaluation sample.
+
 ## [0.1.10] - 2026-12-22
 
 - Human `dp check --locked` report now hides dependencies without contracts by default;
