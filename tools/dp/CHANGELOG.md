@@ -4,6 +4,14 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.7] - 2026-12-22
+
+- Added `--mode attested|local|replay` (and `--local`/`--replay` aliases) to
+  `dp check --locked`: attested index evidence by default, local Kani/native verification, or
+  Rattle proof replay with `--rattle-dir`.
+- Added `--rattle-dir` support to consumer replay and local Kani execution through
+  the contract package directory under the registry root.
+
 ## [0.1.6] - 2026-12-22
 
 - Added `dp verify --package <dir> --backend kani` and `out/kani.json` reports.
