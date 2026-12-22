@@ -4,6 +4,13 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.12] - 2026-12-22
+
+- Registry: added `rounded-div` 0.1.5 (merged upstream formula, full non-zero `u32`
+  scope), `hex` 0.4.3 (Kani lowercase slice round-trip), and `ipnet` 2.9.0, 2.10.1,
+  2.11.0, 2.12.1 packages. The updated 16-contract index raises the local 30-repository
+  field sample to 21/30 positive with 0 stale.
+
 ## [0.1.11] - 2026-12-22
 
 - Registry: added `ipnet` 2.12.0 and 2.12.2 contract packages with Kani harnesses alongside

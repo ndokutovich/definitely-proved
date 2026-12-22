@@ -1,6 +1,6 @@
 [package]
 name = "definitely-proved"
-version = "0.1.11"
+version = "0.1.12"
 edition = "2021"
 license = "Apache-2.0"
 description = "Definitely Proved external contracts for Rust libraries: validation, generation and Rattle check CLI"
