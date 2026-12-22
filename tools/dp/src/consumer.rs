@@ -171,6 +171,30 @@ fn identity_problem(
     None
 }
 
+fn harness_result(
+    entry: &Value,
+    property: &Value,
+    local_report: Option<&Value>,
+) -> Option<(EvidenceStatus, String)> {
+    let harness = property.get("harness").and_then(|v| v.as_str())?;
+    let value = if let Some(report) = local_report {
+        report.get("harnesses")?
+            .as_array()?
+            .iter()
+            .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))?
+    } else {
+        entry.pointer("/evidence/kani/harnesses")?
+            .as_array()?
+            .iter()
+            .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))?
+    };
+    let raw = value.get("status").and_then(|v| v.as_str()).unwrap_or("tool_error");
+    Some((
+        classify_result(EvidenceMethod::Kani, raw, None),
+        format!("Kani harness {harness}: {raw}"),
+    ))
+}
+
 fn push_contract_properties(
     results: &mut Vec<ConsumerProperty>,
     package: &LockedPackage,
@@ -179,6 +203,7 @@ fn push_contract_properties(
     method: &str,
     verification_mode: &str,
     detail: &str,
+    kani_report: Option<&Value>,
 ) {
     let scope = entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string);
     for property in contract_properties(entry) {
@@ -197,6 +222,20 @@ fn push_contract_properties(
                     .unwrap_or("known counterexample recorded in contract")
                     .to_string(),
                 witness: property.get("witness").cloned(),
+            });
+        } else if let Some((harness_status, harness_detail)) =
+            harness_result(entry, &property, kani_report)
+        {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: property_label(&property),
+                status: harness_status,
+                method: "kani".into(),
+                verification_mode: verification_mode.into(),
+                scope: scope.clone(),
+                detail: harness_detail,
+                witness: None,
             });
         } else {
             results.push(ConsumerProperty {
@@ -333,7 +372,7 @@ pub fn evaluate(
             continue;
         }
         let (status, method, detail) = attested_base(entry);
-        push_contract_properties(&mut results, package, entry, status, &method, "attested", &detail);
+        push_contract_properties(&mut results, package, entry, status, &method, "attested", &detail, None);
     }
     Ok(results)
 }
@@ -405,6 +444,7 @@ pub fn evaluate_local(
                 &format!(
                     "local verification unavailable: contract package directory {package_rel:?} not found under registry root"
                 ),
+                None,
             );
             continue;
         }
@@ -418,14 +458,31 @@ pub fn evaluate_local(
             .and_then(|v| v.as_str())
             .unwrap_or("ast");
         if adapter == "kani" {
-            let (status, detail) = match crate::kani::verify_package_at(&pkg_dir, package_rel) {
+            let (status, detail, report) = match crate::kani::verify_package_at(&pkg_dir, package_rel) {
                 Ok(report) => {
                     let raw = report.get("status").and_then(|v| v.as_str()).unwrap_or("tool_error");
-                    (classify_result(EvidenceMethod::Kani, raw, None), format!("local Kani result: {raw}"))
+                    (
+                        classify_result(EvidenceMethod::Kani, raw, None),
+                        format!("local Kani result: {raw}"),
+                        Some(report),
+                    )
                 }
-                Err(error) => (EvidenceStatus::ToolError, format!("local Kani setup error: {error}")),
+                Err(error) => (
+                    EvidenceStatus::ToolError,
+                    format!("local Kani setup error: {error}"),
+                    None,
+                ),
             };
-            push_contract_properties(&mut results, package, entry, status, "kani", "local", &detail);
+            push_contract_properties(
+                &mut results,
+                package,
+                entry,
+                status,
+                "kani",
+                "local",
+                &detail,
+                report.as_ref(),
+            );
             continue;
         }
         let Some(rattle_path) = rattle_dir else {
@@ -440,6 +497,7 @@ pub fn evaluate_local(
                 "rattle",
                 "local",
                 "Rattle proof requires --mode replay --rattle-dir",
+                None,
             );
             continue;
         };
@@ -455,7 +513,7 @@ pub fn evaluate_local(
             }
             Err(error) => (EvidenceStatus::ToolError, format!("local Rattle replay error: {error}")),
         };
-        push_contract_properties(&mut results, package, entry, status, "rattle", "replay", &detail);
+        push_contract_properties(&mut results, package, entry, status, "rattle", "replay", &detail, None);
     }
     Ok(results)
 }
@@ -560,8 +618,10 @@ pub fn check_locked(
             .map_err(|e| e.to_string())?
             .join("Cargo.lock")
     };
-    const DEFAULT_REGISTRY_URL: &str =
-        "https://raw.githubusercontent.com/ndokutovich/definitely-proved/main/index.json";
+    let default_registry_url = format!(
+        "https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v{}/index.json",
+        env!("CARGO_PKG_VERSION")
+    );
     let (registry, index_text, registry_root): (PathBuf, String, Option<PathBuf>) =
         if let Some(path) = flags.get("registry") {
             if path.starts_with("http://") || path.starts_with("https://") {
@@ -571,10 +631,17 @@ pub fn check_locked(
                 let path = if path.is_dir() { path.join("index.json") } else { path };
                 let text = fs::read_to_string(&path)
                     .map_err(|e| format!("read {}: {e}", path.display()))?;
-                let root = path
-                    .parent()
-                    .filter(|p| !p.as_os_str().is_empty())
-                    .map(Path::to_path_buf);
+                let root = Some(
+                    path.parent()
+                        .map(|p| {
+                            if p.as_os_str().is_empty() {
+                                PathBuf::from(".")
+                            } else {
+                                p.to_path_buf()
+                            }
+                        })
+                        .unwrap_or_else(|| PathBuf::from(".")),
+                );
                 (path, text, root)
             }
         } else if Path::new("index.json").is_file() {
@@ -588,11 +655,8 @@ pub fn check_locked(
             let root = path.parent().map(Path::to_path_buf);
             (path, text, root)
         } else {
-            (
-                PathBuf::from(DEFAULT_REGISTRY_URL),
-                fetch_text(DEFAULT_REGISTRY_URL)?,
-                None,
-            )
+            let text = fetch_text(&default_registry_url)?;
+            (PathBuf::from(&default_registry_url), text, None)
         };
 
     let lock_text = fs::read_to_string(&lockfile)
@@ -771,14 +835,24 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
                 "pin": {"crate_sha256": "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"},
                 "contract": {"meaning": "IPv4 containment"},
                 "scope": {"note": "IPv4 only"},
-                "evidence": {"kani": {"status": "verified", "evidence_status": "model_checked"}}
+                "properties": [
+                    {"id": "addr", "meaning": "address containment", "harness": "h_addr"},
+                    {"id": "net", "meaning": "network containment", "harness": "h_net"}
+                ],
+                "evidence": {"kani": {"status": "verified", "evidence_status": "model_checked", "harnesses": [
+                    {"name": "h_addr", "status": "verified"},
+                    {"name": "h_net", "status": "failed"}
+                ]}}
             }]
         });
         let items = evaluate(&locked, &index).unwrap();
-        assert_eq!(items.len(), 1);
+        assert_eq!(items.len(), 2);
         assert_eq!(items[0].status, EvidenceStatus::ModelChecked);
         assert_eq!(items[0].method, "kani");
-        assert_eq!(items[0].property, "IPv4 containment");
+        assert_eq!(items[0].property, "address containment");
+        assert_eq!(items[1].status, EvidenceStatus::Failed);
+        assert_eq!(items[1].method, "kani");
+        assert_eq!(items[1].property, "network containment");
     }
 
     #[test]

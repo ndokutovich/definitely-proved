@@ -70,8 +70,9 @@ dp add crate@version --symbol NAME --ensures "..." [--requires "..."]
   property with method and provenance mode: `--mode attested` (default, index evidence),
   `--mode local` (run local Kani/native checks where available), or `--mode replay`
   (re-run Rattle proofs, requires `--rattle-dir`); `--json` emits the machine-readable report.
-  Without `--registry`, a local `index.json` is used when present, otherwise the canonical index at
-  `raw.githubusercontent.com/ndokutovich/definitely-proved/main/index.json` is fetched over HTTPS;
+  Without `--registry`, a local `index.json` is used when present, otherwise the index at the
+  release tag matching this CLI version (`raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v<version>/index.json`)
+  is fetched over HTTPS;
   `--mode local`/`replay` require a local registry checkout. A composite GitHub Action is provided
   in `action.yml`.
 - `build-demo` builds the browser demo; `check-public` scans an export for leaked internal paths

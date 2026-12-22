@@ -407,14 +407,13 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
 "#,
     )
     .unwrap();
-    let index = repo_root().join("index.json");
     let base = [
         "check",
         "--locked",
         "--lockfile",
         lock.to_str().unwrap(),
         "--registry",
-        index.to_str().unwrap(),
+        "index.json",
         "--json",
     ];
     let mut local = base.to_vec();

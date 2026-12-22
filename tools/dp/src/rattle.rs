@@ -466,12 +466,18 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
             "ensures":contract.pointer("/contract/ensures").cloned().unwrap_or(Value::Null),
             "meaning":contract.pointer("/contract/meaning").cloned().unwrap_or(Value::Null)
         }));
-        let mut properties = vec![json!({
-            "id": contract["symbol"],
-            "meaning": contract.pointer("/contract/meaning").cloned().unwrap_or(Value::Null),
-            "requires": contract.pointer("/contract/requires").cloned().unwrap_or(json!("")),
-            "ensures": contract.pointer("/contract/ensures").cloned().unwrap_or(Value::Null)
-        })];
+        let mut properties: Vec<Value> = if let Some(declared) =
+            contract.get("properties").and_then(|v| v.as_array())
+        {
+            declared.clone()
+        } else {
+            vec![json!({
+                "id": contract["symbol"],
+                "meaning": contract.pointer("/contract/meaning").cloned().unwrap_or(Value::Null),
+                "requires": contract.pointer("/contract/requires").cloned().unwrap_or(json!("")),
+                "ensures": contract.pointer("/contract/ensures").cloned().unwrap_or(Value::Null)
+            })]
+        };
         if let Some(functions) = contract.get("functions").and_then(|v| v.as_array()) {
             for function in functions {
                 properties.push(json!({

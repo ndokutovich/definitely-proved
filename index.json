@@ -1063,10 +1063,14 @@
       },
       "properties": [
         {
-          "ensures": "Ipv4Net::contains matches prefix-mask membership",
-          "id": "Ipv4Net::contains",
-          "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
-          "requires": ""
+          "harness": "ipv4_contains_addr_matches_mask",
+          "id": "ipv4_contains_addr",
+          "meaning": "Ipv4Net::contains(&Ipv4Addr) matches prefix-mask membership over all 32-bit IPv4 addresses and prefix lengths 0..=32"
+        },
+        {
+          "harness": "ipv4_contains_net_matches_mask",
+          "id": "ipv4_contains_net",
+          "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
       "readme": "contracts/ipnet-2.12.3/README.md",

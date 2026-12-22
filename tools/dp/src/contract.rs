@@ -123,6 +123,23 @@ pub fn validate_contract(contract: &Value) -> Result<(), String> {
             return Err(fail("kani.harnesses must contain non-empty strings"));
         }
     }
+    if let Some(properties) = contract.get("properties") {
+        let items = properties
+            .as_array()
+            .ok_or_else(|| fail("properties must be an array"))?;
+        for item in items {
+            for key in ["id", "meaning"] {
+                if item.get(key).and_then(|v| v.as_str()).map(|s| s.is_empty()).unwrap_or(true) {
+                    return Err(fail(&format!("properties[].{key} must be a non-empty string")));
+                }
+            }
+            if let Some(harness) = item.get("harness") {
+                if harness.as_str().map(|s| s.is_empty()).unwrap_or(true) {
+                    return Err(fail("properties[].harness must be a non-empty string"));
+                }
+            }
+        }
+    }
     if let Some(known) = contract.get("known_failures") {
         let items = known
             .as_array()
