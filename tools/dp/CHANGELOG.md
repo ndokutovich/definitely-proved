@@ -8,6 +8,7 @@ GitHub Release notes.
 
 - Internal backend-agnostic evidence schema (`definitely-proved.evidence.v1`).
 - `dp check --locked` dependency report prototype over a local registry index (PROVED/UNCHECKED/STALE/FAILED); JSON + human output.
+- Generalized staleness marking across generated reports; index/consumer report stale evidence instead of treating it as current.
 - Next release notes go here; rename this section to the released version before tagging.
 
 ## [0.1.4] - 2026-12-21

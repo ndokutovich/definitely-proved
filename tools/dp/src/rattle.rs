@@ -320,8 +320,11 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
                         .collect()
                 })
                 .unwrap_or_default();
+            let stale = report.get("stale").and_then(|v| v.as_bool()).unwrap_or(false);
             Some(json!({
                 "report":format!("{relative}/out/rattle.json"),
+                "stale": stale,
+                "stale_reason": report.get("stale_reason").cloned().unwrap_or(Value::Null),
                 "compiler":{
                     "rattle_commit":report.pointer("/compiler/rattle_commit"),
                     "rattle_binary_sha256":report.pointer("/compiler/rattle_binary_sha256"),
@@ -344,8 +347,11 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
                 serde_json::from_str(&read_text(&dir.join("out").join("verify.json"))?)
                     .map_err(|e| e.to_string())?;
             let build = verify.get("build").cloned().unwrap_or(json!({}));
+            let stale = verify.get("stale").and_then(|v| v.as_bool()).unwrap_or(false);
             Some(json!({
                 "report":format!("{relative}/out/verify.json"),
+                "stale": stale,
+                "stale_reason": verify.get("stale_reason").cloned().unwrap_or(Value::Null),
                 "compiler":{
                     "rattle_commit":verify.pointer("/compiler/rattle_commit"),
                     "rattle_binary_sha256":verify.pointer("/compiler/rattle_binary_sha256"),

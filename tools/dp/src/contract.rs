@@ -219,7 +219,7 @@ fn mark_stale(dir: &Path, reason: &str) -> Vec<String> {
                 continue;
             }
             let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            if !name.ends_with(".proofslop.json") {
+            if name == "ui.json" {
                 continue;
             }
             if let Ok(raw) = fs::read_to_string(&path) {

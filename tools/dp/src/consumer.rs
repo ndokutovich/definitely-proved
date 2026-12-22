@@ -161,6 +161,30 @@ pub fn evaluate(
             }
         }
 
+        if entry.pointer("/evidence/stale").and_then(|v| v.as_bool()) == Some(true) {
+            results.push(ConsumerProperty {
+                package: package.name.clone(),
+                version: package.version.clone(),
+                property: entry
+                    .pointer("/contract/meaning")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("contract")
+                    .to_string(),
+                status: EvidenceStatus::Stale,
+                method: "none".into(),
+                scope: entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string),
+                detail: format!(
+                    "contract evidence marked stale: {}",
+                    entry
+                        .pointer("/evidence/stale_reason")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("source pin changed")
+                ),
+                witness: None,
+            });
+            continue;
+        }
+
         let rattle = entry.pointer("/evidence/rattle");
         if let Some(rattle) = rattle {
             let raw = rattle

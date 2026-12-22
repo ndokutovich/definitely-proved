@@ -118,7 +118,9 @@
             "variants_total": 6
           }
         },
-        "report": "contracts/checked-int-cast/out/rattle.json"
+        "report": "contracts/checked-int-cast/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "MIT",
       "package": "contracts/checked-int-cast",
@@ -605,7 +607,9 @@
             "variants_total": 30
           }
         },
-        "report": "contracts/checked-ops/out/rattle.json"
+        "report": "contracts/checked-ops/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "BSD-2-Clause",
       "package": "contracts/checked-ops",
@@ -764,7 +768,9 @@
             "variants_total": 7
           }
         },
-        "report": "contracts/clamp/out/rattle.json"
+        "report": "contracts/clamp/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "MIT/Apache-2.0",
       "package": "contracts/clamp",
@@ -931,7 +937,9 @@
             "variants_total": 8
           }
         },
-        "report": "contracts/integer-sqrt/out/rattle.json"
+        "report": "contracts/integer-sqrt/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "Apache-2.0/MIT",
       "package": "contracts/integer-sqrt",
@@ -1189,7 +1197,9 @@
             "variants_total": 15
           }
         },
-        "report": "contracts/partial-min-max/out/rattle.json"
+        "report": "contracts/partial-min-max/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "MIT/Apache-2.0",
       "package": "contracts/partial-min-max",
@@ -1340,7 +1350,9 @@
             "variants_total": 6
           }
         },
-        "report": "contracts/rounded-div/out/rattle.json"
+        "report": "contracts/rounded-div/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "MIT",
       "package": "contracts/rounded-div",
@@ -1721,7 +1733,9 @@
             "variants_total": 23
           }
         },
-        "report": "contracts/use-arithmetic/out/rattle.json"
+        "report": "contracts/use-arithmetic/out/rattle.json",
+        "stale": false,
+        "stale_reason": null
       },
       "license": "MIT OR Apache-2.0",
       "package": "contracts/use-arithmetic",

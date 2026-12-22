@@ -225,6 +225,14 @@ fn changed_source_marks_report_stale() {
     .unwrap();
     assert_eq!(report["stale"], Value::Bool(true));
     assert!(report["stale_reason"].as_str().unwrap().contains("differs from pinned"));
+    for name in ["rattle.json", "verify.json", "adaptation.json", "native-tests.json"] {
+        let path = pkg.join("out").join(name);
+        if path.is_file() {
+            let other: Value =
+                serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+            assert_eq!(other["stale"], Value::Bool(true), "{name} was not marked stale");
+        }
+    }
     let _ = fs::remove_dir_all(&tmp);
 }
 
