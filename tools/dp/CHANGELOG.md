@@ -4,6 +4,14 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.6] - 2026-12-22
+
+- Added `dp verify --package <dir> --backend kani` and `out/kani.json` reports.
+- Added `contracts/ipnet-2.12.3`: direct Kani harness for IPv4 `Ipv4Net::contains`
+  (address and network membership against independent prefix-mask formulas).
+- Consumer report records evidence provenance mode alongside method and scope.
+- Kani contract packages use the `kani` adapter and are indexed without a Rattle port.
+
 ## [0.1.5] - 2026-12-22
 
 - Added backend-agnostic evidence schema (`definitely-proved.evidence.v1`).
