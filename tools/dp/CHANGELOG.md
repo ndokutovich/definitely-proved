@@ -4,6 +4,15 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.1.9] - 2026-12-22
+
+- Pinned the default remote registry URL to the release tag matching the CLI version.
+- Kani contract properties can name their harness; each property now receives its own
+  `MODEL_CHECKED`/`FAILED` result instead of sharing one contract-level status.
+- Fixed relative `--registry index.json` handling for local/replay mode.
+- GitHub Action prints the JSON report even when `dp check --locked` exits non-zero, then
+  preserves the exit status.
+
 ## [0.1.8] - 2026-12-22
 
 - Strict dependency source identity: positive status now requires a crates.io registry source and
