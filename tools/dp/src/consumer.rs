@@ -175,6 +175,8 @@ fn harness_result(
     entry: &Value,
     property: &Value,
     local_report: Option<&Value>,
+    base_status: EvidenceStatus,
+    allow_registry: bool,
 ) -> Option<(EvidenceStatus, String)> {
     let harness = property.get("harness").and_then(|v| v.as_str())?;
     let value = if let Some(report) = local_report {
@@ -182,17 +184,25 @@ fn harness_result(
             .as_array()?
             .iter()
             .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))?
-    } else {
+    } else if allow_registry
+        && matches!(base_status, EvidenceStatus::ModelChecked | EvidenceStatus::Failed)
+    {
         entry.pointer("/evidence/kani/harnesses")?
             .as_array()?
             .iter()
             .find(|h| h.get("name").and_then(|v| v.as_str()) == Some(harness))?
+    } else {
+        return None;
     };
     let raw = value.get("status").and_then(|v| v.as_str()).unwrap_or("tool_error");
     Some((
         classify_result(EvidenceMethod::Kani, raw, None),
         format!("Kani harness {harness}: {raw}"),
     ))
+}
+
+fn allows_known_failure_witness(status: EvidenceStatus) -> bool {
+    status != EvidenceStatus::Stale
 }
 
 fn push_contract_properties(
@@ -207,7 +217,9 @@ fn push_contract_properties(
 ) {
     let scope = entry.pointer("/scope/note").and_then(|v| v.as_str()).map(str::to_string);
     for property in contract_properties(entry) {
-        if property.get("known_failure").and_then(|v| v.as_bool()) == Some(true) {
+        if property.get("known_failure").and_then(|v| v.as_bool()) == Some(true)
+            && allows_known_failure_witness(status)
+        {
             results.push(ConsumerProperty {
                 package: package.name.clone(),
                 version: package.version.clone(),
@@ -224,7 +236,7 @@ fn push_contract_properties(
                 witness: property.get("witness").cloned(),
             });
         } else if let Some((harness_status, harness_detail)) =
-            harness_result(entry, &property, kani_report)
+            harness_result(entry, &property, kani_report, status, verification_mode == "attested")
         {
             results.push(ConsumerProperty {
                 package: package.name.clone(),
@@ -880,6 +892,113 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         assert_eq!(items[1].status, EvidenceStatus::Failed);
         assert_eq!(items[1].method, "kani");
         assert_eq!(items[1].property, "network containment");
+    }
+
+    fn kani_lock() -> Vec<LockedPackage> {
+        parse_cargo_lock(
+            "version = 4\n\n[[package]]\nname = \"ipnet\"\nversion = \"2.12.3\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433\"\n",
+        )
+        .unwrap()
+    }
+
+    fn kani_index(evidence: Value) -> Value {
+        json!({
+            "schema": "definitely-proved.index.v1",
+            "contracts": [{
+                "crate": "ipnet",
+                "version": "2.12.3",
+                "package": "contracts/ipnet-2.12.3",
+                "pin": {"crate_sha256": "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"},
+                "contract": {"meaning": "IPv4 containment"},
+                "scope": {"note": "IPv4 only"},
+                "properties": [
+                    {"id": "addr", "meaning": "address containment", "harness": "h_addr"}
+                ],
+                "evidence": evidence
+            }]
+        })
+    }
+
+    fn kani_evidence(harness_status: &str) -> Value {
+        json!({
+            "kani": {
+                "status": "verified",
+                "evidence_status": "model_checked",
+                "harnesses": [{"name": "h_addr", "status": harness_status}]
+            }
+        })
+    }
+
+    fn empty_registry_root(prefix: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "{prefix}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn stale_kani_evidence_does_not_override_stale_status() {
+        let mut evidence = kani_evidence("verified");
+        evidence["stale"] = json!(true);
+        evidence["stale_reason"] = json!("source pin changed");
+        let index = kani_index(evidence);
+        let items = evaluate(&kani_lock(), &index).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].status, EvidenceStatus::Stale);
+        assert_ne!(items[0].status, EvidenceStatus::ModelChecked);
+        assert_eq!(items[0].method, "none");
+        assert!(items[0].detail.contains("source pin changed"));
+    }
+
+    #[test]
+    fn local_kani_setup_error_does_not_use_registry_harness() {
+        let root = empty_registry_root("dp-local-kani-error");
+        let package = root.join("contracts").join("ipnet-2.12.3");
+        fs::create_dir_all(&package).unwrap();
+        fs::write(package.join("contract.json"), r#"{"adapter":"kani"}"#).unwrap();
+        let index = kani_index(kani_evidence("verified"));
+        let items = evaluate_local(&kani_lock(), &index, &root, "local", None).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].status, EvidenceStatus::ToolError);
+        assert_ne!(items[0].status, EvidenceStatus::ModelChecked);
+        assert_eq!(items[0].verification_mode, "local");
+        assert_eq!(items[0].method, "kani");
+        assert!(items[0].detail.contains("local Kani setup error"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn missing_local_package_does_not_use_registry_harness() {
+        let root = empty_registry_root("dp-local-kani-missing");
+        let index = kani_index(kani_evidence("verified"));
+        let items = evaluate_local(&kani_lock(), &index, &root, "local", None).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].status, EvidenceStatus::Unchecked);
+        assert_ne!(items[0].status, EvidenceStatus::ModelChecked);
+        assert_eq!(items[0].verification_mode, "local");
+        assert_eq!(items[0].method, "none");
+        assert!(items[0].detail.contains("local verification unavailable"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn stale_known_failure_does_not_override_stale_status() {
+        let mut evidence = kani_evidence("verified");
+        evidence["stale"] = json!(true);
+        evidence["stale_reason"] = json!("source pin changed");
+        let mut index = kani_index(evidence);
+        index["contracts"][0]["properties"][0]["known_failure"] = json!(true);
+        index["contracts"][0]["properties"][0]["detail"] = json!("recorded counterexample");
+        let items = evaluate(&kani_lock(), &index).unwrap();
+        assert_eq!(items[0].status, EvidenceStatus::Stale);
+        assert_eq!(items[0].method, "none");
+        assert!(items[0].detail.contains("source pin changed"));
     }
 
     #[test]
