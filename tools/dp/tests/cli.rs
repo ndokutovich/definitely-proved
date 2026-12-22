@@ -320,3 +320,62 @@ fn check_public_detects_cyrillic_and_clean_tree_passes() {
     assert!(stderr.contains("Cyrillic"));
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn check_locked_reports_proved_and_stale() {
+    let tmp = temp_dir("dp-consumer");
+    let lock = tmp.join("Cargo.lock");
+    fs::write(
+        &lock,
+        r#"version = 4
+
+[[package]]
+name = "rounded-div"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
+"#,
+    )
+    .unwrap();
+    let index = repo_root().join("index.json");
+    let args = [
+        "check",
+        "--locked",
+        "--lockfile",
+        lock.to_str().unwrap(),
+        "--registry",
+        index.to_str().unwrap(),
+        "--json",
+    ];
+    let (ok, stdout, stderr) = run(&args);
+    assert!(ok, "check --locked failed: {stderr}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["schema"], "definitely-proved.consumer-report.v1");
+    let item = report["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["package"] == "rounded-div")
+        .unwrap();
+    assert_eq!(item["status"], "proved");
+    assert_eq!(item["method"], "rattle");
+
+    fs::write(
+        &lock,
+        r#"version = 4
+
+[[package]]
+name = "rounded-div"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1111111111111111111111111111111111111111111111111111111111111111"
+"#,
+    )
+    .unwrap();
+    let (ok, stdout, stderr) = run(&args);
+    assert!(!ok, "stale dependency must fail");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["items"][0]["status"], "stale");
+    assert!(stderr.contains("failed or stale"));
+    let _ = fs::remove_dir_all(&tmp);
+}
