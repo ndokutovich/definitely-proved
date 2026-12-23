@@ -4,7 +4,7 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.4.2] - 2026-12-23
 
 - Fixed `dp import --out` to refuse overwriting non-empty directories unless they are a previous
   `dp import` workspace (verified `MODULE.bazel` + `import-report.json`), preserving user files.
