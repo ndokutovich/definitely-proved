@@ -33,6 +33,46 @@ fn is_normal_dep(dep: &Value) -> bool {
         })
 }
 
+fn validate_root_file(rel: &str) -> Result<String, String> {
+    if rel.is_empty() || rel.starts_with('/') {
+        return Err(format!("invalid library root path {rel:?}"));
+    }
+    if rel.chars().any(|ch| ch.is_control() || ch == '"') {
+        return Err(format!("invalid library root path {rel:?}"));
+    }
+    if rel
+        .split('/')
+        .any(|part| part.is_empty() || part == "." || part == "..")
+    {
+        return Err(format!("invalid library root path {rel:?}"));
+    }
+    Ok(rel.to_string())
+}
+
+fn starlark_string(value: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in value.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => {
+                let code = c as u32;
+                if code <= 0x7f {
+                    out.push_str(&format!("\\x{code:02x}"));
+                } else {
+                    out.push_str(&format!("\\u{code:04x}"));
+                }
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 fn normalize_crate(name: &str) -> String {
     let mut out = String::new();
     for ch in name.chars() {
@@ -225,11 +265,17 @@ fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackageP
             pkg_blockers.push("proc-macro crate is not supported by Rattle".to_string());
             (normalize_crate(&name), None)
         } else if let Some((target_name, src)) = lib_target(package) {
-            let rel = Path::new(&src)
-                .strip_prefix(&manifest_dir)
-                .map(|p| p.to_string_lossy().replace('\\', "/"))
-                .unwrap_or_else(|_| "src/lib.rs".into());
-            (normalize_crate(&target_name), Some(rel))
+            let rel = match Path::new(&src).strip_prefix(&manifest_dir) {
+                Ok(path) => validate_root_file(&path.to_string_lossy().replace('\\', "/")),
+                Err(_) => Err("library root is outside the package directory".to_string()),
+            };
+            match rel {
+                Ok(rel) => (normalize_crate(&target_name), Some(rel)),
+                Err(reason) => {
+                    pkg_blockers.push(reason);
+                    (normalize_crate(&target_name), None)
+                }
+            }
         } else {
             pkg_blockers.push("no library target".to_string());
             (normalize_crate(&name), None)
@@ -331,15 +377,21 @@ fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackageP
 fn render_package_build(plan: &PackagePlan, proved: bool) -> String {
     let mut out = String::from("load(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n\n");
     out.push_str("rattle_library(\n");
-    out.push_str(&format!("    name = \"{}\",\n", plan.target_name));
+    out.push_str(&format!(
+        "    name = {},\n",
+        starlark_string(&plan.target_name)
+    ));
     if let Some(root) = &plan.root_file {
-        out.push_str(&format!("    root = \"{root}\",\n"));
+        out.push_str(&format!("    root = {},\n", starlark_string(root)));
     }
-    out.push_str(&format!("    crate_edition = \"{}\",\n", plan.edition));
+    out.push_str(&format!(
+        "    crate_edition = {},\n",
+        starlark_string(&plan.edition)
+    ));
     if !plan.features.is_empty() {
         out.push_str("    crate_features = [\n");
         for feature in &plan.features {
-            out.push_str(&format!("        \"{feature}\",\n"));
+            out.push_str(&format!("        {},\n", starlark_string(feature)));
         }
         out.push_str("    ],\n");
     }
@@ -349,7 +401,7 @@ fn render_package_build(plan: &PackagePlan, proved: bool) -> String {
     ));
     out.push_str("    deps = [\n");
     for dep in &plan.deps {
-        out.push_str(&format!("        \"{dep}\",\n"));
+        out.push_str(&format!("        {},\n", starlark_string(dep)));
     }
     out.push_str("        \"@rattle//library/std\",\n");
     out.push_str("    ],\n)\n");
@@ -828,6 +880,51 @@ mod tests {
     fn normalizes_crate_and_directory_names() {
         assert_eq!(normalize_crate("rounded-div"), "rounded_div");
         assert_eq!(safe_dir("serde_json", "1.0.145"), "serde_json-1.0.145");
+    }
+
+    #[test]
+    fn escapes_untrusted_starlark_values() {
+        let plan = PackagePlan {
+            name: "demo".into(),
+            version: "1.0.0".into(),
+            dir_name: "demo-1.0.0".into(),
+            target_name: "demo".into(),
+            root_file: Some("src/lib.rs".into()),
+            edition: "2021\"; load(\"//evil:evil\")".into(),
+            features: vec!["evil\"\nload(\"//evil:evil\")".into()],
+            deps: vec!["//crates/dep-1.0.0:dep\nload(\"//evil:evil\")".into()],
+            warnings: vec![],
+            blockers: vec![],
+            manifest_dir: PathBuf::from("/tmp/demo"),
+        };
+        let text = render_package_build(&plan, false);
+        assert!(text.contains(
+            "    crate_edition = \"2021\\\"; load(\\\"//evil:evil\\\")\",\n"
+        ));
+        assert!(text.contains("        \"evil\\\"\\nload(\\\"//evil:evil\\\")\",\n"));
+        assert!(text.contains(
+            "        \"//crates/dep-1.0.0:dep\\nload(\\\"//evil:evil\\\")\",\n"
+        ));
+        assert!(!text.contains("2021\"; load("));
+        assert!(!text.contains("evil\"\nload("));
+    }
+
+    #[test]
+    fn validates_library_root_paths() {
+        assert_eq!(validate_root_file("src/lib.rs").unwrap(), "src/lib.rs");
+        assert!(validate_root_file("../lib.rs").is_err());
+        assert!(validate_root_file("src/./lib.rs").is_err());
+        assert!(validate_root_file("/etc/passwd").is_err());
+        assert!(validate_root_file("src/evil\"lib.rs").is_err());
+    }
+
+    #[test]
+    fn starlark_string_escapes_quotes_backslashes_and_controls() {
+        assert_eq!(
+            starlark_string("a\"b\\c\n\r\t"),
+            "\"a\\\"b\\\\c\\n\\r\\t\""
+        );
+        assert_eq!(starlark_string("\u{0001}"), "\"\\x01\"");
     }
 
     fn package_fixture(
