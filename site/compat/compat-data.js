@@ -6,7 +6,7 @@ window.RATTLE_COMPAT_DATA = {
   "method": {
     "importer": "dp import",
     "build_timeout_seconds": 120,
-    "crate_list": "internal/reports/dp-analyze-top100.json",
+    "crate_list": "benchmarks/rust-rattle-compatibility/crates.json",
     "classification": "dp import --diagnose-log"
   },
   "summary": {
@@ -429,6 +429,156 @@ window.RATTLE_COMPAT_DATA = {
       "root": 38,
       "dependency": 44,
       "unknown": 0
+    },
+    "breakdown": {
+      "dependency_free": {
+        "total": 49,
+        "unproved_accepted": 17,
+        "unproved_accepted_crates": [
+          "bitflags",
+          "cfg-if",
+          "equivalent",
+          "fastrand",
+          "rustc-hash",
+          "ryu",
+          "scopeguard",
+          "semver",
+          "strsim",
+          "unicode-ident",
+          "windows_aarch64_gnullvm",
+          "windows_aarch64_msvc",
+          "windows_i686_gnu",
+          "windows_i686_msvc",
+          "windows_x86_64_gnu",
+          "windows_x86_64_gnullvm",
+          "windows_x86_64_msvc"
+        ],
+        "proved_accepted": 12,
+        "proved_accepted_crates": [
+          "cfg-if",
+          "equivalent",
+          "fastrand",
+          "rustc-hash",
+          "strsim",
+          "windows_aarch64_gnullvm",
+          "windows_aarch64_msvc",
+          "windows_i686_gnu",
+          "windows_i686_msvc",
+          "windows_x86_64_gnu",
+          "windows_x86_64_gnullvm",
+          "windows_x86_64_msvc"
+        ]
+      },
+      "with_dependencies": {
+        "total": 51,
+        "unproved_accepted": 1,
+        "unproved_accepted_crates": [
+          "windows-targets"
+        ],
+        "proved_accepted": 1,
+        "proved_accepted_crates": [
+          "windows-targets"
+        ]
+      },
+      "platform_crates": {
+        "total": 9,
+        "unproved_accepted": 8,
+        "unproved_accepted_crates": [
+          "windows-targets",
+          "windows_aarch64_gnullvm",
+          "windows_aarch64_msvc",
+          "windows_i686_gnu",
+          "windows_i686_msvc",
+          "windows_x86_64_gnu",
+          "windows_x86_64_gnullvm",
+          "windows_x86_64_msvc"
+        ],
+        "proved_accepted": 8,
+        "proved_accepted_crates": [
+          "windows-targets",
+          "windows_aarch64_gnullvm",
+          "windows_aarch64_msvc",
+          "windows_i686_gnu",
+          "windows_i686_msvc",
+          "windows_x86_64_gnu",
+          "windows_x86_64_gnullvm",
+          "windows_x86_64_msvc"
+        ]
+      },
+      "non_platform_crates": {
+        "total": 91,
+        "unproved_accepted": 10,
+        "unproved_accepted_crates": [
+          "bitflags",
+          "cfg-if",
+          "equivalent",
+          "fastrand",
+          "rustc-hash",
+          "ryu",
+          "scopeguard",
+          "semver",
+          "strsim",
+          "unicode-ident"
+        ],
+        "proved_accepted": 5,
+        "proved_accepted_crates": [
+          "cfg-if",
+          "equivalent",
+          "fastrand",
+          "rustc-hash",
+          "strsim"
+        ]
+      },
+      "multi_package_unproved_failures": {
+        "total": 48,
+        "without_root_blocker": 44,
+        "dependency_only_crates": [
+          "aho-corasick",
+          "block-buffer",
+          "cc",
+          "clap",
+          "crypto-common",
+          "digest",
+          "errno",
+          "form_urlencoded",
+          "futures-channel",
+          "futures-util",
+          "generic-array",
+          "getrandom",
+          "hashbrown",
+          "http",
+          "http-body",
+          "hyper",
+          "idna",
+          "indexmap",
+          "itertools",
+          "mio",
+          "parking_lot",
+          "parking_lot_core",
+          "ppv-lite86",
+          "quote",
+          "rand",
+          "rand_chacha",
+          "regex",
+          "regex-automata",
+          "rustix",
+          "rustls",
+          "serde",
+          "serde_json",
+          "sha2",
+          "socket2",
+          "syn",
+          "thiserror",
+          "time",
+          "tokio",
+          "toml",
+          "toml_datetime",
+          "toml_edit",
+          "tracing",
+          "url",
+          "winnow"
+        ]
+      }
     }
   },
   "crates": [

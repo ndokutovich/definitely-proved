@@ -764,6 +764,50 @@ fn build_probe(
     Ok((status.to_string(), text, seconds))
 }
 
+fn is_import_workspace(dir: &Path) -> bool {
+    let module = read_text(&dir.join("MODULE.bazel")).unwrap_or_default();
+    if !module.contains("module(name = \"dp_import_probe\")") {
+        return false;
+    }
+    let Ok(raw) = read_text(&dir.join("import-report.json")) else {
+        return false;
+    };
+    serde_json::from_str::<Value>(&raw)
+        .ok()
+        .and_then(|value| value.get("schema").and_then(|schema| schema.as_str()).map(str::to_string))
+        .as_deref()
+        == Some("definitely-proved.import.v1")
+}
+
+fn validate_out_dir(out_dir: &Path) -> Result<(), String> {
+    if !out_dir.exists() {
+        return Ok(());
+    }
+    let metadata = fs::symlink_metadata(out_dir).map_err(|e| e.to_string())?;
+    if !metadata.is_dir() {
+        return Err(format!(
+            "refusing to overwrite {}: path exists and is not a directory",
+            out_dir.display()
+        ));
+    }
+    let mut entries = fs::read_dir(out_dir).map_err(|e| e.to_string())?;
+    if entries.next().is_none() || is_import_workspace(out_dir) {
+        return Ok(());
+    }
+    Err(format!(
+        "refusing to overwrite {}: directory is not a Definitely Proved import workspace",
+        out_dir.display()
+    ))
+}
+
+fn should_build(switches: &[String], rattle_dir_flag: bool, rattle_dir_env: bool) -> bool {
+    switches
+        .iter()
+        .any(|item| item == "--build" || item == "--proved")
+        || rattle_dir_flag
+        || rattle_dir_env
+}
+
 pub fn cmd_import(args: &[String]) -> Result<(), String> {
     let (positional, flags, switches) = crate::parse_flags(args);
     if let Some(log_path) = flags.get("diagnose-log") {
@@ -801,12 +845,12 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         .cloned()
         .or_else(|| std::env::var("DP_TARGET").ok().filter(|v| !v.is_empty()))
         .unwrap_or_else(|| DEFAULT_PLATFORM.to_string());
-    let do_build = switches.iter().any(|s| s == "--build")
-        || flags.get("rattle-dir").is_some()
-        || std::env::var("RATTLE_DIR")
-            .ok()
-            .filter(|v| !v.is_empty())
-            .is_some();
+    let rattle_dir_env = std::env::var("RATTLE_DIR")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .is_some();
+    let do_build = should_build(&switches, flags.get("rattle-dir").is_some(), rattle_dir_env);
+    validate_out_dir(&out_dir)?;
     let (metadata, tmp) = run_cargo_metadata(name, version, &platform)?;
     let root_id = find_root_package_id(&metadata, name, version)?;
     let (plans, duplicate_blockers) = resolve_plan(&metadata, &root_id, proved);
@@ -1245,5 +1289,51 @@ error: unexpected failure
             classify_rattle_error("Server terminated abruptly (error code: 14, error message: 'Socket closed')"),
             "toolchain-crash"
         );
+    }
+
+    #[test]
+    fn validates_existing_output_directories() {
+        let base = std::env::temp_dir().join(format!(
+            "dp-import-out-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(base.join("user-files")).unwrap();
+        fs::write(base.join("user-files").join("keep.txt"), "keep\n").unwrap();
+        assert!(validate_out_dir(&base.join("user-files")).is_err());
+        assert!(base.join("user-files").join("keep.txt").is_file());
+
+        let workspace = base.join("workspace");
+        fs::create_dir_all(&workspace).unwrap();
+        fs::write(
+            workspace.join("MODULE.bazel"),
+            "module(name = \"dp_import_probe\")\n\nbazel_dep(name = \"rattle\", version = \"0.0.0\")\n",
+        )
+        .unwrap();
+        fs::write(
+            workspace.join("import-report.json"),
+            "{\"schema\":\"definitely-proved.import.v1\"}\n",
+        )
+        .unwrap();
+        assert!(validate_out_dir(&workspace).is_ok());
+
+        let empty = base.join("empty");
+        fs::create_dir_all(&empty).unwrap();
+        assert!(validate_out_dir(&empty).is_ok());
+        fs::write(base.join("file"), "x").unwrap();
+        assert!(validate_out_dir(&base.join("file")).is_err());
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn proved_implies_build() {
+        assert!(should_build(&["--proved".into()], false, false));
+        assert!(should_build(&["--build".into()], false, false));
+        assert!(should_build(&[], true, false));
+        assert!(should_build(&[], false, true));
+        assert!(!should_build(&[], false, false));
     }
 }

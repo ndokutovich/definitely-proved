@@ -82,6 +82,27 @@
     )
     .join("");
 
+  const breakdown = summary.breakdown;
+  const breakdownEl = document.getElementById("breakdown-cards");
+  if (breakdown && breakdownEl) {
+    const depFree = breakdown.dependency_free;
+    const withDeps = breakdown.with_dependencies;
+    const nonPlatform = breakdown.non_platform_crates;
+    const multi = breakdown.multi_package_unproved_failures;
+    const extra = [
+      ["Dependency-free unproved", `${depFree.unproved_accepted}/${depFree.total}`, "good"],
+      ["With dependencies unproved", `${withDeps.unproved_accepted}/${withDeps.total}`, "bad"],
+      ["Non-platform proved", `${nonPlatform.proved_accepted}/${nonPlatform.total}`, "warn"],
+      ["Dependency-only blockers", `${multi.without_root_blocker}/${multi.total}`, "warn"],
+    ];
+    breakdownEl.innerHTML = extra
+      .map(
+        ([label, value, tone]) =>
+          `<div class="compat-stat ${tone}"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`
+      )
+      .join("");
+  }
+
   const filterDefs = [
     ["all", "All"],
     ["accepted", "Unproved accepted"],

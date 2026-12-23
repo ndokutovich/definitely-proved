@@ -140,7 +140,7 @@ for (const [file, markers] of Object.entries(articleMarkers)) {
 }
 
 const compat = fs.readFileSync(path.join(root, "compat", "index.html"), "utf8");
-for (const marker of ["id=\"summary-cards\"", "id=\"compat-rows\"", "compat-data.js", "compat.js"]) {
+for (const marker of ["id=\"summary-cards\"", "id=\"breakdown-cards\"", "id=\"compat-rows\"", "compat-data.js", "compat.js"]) {
   check(compat.includes(marker), "compat page missing marker: " + marker);
 }
 const compatData = fs.readFileSync(path.join(root, "compat", "compat-data.js"), "utf8");

@@ -150,7 +150,12 @@ unmodified `.rs` sources, and classifies build failures into deduplicated Rust-d
 (`dp import --diagnose-log FILE` classifies saved logs offline). The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows the
 current top-100 snapshot: 100/100 crates imported, 18/100 unproved builds accepted, 13/100 proved
-builds accepted, with per-crate blocker categories and packages.
+builds accepted, with per-crate blocker categories and packages. The fixed crate list, runner,
+raw results, resolved dependency snapshot, and site generator live in
+[`benchmarks/rust-rattle-compatibility/`](benchmarks/rust-rattle-compatibility/). The dependency
+breakdown is stark: dependency-free crates achieved 17/49 unproved and 12/49 proved, while crates
+with dependencies achieved 1/51 and 1/51; excluding 9 `windows*` crates, 10/91 were unproved and
+5/91 proved.
 
 ## Statuses and trust boundaries
 

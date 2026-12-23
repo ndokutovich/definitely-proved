@@ -123,6 +123,7 @@ and `--build`/`--rattle-dir` build through Rattle on Linux/WSL; failed builds re
 `build.diagnostics` categories and `dp import --diagnose-log FILE [--json]` classifies saved logs.
 `--strict` exits non-zero when a requested build is not accepted; the report keeps
 `proof_requested`, `build_status`, `verification_status`, and `functional_correctness` separate.
+`--proved` implies `--build`, and `--out` refuses to overwrite non-empty non-import directories.
 Use it for Rust-dialect compatibility diagnostics; dev-dependencies are excluded while proved
 builds also prove `#[cfg(test)]` tests.
 

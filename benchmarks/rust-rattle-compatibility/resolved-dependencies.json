@@ -1,0 +1,1908 @@
+{
+  "schema": "definitely-proved.compat-benchmark-dependencies.v1",
+  "generated_at": "2026-12-23T20:15:35.577323+00:00",
+  "platform": "x86_64-unknown-linux-gnu",
+  "source": "cargo metadata --filter-platform x86_64-unknown-linux-gnu",
+  "roots": [
+    {
+      "crate": "aho-corasick",
+      "version": "1.1.5",
+      "packages": [
+        {
+          "name": "aho-corasick",
+          "version": "1.1.5"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        }
+      ]
+    },
+    {
+      "crate": "anyhow",
+      "version": "1.0.105",
+      "packages": [
+        {
+          "name": "anyhow",
+          "version": "1.0.105"
+        }
+      ]
+    },
+    {
+      "crate": "autocfg",
+      "version": "1.5.2",
+      "packages": [
+        {
+          "name": "autocfg",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "crate": "base64",
+      "version": "0.23.1",
+      "packages": [
+        {
+          "name": "base64",
+          "version": "0.23.1"
+        }
+      ]
+    },
+    {
+      "crate": "bitflags",
+      "version": "2.13.2",
+      "packages": [
+        {
+          "name": "bitflags",
+          "version": "2.13.2"
+        }
+      ]
+    },
+    {
+      "crate": "block-buffer",
+      "version": "0.12.3",
+      "packages": [
+        {
+          "name": "block-buffer",
+          "version": "0.12.3"
+        },
+        {
+          "name": "hybrid-array",
+          "version": "0.4.16"
+        },
+        {
+          "name": "typenum",
+          "version": "1.20.1"
+        }
+      ]
+    },
+    {
+      "crate": "bytes",
+      "version": "1.12.2",
+      "packages": [
+        {
+          "name": "bytes",
+          "version": "1.12.2"
+        }
+      ]
+    },
+    {
+      "crate": "cc",
+      "version": "1.15.0",
+      "packages": [
+        {
+          "name": "cc",
+          "version": "1.15.0"
+        },
+        {
+          "name": "find-msvc-tools",
+          "version": "0.1.18"
+        },
+        {
+          "name": "shlex",
+          "version": "2.0.1"
+        }
+      ]
+    },
+    {
+      "crate": "cfg-if",
+      "version": "1.0.5",
+      "packages": [
+        {
+          "name": "cfg-if",
+          "version": "1.0.5"
+        }
+      ]
+    },
+    {
+      "crate": "clap",
+      "version": "4.6.10",
+      "packages": [
+        {
+          "name": "anstream",
+          "version": "1.0.1"
+        },
+        {
+          "name": "anstyle",
+          "version": "1.0.15"
+        },
+        {
+          "name": "anstyle-parse",
+          "version": "1.0.1"
+        },
+        {
+          "name": "anstyle-query",
+          "version": "1.1.6"
+        },
+        {
+          "name": "clap",
+          "version": "4.6.10"
+        },
+        {
+          "name": "clap_builder",
+          "version": "4.6.10"
+        },
+        {
+          "name": "clap_lex",
+          "version": "1.1.2"
+        },
+        {
+          "name": "colorchoice",
+          "version": "1.0.6"
+        },
+        {
+          "name": "is_terminal_polyfill",
+          "version": "1.70.2"
+        },
+        {
+          "name": "strsim",
+          "version": "0.11.1"
+        },
+        {
+          "name": "utf8parse",
+          "version": "0.2.2"
+        }
+      ]
+    },
+    {
+      "crate": "clap_lex",
+      "version": "1.1.2",
+      "packages": [
+        {
+          "name": "clap_lex",
+          "version": "1.1.2"
+        }
+      ]
+    },
+    {
+      "crate": "cpufeatures",
+      "version": "0.3.2",
+      "packages": [
+        {
+          "name": "cpufeatures",
+          "version": "0.3.2"
+        }
+      ]
+    },
+    {
+      "crate": "crossbeam-utils",
+      "version": "0.8.23",
+      "packages": [
+        {
+          "name": "crossbeam-utils",
+          "version": "0.8.23"
+        }
+      ]
+    },
+    {
+      "crate": "crypto-common",
+      "version": "0.2.2",
+      "packages": [
+        {
+          "name": "crypto-common",
+          "version": "0.2.2"
+        },
+        {
+          "name": "hybrid-array",
+          "version": "0.4.16"
+        },
+        {
+          "name": "typenum",
+          "version": "1.20.1"
+        }
+      ]
+    },
+    {
+      "crate": "digest",
+      "version": "0.11.3",
+      "packages": [
+        {
+          "name": "block-buffer",
+          "version": "0.12.3"
+        },
+        {
+          "name": "crypto-common",
+          "version": "0.2.2"
+        },
+        {
+          "name": "digest",
+          "version": "0.11.3"
+        },
+        {
+          "name": "hybrid-array",
+          "version": "0.4.16"
+        },
+        {
+          "name": "typenum",
+          "version": "1.20.1"
+        }
+      ]
+    },
+    {
+      "crate": "either",
+      "version": "1.19.0",
+      "packages": [
+        {
+          "name": "either",
+          "version": "1.19.0"
+        }
+      ]
+    },
+    {
+      "crate": "equivalent",
+      "version": "1.0.3",
+      "packages": [
+        {
+          "name": "equivalent",
+          "version": "1.0.3"
+        }
+      ]
+    },
+    {
+      "crate": "errno",
+      "version": "0.3.15",
+      "packages": [
+        {
+          "name": "errno",
+          "version": "0.3.15"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        }
+      ]
+    },
+    {
+      "crate": "fastrand",
+      "version": "2.5.0",
+      "packages": [
+        {
+          "name": "fastrand",
+          "version": "2.5.0"
+        }
+      ]
+    },
+    {
+      "crate": "form_urlencoded",
+      "version": "1.2.3",
+      "packages": [
+        {
+          "name": "form_urlencoded",
+          "version": "1.2.3"
+        },
+        {
+          "name": "percent-encoding",
+          "version": "2.3.2"
+        }
+      ]
+    },
+    {
+      "crate": "futures-channel",
+      "version": "0.3.34",
+      "packages": [
+        {
+          "name": "futures-channel",
+          "version": "0.3.34"
+        },
+        {
+          "name": "futures-core",
+          "version": "0.3.34"
+        }
+      ]
+    },
+    {
+      "crate": "futures-core",
+      "version": "0.3.34",
+      "packages": [
+        {
+          "name": "futures-core",
+          "version": "0.3.34"
+        }
+      ]
+    },
+    {
+      "crate": "futures-io",
+      "version": "0.3.34",
+      "packages": [
+        {
+          "name": "futures-io",
+          "version": "0.3.34"
+        }
+      ]
+    },
+    {
+      "crate": "futures-sink",
+      "version": "0.3.34",
+      "packages": [
+        {
+          "name": "futures-sink",
+          "version": "0.3.34"
+        }
+      ]
+    },
+    {
+      "crate": "futures-task",
+      "version": "0.3.34",
+      "packages": [
+        {
+          "name": "futures-task",
+          "version": "0.3.34"
+        }
+      ]
+    },
+    {
+      "crate": "futures-util",
+      "version": "0.3.34",
+      "packages": [
+        {
+          "name": "futures-core",
+          "version": "0.3.34"
+        },
+        {
+          "name": "futures-macro",
+          "version": "0.3.34"
+        },
+        {
+          "name": "futures-task",
+          "version": "0.3.34"
+        },
+        {
+          "name": "futures-util",
+          "version": "0.3.34"
+        },
+        {
+          "name": "pin-project-lite",
+          "version": "0.2.19"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "slab",
+          "version": "0.4.12"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "generic-array",
+      "version": "1.4.5",
+      "packages": [
+        {
+          "name": "generic-array",
+          "version": "1.4.5"
+        },
+        {
+          "name": "rustversion",
+          "version": "1.0.23"
+        },
+        {
+          "name": "typenum",
+          "version": "1.20.1"
+        }
+      ]
+    },
+    {
+      "crate": "getrandom",
+      "version": "0.4.4",
+      "packages": [
+        {
+          "name": "cfg-if",
+          "version": "1.0.5"
+        },
+        {
+          "name": "getrandom",
+          "version": "0.4.4"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        }
+      ]
+    },
+    {
+      "crate": "hashbrown",
+      "version": "0.17.2",
+      "packages": [
+        {
+          "name": "allocator-api2",
+          "version": "0.2.22"
+        },
+        {
+          "name": "equivalent",
+          "version": "1.0.3"
+        },
+        {
+          "name": "foldhash",
+          "version": "0.2.0"
+        },
+        {
+          "name": "hashbrown",
+          "version": "0.17.2"
+        }
+      ]
+    },
+    {
+      "crate": "heck",
+      "version": "0.5.0",
+      "packages": [
+        {
+          "name": "heck",
+          "version": "0.5.0"
+        }
+      ]
+    },
+    {
+      "crate": "http",
+      "version": "1.6.0",
+      "packages": [
+        {
+          "name": "bytes",
+          "version": "1.12.2"
+        },
+        {
+          "name": "http",
+          "version": "1.6.0"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.19"
+        }
+      ]
+    },
+    {
+      "crate": "http-body",
+      "version": "1.1.0",
+      "packages": [
+        {
+          "name": "bytes",
+          "version": "1.12.2"
+        },
+        {
+          "name": "http",
+          "version": "1.6.0"
+        },
+        {
+          "name": "http-body",
+          "version": "1.1.0"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.19"
+        }
+      ]
+    },
+    {
+      "crate": "hyper",
+      "version": "1.13.1",
+      "packages": [
+        {
+          "name": "bytes",
+          "version": "1.12.2"
+        },
+        {
+          "name": "http",
+          "version": "1.6.0"
+        },
+        {
+          "name": "http-body",
+          "version": "1.1.0"
+        },
+        {
+          "name": "hyper",
+          "version": "1.13.1"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.19"
+        },
+        {
+          "name": "pin-project-lite",
+          "version": "0.2.19"
+        },
+        {
+          "name": "tokio",
+          "version": "1.55.0"
+        }
+      ]
+    },
+    {
+      "crate": "idna",
+      "version": "1.1.0",
+      "packages": [
+        {
+          "name": "displaydoc",
+          "version": "0.2.7"
+        },
+        {
+          "name": "icu_collections",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_locale_core",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_normalizer",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_normalizer_data",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_properties",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_properties_data",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_provider",
+          "version": "2.4.0"
+        },
+        {
+          "name": "idna",
+          "version": "1.1.0"
+        },
+        {
+          "name": "idna_adapter",
+          "version": "1.2.2"
+        },
+        {
+          "name": "litemap",
+          "version": "0.8.3"
+        },
+        {
+          "name": "potential_utf",
+          "version": "0.1.6"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.16.7"
+        },
+        {
+          "name": "stable_deref_trait",
+          "version": "1.2.1"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "synstructure",
+          "version": "0.14.0"
+        },
+        {
+          "name": "tinystr",
+          "version": "0.8.5"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        },
+        {
+          "name": "utf8_iter",
+          "version": "1.1.0"
+        },
+        {
+          "name": "utf_types",
+          "version": "1.0.0"
+        },
+        {
+          "name": "writeable",
+          "version": "0.6.4"
+        },
+        {
+          "name": "yoke",
+          "version": "0.8.4"
+        },
+        {
+          "name": "yoke-derive",
+          "version": "0.8.4"
+        },
+        {
+          "name": "zerofrom",
+          "version": "0.1.8"
+        },
+        {
+          "name": "zerofrom-derive",
+          "version": "0.1.8"
+        },
+        {
+          "name": "zerotrie",
+          "version": "0.2.5"
+        },
+        {
+          "name": "zerovec",
+          "version": "0.11.9"
+        },
+        {
+          "name": "zerovec-derive",
+          "version": "0.11.7"
+        }
+      ]
+    },
+    {
+      "crate": "indexmap",
+      "version": "2.15.0",
+      "packages": [
+        {
+          "name": "equivalent",
+          "version": "1.0.3"
+        },
+        {
+          "name": "hashbrown",
+          "version": "0.17.2"
+        },
+        {
+          "name": "indexmap",
+          "version": "2.15.0"
+        }
+      ]
+    },
+    {
+      "crate": "itertools",
+      "version": "0.16.0",
+      "packages": [
+        {
+          "name": "either",
+          "version": "1.19.0"
+        },
+        {
+          "name": "itertools",
+          "version": "0.16.0"
+        }
+      ]
+    },
+    {
+      "crate": "itoa",
+      "version": "1.0.19",
+      "packages": [
+        {
+          "name": "itoa",
+          "version": "1.0.19"
+        }
+      ]
+    },
+    {
+      "crate": "lazy_static",
+      "version": "1.5.1",
+      "packages": [
+        {
+          "name": "lazy_static",
+          "version": "1.5.1"
+        }
+      ]
+    },
+    {
+      "crate": "libc",
+      "version": "0.2.192",
+      "packages": [
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        }
+      ]
+    },
+    {
+      "crate": "linux-raw-sys",
+      "version": "0.12.1",
+      "packages": [
+        {
+          "name": "linux-raw-sys",
+          "version": "0.12.1"
+        }
+      ]
+    },
+    {
+      "crate": "lock_api",
+      "version": "0.5.0",
+      "packages": [
+        {
+          "name": "lock_api",
+          "version": "0.5.0"
+        },
+        {
+          "name": "scopeguard",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "crate": "log",
+      "version": "0.4.35",
+      "packages": [
+        {
+          "name": "log",
+          "version": "0.4.35"
+        }
+      ]
+    },
+    {
+      "crate": "memchr",
+      "version": "2.8.4",
+      "packages": [
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        }
+      ]
+    },
+    {
+      "crate": "miniz_oxide",
+      "version": "0.9.1",
+      "packages": [
+        {
+          "name": "adler2",
+          "version": "2.0.1"
+        },
+        {
+          "name": "miniz_oxide",
+          "version": "0.9.1"
+        }
+      ]
+    },
+    {
+      "crate": "mio",
+      "version": "1.2.6",
+      "packages": [
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        },
+        {
+          "name": "log",
+          "version": "0.4.35"
+        },
+        {
+          "name": "mio",
+          "version": "1.2.6"
+        }
+      ]
+    },
+    {
+      "crate": "num-traits",
+      "version": "0.2.19",
+      "packages": [
+        {
+          "name": "num-traits",
+          "version": "0.2.19"
+        }
+      ]
+    },
+    {
+      "crate": "once_cell",
+      "version": "1.21.4",
+      "packages": [
+        {
+          "name": "once_cell",
+          "version": "1.21.4"
+        }
+      ]
+    },
+    {
+      "crate": "parking_lot",
+      "version": "0.13.0",
+      "packages": [
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        },
+        {
+          "name": "lock_api",
+          "version": "0.5.0"
+        },
+        {
+          "name": "parking_lot",
+          "version": "0.13.0"
+        },
+        {
+          "name": "parking_lot_core",
+          "version": "0.10.0"
+        },
+        {
+          "name": "scopeguard",
+          "version": "1.2.0"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.16.7"
+        }
+      ]
+    },
+    {
+      "crate": "parking_lot_core",
+      "version": "0.10.0",
+      "packages": [
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        },
+        {
+          "name": "parking_lot_core",
+          "version": "0.10.0"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.16.7"
+        }
+      ]
+    },
+    {
+      "crate": "percent-encoding",
+      "version": "2.3.2",
+      "packages": [
+        {
+          "name": "percent-encoding",
+          "version": "2.3.2"
+        }
+      ]
+    },
+    {
+      "crate": "pin-project-lite",
+      "version": "0.2.19",
+      "packages": [
+        {
+          "name": "pin-project-lite",
+          "version": "0.2.19"
+        }
+      ]
+    },
+    {
+      "crate": "ppv-lite86",
+      "version": "0.2.21",
+      "packages": [
+        {
+          "name": "ppv-lite86",
+          "version": "0.2.21"
+        },
+        {
+          "name": "zerocopy",
+          "version": "0.8.66"
+        }
+      ]
+    },
+    {
+      "crate": "proc-macro2",
+      "version": "1.0.107",
+      "packages": [
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "quote",
+      "version": "1.0.47",
+      "packages": [
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "rand",
+      "version": "0.10.5",
+      "packages": [
+        {
+          "name": "cfg-if",
+          "version": "1.0.5"
+        },
+        {
+          "name": "chacha20",
+          "version": "0.10.2"
+        },
+        {
+          "name": "cpufeatures",
+          "version": "0.3.2"
+        },
+        {
+          "name": "getrandom",
+          "version": "0.4.4"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        },
+        {
+          "name": "rand",
+          "version": "0.10.5"
+        },
+        {
+          "name": "rand_core",
+          "version": "0.10.1"
+        }
+      ]
+    },
+    {
+      "crate": "rand_chacha",
+      "version": "0.10.1",
+      "packages": [
+        {
+          "name": "ppv-lite86",
+          "version": "0.2.21"
+        },
+        {
+          "name": "rand_chacha",
+          "version": "0.10.1"
+        },
+        {
+          "name": "rand_core",
+          "version": "0.10.1"
+        },
+        {
+          "name": "zerocopy",
+          "version": "0.8.66"
+        }
+      ]
+    },
+    {
+      "crate": "rand_core",
+      "version": "0.1.1",
+      "packages": [
+        {
+          "name": "rand_core",
+          "version": "0.1.1"
+        }
+      ]
+    },
+    {
+      "crate": "regex",
+      "version": "1.13.2",
+      "packages": [
+        {
+          "name": "aho-corasick",
+          "version": "1.1.5"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        },
+        {
+          "name": "regex",
+          "version": "1.13.2"
+        },
+        {
+          "name": "regex-automata",
+          "version": "0.4.19"
+        },
+        {
+          "name": "regex-syntax",
+          "version": "0.8.12"
+        }
+      ]
+    },
+    {
+      "crate": "regex-automata",
+      "version": "0.4.19",
+      "packages": [
+        {
+          "name": "aho-corasick",
+          "version": "1.1.5"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        },
+        {
+          "name": "regex-automata",
+          "version": "0.4.19"
+        },
+        {
+          "name": "regex-syntax",
+          "version": "0.8.12"
+        }
+      ]
+    },
+    {
+      "crate": "regex-syntax",
+      "version": "0.8.12",
+      "packages": [
+        {
+          "name": "regex-syntax",
+          "version": "0.8.12"
+        }
+      ]
+    },
+    {
+      "crate": "rustc-hash",
+      "version": "2.1.5",
+      "packages": [
+        {
+          "name": "rustc-hash",
+          "version": "2.1.5"
+        }
+      ]
+    },
+    {
+      "crate": "rustix",
+      "version": "1.1.7",
+      "packages": [
+        {
+          "name": "bitflags",
+          "version": "2.13.2"
+        },
+        {
+          "name": "errno",
+          "version": "0.3.15"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        },
+        {
+          "name": "linux-raw-sys",
+          "version": "0.12.1"
+        },
+        {
+          "name": "rustix",
+          "version": "1.1.7"
+        }
+      ]
+    },
+    {
+      "crate": "rustls",
+      "version": "0.24.0-dev.4",
+      "packages": [
+        {
+          "name": "pin-project-lite",
+          "version": "0.2.19"
+        },
+        {
+          "name": "rustls",
+          "version": "0.24.0-dev.4"
+        },
+        {
+          "name": "rustls-pki-types",
+          "version": "1.16.0"
+        },
+        {
+          "name": "rustls-webpki",
+          "version": "0.104.0-alpha.9"
+        },
+        {
+          "name": "subtle",
+          "version": "2.6.1"
+        },
+        {
+          "name": "tracing",
+          "version": "0.1.45"
+        },
+        {
+          "name": "tracing-core",
+          "version": "0.1.37"
+        },
+        {
+          "name": "untrusted",
+          "version": "0.9.0"
+        },
+        {
+          "name": "zeroize",
+          "version": "1.9.2"
+        }
+      ]
+    },
+    {
+      "crate": "ryu",
+      "version": "1.0.23",
+      "packages": [
+        {
+          "name": "ryu",
+          "version": "1.0.23"
+        }
+      ]
+    },
+    {
+      "crate": "scopeguard",
+      "version": "1.2.0",
+      "packages": [
+        {
+          "name": "scopeguard",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "crate": "semver",
+      "version": "1.0.28",
+      "packages": [
+        {
+          "name": "semver",
+          "version": "1.0.28"
+        }
+      ]
+    },
+    {
+      "crate": "serde",
+      "version": "1.0.230",
+      "packages": [
+        {
+          "name": "serde",
+          "version": "1.0.230"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        }
+      ]
+    },
+    {
+      "crate": "serde_derive",
+      "version": "1.0.230",
+      "packages": [
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "serde_derive",
+          "version": "1.0.230"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "serde_json",
+      "version": "1.0.157",
+      "packages": [
+        {
+          "name": "itoa",
+          "version": "1.0.19"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "serde_json",
+          "version": "1.0.157"
+        },
+        {
+          "name": "zmij",
+          "version": "1.0.23"
+        }
+      ]
+    },
+    {
+      "crate": "sha2",
+      "version": "0.11.3",
+      "packages": [
+        {
+          "name": "block-buffer",
+          "version": "0.12.3"
+        },
+        {
+          "name": "cfg-if",
+          "version": "1.0.5"
+        },
+        {
+          "name": "const-oid",
+          "version": "0.10.3"
+        },
+        {
+          "name": "cpufeatures",
+          "version": "0.3.2"
+        },
+        {
+          "name": "crypto-common",
+          "version": "0.2.2"
+        },
+        {
+          "name": "digest",
+          "version": "0.11.3"
+        },
+        {
+          "name": "hybrid-array",
+          "version": "0.4.16"
+        },
+        {
+          "name": "sha2",
+          "version": "0.11.3"
+        },
+        {
+          "name": "typenum",
+          "version": "1.20.1"
+        }
+      ]
+    },
+    {
+      "crate": "shlex",
+      "version": "2.0.1",
+      "packages": [
+        {
+          "name": "shlex",
+          "version": "2.0.1"
+        }
+      ]
+    },
+    {
+      "crate": "slab",
+      "version": "0.4.12",
+      "packages": [
+        {
+          "name": "slab",
+          "version": "0.4.12"
+        }
+      ]
+    },
+    {
+      "crate": "smallvec",
+      "version": "1.16.7",
+      "packages": [
+        {
+          "name": "smallvec",
+          "version": "1.16.7"
+        }
+      ]
+    },
+    {
+      "crate": "socket2",
+      "version": "0.6.7",
+      "packages": [
+        {
+          "name": "libc",
+          "version": "0.2.192"
+        },
+        {
+          "name": "socket2",
+          "version": "0.6.7"
+        }
+      ]
+    },
+    {
+      "crate": "strsim",
+      "version": "0.11.1",
+      "packages": [
+        {
+          "name": "strsim",
+          "version": "0.11.1"
+        }
+      ]
+    },
+    {
+      "crate": "syn",
+      "version": "3.0.10",
+      "packages": [
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "thiserror",
+      "version": "2.0.21",
+      "packages": [
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "thiserror",
+          "version": "2.0.21"
+        },
+        {
+          "name": "thiserror-impl",
+          "version": "2.0.21"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "thiserror-impl",
+      "version": "2.0.21",
+      "packages": [
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "thiserror-impl",
+          "version": "2.0.21"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "time",
+      "version": "0.3.55",
+      "packages": [
+        {
+          "name": "deranged",
+          "version": "0.5.9"
+        },
+        {
+          "name": "num-conv",
+          "version": "0.2.2"
+        },
+        {
+          "name": "powerfmt",
+          "version": "0.2.1"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "time",
+          "version": "0.3.55"
+        },
+        {
+          "name": "time-core",
+          "version": "0.1.9"
+        }
+      ]
+    },
+    {
+      "crate": "tokio",
+      "version": "1.55.0",
+      "packages": [
+        {
+          "name": "pin-project-lite",
+          "version": "0.2.19"
+        },
+        {
+          "name": "tokio",
+          "version": "1.55.0"
+        }
+      ]
+    },
+    {
+      "crate": "toml",
+      "version": "1.2.3+spec-1.1.0",
+      "packages": [
+        {
+          "name": "equivalent",
+          "version": "1.0.3"
+        },
+        {
+          "name": "hashbrown",
+          "version": "0.17.2"
+        },
+        {
+          "name": "indexmap",
+          "version": "2.15.0"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "serde_spanned",
+          "version": "1.1.3"
+        },
+        {
+          "name": "toml",
+          "version": "1.2.3+spec-1.1.0"
+        },
+        {
+          "name": "toml_datetime",
+          "version": "1.1.3+spec-1.1.0"
+        },
+        {
+          "name": "toml_parser",
+          "version": "1.1.7+spec-1.1.0"
+        },
+        {
+          "name": "toml_writer",
+          "version": "1.2.0+spec-1.1.0"
+        },
+        {
+          "name": "winnow",
+          "version": "1.0.5"
+        }
+      ]
+    },
+    {
+      "crate": "toml_datetime",
+      "version": "1.1.3+spec-1.1.0",
+      "packages": [
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "toml_datetime",
+          "version": "1.1.3+spec-1.1.0"
+        }
+      ]
+    },
+    {
+      "crate": "toml_edit",
+      "version": "0.25.22+spec-1.1.0",
+      "packages": [
+        {
+          "name": "equivalent",
+          "version": "1.0.3"
+        },
+        {
+          "name": "hashbrown",
+          "version": "0.17.2"
+        },
+        {
+          "name": "indexmap",
+          "version": "2.15.0"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "toml_datetime",
+          "version": "1.1.3+spec-1.1.0"
+        },
+        {
+          "name": "toml_edit",
+          "version": "0.25.22+spec-1.1.0"
+        },
+        {
+          "name": "toml_parser",
+          "version": "1.1.7+spec-1.1.0"
+        },
+        {
+          "name": "toml_writer",
+          "version": "1.2.0+spec-1.1.0"
+        },
+        {
+          "name": "winnow",
+          "version": "1.0.5"
+        }
+      ]
+    },
+    {
+      "crate": "tracing",
+      "version": "0.1.45",
+      "packages": [
+        {
+          "name": "pin-project-lite",
+          "version": "0.2.19"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "tracing",
+          "version": "0.1.45"
+        },
+        {
+          "name": "tracing-attributes",
+          "version": "0.1.32"
+        },
+        {
+          "name": "tracing-core",
+          "version": "0.1.37"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "tracing-core",
+      "version": "0.1.37",
+      "packages": [
+        {
+          "name": "tracing-core",
+          "version": "0.1.37"
+        }
+      ]
+    },
+    {
+      "crate": "typenum",
+      "version": "1.20.1",
+      "packages": [
+        {
+          "name": "typenum",
+          "version": "1.20.1"
+        }
+      ]
+    },
+    {
+      "crate": "unicode-ident",
+      "version": "1.0.27",
+      "packages": [
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        }
+      ]
+    },
+    {
+      "crate": "url",
+      "version": "2.5.9",
+      "packages": [
+        {
+          "name": "displaydoc",
+          "version": "0.2.7"
+        },
+        {
+          "name": "form_urlencoded",
+          "version": "1.2.3"
+        },
+        {
+          "name": "icu_collections",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_locale_core",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_normalizer",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_normalizer_data",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_properties",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_properties_data",
+          "version": "2.4.0"
+        },
+        {
+          "name": "icu_provider",
+          "version": "2.4.0"
+        },
+        {
+          "name": "idna",
+          "version": "1.1.0"
+        },
+        {
+          "name": "idna_adapter",
+          "version": "1.2.2"
+        },
+        {
+          "name": "litemap",
+          "version": "0.8.3"
+        },
+        {
+          "name": "percent-encoding",
+          "version": "2.3.2"
+        },
+        {
+          "name": "potential_utf",
+          "version": "0.1.6"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47"
+        },
+        {
+          "name": "serde",
+          "version": "1.0.230"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.16.7"
+        },
+        {
+          "name": "stable_deref_trait",
+          "version": "1.2.1"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "synstructure",
+          "version": "0.14.0"
+        },
+        {
+          "name": "tinystr",
+          "version": "0.8.5"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.27"
+        },
+        {
+          "name": "url",
+          "version": "2.5.9"
+        },
+        {
+          "name": "utf8_iter",
+          "version": "1.1.0"
+        },
+        {
+          "name": "utf_types",
+          "version": "1.0.0"
+        },
+        {
+          "name": "writeable",
+          "version": "0.6.4"
+        },
+        {
+          "name": "yoke",
+          "version": "0.8.4"
+        },
+        {
+          "name": "yoke-derive",
+          "version": "0.8.4"
+        },
+        {
+          "name": "zerofrom",
+          "version": "0.1.8"
+        },
+        {
+          "name": "zerofrom-derive",
+          "version": "0.1.8"
+        },
+        {
+          "name": "zerotrie",
+          "version": "0.2.5"
+        },
+        {
+          "name": "zerovec",
+          "version": "0.11.9"
+        },
+        {
+          "name": "zerovec-derive",
+          "version": "0.11.7"
+        }
+      ]
+    },
+    {
+      "crate": "version_check",
+      "version": "0.9.5",
+      "packages": [
+        {
+          "name": "version_check",
+          "version": "0.9.5"
+        }
+      ]
+    },
+    {
+      "crate": "windows-sys",
+      "version": "0.101.0",
+      "packages": [
+        {
+          "name": "windows-link",
+          "version": "0.101.0"
+        },
+        {
+          "name": "windows-sys",
+          "version": "0.101.0"
+        }
+      ]
+    },
+    {
+      "crate": "windows-targets",
+      "version": "0.53.5",
+      "packages": [
+        {
+          "name": "windows-targets",
+          "version": "0.53.5"
+        },
+        {
+          "name": "windows_x86_64_gnu",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_aarch64_gnullvm",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_aarch64_gnullvm",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_aarch64_msvc",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_aarch64_msvc",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_i686_gnu",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_i686_gnu",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_i686_msvc",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_i686_msvc",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_x86_64_gnu",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_x86_64_gnu",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_x86_64_gnullvm",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_x86_64_gnullvm",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "windows_x86_64_msvc",
+      "version": "0.53.1",
+      "packages": [
+        {
+          "name": "windows_x86_64_msvc",
+          "version": "0.53.1"
+        }
+      ]
+    },
+    {
+      "crate": "winnow",
+      "version": "1.0.5",
+      "packages": [
+        {
+          "name": "memchr",
+          "version": "2.8.4"
+        },
+        {
+          "name": "winnow",
+          "version": "1.0.5"
+        }
+      ]
+    },
+    {
+      "crate": "zerocopy",
+      "version": "0.8.66",
+      "packages": [
+        {
+          "name": "zerocopy",
+          "version": "0.8.66"
+        }
+      ]
+    }
+  ]
+}

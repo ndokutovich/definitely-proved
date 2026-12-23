@@ -7,6 +7,10 @@
   margin: 28px 0 26px;
 }
 
+.compat-breakdown { margin-top: -14px; }
+.compat-breakdown .compat-stat { background: var(--panel-2); }
+.compat-breakdown .compat-stat b { font-size: 20px; }
+
 .compat-stat {
   background: var(--panel);
   border: 1px solid var(--line);

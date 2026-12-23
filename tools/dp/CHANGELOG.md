@@ -4,6 +4,17 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Fixed `dp import --out` to refuse overwriting non-empty directories unless they are a previous
+  `dp import` workspace (verified `MODULE.bazel` + `import-report.json`), preserving user files.
+- Made `dp import --proved` imply `--build`, so `--proved --strict` cannot succeed with a skipped
+  build; added unit coverage for output-directory validation and build triggering.
+- Published reproducible benchmark artifacts under `benchmarks/rust-rattle-compatibility/`: fixed
+  crate list, runner, raw results, dependency-version snapshot, site generator, and breakdown by
+  dependency graph/platform; updated the compatibility article with dependency-free vs
+  with-dependencies and non-platform results.
+
 ## [0.4.1] - 2026-12-23
 
 - Fixed boolean switch parsing so `--proved`, `--build`, and `--strict` no longer consume adjacent

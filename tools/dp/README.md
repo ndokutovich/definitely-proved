@@ -114,12 +114,14 @@ resolves the normal dependency graph, copies each original package tree unchange
 `BUILD.bazel` files with `root = "src/lib.rs"`, the crate edition, resolved crate features, normal
 dependency labels, `const_eval = True`, and `proved = False` (or `True` with `--proved`). Generated Starlark string
 values are escaped, and library roots must be relative paths inside the package directory (no
-`..`, quotes, or control characters); invalid roots become blockers. `import-report.json`
+`..`, quotes, or control characters); invalid roots become blockers. `--out` refuses to overwrite a
+non-empty directory unless it is identified as a previous `dp import` workspace
+(`MODULE.bazel` with `dp_import_probe` plus `import-report.json`). `import-report.json`
 (`definitely-proved.import.v1`) records the graph, features, warnings, blockers, and build status.
 `build.rs` is reported as a warning because Rattle does not execute custom build scripts;
 proc-macro-only crates, missing library targets, and duplicate target names are blockers.
-`--rattle-dir`/`RATTLE_DIR` or `--build` invokes Bazel with the pinned Rattle checkout on Linux
-x86-64 or WSL2. Failed builds include deduplicated `build.diagnostics` with category, package,
+`--rattle-dir`/`RATTLE_DIR`, `--build`, or `--proved` invokes Bazel with the pinned Rattle checkout
+on Linux x86-64 or WSL2; `--proved` implies a build. Failed builds include deduplicated `build.diagnostics` with category, package,
 file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
 `final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
 `unresolved-name`, `module-file-missing`, `unsupported-attribute`, `unsafe-required`,

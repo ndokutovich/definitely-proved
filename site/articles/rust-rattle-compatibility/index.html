@@ -108,6 +108,26 @@
         emitting <code>const_eval = True</code> let crates such as <code>ryu</code> compile.
       </p>
 
+      <h3>Where the barrier is: dependencies and platform packages</h3>
+      <p>
+        Splitting the same data by dependency graph shows that transitive compatibility is the main
+        practical barrier, not just the dialect of each root crate:
+      </p>
+      <table>
+        <tr><th>Slice</th><th>Total</th><th>Unproved accepted</th><th>Proved accepted</th></tr>
+        <tr><td>Dependency-free (1 imported package)</td><td>49</td><td>17 (34.7%)</td><td>12</td></tr>
+        <tr><td>With dependencies (&gt;1 imported packages)</td><td>51</td><td>1 (2.0%)</td><td>1</td></tr>
+        <tr><td>Non-platform (excluding 9 <code>windows*</code> crates)</td><td>91</td><td>10</td><td>5</td></tr>
+      </table>
+      <p>
+        The only accepted crate with dependencies is <code>windows-targets</code>. Of the 48 failed
+        multi-package builds, 44 had no root crate among the diagnosed blocking packages: the
+        dependency graph itself blocked them. Likewise, 8 of the 13 proved results are Windows target
+        packages; excluding the 9 <code>windows*</code> crates leaves 5/91 proved and 10/91 unproved
+        accepted. The headline numbers stay unchanged, but the non-platform slice is the more honest
+        view of portable Rust code compiled on Linux.
+      </p>
+
       <h3>Unproved blocker categories (crates affected)</h3>
       <table>
         <tr><th>Category</th><th>Crates</th><th>What it represents</th></tr>
@@ -171,11 +191,17 @@
 
       <h2>What comes next</h2>
       <ul>
-        <li>Attack the highest-leverage language gaps first: unsized types, unions, macro-expanded modules, and unsupported attributes/macros.</li>
+        <li>Measure and publish <code>unchanged</code>, <code>automatically adapted</code>, and <code>manually ported</code> results separately, so compatibility gains are not confused with importer workarounds.</li>
+        <li>Start with the highest-leverage dependency blockers: <code>serde_core</code> (6 crates), <code>memchr</code> (5), and <code>itoa</code>/<code>libc</code>/<code>pin-project-lite</code>/<code>typenum</code> (4 each). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
+        <li>Attack language gaps behind them: unsized types, unions, macro-expanded modules, and unsupported attributes/macros.</li>
         <li>Reduce importer blockers: proc-macro dependency handling and test-module layout for proved builds.</li>
-        <li>Expand beyond the top-100 snapshot once the blocker distribution stabilizes.</li>
-        <li>Layer functional contracts on top of crates that already compile, instead of treating compilation as the finish line.</li>
+        <li>Try calling functions from accepted crates such as <code>fastrand</code>, <code>rustc-hash</code>, and <code>strsim</code> directly from a Rattle app before claiming callability.</li>
+        <li>Expand beyond the top-100 snapshot once the blocker distribution stabilizes, and layer functional contracts on accepted crates.</li>
       </ul>
+      <p class="note">
+        Reproducibility: the fixed crate list, runner, raw results, and site generator are in
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">benchmarks/rust-rattle-compatibility</a>.
+      </p>
 
       <div class="cta-row">
         <a class="cta primary" href="../../compat/">Rattle Compatibility Index</a>
