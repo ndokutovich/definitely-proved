@@ -4,10 +4,10 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.4.1] - 2026-12-23
 
 - Fixed boolean switch parsing so `--proved`, `--build`, and `--strict` no longer consume adjacent
-  flags; added unit coverage for argument permutations.
+  flags; added unit and CLI permutation coverage.
 - Added `dp import --strict` to fail when a requested build is not accepted, and separated
   `proof_requested`, `build_status`, `verification_status`, and `functional_correctness` in
   `import-report.json`.
@@ -22,6 +22,9 @@ GitHub Release notes.
 - Expanded `dp import --diagnose-log` / `build.diagnostics` categories for proof failures,
   dependent errors, unsupported macros/attributes, trait resolution, missing methods, const-eval
   and codegen-interface requirements, and related Rattle dialect limits.
+- Added the public Rattle Compatibility Index (`site/compat/`) generated from the top-100
+  crates.io benchmark: 100/100 crates imported, 18 unproved builds accepted, 13 proved builds
+  accepted, with per-crate blocker categories and blocking packages.
 
 ## [0.4.0] - 2026-12-23
 
