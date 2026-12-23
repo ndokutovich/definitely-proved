@@ -512,6 +512,7 @@ fn package_file_allowed(rel: &str) -> bool {
     rel == "BUILD.bazel"
         || rel == "contract.json"
         || rel == "README.md"
+        || rel == "Cargo.toml"
         || rel.starts_with("src/")
         || rel.starts_with("specs/")
         || rel.starts_with("proofs/")
@@ -711,20 +712,18 @@ fn fetch_package_source(
     {
         return Err(format!("invalid Rattle package path: {rattle_package}"));
     }
-    let build_source = fetch_required(registry, &rattle_package, "BUILD.bazel")?;
-    let build_text = String::from_utf8_lossy(&build_source);
-    let target = entry
+    let declared_target = entry
         .pointer("/rattle/target")
         .and_then(|v| v.as_str())
-        .map(str::to_string)
-        .or_else(|| {
-            contract
-                .pointer("/rattle/target")
-                .and_then(|v| v.as_str())
-                .map(str::to_string)
-        })
-        .or_else(|| parse_build_target(&build_text))
-        .unwrap_or_else(|| sanitize_name(name));
+        .or_else(|| contract.pointer("/rattle/target").and_then(|v| v.as_str()))
+        .map(str::to_string);
+    let target = if let Some(target) = declared_target {
+        target
+    } else {
+        let build_source = fetch_required(registry, &rattle_package, "BUILD.bazel")?;
+        let build_text = String::from_utf8_lossy(&build_source);
+        parse_build_target(&build_text).unwrap_or_else(|| sanitize_name(name))
+    };
     let manifest_files: Option<Vec<String>> = entry
         .pointer("/rattle/files")
         .and_then(|v| v.as_array())
@@ -772,9 +771,9 @@ fn fetch_package_source(
             )
         })?
     };
-    if !rels.iter().any(|rel| rel == "src/lib.rt") {
+    if !rels.iter().any(|rel| rel == "src/lib.rt" || rel == "src/lib.rs") {
         return Err(format!(
-            "{rattle_package} has no src/lib.rt; not a Rattle library package"
+            "{rattle_package} has no src/lib.rt or src/lib.rs; not a Rattle library package"
         ));
     }
     for rel in rels {

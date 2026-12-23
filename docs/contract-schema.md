@@ -34,7 +34,7 @@ Rattle-native registry libraries live under `rattle-libs/<name>/` with `contract
 | `loop_adapter` | optional loop-proof configuration `{ kind: "while", variable, measure, invariant_file, invariant_names }`; checked against `proofs/Invariants.antt` |
 | `known_failures` | optional array of `{ id, property, witness, detail }` counterexamples recorded for behavior outside the proved scope; indexed as `FAILED [witness; attested]` in consumer reports |
 | `properties` | optional array of `{ id, meaning, harness? }` named properties; `harness` maps a property to a Kani harness result so each property has its own evidence status |
-| `rattle` | optional Rattle consumer metadata `{ package?, target?, files?: [path, ...], dependencies?: ["crate@version", ...] }`; `package` points to an alternate Rattle library tree (e.g. `ports/use-arithmetic` for the full port), `target` overrides the Bazel target, `files` is the explicit package file manifest, and `dependencies` lists transitive Rattle library packages resolved by `dp add` |
+| `rattle` | optional Rattle consumer metadata `{ package?, target?, kind?, files?: [path, ...], dependencies?: ["crate@version", ...] }`; `package` points to an alternate Rattle library tree (e.g. `ports/use-arithmetic` for the full port), `target` overrides the Bazel target, `kind` is `rust-source` (original `.rs`, no contracts), `rust-annotated` (Rust dialect `.rt` with contracts) or `rattle-native`, `files` is the explicit package file manifest, and `dependencies` lists transitive Rattle library packages resolved by `dp add` |
 
 Packages created by `dp contract add` additionally carry `src/lib.rt`, `proofs/Lib.antt`, `BUILD.bazel`,
 `README.md`, optional `specs/Lib.antt`, generated `out/<crate>.rt` / bounded report, and after

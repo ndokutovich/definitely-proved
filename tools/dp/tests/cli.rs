@@ -849,3 +849,76 @@ fn coverage_reports_independent_metrics_and_levels() {
     assert_eq!(report["support_levels"]["L5"]["met"], 11);
     assert!(report["verification_coverage"]["formal_packages"].as_u64().unwrap() >= 8);
 }
+
+#[test]
+fn rattle_project_accepts_rust_source_package() {
+    let tmp = temp_dir("dp-rattle-rs-root");
+    let registry_root = tmp.join("registry");
+    let pkg = registry_root.join("contracts/rust-src");
+    fs::create_dir_all(pkg.join("src")).unwrap();
+    fs::write(pkg.join("src/lib.rs"), "pub fn add(a: u32, b: u32) -> u32 { a + b }\n").unwrap();
+    fs::write(
+        pkg.join("contract.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "definitely-proved.rattle-library.v1",
+            "crate": "rust-src",
+            "version": "0.1.0",
+            "license": "Apache-2.0",
+            "symbol": "rust-src",
+            "scope": {"kind": "crate", "symbol": "rust-src", "whole_crate": true, "note": "Rust dialect probe"},
+            "contract": {"requires": "", "ensures": "", "meaning": "original Rust source compiled by Rattle"},
+            "properties": [],
+            "rattle": {"target": "rust_src", "kind": "rust-source", "dependencies": []}
+        }))
+        .unwrap()
+            + "\n",
+    )
+    .unwrap();
+    fs::write(
+        registry_root.join("index.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "definitely-proved.index.v1",
+            "contracts": [{
+                "kind": "rattle-library",
+                "crate": "rust-src",
+                "version": "0.1.0",
+                "package": "contracts/rust-src",
+                "rattle": {
+                    "package": "contracts/rust-src",
+                    "target": "rust_src",
+                    "kind": "rust-source",
+                    "files": ["src/lib.rs"],
+                    "dependencies": []
+                }
+            }]
+        }))
+        .unwrap()
+            + "\n",
+    )
+    .unwrap();
+    let project = tmp.join("app");
+    let (ok, _, stderr) = run(&["new", project.to_str().unwrap(), "--name", "app"]);
+    assert!(ok, "dp new failed: {stderr}");
+    let output = Command::new(binary())
+        .args([
+            "add",
+            "rust-src@0.1.0",
+            "--registry",
+            registry_root.join("index.json").to_str().unwrap(),
+        ])
+        .current_dir(&project)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "dp add rust-source failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(project
+        .join("third_party/rattle/rust-src-0.1.0/src/lib.rs")
+        .is_file());
+    assert!(!project
+        .join("third_party/rattle/rust-src-0.1.0/src/lib.rt")
+        .exists());
+    let _ = fs::remove_dir_all(&tmp);
+}

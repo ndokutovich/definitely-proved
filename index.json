@@ -145,6 +145,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/checked-int-cast",
         "target": "checked_int_cast"
       },
@@ -747,6 +748,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/checked-ops",
         "target": "checked_ops"
       },
@@ -1001,6 +1003,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/clamp",
         "target": "clamp"
       },
@@ -1398,6 +1401,7 @@
           "proofs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/integer-sqrt",
         "target": "isqrt"
       },
@@ -2759,6 +2763,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/partial-min-max",
         "target": "partial_min_max"
       },
@@ -2881,6 +2886,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rattle-native",
         "package": "rattle-libs/rattle-allocation",
         "target": "rattle_allocation"
       },
@@ -2998,6 +3004,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rattle-native",
         "package": "rattle-libs/rattle-budget",
         "target": "rattle_budget"
       },
@@ -3123,6 +3130,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rattle-native",
         "package": "rattle-libs/rattle-money",
         "target": "rattle_money"
       },
@@ -3381,6 +3389,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/rounded-div",
         "target": "rounded_div"
       },
@@ -3525,6 +3534,7 @@
           "specs/Lib.antt",
           "src/lib.rt"
         ],
+        "kind": "rust-annotated",
         "package": "contracts/rounded-div-0.1.5",
         "target": "rounded_div"
       },
@@ -4011,6 +4021,7 @@
           "src/saturating.rt",
           "src/wrapping.rt"
         ],
+        "kind": "rust-annotated",
         "package": "ports/use-arithmetic",
         "target": "use_arithmetic"
       },

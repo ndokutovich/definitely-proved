@@ -328,6 +328,9 @@ fn rattle_package_files(root: &Path, dir: &Path, relative: &str, contract: &Valu
     if pkg_root.join("README.md").is_file() {
         files.push("README.md".into());
     }
+    if pkg_root.join("Cargo.toml").is_file() {
+        files.push("Cargo.toml".into());
+    }
     let _ = dir;
     files.sort();
     files.dedup();
@@ -344,7 +347,7 @@ fn rattle_index_metadata(root: &Path, dir: &Path, relative: &str, contract: &Val
         .unwrap_or(relative)
         .to_string();
     let pkg_root = root.join(&rattle_pkg);
-    if !pkg_root.join("src/lib.rt").is_file() {
+    if !pkg_root.join("src/lib.rt").is_file() && !pkg_root.join("src/lib.rs").is_file() {
         return Ok(None);
     }
     let files = rattle_package_files(root, dir, relative, contract);
@@ -361,6 +364,23 @@ fn rattle_index_metadata(root: &Path, dir: &Path, relative: &str, contract: &Val
     meta.insert("package".into(), Value::String(rattle_pkg));
     meta.insert("files".into(), json!(files));
     meta.insert("dependencies".into(), dependencies);
+    let kind = contract
+        .pointer("/rattle/kind")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
+        .unwrap_or_else(|| {
+            if contract.get("schema").and_then(|v| v.as_str())
+                == Some("definitely-proved.rattle-library.v1")
+            {
+                "rattle-native".to_string()
+            } else if files.iter().any(|f| f == "src/lib.rs") && !files.iter().any(|f| f == "src/lib.rt")
+            {
+                "rust-source".to_string()
+            } else {
+                "rust-annotated".to_string()
+            }
+        });
+    meta.insert("kind".into(), Value::String(kind));
     if let Some(target) = target {
         meta.insert("target".into(), Value::String(target));
     }

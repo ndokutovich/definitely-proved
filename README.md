@@ -190,7 +190,7 @@ dp run -- <args...>                         # run the built executable with app 
 
 `dp new` creates separate Rattle packages under `lib/` and `app/` (Rattle checks proofs per
 package, so a library and binary cannot share one package directory). `dp add <crate>@<version>`
-copies the full Rattle package tree (`src/`, `specs/`, `proofs/`, `lemmas/`, multi-file modules)
+copies the full Rattle package tree (`src/lib.rt` or original `src/lib.rs` Rust-dialect roots, `specs/`, `proofs/`, `lemmas/`, multi-file modules)
 under `third_party/rattle/<crate>-<version>/` using the explicit `rattle.files` manifest from
 `index.json`, records crate/source/tree SHA-256 in `Rattle.lock`, and resolves transitive
 dependencies declared in `contract.json` under `rattle.dependencies` (for example

@@ -86,7 +86,8 @@ writes `out/prove.json` (`definitely-proved.prove.v1`) with the verified target,
 scopes/properties, scanned app functions, assumptions, and trust boundaries. `dp add
 use-arithmetic@0.0.6` installs the full multi-file `ports/use-arithmetic` Rattle library declared
 in the registry metadata. Rattle-native libraries live under `rattle-libs/` (schema
-`definitely-proved.rattle-library.v1`); `dp add rattle-budget@0.1.0` resolves the five-package
+`definitely-proved.rattle-library.v1`); packages may also use original `.rs` roots (Rattle Rust
+dialect, no contracts in `.rs`) or `.rt` dialect-Rust files with contracts. `dp add rattle-budget@0.1.0` resolves the five-package
 graph `rattle-budget -> rattle-allocation -> rattle-money -> rounded-div/checked_ops`. `dp add`
 with `--symbol` or `--ensures` remains a compatibility alias for `dp contract add`.
 

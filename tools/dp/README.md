@@ -98,7 +98,7 @@ compiler SHA-256, and the `Rattle.toml` pin. `dp add use-arithmetic@0.0.6` insta
 multi-file use-arithmetic Rattle port from the registry. `dp add rattle-budget@0.1.0` resolves the
 composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-money` ->
 `rounded-div`/`checked_ops`) to five locked packages. `dp index` scans both `contracts/*` and
-`rattle-libs/*` for schema `definitely-proved.rattle-library.v1`.
+`rattle-libs/*` for schema `definitely-proved.rattle-library.v1`. Rattle packages may use `src/lib.rt` or original `src/lib.rs` Rust-dialect roots; `rattle.kind` records `rust-source`, `rust-annotated`, or `rattle-native`.
 
 ## Analyze coverage and obstacles
 
