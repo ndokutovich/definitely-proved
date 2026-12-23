@@ -18,6 +18,9 @@ fixed input list, raw results, and scripts used to produce the
   at the snapshot using Cargo metadata (`capture_dependencies.py`).
 - `capture_dependencies.py` — regenerates `resolved-dependencies.json` from `crates.json` using
   `cargo metadata --filter-platform x86_64-unknown-linux-gnu`.
+- `api-calls/` — follow-up Rattle app probe calling **20 APIs** across accepted `fastrand`,
+  `rustc-hash`, and `strsim` crates; includes source, BUILD, expected output, and reproduction
+  notes.
 
 ## Method
 
@@ -73,6 +76,12 @@ also recorded in each import report when the benchmark is rerun.
 - Crates with dependencies: 51 total, **1 unproved / 1 proved** accepted (`windows-targets`)
 - Non-platform crates (excluding 9 `windows*` crates): 91 total, **10 unproved / 5 proved**
 - Failed multi-package builds: 48, of which **44 had no root-package blocker**
+
+Automatically adapted follow-up (kept separate from the unchanged matrix):
+`dp import --adapt` adds one known rewrite (`itoa-slice-buffer-cast`) to the generated copy of
+`itoa 1.0.19`; that makes `itoa` unproved-accepted, while its proved build still has 14 open proof
+goals. `http` and `http-body` remain blocked by `bytes` (`str`/slice trait impls) after adapting
+`itoa`.
 
 Top unproved blocker categories: `unsized-type` (15 crates), `union-unsupported` (13),
 `syntax-unsupported` (10), `unresolved-name` (8), `trait-resolution` (7), `generic-const` (6),

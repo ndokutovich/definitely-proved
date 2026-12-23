@@ -121,7 +121,10 @@ non-empty directory unless it is identified as a previous `dp import` workspace
 `build.rs` is reported as a warning because Rattle does not execute custom build scripts;
 proc-macro-only crates, missing library targets, and duplicate target names are blockers.
 `--rattle-dir`/`RATTLE_DIR`, `--build`, or `--proved` invokes Bazel with the pinned Rattle checkout
-on Linux x86-64 or WSL2; `--proved` implies a build. Failed builds include deduplicated `build.diagnostics` with category, package,
+on Linux x86-64 or WSL2; `--proved` implies a build. `--adapt` applies known minimal compatibility
+rewrites only to the generated workspace copy (original cached source is untouched) and records
+each change under `adaptations` in `import-report.json`; the first rule (`itoa-slice-buffer-cast`)
+rewrites an unsized `MaybeUninit<u8>` slice pointer cast in `itoa 1.0.19`. Failed builds include deduplicated `build.diagnostics` with category, package,
 file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
 `final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
 `unresolved-name`, `module-file-missing`, `unsupported-attribute`, `unsafe-required`,

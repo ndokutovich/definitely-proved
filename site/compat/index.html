@@ -71,7 +71,7 @@
           <li><strong>Unproved build:</strong> Rattle Rust-dialect compile of the crate and its normal Cargo dependencies (<code>x86_64-unknown-linux-gnu</code>); <code>build.rs</code> is not executed.</li>
           <li><strong>Proved build:</strong> runs only when the unproved build was accepted; Rattle also proves <code>#[cfg(test)]</code> tests, so test-only dev-dependencies can block it.</li>
           <li><strong>Classification:</strong> failures come from <code>dp import --diagnose-log</code>; a dependency failure is attributed to the package that emitted the first diagnostics.</li>
-          <li><strong>Not measured:</strong> callable app API fitness, functional contracts, runtime behavior outside Rattle's model, or proof completeness beyond build acceptance.</li>
+          <li><strong>Not measured here:</strong> callable app API fitness, functional contracts, runtime behavior outside Rattle's model, or proof completeness beyond build acceptance. A follow-up probe exercises 20 API calls from a proved Rattle app over three accepted crates (<a href="../articles/rust-rattle-compatibility/#callable-apis">details</a>).</li>
         </ul>
         <p id="compat-generated" class="note"></p>
         <p class="note">

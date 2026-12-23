@@ -800,6 +800,29 @@ fn validate_out_dir(out_dir: &Path) -> Result<(), String> {
     ))
 }
 
+const ITOA_SLICE_CAST: &str =
+    "unsafe { str::from_utf8_unchecked(&*(written as *const [MaybeUninit<u8>] as *const [u8])) }";
+const ITOA_SLICE_FIX: &str = "unsafe { str::from_utf8_unchecked(core::slice::from_raw_parts(written.as_ptr() as *const u8, written.len())) }";
+
+fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Value>, String> {
+    let mut applied = Vec::new();
+    if plan.name == "itoa" && plan.version == "1.0.19" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        if source.contains(ITOA_SLICE_CAST) {
+            write_text(&path, &source.replace(ITOA_SLICE_CAST, ITOA_SLICE_FIX))?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "itoa-slice-buffer-cast",
+                "description": "replace an unsized MaybeUninit<u8> slice pointer cast with core::slice::from_raw_parts over the same buffer pointer and length"
+            }));
+        }
+    }
+    Ok(applied)
+}
+
 fn should_build(switches: &[String], rattle_dir_flag: bool, rattle_dir_env: bool) -> bool {
     switches
         .iter()
@@ -828,7 +851,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let spec = positional.first().ok_or_else(|| {
-        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--json] | dp import --diagnose-log FILE [--json]".to_string()
+        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--adapt] [--json] | dp import --diagnose-log FILE [--json]".to_string()
     })?;
     let (name, version) = spec
         .split_once('@')
@@ -840,6 +863,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
     });
     let proved = switches.iter().any(|s| s == "--proved");
     let strict = switches.iter().any(|s| s == "--strict");
+    let adapt = switches.iter().any(|s| s == "--adapt");
     let platform = flags
         .get("platform")
         .cloned()
@@ -864,6 +888,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
     )?;
     write_text(&out_dir.join(".bazelversion"), "9.3.1\n")?;
     let mut packages_report = Vec::new();
+    let mut adaptations = Vec::new();
     let mut root_plan = None;
     for plan in &plans {
         let pkg_out = out_dir.join("crates").join(&plan.dir_name);
@@ -884,6 +909,9 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
             continue;
         }
         copy_tree(&plan.manifest_dir, &pkg_out)?;
+        if adapt {
+            adaptations.extend(apply_known_adaptations(plan, &pkg_out)?);
+        }
         write_text(
             &pkg_out.join("BUILD.bazel"),
             &render_package_build(plan, proved),
@@ -937,6 +965,8 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         "platform": platform,
         "proved": proved,
         "proof_requested": proved,
+        "adapted": !adaptations.is_empty(),
+        "adaptations": adaptations,
         "build_status": build_status,
         "verification_status": verification,
         "functional_correctness": "unspecified",
@@ -1325,6 +1355,45 @@ error: unexpected failure
         assert!(validate_out_dir(&empty).is_ok());
         fs::write(base.join("file"), "x").unwrap();
         assert!(validate_out_dir(&base.join("file")).is_err());
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn applies_known_itoa_slice_adaptation() {
+        let base = std::env::temp_dir().join(format!(
+            "dp-import-adapt-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let pkg = base.join("itoa");
+        fs::create_dir_all(pkg.join("src")).unwrap();
+        fs::write(
+            pkg.join("src").join("lib.rs"),
+            format!("fn f() {{ {ITOA_SLICE_CAST} }}\n"),
+        )
+        .unwrap();
+        let plan = PackagePlan {
+            name: "itoa".into(),
+            version: "1.0.19".into(),
+            dir_name: "itoa-1.0.19".into(),
+            target_name: "itoa".into(),
+            root_file: Some("src/lib.rs".into()),
+            edition: "2021".into(),
+            features: vec![],
+            deps: vec![],
+            warnings: vec![],
+            blockers: vec![],
+            manifest_dir: pkg.clone(),
+        };
+        let applied = apply_known_adaptations(&plan, &pkg).unwrap();
+        assert_eq!(applied.len(), 1);
+        assert_eq!(applied[0]["rule"], "itoa-slice-buffer-cast");
+        let updated = fs::read_to_string(pkg.join("src").join("lib.rs")).unwrap();
+        assert!(updated.contains(ITOA_SLICE_FIX));
+        assert!(!updated.contains(ITOA_SLICE_CAST));
         let _ = fs::remove_dir_all(&base);
     }
 

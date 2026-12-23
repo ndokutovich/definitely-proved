@@ -53,7 +53,7 @@ fn usage() -> &'static str {
        check <package> --rattle-dir <dir>\n\
        analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]\n\
        coverage [--registry index.json] [--json]\n\
-       import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--json]\n\
+       import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--adapt] [--json]\n\
        import --diagnose-log FILE [--json]\n\
        native-tests <package>\n\
        build-demo\n\
@@ -80,6 +80,7 @@ pub(crate) fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, Stri
                 | "--proved"
                 | "--build"
                 | "--strict"
+                | "--adapt"
         ) {
             switches.push(arg.clone());
             i += 1;
@@ -694,7 +695,7 @@ mod tests {
             vec!["--proved", "--build", "--json"],
             vec!["--json", "--proved", "--build"],
             vec!["--build", "--json", "--proved"],
-            vec!["--strict", "--proved", "--build", "--json"],
+            vec!["--strict", "--proved", "--build", "--adapt", "--json"],
         ] {
             let mut argv = vec!["hex@0.4.3", "--out", "dir"];
             argv.extend(switches.iter().copied());

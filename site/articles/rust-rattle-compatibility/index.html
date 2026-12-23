@@ -181,6 +181,42 @@
         Index is a map of the frontier, not a certificate of correctness.
       </p>
 
+      <h2 id="callable-apis">From build compatibility to callable APIs</h2>
+      <p>
+        Passing a proved build does not automatically prove that another Rattle package can call the
+        crate in a useful way. We tested that next step with three accepted crates:
+        <code>fastrand</code> 2.5.0, <code>rustc-hash</code> 2.1.5, and <code>strsim</code> 0.11.1.
+        A proved <code>rattle_binary</code> links the unchanged imported libraries and exercises
+        <strong>20 API calls</strong>:
+      </p>
+      <table>
+        <tr><th>Crate</th><th>Calls exercised</th><th>Count</th></tr>
+        <tr><td><code>fastrand</code></td><td><code>Rng::with_seed</code>, <code>bool</code>, <code>lowercase</code>, <code>uppercase</code>, <code>alphanumeric</code>, <code>alphabetic</code>, <code>f64</code></td><td>7</td></tr>
+        <tr><td><code>rustc-hash</code></td><td><code>FxHasher::default</code>, <code>Hasher::write_u32</code>, <code>write_u64</code>, <code>finish</code></td><td>4</td></tr>
+        <tr><td><code>strsim</code></td><td><code>levenshtein</code>, <code>damerau_levenshtein</code>, <code>osa_distance</code>, <code>jaro</code>, <code>jaro_winkler</code>, <code>normalized_levenshtein</code>, <code>normalized_damerau_levenshtein</code>, <code>sorensen_dice</code>, <code>hamming</code></td><td>9</td></tr>
+      </table>
+      <p>
+        With the pinned Rattle checkout, the proved app built successfully and the binary ran with
+        exit code <code>0</code>, producing the deterministic output recorded in
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility/api-calls">api-calls/</a>
+        (seed <code>7</code>). The first attempt also exposed a small representational issue: trait
+        methods needed <code>use std::hash::Hasher;</code> and the <code>hamming</code> result had to
+        be matched rather than printed directly. That is a callability result for this fixed app, not
+        a functional contract over the algorithms and not a source-equivalence claim.
+      </p>
+
+      <h2 id="automatically-adapted">What counts as a compatibility win</h2>
+      <p>
+        We keep three buckets separate: <strong>unchanged</strong> (the headline 18/100 unproved,
+        13/100 proved), <strong>automatically adapted</strong> (a documented rewrite applied only to
+        the generated copy), and <strong>manually ported</strong>. As a first adaptation experiment,
+        <code>dp import --adapt</code> rewrites the unsized <code>MaybeUninit&lt;u8&gt;</code> slice
+        pointer cast in <code>itoa 1.0.19</code> to <code>core::slice::from_raw_parts</code> over the
+        same buffer pointer and length. That unlocks <code>itoa</code> itself as unproved-accepted,
+        while its proved build still has 14 open proof goals; <code>http</code> and
+        <code>http-body</code> remain blocked by <code>bytes</code> slice/str trait impls.
+      </p>
+
       <h2>Open the index</h2>
       <p>
         The searchable snapshot is at

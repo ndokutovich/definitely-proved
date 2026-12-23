@@ -1,0 +1,32 @@
+use std::hash::Hasher;
+
+#[unconfined]
+fn main() {
+    let mut rng = fastrand::Rng::with_seed(7);
+    let coin = rng.bool();
+    let lower = rng.lowercase();
+    let upper = rng.uppercase();
+    let alpha = rng.alphanumeric();
+    let word = rng.alphabetic();
+    let fval = rng.f64();
+    let mut hasher = rustc_hash::FxHasher::default();
+    hasher.write_u32(22);
+    hasher.write_u64(44);
+    let hash = hasher.finish();
+    let lev = strsim::levenshtein("kitten", "sitting");
+    let dl = strsim::damerau_levenshtein("kitten", "sitting");
+    let osa = strsim::osa_distance("kitten", "sitting");
+    let jaro = strsim::jaro("kitten", "sitting");
+    let jw = strsim::jaro_winkler("kitten", "sitting");
+    let nl = strsim::normalized_levenshtein("kitten", "sitting");
+    let nd = strsim::normalized_damerau_levenshtein("kitten", "sitting");
+    let sd = strsim::sorensen_dice("kitten", "sitting");
+    let ham = match strsim::hamming("karolin", "kathrin") {
+        Ok(value) => value,
+        Err(_) => 0,
+    };
+    println!(
+        "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+        coin, lower, upper, alpha, word, fval, hash, lev, dl, osa, jaro, jw, nl, nd, sd, ham
+    );
+}

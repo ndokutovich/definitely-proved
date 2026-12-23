@@ -14,6 +14,9 @@ GitHub Release notes.
   crate list, runner, raw results, dependency-version snapshot, site generator, and breakdown by
   dependency graph/platform; updated the compatibility article with dependency-free vs
   with-dependencies and non-platform results.
+- Added `dp import --adapt` with a recorded minimal adaptation rule (`itoa-slice-buffer-cast`)
+  applied only to generated copies; documented the separate automatically-adapted result (`itoa`
+  unproved accepted, proved still blocked by proof goals) and the 20-call Rattle API probe.
 
 ## [0.4.1] - 2026-12-23
 

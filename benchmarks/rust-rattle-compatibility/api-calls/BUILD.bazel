@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "api_probe",
+    root = "src/main.rt",
+    deps = [
+        "//crates/fastrand-2.5.0:fastrand",
+        "//crates/rustc-hash-2.1.5:rustc_hash",
+        "//crates/strsim-0.11.1:strsim",
+        "@rattle//library/std",
+    ],
+)
