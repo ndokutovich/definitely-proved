@@ -66,7 +66,7 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
       <p>
         The registry is a static <code>index.json</code>; without <code>--registry</code>, the CLI uses
         a local <code>index.json</code> when present or fetches the index pinned to its own release tag
-        (<code>dp-v0.4.2/index.json</code>). A given <code>dp</code> version therefore uses the registry
+        (<code>dp-v0.4.3/index.json</code>). A given <code>dp</code> version therefore uses the registry
         it was released with.
       </p>
 
@@ -113,7 +113,7 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
       <h2>Use it in GitHub Actions</h2>
       <pre><code>steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.4.2
+  - uses: ndokutovich/definitely-proved@dp-v0.4.3
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'</code></pre>
