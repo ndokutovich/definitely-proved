@@ -54,6 +54,7 @@ fn usage() -> &'static str {
        analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]\n\
        coverage [--registry index.json] [--json]\n\
        import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]\n\
+       import --diagnose-log FILE [--json]\n\
        native-tests <package>\n\
        build-demo\n\
        check-public <dir>"

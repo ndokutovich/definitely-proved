@@ -119,9 +119,10 @@ platform `x86_64-unknown-linux-gnu`, override with `--platform`), keeps original
 generated Bazel packages with edition/features/dependency labels, and writes
 `import-report.json` (`definitely-proved.import.v1`). It reports `build.rs` and dependency aliases
 as warnings and proc-macro/missing-library/duplicate-name package issues as blockers; `--proved`
-and `--build`/`--rattle-dir` build through Rattle on Linux/WSL. Use it for Rust-dialect
-compatibility diagnostics; dev-dependencies are excluded while proved builds also prove
-`#[cfg(test)]` tests.
+and `--build`/`--rattle-dir` build through Rattle on Linux/WSL; failed builds record deduplicated
+`build.diagnostics` categories and `dp import --diagnose-log FILE [--json]` classifies saved logs.
+Use it for Rust-dialect compatibility diagnostics; dev-dependencies are excluded while proved
+builds also prove `#[cfg(test)]` tests.
 
 ## Add or update a contract
 

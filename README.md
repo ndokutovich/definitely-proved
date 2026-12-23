@@ -143,8 +143,9 @@ independent metrics â€” **verification coverage** and **Rattle compatibility** â
 crate's public functions into `directly_adaptable`, `requires_std_models`,
 `requires_trait_reasoning`, `requires_heap_reasoning`, `requires_unsafe_models`, and `unsupported`
 for measuring real coverage obstacles before adding models. `dp import crate@version` resolves a
-crate's normal Cargo dependency graph and generates an experimental Rattle Bazel workspace from
-unmodified `.rs` sources for Rust-dialect compatibility diagnostics.
+crate's normal Cargo dependency graph, generates an experimental Rattle Bazel workspace from
+unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
+(`--diagnose-log FILE` works offline).
 
 ## Statuses and trust boundaries
 

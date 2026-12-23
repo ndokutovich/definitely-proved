@@ -1,4 +1,4 @@
-use crate::util::write_text;
+use crate::util::{read_text, write_text};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -391,6 +391,7 @@ fn bazel_program() -> String {
 }
 
 const DEFAULT_PLATFORM: &str = "x86_64-unknown-linux-gnu";
+const ERROR_CONTEXT_LINES: usize = 3;
 
 fn run_cargo_metadata(
     source: &str,
@@ -484,6 +485,102 @@ fn bazel_disk_cache() -> Option<PathBuf> {
         })
 }
 
+fn classify_rattle_error(message: &str) -> &'static str {
+    if message.contains("no file was read for this module")
+        || message.contains("if a macro leads to it")
+    {
+        "macro-module"
+    } else if message.contains("this has no size") || message.contains("unsized") {
+        "unsized-type"
+    } else if message.contains("the trait's method is `final`")
+        || message.contains("delete this override")
+    {
+        "final-trait-method-override"
+    } else if message.contains("unions aren't supported") {
+        "union-unsupported"
+    } else if message.contains("a constant can't depend on a generic parameter") {
+        "generic-const"
+    } else if message.contains("expected `&") && message.contains("found `&_`") {
+        "unsized-pointer-cast"
+    } else if message.contains("nothing named `") && message.contains("is in scope") {
+        "unresolved-name"
+    } else if message.contains("expected an item") {
+        "syntax-unsupported"
+    } else {
+        "other"
+    }
+}
+
+fn parse_location(loc: &str) -> Option<(String, u64)> {
+    let mut parts = loc.rsplitn(3, ':');
+    let _column = parts.next()?;
+    let line = parts.next()?.parse().ok()?;
+    let file = parts.next()?.to_string();
+    Some((file, line))
+}
+
+fn package_from_file(file: &str) -> Option<String> {
+    let rest = file.strip_prefix("crates/")?;
+    let package = rest.split('/').next()?;
+    (!package.is_empty()).then(|| package.to_string())
+}
+
+fn diagnose_rattle_log(text: &str) -> Vec<Value> {
+    let lines = text.lines().collect::<Vec<_>>();
+    let mut seen = BTreeSet::new();
+    let mut diagnostics = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        let Some(message) = line.strip_prefix("error: ") else {
+            continue;
+        };
+        let message = message.trim();
+        if message.is_empty() {
+            continue;
+        }
+        let mut file = String::new();
+        let mut line_number = 0u64;
+        for next in lines.iter().skip(index + 1).take(ERROR_CONTEXT_LINES) {
+            if next.starts_with("error: ") {
+                break;
+            }
+            if let Some(location) = next.trim().strip_prefix("--> ") {
+                if let Some((parsed_file, parsed_line)) = parse_location(location) {
+                    file = parsed_file;
+                    line_number = parsed_line;
+                }
+                break;
+            }
+        }
+        let category = classify_rattle_error(message);
+        let key = format!("{category}|{file}|{line_number}|{message}");
+        if !seen.insert(key) {
+            continue;
+        }
+        diagnostics.push(json!({
+            "category": category,
+            "package": package_from_file(&file),
+            "file": file,
+            "line": line_number,
+            "message": message
+        }));
+    }
+    diagnostics
+}
+
+fn diagnostic_summary(diagnostics: &[Value]) -> String {
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for diagnostic in diagnostics {
+        if let Some(category) = diagnostic.get("category").and_then(|v| v.as_str()) {
+            *counts.entry(category.to_string()).or_insert(0) += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .map(|(category, count)| format!("{category}={count}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 fn build_probe(
     out_dir: &Path,
     plan: &PackagePlan,
@@ -525,9 +622,26 @@ fn build_probe(
 
 pub fn cmd_import(args: &[String]) -> Result<(), String> {
     let (positional, flags, switches) = crate::parse_flags(args);
-    let spec = positional
-        .first()
-        .ok_or_else(|| "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]".to_string())?;
+    if let Some(log_path) = flags.get("diagnose-log") {
+        let text = read_text(Path::new(log_path))?;
+        let diagnostics = diagnose_rattle_log(&text);
+        if switches.iter().any(|s| s == "--json") {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&diagnostics).map_err(|e| e.to_string())?
+            );
+        } else {
+            println!(
+                "{} diagnostics: {}",
+                diagnostics.len(),
+                diagnostic_summary(&diagnostics)
+            );
+        }
+        return Ok(());
+    }
+    let spec = positional.first().ok_or_else(|| {
+        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json] | dp import --diagnose-log FILE [--json]".to_string()
+    })?;
     let (name, version) = spec
         .split_once('@')
         .ok_or_else(|| format!("expected crate@version, got {spec}"))?;
@@ -603,11 +717,15 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
     let mut build_status = "skipped".to_string();
     let mut build_seconds = 0i64;
     let mut build_detail = String::new();
+    let mut build_diagnostics = Vec::new();
     if do_build && root_plan.blockers.is_empty() {
         if let Some(rattle_dir) = find_rattle_dir(flags.get("rattle-dir")) {
             let (status, text, seconds) = build_probe(&out_dir, &root_plan, proved, &rattle_dir)?;
             build_status = status;
             build_seconds = seconds;
+            if build_status == "failed" {
+                build_diagnostics = diagnose_rattle_log(&text);
+            }
             build_detail = text
                 .lines()
                 .rev()
@@ -639,7 +757,12 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         },
         "packages": packages_report,
         "duplicate_blockers": duplicate_blockers,
-        "build": {"status": build_status, "seconds": build_seconds, "detail": build_detail}
+        "build": {
+            "status": build_status,
+            "seconds": build_seconds,
+            "detail": build_detail,
+            "diagnostics": build_diagnostics
+        }
     });
     write_text(
         &out_dir.join("import-report.json"),
@@ -664,6 +787,9 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         }
         if !root_plan.blockers.is_empty() {
             println!("blockers: {}", root_plan.blockers.join("; "));
+        }
+        if !build_diagnostics.is_empty() {
+            println!("diagnostics: {}", diagnostic_summary(&build_diagnostics));
         }
     }
     let _ = fs::remove_dir_all(&tmp);
@@ -775,5 +901,65 @@ mod tests {
         assert!(dep.blockers.is_empty());
         assert_eq!(dep.warnings, vec!["build.rs is not executed by Rattle"]);
         assert_eq!(dep.edition, "2018");
+    }
+
+    #[test]
+    fn diagnoses_and_deduplicates_rattle_errors() {
+        let log = "\
+ERROR: build failed
+error: no file was read for this module; if a macro leads to it, see docs/MACROS.md
+    --> crates/serde_core-1.0.230/src/crate_root.rs:124:17
+note: in the macro call at crates/serde_core-1.0.230/src/lib.rs:106:1
+error: nothing named `pretty_assertions` is in scope
+   --> crates/hex-0.4.3/src/lib.rs:390:9
+error: nothing named `pretty_assertions` is in scope
+   --> crates/hex-0.4.3/src/lib.rs:390:9
+error: unexpected failure
+";
+        let diagnostics = diagnose_rattle_log(log);
+        assert_eq!(diagnostics.len(), 3);
+        assert_eq!(diagnostics[0]["category"], "macro-module");
+        assert_eq!(diagnostics[0]["package"], "serde_core-1.0.230");
+        assert_eq!(
+            diagnostics[0]["file"],
+            "crates/serde_core-1.0.230/src/crate_root.rs"
+        );
+        assert_eq!(diagnostics[0]["line"], 124);
+        assert_eq!(diagnostics[1]["category"], "unresolved-name");
+        assert_eq!(diagnostics[1]["package"], "hex-0.4.3");
+        assert_eq!(diagnostics[2]["category"], "other");
+        assert_eq!(
+            diagnostic_summary(&diagnostics),
+            "macro-module=1, other=1, unresolved-name=1"
+        );
+    }
+
+    #[test]
+    fn classifies_known_rattle_dialect_diagnostics() {
+        assert_eq!(
+            classify_rattle_error("this has no size, so it has to be behind a reference"),
+            "unsized-type"
+        );
+        assert_eq!(
+            classify_rattle_error(
+                "delete this override: the trait's method is `final`, as is any provided one"
+            ),
+            "final-trait-method-override"
+        );
+        assert_eq!(
+            classify_rattle_error("unions aren't supported yet"),
+            "union-unsupported"
+        );
+        assert_eq!(
+            classify_rattle_error(
+                "a constant can't depend on a generic parameter, except to forward a bound's constant"
+            ),
+            "generic-const"
+        );
+        assert_eq!(
+            classify_rattle_error("expected `&[u8]`, found `&_`"),
+            "unsized-pointer-cast"
+        );
+        assert_eq!(classify_rattle_error("expected an item"), "syntax-unsupported");
     }
 }

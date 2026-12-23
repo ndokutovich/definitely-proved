@@ -44,7 +44,9 @@ compile under Rattle's Rust dialect, `dp import crate@version --out <dir>` resol
 Cargo dependency graph (default `x86_64-unknown-linux-gnu`, override with `--platform`) and
 generates Bazel packages with original sources, edition, features, and dependency labels; add
 `--proved` or `--build` with `--rattle-dir`/`RATTLE_DIR` to build through Rattle. It reports
-`build.rs` and dependency aliases as warnings and proc-macro/no-library/duplicate names as blockers.
+`build.rs` and dependency aliases as warnings and proc-macro/no-library/duplicate names as blockers;
+failed builds record deduplicated `build.diagnostics` categories with package/file/line, and
+`dp import --diagnose-log FILE [--json]` classifies a saved log offline.
 
 Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do

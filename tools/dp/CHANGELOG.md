@@ -12,7 +12,10 @@ GitHub Release notes.
   features, and dependency labels, and writes `import-report.json`
   (`definitely-proved.import.v1`). Supports `--proved`, `--build`/`--rattle-dir`, `--platform`,
   and `--json`; `build.rs` and dependency aliases are warnings, proc-macro/no-library/duplicate
-  names are blockers. Documented import workflow and updated skills.
+  names are blockers. Failed builds record deduplicated Rust-dialect diagnostics (macro modules,
+  unsized types/pointer casts, final trait-method overrides, unions, generic consts, unresolved
+  names, unsupported syntax), and `dp import --diagnose-log FILE` classifies saved logs offline.
+  Documented import workflow and updated skills.
 
 ## [0.3.0] - 2026-12-23
 

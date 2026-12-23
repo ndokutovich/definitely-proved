@@ -116,9 +116,13 @@ dependency labels, and `proved = False` (or `True` with `--proved`). `import-rep
 `build.rs` is reported as a warning because Rattle does not execute custom build scripts;
 proc-macro-only crates, missing library targets, and duplicate target names are blockers.
 `--rattle-dir`/`RATTLE_DIR` or `--build` invokes Bazel with the pinned Rattle checkout on Linux
-x86-64 or WSL2. Import is intended for compatibility diagnostics and as a starting point for
-contract packages: dev-dependencies are excluded, while Rattle proved builds also prove
-`#[cfg(test)]` tests, so test-only dev-dependencies can still block a proved build.
+x86-64 or WSL2. Failed builds include deduplicated `build.diagnostics` with category, package,
+file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
+`final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
+`unresolved-name`, and `syntax-unsupported`. `dp import --diagnose-log FILE [--json]` classifies
+an existing Rattle/Bazel build log offline. Import is intended for compatibility diagnostics and as
+a starting point for contract packages: dev-dependencies are excluded, while Rattle proved builds
+also prove `#[cfg(test)]` tests, so test-only dev-dependencies can still block a proved build.
 
 ## Analyze coverage and obstacles
 
