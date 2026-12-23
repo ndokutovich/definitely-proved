@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articles and experiments · Definitely Proved</title>
+  <meta name="description" content="Articles and experiments from Definitely Proved: the rounded-div case study, Rust to Rattle compatibility, contract strength, Cargo.lock verification, and Kani vs Rattle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Articles and experiments · Definitely Proved">
+  <meta property="og:description" content="Case studies, compatibility measurements, and proof-boundary write-ups from Definitely Proved.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../">Home</a>
+        <a href="../compat/">Compatibility</a>
+        <a href="./" aria-current="page">Articles</a>
+        <a href="./rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p class="kicker">ARTICLES &amp; EXPERIMENTS</p>
+      <h1>What we found while building Definitely Proved.</h1>
+      <p class="lede">
+        Case studies, compatibility measurements, and proof-boundary notes. Every claim separates
+        what was machine-checked, what was bounded model-checked, and what is still a design direction.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="./rounded-div/">Start with the rounded-div case study</a>
+        <a class="cta" href="../compat/">Open the Compatibility Index</a>
+      </div>
+
+      <div class="cards">
+        <a class="card" href="./rounded-div/">
+          <span class="tag">Experiment 01 · Case study</span>
+          <h2>What if Rust had a DefinitelyTyped for correctness proofs?</h2>
+          <p>
+            A contract precondition surfaced a rounding bug in <code>rounded-div</code> 0.1.4.
+            Explore the <code>u8</code> error map, the one-line fix, and the full-range Rattle proof
+            across all six unsigned integer types.
+          </p>
+        </a>
+        <a class="card" href="./rust-rattle-compatibility/">
+          <span class="tag">Experiment 02 · Compatibility</span>
+          <h2>How much of the Rust ecosystem can Rattle compile today?</h2>
+          <p>
+            Top-100 crates.io benchmark: <code>100/100</code> normal Cargo graphs resolved,
+            <code>18/100</code> unproved builds accepted, <code>13/100</code> proved builds accepted,
+            and the dialect blockers behind the rest.
+          </p>
+        </a>
+        <a class="card" href="./contract-strength/">
+          <span class="tag">Contract quality</span>
+          <h2>When a proof proves the wrong thing: rattle-budget and the return-0 mutant</h2>
+          <p>
+            Two upper-bound ensures passed Rattle and accepted <code>return 0</code>. Exact equality
+            rejected the mutant; a case for mutation testing specifications, not just code.
+          </p>
+        </a>
+        <a class="card" href="./check-locked/">
+          <span class="tag">Consumer workflow</span>
+          <h2>From Cargo.lock to proofs: what dp check --locked verifies</h2>
+          <p>
+            Exact version and checksum matching, <code>attested/local/replay</code> modes, statuses,
+            GitHub Actions, and why repository reach is not dependency coverage depth.
+          </p>
+        </a>
+        <a class="card" href="./kani-vs-rattle/">
+          <span class="tag">Backends</span>
+          <h2>Kani or Rattle? Two proof backends, two different boundaries</h2>
+          <p>
+            Bounded model checking on unmodified Rust versus AnTT proofs over Rattle's dialect: the
+            26-function frontend experiment, trust boundaries, and independent L4/L5/L6 levels.
+          </p>
+        </a>
+      </div>
+
+      <div class="panel">
+        <h3>Companion pages</h3>
+        <ul>
+          <li><a href="../compat/">Rattle Compatibility Index</a> — searchable top-100 compatibility matrix.</li>
+          <li><a href="https://github.com/ndokutovich/definitely-proved/blob/main/index.json">Registry index</a> — version-pinned contracts and evidence.</li>
+          <li><a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a> and <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/contract-schema.md">contract schema</a> — how to consume and author packages.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · articles and experiments</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

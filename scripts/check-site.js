@@ -15,6 +15,7 @@ const files = [
   "assets/rounded-div-error-map.png",
   "assets/lost-bit.png",
   "assets/proof-domain.png",
+  "articles/index.html",
   "articles/rounded-div/index.html",
   "articles/rounded-div/demo-core.js",
   "articles/rounded-div/error-map.js",
@@ -70,15 +71,24 @@ check(index.includes("assets/site.css"), "landing page does not load shared CSS"
 check(index.includes("assets/rounded-div-cover.png"), "landing page missing cover image");
 check(index.includes("compat/"), "landing page does not link the compatibility index");
 check(index.includes('id="articles"'), "landing page missing articles section");
+check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
+
+const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility"]) {
+  check(catalog.includes(marker), "articles catalog missing marker: " + marker);
+}
 for (const target of [
+  "articles/rounded-div/",
   "articles/rust-rattle-compatibility/",
   "articles/contract-strength/",
   "articles/check-locked/",
   "articles/kani-vs-rattle/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
+  check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
   const linked = fs.readFileSync(path.join(root, target, "index.html"), "utf8");
   check(linked.includes("assets/site.css"), target + " missing shared CSS");
+  check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
 check(article.includes("19"), "rounded-div article missing updated registry count");
