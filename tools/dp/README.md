@@ -104,6 +104,7 @@ composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-
 
 ```text
 dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]
+dp import --diagnose-log FILE [--json]
 ```
 
 `dp import` runs `cargo fetch` and `cargo metadata --filter-platform` for an exact crates.io
@@ -111,7 +112,9 @@ version (default target `x86_64-unknown-linux-gnu`, override with `--platform` o
 resolves the normal dependency graph, copies each original package tree unchanged into
 `<out>/crates/<crate>-<version>/` (tests/benches/examples are skipped), and generates
 `BUILD.bazel` files with `root = "src/lib.rs"`, the crate edition, resolved crate features, normal
-dependency labels, and `proved = False` (or `True` with `--proved`). `import-report.json`
+dependency labels, and `proved = False` (or `True` with `--proved`). Generated Starlark string
+values are escaped, and library roots must be relative paths inside the package directory (no
+`..`, quotes, or control characters); invalid roots become blockers. `import-report.json`
 (`definitely-proved.import.v1`) records the graph, features, warnings, blockers, and build status.
 `build.rs` is reported as a warning because Rattle does not execute custom build scripts;
 proc-macro-only crates, missing library targets, and duplicate target names are blockers.

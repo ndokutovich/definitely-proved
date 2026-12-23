@@ -1,6 +1,6 @@
 ---
 name: definitely-proved
-description: Audit Rust dependencies with Definitely Proved (dp check --locked), interpret PROVED/MODEL_CHECKED/STALE/UNCHECKED reports, build a Rattle project with dp new/add/prove/build/run, and add or reverify external contracts with Rattle or Kani. Use when asked to verify a Cargo.lock, check dependency proofs, build a Rattle app, or work in a definitely-proved repository.
+description: Audit Rust dependencies with Definitely Proved (dp check --locked), interpret PROVED/MODEL_CHECKED/STALE/UNCHECKED reports, build a Rattle project with dp new/add/prove/build/run, import upstream crates with dp import for Rust-dialect diagnostics, and add or reverify external contracts with Rattle or Kani. Use when asked to verify a Cargo.lock, check dependency proofs, build a Rattle app, import a crate into Rattle, or work in a definitely-proved repository.
 license: Apache-2.0
 ---
 

@@ -145,7 +145,7 @@ crate's public functions into `directly_adaptable`, `requires_std_models`,
 for measuring real coverage obstacles before adding models. `dp import crate@version` resolves a
 crate's normal Cargo dependency graph, generates an experimental Rattle Bazel workspace from
 unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
-(`--diagnose-log FILE` works offline).
+(`dp import --diagnose-log FILE` classifies saved logs offline).
 
 ## Statuses and trust boundaries
 

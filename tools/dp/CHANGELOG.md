@@ -15,7 +15,8 @@ GitHub Release notes.
   names are blockers. Failed builds record deduplicated Rust-dialect diagnostics (macro modules,
   unsized types/pointer casts, final trait-method overrides, unions, generic consts, unresolved
   names, unsupported syntax), and `dp import --diagnose-log FILE` classifies saved logs offline.
-  Documented import workflow and updated skills.
+  Escaped all generated Starlark string literals and rejected invalid/traversal library root
+  paths in generated `BUILD.bazel` files. Documented import workflow and updated skills.
 
 ## [0.3.0] - 2026-12-23
 
