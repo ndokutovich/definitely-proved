@@ -103,7 +103,7 @@ composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-
 ## Import an upstream crate (experimental)
 
 ```text
-dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]
+dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--json]
 dp import --diagnose-log FILE [--json]
 ```
 
@@ -112,7 +112,7 @@ version (default target `x86_64-unknown-linux-gnu`, override with `--platform` o
 resolves the normal dependency graph, copies each original package tree unchanged into
 `<out>/crates/<crate>-<version>/` (tests/benches/examples are skipped), and generates
 `BUILD.bazel` files with `root = "src/lib.rs"`, the crate edition, resolved crate features, normal
-dependency labels, and `proved = False` (or `True` with `--proved`). Generated Starlark string
+dependency labels, `const_eval = True`, and `proved = False` (or `True` with `--proved`). Generated Starlark string
 values are escaped, and library roots must be relative paths inside the package directory (no
 `..`, quotes, or control characters); invalid roots become blockers. `import-report.json`
 (`definitely-proved.import.v1`) records the graph, features, warnings, blockers, and build status.
@@ -122,10 +122,19 @@ proc-macro-only crates, missing library targets, and duplicate target names are 
 x86-64 or WSL2. Failed builds include deduplicated `build.diagnostics` with category, package,
 file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
 `final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
-`unresolved-name`, and `syntax-unsupported`. `dp import --diagnose-log FILE [--json]` classifies
-an existing Rattle/Bazel build log offline. Import is intended for compatibility diagnostics and as
-a starting point for contract packages: dev-dependencies are excluded, while Rattle proved builds
-also prove `#[cfg(test)]` tests, so test-only dev-dependencies can still block a proved build.
+`unresolved-name`, `module-file-missing`, `unsupported-attribute`, `unsafe-required`,
+`closure-type`, `unsupported-macro`, `trait-resolution`, `proof-failure`, `dependent-error`,
+`const-eval-required`, `codegen-interface`, `drop-bound-unsupported`, `missing-method`,
+`importer-blocked-dependency`, `toolchain-crash`, `auto-trait-unsupported`,
+`pointer-type-mismatch`, and `syntax-unsupported`. `dp import --diagnose-log FILE [--json]` classifies
+an existing Rattle/Bazel build log offline. The report separates `proof_requested`,
+`build_status` (`accepted`/`failed`/`skipped`/`no_rattle`), `verification_status`
+(`theorem_verified`, `rattle_build_accepted`, `rejected`, or `not_run`), and
+`functional_correctness: "unspecified"`; compilation or a Rattle build does not imply functional
+correctness without a contract. `--strict` makes the command exit non-zero when a requested build
+is not accepted. Import is intended for compatibility diagnostics and as a starting point for
+contract packages: dev-dependencies are excluded, while Rattle proved builds also prove
+`#[cfg(test)]` tests, so test-only dev-dependencies can still block a proved build.
 
 ## Analyze coverage and obstacles
 
@@ -170,7 +179,9 @@ dp native-tests <package>
 - `generate` regenerates adapted Rattle sources and bounded reports and marks stale results when
   the source pin no longer matches.
 - `verify` writes `out/verify.json` with Rattle, or `out/kani.json` with `--backend kani` (requires
-  `cargo kani` on PATH).
+  `cargo kani` on PATH). For Rattle packages with `rattle.dependencies`, their transitive package
+  trees are copied into the Rattle checkout before building; `dp check all` verifies the
+  Rattle-native libraries as well as contract packages.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
 - `index` builds the static `index.json`; `--check` fails if it is stale.

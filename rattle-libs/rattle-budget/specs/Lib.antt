@@ -5,3 +5,7 @@ from std.Bool use cond
 abbrev pub rounded_div_u32 : ℕ → ℕ → ℕ
 rounded_div_u32 dividend divisor =
   dividend / divisor + cond (leb divisor (2 * (dividend % divisor))) 1 0
+
+abbrev pub capped_rounded_share : ℕ → ℕ → ℕ → ℕ
+capped_rounded_share budget parts cap =
+  cond (leb cap (rounded_div_u32 budget parts)) cap (rounded_div_u32 budget parts)

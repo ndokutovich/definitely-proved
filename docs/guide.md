@@ -46,7 +46,11 @@ generates Bazel packages with original sources, edition, features, and dependenc
 `--proved` or `--build` with `--rattle-dir`/`RATTLE_DIR` to build through Rattle. It reports
 `build.rs` and dependency aliases as warnings and proc-macro/no-library/duplicate names as blockers;
 failed builds record deduplicated `build.diagnostics` categories with package/file/line, and
-`dp import --diagnose-log FILE [--json]` classifies a saved log offline.
+`dp import --diagnose-log FILE [--json]` classifies a saved log offline. `--strict` exits non-zero
+when a requested build is not accepted; the report keeps `proof_requested`, `build_status`,
+`verification_status`, and `functional_correctness: "unspecified"` separate. The public
+[Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows a
+searchable snapshot of this matrix over top crates.io crates (`site/compat/`).
 
 Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do

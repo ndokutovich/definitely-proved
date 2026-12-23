@@ -1,0 +1,47 @@
+{
+  "app": null,
+  "assumptions": [
+    "The contract formula and scope were chosen by a human and recorded in contract.json.",
+    "No axioms were added; open goals must be answered in proofs/ or reported as failure."
+  ],
+  "build": {
+    "category": "theorem_verified",
+    "diagnostics": "",
+    "exit_code": 0,
+    "label": "//rattle-libs/rattle-budget:rattle_budget",
+    "status": "accepted"
+  },
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+  },
+  "contract": {
+    "crate": "rattle-budget",
+    "ensures": "",
+    "license": "Apache-2.0",
+    "requires": "",
+    "scope": {
+      "instantiation": {},
+      "kind": "crate",
+      "note": "Rattle-native budget constraint helper composed through rattle-allocation and rattle-money.",
+      "symbol": "rattle-budget",
+      "whole_crate": true
+    },
+    "symbol": "rattle-budget",
+    "version": "0.1.0"
+  },
+  "package": "rattle-libs/rattle-budget",
+  "schema": "definitely-proved.package-verification.v1",
+  "target": "//rattle-libs/rattle-budget:rattle_budget",
+  "trust_boundaries": [
+    "Source-port adapted from the pinned upstream source; Rattle checks the generated crate and its proofs, not source equivalence.",
+    "Proofs are about MIR; verified backend, x86/Linux model, trusted frontend and linked AnTT apply.",
+    "build/rattle itself is unverified; bootstrap self-host equality is recorded in compiler.bootstrap."
+  ]
+}

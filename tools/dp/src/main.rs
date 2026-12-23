@@ -53,7 +53,7 @@ fn usage() -> &'static str {
        check <package> --rattle-dir <dir>\n\
        analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]\n\
        coverage [--registry index.json] [--json]\n\
-       import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]\n\
+       import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--json]\n\
        import --diagnose-log FILE [--json]\n\
        native-tests <package>\n\
        build-demo\n\
@@ -67,7 +67,20 @@ pub(crate) fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, Stri
     let mut i = 0;
     while i < args.len() {
         let arg = &args[i];
-        if arg == "--force" || arg == "--all" || arg == "--check" || arg == "--locked" || arg == "--json" || arg == "--local" || arg == "--replay" || arg == "--attested" {
+        if matches!(
+            arg.as_str(),
+            "--force"
+                | "--all"
+                | "--check"
+                | "--locked"
+                | "--json"
+                | "--local"
+                | "--replay"
+                | "--attested"
+                | "--proved"
+                | "--build"
+                | "--strict"
+        ) {
             switches.push(arg.clone());
             i += 1;
         } else if let Some(key) = arg.strip_prefix("--") {
@@ -664,5 +677,37 @@ fn main() {
     if let Err(error) = result {
         eprintln!("dp: {error}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_flags;
+
+    fn args(items: &[&str]) -> Vec<String> {
+        items.iter().map(|item| item.to_string()).collect()
+    }
+
+    #[test]
+    fn import_switches_do_not_consume_each_other() {
+        for switches in [
+            vec!["--proved", "--build", "--json"],
+            vec!["--json", "--proved", "--build"],
+            vec!["--build", "--json", "--proved"],
+            vec!["--strict", "--proved", "--build", "--json"],
+        ] {
+            let mut argv = vec!["hex@0.4.3", "--out", "dir"];
+            argv.extend(switches.iter().copied());
+            let (positional, flags, parsed_switches) = parse_flags(&args(&argv));
+            assert_eq!(positional, vec!["hex@0.4.3"]);
+            assert_eq!(flags.get("out").map(String::as_str), Some("dir"));
+            for flag in switches {
+                assert!(
+                    parsed_switches.iter().any(|item| item == flag),
+                    "missing switch {flag} in {parsed_switches:?}"
+                );
+            }
+            assert!(!parsed_switches.iter().any(|item| item == "hex@0.4.3"));
+        }
     }
 }

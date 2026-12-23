@@ -4,6 +4,25 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Fixed boolean switch parsing so `--proved`, `--build`, and `--strict` no longer consume adjacent
+  flags; added unit coverage for argument permutations.
+- Added `dp import --strict` to fail when a requested build is not accepted, and separated
+  `proof_requested`, `build_status`, `verification_status`, and `functional_correctness` in
+  `import-report.json`.
+- Strengthened `rattle-budget` from upper-bound ensures to the exact equality
+  `result ≡ capped_rounded_share budget parts cap` (`min(cap, rounded_div_u32 budget parts)`),
+  added a `return 0` mutant experiment proving the old contract accepted it and the new one
+  rejects it, and recorded `out/verify.json` formal evidence for all three Rattle-native libraries.
+- `dp verify` copies transitive `rattle.dependencies` package trees into the Rattle checkout, and
+  `dp check all` now verifies the three Rattle-native libraries as well as contract packages.
+- `dp import` emits `const_eval = True` in generated `BUILD.bazel` rules so crates with
+  const-evaluated statics/constants (for example `ryu`) build under Rattle.
+- Expanded `dp import --diagnose-log` / `build.diagnostics` categories for proof failures,
+  dependent errors, unsupported macros/attributes, trait resolution, missing methods, const-eval
+  and codegen-interface requirements, and related Rattle dialect limits.
+
 ## [0.4.0] - 2026-12-23
 
 - Added `dp analyze crate@version` heuristic public-API obstacle classification and `dp coverage`

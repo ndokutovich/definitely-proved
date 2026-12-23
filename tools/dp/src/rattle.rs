@@ -1,7 +1,7 @@
 use crate::util::{project_root, read_text, sha256_file, write_text};
 use serde_json::{json, Map, Value};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub fn classify_rattle_output(exit_code: i32, output: &str) -> (String, String) {
@@ -209,6 +209,68 @@ fn parse_build_name(file: &Path, kind: &str) -> Result<String, String> {
     Ok(after_quote[..quote_end].to_string())
 }
 
+fn find_rattle_package_dir(root: &Path, name: &str, version: &str) -> Option<PathBuf> {
+    for sub in ["contracts", "rattle-libs"] {
+        let Ok(entries) = fs::read_dir(root.join(sub)) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let dir = entry.path();
+            let Ok(raw) = fs::read_to_string(dir.join("contract.json")) else {
+                continue;
+            };
+            let Ok(contract) = serde_json::from_str::<Value>(&raw) else {
+                continue;
+            };
+            if contract.get("crate").and_then(|v| v.as_str()) == Some(name)
+                && contract.get("version").and_then(|v| v.as_str()) == Some(version)
+            {
+                return Some(dir);
+            }
+        }
+    }
+    None
+}
+
+fn copy_rattle_dependencies(
+    root: &Path,
+    package_dir: &Path,
+    rattle_dir: &Path,
+    visited: &mut std::collections::BTreeSet<PathBuf>,
+) -> Result<(), String> {
+    let Ok(raw) = fs::read_to_string(package_dir.join("contract.json")) else {
+        return Ok(());
+    };
+    let Ok(contract) = serde_json::from_str::<Value>(&raw) else {
+        return Ok(());
+    };
+    let Some(deps) = contract
+        .pointer("/rattle/dependencies")
+        .and_then(|v| v.as_array())
+    else {
+        return Ok(());
+    };
+    for dep in deps {
+        let Some(spec) = dep.as_str() else { continue };
+        let Some((name, version)) = spec.split_once('@') else {
+            continue;
+        };
+        let Some(dep_dir) = find_rattle_package_dir(root, name, version) else {
+            continue;
+        };
+        let Ok(rel) = dep_dir.strip_prefix(root) else {
+            continue;
+        };
+        if !visited.insert(rel.to_path_buf()) {
+            continue;
+        }
+        copy_rattle_dependencies(root, &dep_dir, rattle_dir, visited)?;
+        let checkout_package = rattle_dir.join(rel);
+        copy_dir_excluding(&dep_dir, &checkout_package, &["tools", "out", "node_modules"])?;
+    }
+    Ok(())
+}
+
 pub fn verify_package_at(package_dir: &Path, root: &Path, rattle_dir: &Path, target_override: Option<&str>) -> Result<Value, String> {
     let root = root.canonicalize().map_err(|e| e.to_string())?;
     let package_dir = package_dir.canonicalize().map_err(|e| e.to_string())?;
@@ -223,6 +285,8 @@ pub fn verify_package_at(package_dir: &Path, root: &Path, rattle_dir: &Path, tar
     let contract: Option<Value> = fs::read_to_string(package_dir.join("contract.json"))
         .ok()
         .and_then(|raw| serde_json::from_str(&raw).ok());
+    let mut visited = std::collections::BTreeSet::new();
+    copy_rattle_dependencies(&root, &package_dir, rattle_dir, &mut visited)?;
     let checkout_package = rattle_dir.join(rel);
     copy_dir_excluding(&package_dir, &checkout_package, &["tools", "out", "node_modules"])?;
     let label = format!("//{rel_str}:{target}");

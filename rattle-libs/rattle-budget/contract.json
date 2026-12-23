@@ -15,7 +15,7 @@
   "contract": {
     "requires": "",
     "ensures": "",
-    "meaning": "Capped rounded budget share that never exceeds the requested cap or the rounded quotient."
+    "meaning": "Exact capped rounded budget share: min(cap, rounded_div_u32 budget parts)."
   },
   "properties": [
     {

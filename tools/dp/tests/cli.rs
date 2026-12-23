@@ -922,3 +922,35 @@ fn rattle_project_accepts_rust_source_package() {
         .exists());
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn import_boolean_switches_do_not_consume_diagnose_log() {
+    let tmp = temp_dir("dp-import-flags");
+    let log = tmp.join("build.log");
+    fs::write(
+        &log,
+        "error: unknown attribute\n  --> crates/demo-1.0.0/src/lib.rs:3:1\n",
+    )
+    .unwrap();
+    for args in [
+        vec!["import", "--proved", "--diagnose-log", log.to_str().unwrap(), "--json"],
+        vec!["import", "--build", "--diagnose-log", log.to_str().unwrap(), "--json"],
+        vec!["import", "--strict", "--diagnose-log", log.to_str().unwrap(), "--json"],
+        vec![
+            "import",
+            "--proved",
+            "--build",
+            "--strict",
+            "--json",
+            "--diagnose-log",
+            log.to_str().unwrap(),
+        ],
+    ] {
+        let (ok, stdout, stderr) = run(&args);
+        assert!(ok, "import diagnose failed for {args:?}: {stderr}");
+        let diagnostics: Value = serde_json::from_str(&stdout).unwrap();
+        assert_eq!(diagnostics.as_array().unwrap().len(), 1, "{stdout}");
+        assert_eq!(diagnostics[0]["category"], "unsupported-attribute");
+    }
+    let _ = fs::remove_dir_all(&tmp);
+}

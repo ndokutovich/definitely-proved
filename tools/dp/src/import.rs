@@ -395,6 +395,7 @@ fn render_package_build(plan: &PackagePlan, proved: bool) -> String {
         }
         out.push_str("    ],\n");
     }
+    out.push_str("    const_eval = True,\n");
     out.push_str(&format!(
         "    proved = {},\n",
         if proved { "True" } else { "False" }
@@ -538,11 +539,45 @@ fn bazel_disk_cache() -> Option<PathBuf> {
 }
 
 fn classify_rattle_error(message: &str) -> &'static str {
-    if message.contains("no file was read for this module")
+    if message.contains("has goals that its tactic")
+        || message.contains("has goals that proofs/")
+        || message.contains("the goal does not follow")
+    {
+        "proof-failure"
+    } else if message.contains("no file was read for this module")
         || message.contains("if a macro leads to it")
     {
         "macro-module"
-    } else if message.contains("this has no size") || message.contains("unsized") {
+    } else if message.contains("no such package 'crates/")
+        && message.contains("BUILD file not found")
+    {
+        "importer-blocked-dependency"
+    } else if message.contains("this depends on itself, or on an item that has an error") {
+        "dependent-error"
+    } else if message.contains("Server terminated abruptly") || message.contains("Socket closed") {
+        "toolchain-crash"
+    } else if message.contains("lacks `const_eval = True`") {
+        "const-eval-required"
+    } else if message.contains("the codegen interfaces don't describe") {
+        "codegen-interface"
+    } else if message.contains("every type is `Drop`") {
+        "drop-bound-unsupported"
+    } else if message.contains("has no method `") {
+        "missing-method"
+    } else if message.contains("no rule proves this statement")
+        || message.contains("no proof can be generated yet")
+    {
+        "proof-failure"
+    } else if message.contains("this impl would let another thread") {
+        "auto-trait-unsupported"
+    } else if message.contains("expected `*const _`, found `&[")
+        || message.contains("expected `*mut _`, found `&[")
+    {
+        "pointer-type-mismatch"
+    } else if message.contains("this has no size")
+        || message.contains("unsized")
+        || message.contains("a type parameter can't be `str`, a slice")
+    {
         "unsized-type"
     } else if message.contains("the trait's method is `final`")
         || message.contains("delete this override")
@@ -556,7 +591,25 @@ fn classify_rattle_error(message: &str) -> &'static str {
         "unsized-pointer-cast"
     } else if message.contains("nothing named `") && message.contains("is in scope") {
         "unresolved-name"
-    } else if message.contains("expected an item") {
+    } else if message.contains("can't read ") && message.contains("No such file") {
+        "module-file-missing"
+    } else if message.contains("unknown attribute") {
+        "unsupported-attribute"
+    } else if message.contains("must be `unsafe`") {
+        "unsafe-required"
+    } else if message.contains("found `{closure}`") {
+        "closure-type"
+    } else if message.starts_with("no macro named `") {
+        "unsupported-macro"
+    } else if message.contains("isn't supported yet")
+        || message.contains("not supported yet")
+    {
+        "syntax-unsupported"
+    } else if message.contains("no bound in scope") || message.contains("doesn't implement") {
+        "trait-resolution"
+    } else if message.contains("expected an item")
+        || (message.starts_with("expected `") && !message.contains("found `"))
+    {
         "syntax-unsupported"
     } else {
         "other"
@@ -616,7 +669,46 @@ fn diagnose_rattle_log(text: &str) -> Vec<Value> {
             "message": message
         }));
     }
+    if let Some(index) = text.find("no such package 'crates/") {
+        let prefix = "no such package 'crates/";
+        let rest = &text[index + prefix.len()..];
+        if let Some(end) = rest.find('\'') {
+            let package = rest[..end].trim_end_matches('/').to_string();
+            let key = format!("importer-blocked-dependency||0|missing imported package crates/{package}");
+            if !package.is_empty() && seen.insert(key) {
+                diagnostics.push(json!({
+                    "category": "importer-blocked-dependency",
+                    "package": package,
+                    "file": format!("crates/{package}/BUILD.bazel"),
+                    "line": 0,
+                    "message": format!("missing imported package crates/{package} (blocked dependency)")
+                }));
+            }
+        }
+    }
+    if text.contains("Server terminated abruptly") || text.contains("Socket closed") {
+        let message = "Bazel server terminated abruptly (Socket closed)";
+        let key = format!("toolchain-crash||0|{message}");
+        if seen.insert(key) {
+            diagnostics.push(json!({
+                "category": "toolchain-crash",
+                "package": Value::Null,
+                "file": "",
+                "line": 0,
+                "message": message
+            }));
+        }
+    }
     diagnostics
+}
+
+fn verification_status(proved: bool, build_status: &str) -> &'static str {
+    match build_status {
+        "accepted" if proved => "theorem_verified",
+        "accepted" => "rattle_build_accepted",
+        "failed" => "rejected",
+        _ => "not_run",
+    }
 }
 
 fn diagnostic_summary(diagnostics: &[Value]) -> String {
@@ -692,7 +784,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let spec = positional.first().ok_or_else(|| {
-        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json] | dp import --diagnose-log FILE [--json]".to_string()
+        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--json] | dp import --diagnose-log FILE [--json]".to_string()
     })?;
     let (name, version) = spec
         .split_once('@')
@@ -703,6 +795,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
             .join(safe_dir(name, version))
     });
     let proved = switches.iter().any(|s| s == "--proved");
+    let strict = switches.iter().any(|s| s == "--strict");
     let platform = flags
         .get("platform")
         .cloned()
@@ -791,6 +884,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
             build_status = "no_rattle".into();
         }
     }
+    let verification = verification_status(proved, &build_status);
     let report = json!({
         "schema": "definitely-proved.import.v1",
         "crate": name,
@@ -798,6 +892,10 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         "out_dir": out_dir.display().to_string(),
         "platform": platform,
         "proved": proved,
+        "proof_requested": proved,
+        "build_status": build_status,
+        "verification_status": verification,
+        "functional_correctness": "unspecified",
         "root": {
             "dir": format!("crates/{}", root_plan.dir_name),
             "target": root_plan.target_name,
@@ -845,6 +943,11 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         }
     }
     let _ = fs::remove_dir_all(&tmp);
+    if strict && do_build && build_status != "accepted" {
+        return Err(format!(
+            "strict import failed: build status {build_status} for {name} {version}"
+        ));
+    }
     Ok(())
 }
 
@@ -871,6 +974,7 @@ mod tests {
         assert!(text.contains("root = \"src/lib.rs\""));
         assert!(text.contains("crate_edition = \"2021\""));
         assert!(text.contains("\"std\""));
+        assert!(text.contains("const_eval = True"));
         assert!(text.contains("proved = False"));
         assert!(text.contains("//crates/dep-1.0.0:dep"));
         assert!(text.contains("@rattle//library/std"));
@@ -916,6 +1020,18 @@ mod tests {
         assert!(validate_root_file("src/./lib.rs").is_err());
         assert!(validate_root_file("/etc/passwd").is_err());
         assert!(validate_root_file("src/evil\"lib.rs").is_err());
+    }
+
+    #[test]
+    fn separates_build_status_from_verification_status() {
+        assert_eq!(verification_status(true, "accepted"), "theorem_verified");
+        assert_eq!(
+            verification_status(false, "accepted"),
+            "rattle_build_accepted"
+        );
+        assert_eq!(verification_status(true, "failed"), "rejected");
+        assert_eq!(verification_status(true, "skipped"), "not_run");
+        assert_eq!(verification_status(false, "no_rattle"), "not_run");
     }
 
     #[test]
@@ -1058,5 +1174,76 @@ error: unexpected failure
             "unsized-pointer-cast"
         );
         assert_eq!(classify_rattle_error("expected an item"), "syntax-unsupported");
+        assert_eq!(
+            classify_rattle_error(
+                "can't read crates/bitflags/src/tests/all.rt: No such file or directory"
+            ),
+            "module-file-missing"
+        );
+        assert_eq!(
+            classify_rattle_error("unknown attribute"),
+            "unsupported-attribute"
+        );
+        assert_eq!(
+            classify_rattle_error(
+                "what an `extern \"C\"` block declares is assumed, so it must be `unsafe`"
+            ),
+            "unsafe-required"
+        );
+        assert_eq!(
+            classify_rattle_error("expected `usize`, found `{closure}`"),
+            "closure-type"
+        );
+        assert_eq!(
+            classify_rattle_error("no macro named `include` is in scope"),
+            "unsupported-macro"
+        );
+        assert_eq!(
+            classify_rattle_error("this keyword isn't supported yet"),
+            "syntax-unsupported"
+        );
+        assert_eq!(
+            classify_rattle_error("no bound in scope and no impl shows what this type needs"),
+            "trait-resolution"
+        );
+        assert_eq!(classify_rattle_error("expected `>`"), "syntax-unsupported");
+        assert_eq!(
+            classify_rattle_error("`foo` has goals that proofs/ doesn't answer"),
+            "proof-failure"
+        );
+        assert_eq!(
+            classify_rattle_error("this depends on itself, or on an item that has an error"),
+            "dependent-error"
+        );
+        assert_eq!(
+            classify_rattle_error("... and the crate's rule lacks `const_eval = True`"),
+            "const-eval-required"
+        );
+        assert_eq!(
+            classify_rattle_error("`Vec` has no method `join` in scope"),
+            "missing-method"
+        );
+        assert_eq!(
+            classify_rattle_error(
+                "no such package 'crates/futures-macro-0.3.34': BUILD file not found"
+            ),
+            "importer-blocked-dependency"
+        );
+        assert_eq!(
+            classify_rattle_error("no rule proves this statement: this makes or follows a raw pointer"),
+            "proof-failure"
+        );
+        assert_eq!(
+            classify_rattle_error("expected `*const _`, found `&[u8]`"),
+            "pointer-type-mismatch"
+        );
+        assert_eq!(
+            classify_rattle_error("this impl would let another thread have a field"),
+            "auto-trait-unsupported"
+        );
+        assert_eq!(
+            classify_rattle_error("Server terminated abruptly (error code: 14, error message: 'Socket closed')"),
+            "toolchain-crash"
+        );
     }
 }

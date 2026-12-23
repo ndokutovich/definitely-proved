@@ -3,8 +3,7 @@
 #[total]
 pub fn capped_rounded_share(budget: u32, parts: u32, cap: u32) -> u32
     requires { 0 < parts × budget ≤ 1000000 }
-    ensures { result ≤ cap }
-    ensures { result ≤ specs.rounded_div_u32 budget parts }
+    ensures { result ≡ specs.capped_rounded_share budget parts cap }
 {
     let share = rattle_allocation::rounded_share(budget, parts);
     if share > cap {
