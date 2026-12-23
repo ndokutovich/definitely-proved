@@ -61,7 +61,8 @@ pin. A missing/unknown source or checksum is `UNCHECKED`, never positive. Exit c
 Useful JSON fields: `package`, `version`, `property`, `status`, `method`, `verification_mode`,
 `scope`, `detail`, `witness`. `--all` includes dependencies without contracts in human output.
 Never collapse statuses into one green badge or turn repository reach into dependency/property
-coverage.
+coverage. Use `dp coverage --json` for registry L0–L6 and separate verification vs Rattle
+compatibility metrics, and `dp analyze crate@version` for heuristic public-API obstacle counts.
 
 ## Triage and next action
 

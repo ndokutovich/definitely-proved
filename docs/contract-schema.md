@@ -50,7 +50,8 @@ lock at `native/Cargo.lock` (see `contracts/checked-ops/`).
 
 `dp index` scans `contracts/*/contract.json`, records each Rattle package's `rattle` metadata
 (`package`, `target`, `files`, `dependencies`) so consumers can materialize it without directory
-listing, reads each `out/rattle.json`
+listing, computes `rattle_compatible` and independent `support_levels` flags `L0`–`L6` for each
+entry, reads each `out/rattle.json`
 (if present), and writes the deterministic `index.json` at the repository root.
 `dp index --check` fails if the committed index is stale.
 

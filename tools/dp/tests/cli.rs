@@ -835,3 +835,17 @@ fn rattle_native_registry_composes_five_packages() {
     );
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn coverage_reports_independent_metrics_and_levels() {
+    let (ok, stdout, stderr) = run(&["coverage", "--registry", "index.json", "--json"]);
+    assert!(ok, "coverage failed: {stderr}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["schema"], "definitely-proved.coverage.v1");
+    assert_eq!(report["inventory"]["packages"], 19);
+    assert_eq!(report["rattle_compatibility"]["compatible_packages"], 11);
+    assert_eq!(report["rattle_compatibility"]["kani_only_packages"], 8);
+    assert_eq!(report["support_levels"]["L0"]["met"], 19);
+    assert_eq!(report["support_levels"]["L5"]["met"], 11);
+    assert!(report["verification_coverage"]["formal_packages"].as_u64().unwrap() >= 8);
+}

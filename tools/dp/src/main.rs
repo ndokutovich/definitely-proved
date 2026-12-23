@@ -1,10 +1,12 @@
 mod adaptation;
+mod analyze;
 mod ast;
 mod ast_audit;
 mod checked_ops;
 mod checks;
 mod consumer;
 mod contract;
+mod coverage;
 mod differential;
 #[allow(dead_code)]
 mod evidence;
@@ -48,6 +50,8 @@ fn usage() -> &'static str {
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
        check <package> --rattle-dir <dir>\n\
+       analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]\n\
+       coverage [--registry index.json] [--json]\n\
        native-tests <package>\n\
        build-demo\n\
        check-public <dir>"
@@ -535,6 +539,8 @@ fn main() {
     let rest = &args[1..];
     let result = match command {
         "new" => toolchain::cmd_new(rest),
+        "analyze" => analyze::cmd_analyze(rest),
+        "coverage" => coverage::cmd_coverage(rest),
         "doctor" => toolchain::cmd_doctor(rest),
         "toolchain" => match rest.first().map(|s| s.as_str()) {
             Some("install") => toolchain::cmd_toolchain_install(&rest[1..]),

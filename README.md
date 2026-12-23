@@ -137,6 +137,13 @@ A 30-repository survey of public `Cargo.lock` files produced at least one positi
 Kani-only (`hex`, `ipnet`), so Rattle-compatible coverage in that particular sample was **0/30**.
 The registry grows by adding and verifying contracts, not by treating a match as whole-crate coverage.
 
+`dp coverage [--registry index.json] [--json]` reports the inventory together with the two
+independent metrics — **verification coverage** and **Rattle compatibility** — and per-entry
+`L0`–`L6` support-level counts. `dp analyze crate@version [--archive FILE] [--out FILE]` scans a
+crate's public functions into `directly_adaptable`, `requires_std_models`,
+`requires_trait_reasoning`, `requires_heap_reasoning`, `requires_unsafe_models`, and `unsupported`
+for measuring real coverage obstacles before adding models.
+
 ## Statuses and trust boundaries
 
 Every property is reported separately; statuses are never collapsed into a single green badge.

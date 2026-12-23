@@ -100,6 +100,23 @@ composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-
 `rounded-div`/`checked_ops`) to five locked packages. `dp index` scans both `contracts/*` and
 `rattle-libs/*` for schema `definitely-proved.rattle-library.v1`.
 
+## Analyze coverage and obstacles
+
+```text
+dp coverage [--registry index.json] [--json]
+dp analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]
+```
+
+`dp coverage` reads the registry index and reports inventory, verification coverage (formal L4
+packages/crates/properties), Rattle compatibility (installable Rattle packages/crates/properties,
+Kani-only packages), and independent `L0`–`L6` support-level counts. Registry entries carry
+`rattle_compatible` and `support_levels` flags computed by `dp index`.
+
+`dp analyze` downloads a crate from crates.io (or reads `--archive`), scans `pub fn` items in
+`src/**/*.rs`, and writes a `definitely-proved.analyze.v1` report with category counts for
+directly adaptable, std models, trait reasoning, heap reasoning, unsafe models, and unsupported
+surface. Classification is lexical and heuristic; use it for roadmap measurement, not proof claims.
+
 ## Author and verify contracts
 
 ```text

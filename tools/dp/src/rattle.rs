@@ -367,6 +367,158 @@ fn rattle_index_metadata(root: &Path, dir: &Path, relative: &str, contract: &Val
     Ok(Some(Value::Object(meta)))
 }
 
+
+fn level_value(met: Option<bool>, reason: &str, evidence: Vec<&str>, missing: Vec<&str>) -> Value {
+    let status = match met {
+        Some(true) => "met",
+        Some(false) => "unmet",
+        None => "unknown",
+    };
+    json!({
+        "met": met.unwrap_or(false),
+        "status": status,
+        "reason": reason,
+        "evidence": evidence,
+        "missing": missing
+    })
+}
+
+fn support_levels(contract: &Value, evidence: Option<&Value>, rattle_meta: Option<&Value>) -> Value {
+    let native = contract.get("schema").and_then(|v| v.as_str())
+        == Some("definitely-proved.rattle-library.v1");
+    let kani_adapter = contract.get("adapter").and_then(|v| v.as_str()) == Some("kani");
+    let has_scope = contract.get("scope").and_then(|v| v.as_object()).is_some()
+        && contract.get("contract").and_then(|v| v.as_object()).is_some()
+        && contract.get("license").and_then(|v| v.as_str()).is_some();
+    let pinned = native
+        || (contract.get("crate_sha256").and_then(|v| v.as_str()).map(|s| s.len() == 64).unwrap_or(false)
+            && contract
+                .get("source_sha256")
+                .and_then(|v| v.as_str())
+                .map(|s| s.len() == 64)
+                .unwrap_or(false));
+    let rattle_files = rattle_meta
+        .and_then(|m| m.get("files"))
+        .and_then(|v| v.as_array())
+        .map(|files| files.iter().any(|f| f.as_str() == Some("src/lib.rt")))
+        .unwrap_or(false);
+    let kani_harnesses = evidence
+        .and_then(|e| e.pointer("/kani/harnesses"))
+        .and_then(|v| v.as_array());
+    let has_artifact = rattle_files
+        || (kani_adapter && kani_harnesses.map(|h| !h.is_empty()).unwrap_or(false));
+    let empirical = evidence.map(|e| {
+        let bounded = e
+            .pointer("/bounded_enumeration/killed")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0)
+            > 0
+            && !e.get("stale").and_then(|v| v.as_bool()).unwrap_or(false);
+        let diff = e.pointer("/differential/status").and_then(|v| v.as_str()) == Some("passed");
+        let native_ok = matches!(
+            e.get("native_tests").and_then(|v| v.as_str()),
+            Some("passed") | Some("ok")
+        );
+        bounded || diff || native_ok
+    }).unwrap_or(false);
+    let rattle_status = evidence.and_then(|e| e.pointer("/rattle/original_status")).and_then(|v| v.as_str());
+    let stale = evidence
+        .and_then(|e| e.get("stale"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+        || contract
+            .pointer("/evidence/stale")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+    let formal = if stale {
+        Some(false)
+    } else if kani_adapter {
+        let status = evidence.and_then(|e| e.pointer("/kani/status")).and_then(|v| v.as_str());
+        let all_verified = kani_harnesses
+            .map(|items| {
+                !items.is_empty()
+                    && items
+                        .iter()
+                        .all(|h| h.get("status").and_then(|v| v.as_str()) == Some("verified"))
+            })
+            .unwrap_or(false);
+        Some(status == Some("verified") && all_verified)
+    } else if rattle_status.is_some() {
+        Some(rattle_status == Some("accepted"))
+    } else {
+        None
+    };
+    let rattle_library_acceptable = if native {
+        Some(rattle_files)
+    } else if rattle_meta.is_some() && !kani_adapter {
+        formal.map(|ok| ok && rattle_files)
+    } else {
+        Some(false)
+    };
+    let semantic = evidence
+        .and_then(|e| e.pointer("/adaptation/semantic_status"))
+        .and_then(|v| v.as_str());
+    let equivalence = if semantic == Some("direct_harness") {
+        Some(true)
+    } else if native || rattle_meta.is_some() {
+        Some(false)
+    } else {
+        None
+    };
+
+    json!({
+        "L0": level_value(Some(true), "indexed contract package", vec!["crate", "version", "license", "package", "scope"], vec![]),
+        "L1": level_value(
+            Some(has_scope && pinned),
+            if has_scope && pinned { "scoped contract with license and valid pins" } else { "contract metadata or pins missing" },
+            if has_scope && pinned { vec!["contract.json", "scope", "license", "pin"] } else { vec![] },
+            if has_scope && pinned { vec![] } else { vec!["scope/contract/license/pins"] }
+        ),
+        "L2": level_value(
+            Some(has_artifact),
+            if has_artifact { "Rattle library files or Kani harness artifact present" } else { "no reproducible artifact" },
+            if has_artifact { vec!["rattle.files or kani harnesses"] } else { vec![] },
+            if has_artifact { vec![] } else { vec!["src/lib.rt or kani harnesses"] }
+        ),
+        "L3": level_value(
+            Some(empirical),
+            if empirical { "current empirical check present" } else { "no current empirical check" },
+            if empirical { vec!["bounded_enumeration/differential/native_tests"] } else { vec![] },
+            if empirical { vec![] } else { vec!["current bounded/differential/native report"] }
+        ),
+        "L4": level_value(
+            formal,
+            match formal {
+                Some(true) => "declared properties formally verified",
+                Some(false) => "formal verification missing, failed or stale",
+                None => "no stored formal verification report",
+            },
+            if formal == Some(true) { vec!["Rattle accepted or Kani verified"] } else { vec![] },
+            if formal == Some(true) { vec![] } else { vec!["current formal verifier report"] }
+        ),
+        "L5": level_value(
+            rattle_library_acceptable,
+            match rattle_library_acceptable {
+                Some(true) => "installable Rattle library present",
+                Some(false) => "not a usable Rattle library",
+                None => "unknown",
+            },
+            if rattle_library_acceptable == Some(true) { vec!["rattle.files", "src/lib.rt"] } else { vec![] },
+            if rattle_library_acceptable == Some(true) { vec![] } else { vec!["rattle-compatible package"] }
+        ),
+        "L6": level_value(
+            equivalence,
+            match equivalence {
+                Some(true) => "direct-source verification identity",
+                Some(false) => "no source-equivalence certificate",
+                None => "unknown",
+            },
+            if equivalence == Some(true) { vec!["adaptation.semantic_status=direct_harness"] } else { vec![] },
+            if equivalence == Some(true) { vec![] } else { vec!["equivalence certificate"] }
+        )
+    })
+}
+
 pub fn build_index(check_only: bool) -> Result<(), String> {
     let root = project_root();
     let mut entries: Vec<(String, String, Value)> = Vec::new();
@@ -390,6 +542,7 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
     for (dir, relative) in package_dirs {
         let contract: Value = serde_json::from_str(&read_text(&dir.join("contract.json"))?)
             .map_err(|e| e.to_string())?;
+        let rattle_meta = rattle_index_metadata(&root, &dir, &relative, &contract)?;
         let report_path = dir.join("out").join("rattle.json");
         let mut evidence = if report_path.is_file() {
             let report: Value = serde_json::from_str(&read_text(&report_path)?)
@@ -599,9 +752,17 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
         {
             map.insert("kind".into(), Value::String("rattle-library".into()));
         }
-        if let Some(rattle) = rattle_index_metadata(&root, &dir, &relative, &contract)? {
-            map.insert("rattle".into(), rattle);
+        map.insert(
+            "rattle_compatible".into(),
+            Value::Bool(rattle_meta.is_some()),
+        );
+        if let Some(rattle) = &rattle_meta {
+            map.insert("rattle".into(), rattle.clone());
         }
+        map.insert(
+            "support_levels".into(),
+            support_levels(&contract, evidence.as_ref(), rattle_meta.as_ref()),
+        );
         map.insert("readme".into(), if dir.join("README.md").is_file() {
             Value::String(format!("{relative}/README.md"))
         } else { Value::Null });

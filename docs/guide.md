@@ -37,6 +37,10 @@ dp check --locked --registry index.json --mode local   # local Kani/Rattle packa
 dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
 ```
 
+For registry-level metrics use `dp coverage [--registry index.json] [--json]` (verification
+coverage vs Rattle compatibility plus L0–L6 counts), and `dp analyze crate@version` to classify
+public functions by likely Rust obstacle category.
+
 Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do
 not. `local` and `replay` modes never fall back to registry evidence and do not run auxiliary

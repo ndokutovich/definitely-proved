@@ -148,6 +148,7 @@
         "package": "contracts/checked-int-cast",
         "target": "checked_int_cast"
       },
+      "rattle_compatible": true,
       "readme": "contracts/checked-int-cast/README.md",
       "repository": "https://github.com/PeterReid/checked_int_cast",
       "scope": {
@@ -158,6 +159,79 @@
         "note": "Checked: as_u8_checked for Self=u32 only, for every u32 input. Other source/target integer pairs and the generic trait surface are not verified.",
         "symbol": "CheckedIntCast::as_u8_checked",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "CheckedIntCast::as_u8_checked",
       "version": "1.0.0"
@@ -676,6 +750,7 @@
         "package": "contracts/checked-ops",
         "target": "checked_ops"
       },
+      "rattle_compatible": true,
       "readme": "contracts/checked-ops/README.md",
       "repository": "https://github.com/kamadak/checked_ops-rs",
       "scope": {
@@ -686,6 +761,79 @@
         "note": "Checked: checked_ops helpers add, sub, mul, div, rem at T=u32 for all Option<u32> inputs. The checked_ops! macro, other T, and signed types are not verified.",
         "symbol": "add",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "add",
       "version": "0.1.0"
@@ -856,6 +1004,7 @@
         "package": "contracts/clamp",
         "target": "clamp"
       },
+      "rattle_compatible": true,
       "readme": "contracts/clamp/README.md",
       "repository": "https://github.com/TyOverby/clamp",
       "scope": {
@@ -866,6 +1015,79 @@
         "note": "Checked: clamp<T: PartialOrd> instantiated at T=u32 only. Other instantiations and the generic PartialOrd bound are not verified.",
         "symbol": "clamp",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "clamp",
       "version": "0.1.0"
@@ -920,6 +1142,7 @@
           "meaning": "Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/hex-0.4.3/README.md",
       "repository": "https://github.com/KokaKiwi/rust-hex",
       "scope": {
@@ -928,6 +1151,78 @@
         "note": "Checked with Kani: for every 4-byte input array, lowercase hex encode_to_slice followed by decode_to_slice round-trips to the original bytes. Other lengths, uppercase encoding, streaming/serde traits, and error-message variants are not verified.",
         "symbol": "hex::encode_to_slice",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "hex::encode_to_slice",
       "version": "0.4.3"
@@ -1106,6 +1401,7 @@
         "package": "contracts/integer-sqrt",
         "target": "isqrt"
       },
+      "rattle_compatible": true,
       "readme": "contracts/integer-sqrt/README.md",
       "repository": "https://github.com/derekdreery/integer-sqrt-rs",
       "scope": {
@@ -1116,6 +1412,79 @@
         "note": "Checked: the integer_sqrt method for u32 only, for every u32 input (0..=4294967295). Signed types, which may panic or return None, and other integer widths are not verified.",
         "symbol": "IntegerSquareRoot::integer_sqrt",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "IntegerSquareRoot::integer_sqrt",
       "version": "0.1.5"
@@ -1179,6 +1548,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.10.1/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1187,6 +1557,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.10.1"
@@ -1250,6 +1692,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.11.0/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1258,6 +1701,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.11.0"
@@ -1321,6 +1836,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.12.0/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1329,6 +1845,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.12.0"
@@ -1392,6 +1980,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.12.1/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1400,6 +1989,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.12.1"
@@ -1463,6 +2124,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.12.2/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1471,6 +2133,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.12.2"
@@ -1534,6 +2268,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.12.3/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1542,6 +2277,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.12.3"
@@ -1605,6 +2412,7 @@
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
         }
       ],
+      "rattle_compatible": false,
       "readme": "contracts/ipnet-2.9.0/README.md",
       "repository": "https://github.com/krisprice/ipnet",
       "scope": {
@@ -1613,6 +2421,78 @@
         "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
       },
       "symbol": "Ipv4Net::contains",
       "version": "2.9.0"
@@ -1882,6 +2762,7 @@
         "package": "contracts/partial-min-max",
         "target": "partial_min_max"
       },
+      "rattle_compatible": true,
       "readme": "contracts/partial-min-max/README.md",
       "repository": "https://github.com/fitzgen/fart/tree/master/crates/partial-min-max",
       "scope": {
@@ -1892,6 +2773,79 @@
         "note": "Checked: min instantiated at T=u32. Other instantiations are not verified.",
         "symbol": "min",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "min",
       "version": "0.4.0"
@@ -1930,6 +2884,7 @@
         "package": "rattle-libs/rattle-allocation",
         "target": "rattle_allocation"
       },
+      "rattle_compatible": true,
       "readme": "rattle-libs/rattle-allocation/README.md",
       "repository": "https://github.com/ndokutovich/definitely-proved",
       "scope": {
@@ -1938,6 +2893,79 @@
         "note": "Rattle-native allocation helpers: floor share/remainder decomposition and rounded share composed through rattle-money.",
         "symbol": "rattle-allocation",
         "whole_crate": true
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current formal verifier report"
+          ],
+          "reason": "no stored formal verification report",
+          "status": "unknown"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "rattle-allocation",
       "version": "0.1.0"
@@ -1973,6 +3001,7 @@
         "package": "rattle-libs/rattle-budget",
         "target": "rattle_budget"
       },
+      "rattle_compatible": true,
       "readme": "rattle-libs/rattle-budget/README.md",
       "repository": "https://github.com/ndokutovich/definitely-proved",
       "scope": {
@@ -1981,6 +3010,79 @@
         "note": "Rattle-native budget constraint helper composed through rattle-allocation and rattle-money.",
         "symbol": "rattle-budget",
         "whole_crate": true
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current formal verifier report"
+          ],
+          "reason": "no stored formal verification report",
+          "status": "unknown"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "rattle-budget",
       "version": "0.1.0"
@@ -2024,6 +3126,7 @@
         "package": "rattle-libs/rattle-money",
         "target": "rattle_money"
       },
+      "rattle_compatible": true,
       "readme": "rattle-libs/rattle-money/README.md",
       "repository": "https://github.com/ndokutovich/definitely-proved",
       "scope": {
@@ -2032,6 +3135,79 @@
         "note": "Rattle-native money helpers over u32 cents: checked add/sub and rounded average; external contracts rounded-div 0.1.5 and checked_ops 0.1.0 are pinned dependencies.",
         "symbol": "rattle-money",
         "whole_crate": true
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current formal verifier report"
+          ],
+          "reason": "no stored formal verification report",
+          "status": "unknown"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "rattle-money",
       "version": "0.1.0"
@@ -2208,6 +3384,7 @@
         "package": "contracts/rounded-div",
         "target": "rounded_div"
       },
+      "rattle_compatible": true,
       "readme": "contracts/rounded-div/README.md",
       "repository": "https://github.com/KSXGitHub/rounded-div",
       "scope": {
@@ -2216,6 +3393,79 @@
         "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and 0 < divisor ≤ 2147483648 (2^31). For divisor > 2^31 the upstream (remainder << 1) truncates in u32 and differs from exact rounded division; signed variants, other widths, and the RoundedDiv trait are not verified.",
         "symbol": "rounded_div_u32",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "rounded_div_u32",
       "version": "0.1.4"
@@ -2278,6 +3528,7 @@
         "package": "contracts/rounded-div-0.1.5",
         "target": "rounded_div"
       },
+      "rattle_compatible": true,
       "readme": "contracts/rounded-div-0.1.5/README.md",
       "repository": "https://github.com/KSXGitHub/rounded-div",
       "scope": {
@@ -2286,6 +3537,79 @@
         "note": "Checked: rounded_div_u32(dividend: u32, divisor: u32) -> u32 for all u32 dividends and all non-zero divisors (0 < divisor). The merged 0.1.5 formula is remainder > (divisor - 1) / 2. Signed variants, other widths, and the RoundedDiv trait are not verified in this package; the full-range spike covers all six unsigned integer types.",
         "symbol": "rounded_div_u32",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "rounded_div_u32",
       "version": "0.1.5"
@@ -2690,6 +4014,7 @@
         "package": "ports/use-arithmetic",
         "target": "use_arithmetic"
       },
+      "rattle_compatible": true,
       "readme": "contracts/use-arithmetic/README.md",
       "repository": "https://github.com/RustUse/use-math",
       "scope": {
@@ -2698,6 +4023,79 @@
         "note": "Checked: checked_is_divisible_by(value: u64, divisor: u64) -> Option<bool> for all u64 inputs. Other functions in the crate, lcm/gcd, and other integer widths are not verified.",
         "symbol": "checked_is_divisible_by",
         "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
       },
       "symbol": "checked_is_divisible_by",
       "version": "0.0.6"
