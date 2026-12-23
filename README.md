@@ -10,7 +10,7 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 <p align="center">
-  <img src="docs/cover.svg" alt="Definitely Proved — external contracts for Rust libraries" width="100%">
+  <img src="docs/cover.svg" alt="Definitely Proved — machine-checked Rust contracts, dependency verification and Rattle toolchain" width="100%">
 </p>
 
 **Dependency verification for Rust, without rewriting the dependency.**

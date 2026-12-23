@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="Definitely Proved — external contracts for Rust libraries, verified with Rattle">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="Definitely Proved — machine-checked Rust contracts, dependency verification and Rattle toolchain">
   <defs>
     <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#192825" stroke-opacity="0.06" stroke-width="1"/>
@@ -15,48 +15,55 @@
 
   <!-- left: brand -->
   <g font-family="'DejaVu Sans', Arial, sans-serif">
-    <text x="64" y="96" font-size="15" font-weight="700" letter-spacing="4" fill="#b45309">MACHINE-CHECKED EXTERNAL CONTRACTS</text>
-    <text x="60" y="176" font-size="82" font-weight="800" letter-spacing="-2" fill="#192825">Definitely</text>
-    <text x="60" y="258" font-size="82" font-weight="800" letter-spacing="-2" fill="#192825">Proved<tspan fill="#b45309">.</tspan></text>
-    <text x="64" y="310" font-size="21" fill="#334743">Like DefinitelyTyped, but for machine-checked proofs.</text>
-    <text x="64" y="342" font-size="21" fill="#334743">External contracts for Rust libraries, verified with Rattle.</text>
-    <g transform="translate(64 372)">
-      <rect x="0" y="0" width="150" height="28" rx="14" fill="#d8d5c6"/>
-      <text x="75" y="19" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.2" fill="#192825">6 CONTRACTS</text>
-      <rect x="164" y="0" width="178" height="28" rx="14" fill="#d8d5c6"/>
-      <text x="253" y="19" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.2" fill="#192825">98 MUTANTS</text>
-      <rect x="356" y="0" width="150" height="28" rx="14" fill="#d8d5c6"/>
-      <text x="431" y="19" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.2" fill="#192825">RATTLE · ANTT</text>
+    <text x="64" y="92" font-size="15" font-weight="700" letter-spacing="4" fill="#b45309">MACHINE-CHECKED RUST CONTRACTS</text>
+    <text x="60" y="172" font-size="82" font-weight="800" letter-spacing="-2" fill="#192825">Definitely</text>
+    <text x="60" y="254" font-size="82" font-weight="800" letter-spacing="-2" fill="#192825">Proved<tspan fill="#b45309">.</tspan></text>
+    <text x="64" y="304" font-size="21" fill="#334743">Like DefinitelyTyped, but for machine-checked proofs.</text>
+    <text x="64" y="336" font-size="21" fill="#334743">Audit Cargo.lock with Rattle and Kani contracts.</text>
+    <text x="64" y="368" font-size="21" fill="#334743">Build Rattle apps from the same pinned registry.</text>
+    <g transform="translate(64 386)">
+      <rect x="0" y="0" width="150" height="24" rx="12" fill="#d8d5c6"/>
+      <text x="75" y="16" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#192825">CARGO.LOCK</text>
+      <rect x="164" y="0" width="150" height="24" rx="12" fill="#d8d5c6"/>
+      <text x="239" y="16" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#192825">RATTLE · KANI</text>
+      <rect x="328" y="0" width="196" height="24" rx="12" fill="#d8d5c6"/>
+      <text x="426" y="16" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#192825">RATTLE TOOLCHAIN</text>
     </g>
   </g>
 
-  <!-- right: proof card -->
-  <g transform="translate(706 42)">
+  <!-- right: verification card -->
+  <g transform="translate(704 42)">
     <rect x="0" y="0" width="448" height="336" rx="18" fill="url(#panel)"/>
     <rect x="0" y="0" width="448" height="44" rx="18" fill="#243b36"/>
     <rect x="0" y="24" width="448" height="20" fill="#243b36"/>
     <circle cx="26" cy="22" r="6" fill="#e06c4f"/>
     <circle cx="46" cy="22" r="6" fill="#e0b14f"/>
     <circle cx="66" cy="22" r="6" fill="#79b791"/>
-    <text x="448" y="27" text-anchor="end" font-size="12" font-family="'DejaVu Sans Mono', Consolas, monospace" fill="#9fb8b1" transform="translate(-20 0)">proofs/Lib.antt</text>
+    <text x="428" y="27" text-anchor="end" font-size="12" font-family="'DejaVu Sans Mono', Consolas, monospace" fill="#9fb8b1">dp check --locked</text>
 
-    <g font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="15">
-      <text x="28" y="84" fill="#9fb8b1">// external contract</text>
-      <text x="28" y="112" fill="#e8e3d3">pub fn <tspan fill="#e0b14f">clamp</tspan>(low, value, high)</text>
-      <text x="28" y="140" fill="#e8e3d3">    requires { low ≤ high }</text>
-      <text x="28" y="168" fill="#e8e3d3">    ensures { <tspan fill="#e0b14f">result ≡ specs.clamp</tspan></text>
-      <text x="28" y="196" fill="#e0b14f">              low value high }</text>
-      <text x="28" y="238" fill="#9fb8b1">$ dp check clamp</text>
-      <text x="28" y="264" fill="#79b791">✓ original    accepted</text>
-      <text x="28" y="288" fill="#79b791">✓ 6 mutants   proof_failure</text>
+    <g font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="13.5">
+      <text x="26" y="76" fill="#9fb8b1">// pinned registry · release tag</text>
+      <text x="26" y="104" fill="#e8e3d3">rounded-div 0.1.5</text>
+      <text x="38" y="128" fill="#79b791">PROVED</text>
+      <text x="170" y="128" fill="#9fb8b1">rattle · u32</text>
+      <text x="26" y="158" fill="#e8e3d3">ipnet 2.12.3</text>
+      <text x="38" y="182" fill="#79b791">MODEL_CHECKED</text>
+      <text x="210" y="182" fill="#9fb8b1">kani · IPv4</text>
+      <text x="26" y="212" fill="#e8e3d3">hex 0.4.3</text>
+      <text x="38" y="236" fill="#79b791">MODEL_CHECKED</text>
+      <text x="210" y="236" fill="#9fb8b1">kani · round-trip</text>
+      <rect x="26" y="252" width="278" height="1" fill="#314b45"/>
+      <text x="26" y="278" fill="#e8e3d3">$ dp add rattle-budget@0.1.0</text>
+      <text x="26" y="302" fill="#e0b14f">5 locked packages · 4 transitive</text>
+      <text x="26" y="326" fill="#79b791">$ dp prove  →  PROVED</text>
     </g>
 
-    <g transform="translate(320 228) rotate(-11)">
-      <circle cx="0" cy="0" r="64" fill="none" stroke="#e0b14f" stroke-width="3" stroke-dasharray="5 5"/>
-      <circle cx="0" cy="0" r="52" fill="none" stroke="#e0b14f" stroke-width="2"/>
-      <text x="0" y="-8" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5" fill="#e0b14f">PROVED</text>
-      <text x="0" y="14" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="10" fill="#e0b14f">theorem_verified</text>
-      <path d="M -14 28 L -4 38 L 18 14" fill="none" stroke="#e0b14f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(374 270) rotate(-10)">
+      <circle cx="0" cy="0" r="54" fill="none" stroke="#e0b14f" stroke-width="3" stroke-dasharray="5 5"/>
+      <circle cx="0" cy="0" r="44" fill="none" stroke="#e0b14f" stroke-width="2"/>
+      <text x="0" y="-8" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1.1" fill="#e0b14f">VERIFIED</text>
+      <text x="0" y="11" text-anchor="middle" font-family="'DejaVu Sans Mono', Consolas, monospace" font-size="9" fill="#e0b14f">rattle · kani</text>
+      <path d="M -11 23 L -3 31 L 15 12" fill="none" stroke="#e0b14f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </g>
 </svg>
