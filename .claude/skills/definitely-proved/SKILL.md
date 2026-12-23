@@ -108,8 +108,10 @@ the shared Bazel disk cache; the first build in a fresh cache proves Rattle `cor
 slow. `dp prove` writes `out/prove.json` (`definitely-proved.prove.v1`) with target, dependency
 scopes/properties, scanned app functions, assumptions, and trust boundaries; trust that report,
 not a bare success message. `dp add rattle-budget@0.1.0` exercises a composed five-package graph
-(`rattle-budget -> rattle-allocation -> rattle-money -> rounded-div/checked_ops`). `dp build`
-writes `out/<name>`; pass app arguments after `--`.
+(`rattle-budget -> rattle-allocation -> rattle-money -> rounded-div/checked_ops`).
+Rattle-native registry libraries live under `rattle-libs/` with schema
+`definitely-proved.rattle-library.v1` and appear in `index.json` as `kind: rattle-library` with
+explicit file manifests. `dp build` writes `out/<name>`; pass app arguments after `--`.
 
 ## Add or update a contract
 

@@ -55,7 +55,7 @@ Example output:
 ```text
 Dependency verification report
 lockfile: /path/to/Cargo.lock
-registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.1.13/index.json
+registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.3.0/index.json
 
 hex 0.4.3
   MODEL_CHECKED Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array [kani; attested]
@@ -93,7 +93,7 @@ commands (`dp native-tests`, `dp check <package>`).
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.1.13
+  - uses: ndokutovich/definitely-proved@dp-v0.3.0
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'
@@ -112,8 +112,9 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. At `dp 0.1.13` it contains **16 contract
-packages** and **28 recorded properties**:
+The registry is intentionally narrow and version-pinned. At `dp 0.3.0` it contains **19 registry
+packages** — 16 external contract packages plus 3 Rattle-native libraries — and **34 recorded
+properties**:
 
 | Crate | Version(s) | Method | Property |
 |---|---|---|---|
@@ -122,15 +123,19 @@ packages** and **28 recorded properties**:
 | `checked-int-cast` | 1.0.0 | Rattle | `as_u8_checked` returns `Some(value as u8)` when it fits, otherwise `None` |
 | `checked-ops` | 0.1.0 | Rattle | checked `add/sub/mul/div/rem` for `Option<u32>` |
 | `partial-min-max` | 0.4.0 | Rattle | `min` over `u32` |
-| `use-arithmetic` | 0.0.6 | Rattle | `checked_is_divisible_by` (`u64 -> Option<bool>`) |
+| `use-arithmetic` | 0.0.6 | Rattle | `checked_is_divisible_by` (`u64 -> Option<bool>`) and the full multi-file `ports/use-arithmetic` Rattle library through `rattle.package` |
 | `rounded-div` | 0.1.4, 0.1.5 | Rattle | `rounded_div_u32` nearest rounding; 0.1.4 records the upstream overflow witness, 0.1.5 covers the merged fix over `0 < divisor` |
 | `hex` | 0.4.3 | Kani | lowercase 4-byte encode/decode slice round-trip |
 | `ipnet` | 2.9.0, 2.10.1, 2.11.0, 2.12.0, 2.12.1, 2.12.2, 2.12.3 | Kani | `Ipv4Net::contains(&Ipv4Addr)` and `Ipv4Net::contains(&Ipv4Net)` against prefix-mask formulas |
+| `rattle-money` | 0.1.0 | Rattle-native | checked add/sub and rounded average, depending on `rounded-div` + `checked_ops` |
+| `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
+| `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in
 **21/30 repositories** with **0 stale**. That is repository reach, not broad depth: only **33 of
-16,183** locked dependency instances matched a contract, across 2 crates and 8 crate versions. The
-registry grows by adding and verifying contracts, not by treating a match as whole-crate coverage.
+16,183** locked dependency instances matched a contract, across 2 crates and 8 crate versions — all
+Kani-only (`hex`, `ipnet`), so Rattle-compatible coverage in that particular sample was **0/30**.
+The registry grows by adding and verifying contracts, not by treating a match as whole-crate coverage.
 
 ## Statuses and trust boundaries
 
