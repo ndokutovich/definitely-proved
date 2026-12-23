@@ -114,6 +114,15 @@ Rattle-native registry libraries live under `rattle-libs/` with schema
 `definitely-proved.rattle-library.v1` and appear in `index.json` as `kind: rattle-library` with
 explicit file manifests. `dp build` writes `out/<name>`; pass app arguments after `--`.
 
+`dp import <crate>@<version> --out <dir>` resolves the normal Cargo dependency graph (default
+platform `x86_64-unknown-linux-gnu`, override with `--platform`), keeps original `.rs` sources in
+generated Bazel packages with edition/features/dependency labels, and writes
+`import-report.json` (`definitely-proved.import.v1`). It reports `build.rs` and dependency aliases
+as warnings and proc-macro/missing-library/duplicate-name package issues as blockers; `--proved`
+and `--build`/`--rattle-dir` build through Rattle on Linux/WSL. Use it for Rust-dialect
+compatibility diagnostics; dev-dependencies are excluded while proved builds also prove
+`#[cfg(test)]` tests.
+
 ## Add or update a contract
 
 For a public function in the restricted AST subset:

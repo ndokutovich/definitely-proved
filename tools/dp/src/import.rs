@@ -1,0 +1,779 @@
+use crate::util::write_text;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Debug, Clone)]
+struct PackagePlan {
+    name: String,
+    version: String,
+    dir_name: String,
+    target_name: String,
+    root_file: Option<String>,
+    edition: String,
+    features: Vec<String>,
+    deps: Vec<String>,
+    warnings: Vec<String>,
+    blockers: Vec<String>,
+    manifest_dir: PathBuf,
+}
+
+fn is_normal_dep(dep: &Value) -> bool {
+    let Some(items) = dep.get("dep_kinds").and_then(|v| v.as_array()) else {
+        return true;
+    };
+    items.is_empty()
+        || items.iter().any(|kind| {
+            matches!(
+                kind.get("kind").and_then(|v| v.as_str()),
+                None | Some("normal")
+            )
+        })
+}
+
+fn normalize_crate(name: &str) -> String {
+    let mut out = String::new();
+    for ch in name.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '_' {
+            out.push(ch);
+        } else if ch == '-' || ch == '.' {
+            out.push('_');
+        }
+    }
+    if out.is_empty()
+        || out
+            .chars()
+            .next()
+            .map(|c| c.is_ascii_digit())
+            .unwrap_or(false)
+    {
+        out.insert(0, 'p');
+    }
+    out.to_ascii_lowercase()
+}
+
+fn safe_dir(name: &str, version: &str) -> String {
+    let mut out = String::new();
+    for ch in format!("{name}-{version}").chars() {
+        if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' || ch == '.' {
+            out.push(ch);
+        } else {
+            out.push('_');
+        }
+    }
+    out
+}
+
+fn copy_tree(src: &Path, dst: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| e.to_string())?;
+    for entry in fs::read_dir(src).map_err(|e| e.to_string())?.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if [
+            ".git",
+            "target",
+            ".cargo-ok",
+            "tests",
+            "benches",
+            "examples",
+        ]
+        .contains(&name.as_str())
+        {
+            continue;
+        }
+        let from = entry.path();
+        let to = dst.join(entry.file_name());
+        if from.is_dir() {
+            copy_tree(&from, &to)?;
+        } else if from.is_file() {
+            if let Some(parent) = to.parent() {
+                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            fs::copy(&from, &to).map_err(|e| format!("copy {}: {e}", from.display()))?;
+        }
+    }
+    Ok(())
+}
+
+fn metadata_packages(metadata: &Value) -> BTreeMap<String, Value> {
+    let mut map = BTreeMap::new();
+    for package in metadata
+        .get("packages")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
+        if let Some(id) = package.get("id").and_then(|v| v.as_str()) {
+            map.insert(id.to_string(), package.clone());
+        }
+    }
+    map
+}
+
+fn lib_target(package: &Value) -> Option<(String, String)> {
+    let targets = package.get("targets")?.as_array()?;
+    for target in targets {
+        let kinds = target
+            .get("kind")
+            .and_then(|v| v.as_array())
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        if kinds.iter().any(|k| k == "lib" || k == "rlib") {
+            let name = target
+                .get("name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("lib")
+                .to_string();
+            let src = target
+                .get("src_path")
+                .and_then(|v| v.as_str())
+                .unwrap_or("src/lib.rs")
+                .to_string();
+            return Some((name, src));
+        }
+    }
+    None
+}
+
+fn has_target_kind(package: &Value, kind: &str) -> bool {
+    package
+        .get("targets")
+        .and_then(|v| v.as_array())
+        .map(|targets| {
+            targets.iter().any(|t| {
+                t.get("kind")
+                    .and_then(|v| v.as_array())
+                    .map(|k| k.iter().any(|x| x.as_str() == Some(kind)))
+                    .unwrap_or(false)
+            })
+        })
+        .unwrap_or(false)
+}
+
+fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackagePlan>, Value) {
+    let packages = metadata_packages(metadata);
+    let resolve = metadata.get("resolve").cloned().unwrap_or(Value::Null);
+    let nodes: BTreeMap<String, Value> = resolve
+        .get("nodes")
+        .and_then(|v| v.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|node| {
+                    node.get("id")
+                        .and_then(|v| v.as_str())
+                        .map(|id| (id.to_string(), node.clone()))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut reachable = BTreeSet::new();
+    let mut stack = vec![root_id.to_string()];
+    let mut blockers = Vec::new();
+    while let Some(id) = stack.pop() {
+        if !reachable.insert(id.clone()) {
+            continue;
+        }
+        let Some(node) = nodes.get(&id) else { continue };
+        for dep in node
+            .get("deps")
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten()
+        {
+            if is_normal_dep(dep) {
+                if let Some(pkg_id) = dep.get("pkg").and_then(|v| v.as_str()) {
+                    stack.push(pkg_id.to_string());
+                }
+            }
+        }
+    }
+    let mut plans = Vec::new();
+    let mut target_names: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for id in &reachable {
+        let Some(package) = packages.get(id) else {
+            continue;
+        };
+        let name = package
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let version = package
+            .get("version")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let manifest_path = package
+            .get("manifest_path")
+            .and_then(|v| v.as_str())
+            .map(PathBuf::from)
+            .unwrap_or_default();
+        let manifest_dir = manifest_path
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_default();
+        let mut pkg_blockers = Vec::new();
+        let mut pkg_warnings = Vec::new();
+        let (target_name, root_file) = if has_target_kind(package, "proc-macro") {
+            pkg_blockers.push("proc-macro crate is not supported by Rattle".to_string());
+            (normalize_crate(&name), None)
+        } else if let Some((target_name, src)) = lib_target(package) {
+            let rel = Path::new(&src)
+                .strip_prefix(&manifest_dir)
+                .map(|p| p.to_string_lossy().replace('\\', "/"))
+                .unwrap_or_else(|_| "src/lib.rs".into());
+            (normalize_crate(&target_name), Some(rel))
+        } else {
+            pkg_blockers.push("no library target".to_string());
+            (normalize_crate(&name), None)
+        };
+        if has_target_kind(package, "custom-build") {
+            pkg_warnings.push("build.rs is not executed by Rattle".to_string());
+        }
+        let features = nodes
+            .get(id)
+            .and_then(|n| n.get("features"))
+            .and_then(|v| v.as_array())
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        let edition = package
+            .get("edition")
+            .and_then(|v| v.as_str())
+            .unwrap_or("2021")
+            .to_string();
+        let dir_name = safe_dir(&name, &version);
+        target_names
+            .entry(target_name.clone())
+            .or_default()
+            .push(dir_name.clone());
+        let mut deps = Vec::new();
+        if let Some(node) = nodes.get(id) {
+            for dep in node
+                .get("deps")
+                .and_then(|v| v.as_array())
+                .into_iter()
+                .flatten()
+            {
+                if !is_normal_dep(dep) {
+                    continue;
+                }
+                if let Some(dep_id) = dep.get("pkg").and_then(|v| v.as_str()) {
+                    if let Some(dep_pkg) = packages.get(dep_id) {
+                        let dep_name = dep_pkg.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                        let dep_ver = dep_pkg
+                            .get("version")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("");
+                        let dep_target = lib_target(dep_pkg)
+                            .map(|(t, _)| normalize_crate(&t))
+                            .unwrap_or_else(|| normalize_crate(dep_name));
+                        let dep_dir = safe_dir(dep_name, dep_ver);
+                        let alias = dep
+                            .get("name")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or(dep_target.as_str());
+                        if alias != dep_target {
+                            pkg_warnings.push(format!(
+                                "dependency alias {alias} differs from crate target {dep_target}"
+                            ));
+                        }
+                        deps.push(format!("//crates/{dep_dir}:{dep_target}"));
+                    }
+                }
+            }
+        }
+        deps.sort();
+        deps.dedup();
+        plans.push(PackagePlan {
+            name,
+            version,
+            dir_name,
+            target_name,
+            root_file,
+            edition,
+            features,
+            deps,
+            warnings: pkg_warnings,
+            blockers: pkg_blockers,
+            manifest_dir,
+        });
+    }
+    for (target, dirs) in target_names {
+        if dirs.len() > 1 {
+            blockers.push(json!({
+                "kind": "duplicate-crate-name",
+                "target": target,
+                "packages": dirs
+            }));
+            for plan in &mut plans {
+                if plan.target_name == target {
+                    plan.blockers
+                        .push(format!("duplicate Rattle crate name {target}"));
+                }
+            }
+        }
+    }
+    (plans, json!(blockers))
+}
+
+fn render_package_build(plan: &PackagePlan, proved: bool) -> String {
+    let mut out = String::from("load(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n\n");
+    out.push_str("rattle_library(\n");
+    out.push_str(&format!("    name = \"{}\",\n", plan.target_name));
+    if let Some(root) = &plan.root_file {
+        out.push_str(&format!("    root = \"{root}\",\n"));
+    }
+    out.push_str(&format!("    crate_edition = \"{}\",\n", plan.edition));
+    if !plan.features.is_empty() {
+        out.push_str("    crate_features = [\n");
+        for feature in &plan.features {
+            out.push_str(&format!("        \"{feature}\",\n"));
+        }
+        out.push_str("    ],\n");
+    }
+    out.push_str(&format!(
+        "    proved = {},\n",
+        if proved { "True" } else { "False" }
+    ));
+    out.push_str("    deps = [\n");
+    for dep in &plan.deps {
+        out.push_str(&format!("        \"{dep}\",\n"));
+    }
+    out.push_str("        \"@rattle//library/std\",\n");
+    out.push_str("    ],\n)\n");
+    out
+}
+
+fn find_rattle_dir(flag: Option<&String>) -> Option<PathBuf> {
+    if let Some(dir) = flag {
+        return Some(PathBuf::from(dir));
+    }
+    if let Ok(dir) = std::env::var("RATTLE_DIR") {
+        if !dir.is_empty() {
+            return Some(PathBuf::from(dir));
+        }
+    }
+    let home = std::env::var("HOME")
+        .ok()
+        .or_else(|| std::env::var("USERPROFILE").ok());
+    home.map(|h| PathBuf::from(h).join("rattle-repo").join("rattle"))
+        .filter(|p| p.is_dir())
+}
+
+fn bazel_program() -> String {
+    if let Ok(path) = std::env::var("BAZEL") {
+        if !path.is_empty() {
+            return path;
+        }
+    }
+    if let Some(home) = std::env::var("HOME")
+        .ok()
+        .or_else(|| std::env::var("USERPROFILE").ok())
+    {
+        let candidate = PathBuf::from(home).join(".local").join("bin").join("bazel");
+        if candidate.is_file() {
+            return candidate.display().to_string();
+        }
+    }
+    "bazel".into()
+}
+
+const DEFAULT_PLATFORM: &str = "x86_64-unknown-linux-gnu";
+
+fn run_cargo_metadata(
+    source: &str,
+    version: &str,
+    platform: &str,
+) -> Result<(Value, PathBuf), String> {
+    let tmp = std::env::temp_dir().join(format!(
+        "dp-import-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    let manifest = tmp.join("Cargo.toml");
+    fs::create_dir_all(tmp.join("src")).map_err(|e| e.to_string())?;
+    write_text(&tmp.join("src").join("lib.rs"), "")?;
+    write_text(
+        &manifest,
+        &format!(
+            "[package]\nname = \"dp_import_probe\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[dependencies]\n{source} = \"={version}\"\n\n[workspace]\n"
+        ),
+    )?;
+    let fetch = Command::new("cargo")
+        .args(["fetch", "--manifest-path", &manifest.display().to_string()])
+        .output()
+        .map_err(|e| format!("run cargo fetch: {e}"))?;
+    if !fetch.status.success() {
+        return Err(format!(
+            "cargo fetch failed: {}",
+            String::from_utf8_lossy(&fetch.stderr).trim()
+        ));
+    }
+    let output = Command::new("cargo")
+        .args([
+            "metadata",
+            "--format-version",
+            "1",
+            "--manifest-path",
+            &manifest.display().to_string(),
+            "--filter-platform",
+            platform,
+        ])
+        .output()
+        .map_err(|e| format!("run cargo metadata: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "cargo metadata failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let metadata: Value =
+        serde_json::from_slice(&output.stdout).map_err(|e| format!("cargo metadata JSON: {e}"))?;
+    Ok((metadata, tmp))
+}
+
+fn find_root_package_id(metadata: &Value, source: &str, version: &str) -> Result<String, String> {
+    for package in metadata
+        .get("packages")
+        .and_then(|v| v.as_array())
+        .into_iter()
+        .flatten()
+    {
+        if package.get("name").and_then(|v| v.as_str()) == Some(source)
+            && package.get("version").and_then(|v| v.as_str()) == Some(version)
+        {
+            if let Some(id) = package.get("id").and_then(|v| v.as_str()) {
+                return Ok(id.to_string());
+            }
+        }
+    }
+    Err(format!("cargo metadata has no package {source} {version}"))
+}
+
+fn bazel_disk_cache() -> Option<PathBuf> {
+    if let Ok(value) = std::env::var("DP_BAZEL_DISK_CACHE") {
+        if value == "off" || value.is_empty() {
+            return None;
+        }
+        return Some(PathBuf::from(value));
+    }
+    std::env::var("HOME")
+        .ok()
+        .or_else(|| std::env::var("USERPROFILE").ok())
+        .map(|home| {
+            PathBuf::from(home)
+                .join(".cache")
+                .join("definitely-proved")
+                .join("bazel-disk")
+        })
+}
+
+fn build_probe(
+    out_dir: &Path,
+    plan: &PackagePlan,
+    _proved: bool,
+    rattle_dir: &Path,
+) -> Result<(String, String, i64), String> {
+    let canonical = rattle_dir.canonicalize().map_err(|e| e.to_string())?;
+    let override_flag = format!(
+        "--override_module=rattle={}",
+        canonical.to_string_lossy().replace('\\', "/")
+    );
+    let mut command = Command::new(bazel_program());
+    command.arg("build").arg(&override_flag);
+    if let Some(cache) = bazel_disk_cache() {
+        command.arg(format!("--disk_cache={}", cache.display()));
+    }
+    let label = format!("//crates/{}:{}", plan.dir_name, plan.target_name);
+    command.arg(&label).current_dir(out_dir);
+    if std::env::var_os("RUSTUP_TOOLCHAIN").is_none() {
+        command.env("RUSTUP_TOOLCHAIN", "nightly-2026-08-15");
+    }
+    let started = std::time::Instant::now();
+    let output = command.output().map_err(|e| format!("run bazel: {e}"))?;
+    let seconds = started.elapsed().as_secs() as i64;
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let log = out_dir.join("build.log");
+    write_text(&log, &text)?;
+    let status = if output.status.success() {
+        "accepted"
+    } else {
+        "failed"
+    };
+    Ok((status.to_string(), text, seconds))
+}
+
+pub fn cmd_import(args: &[String]) -> Result<(), String> {
+    let (positional, flags, switches) = crate::parse_flags(args);
+    let spec = positional
+        .first()
+        .ok_or_else(|| "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]".to_string())?;
+    let (name, version) = spec
+        .split_once('@')
+        .ok_or_else(|| format!("expected crate@version, got {spec}"))?;
+    let out_dir = flags.get("out").map(PathBuf::from).unwrap_or_else(|| {
+        PathBuf::from("out")
+            .join("import")
+            .join(safe_dir(name, version))
+    });
+    let proved = switches.iter().any(|s| s == "--proved");
+    let platform = flags
+        .get("platform")
+        .cloned()
+        .or_else(|| std::env::var("DP_TARGET").ok().filter(|v| !v.is_empty()))
+        .unwrap_or_else(|| DEFAULT_PLATFORM.to_string());
+    let do_build = switches.iter().any(|s| s == "--build")
+        || flags.get("rattle-dir").is_some()
+        || std::env::var("RATTLE_DIR")
+            .ok()
+            .filter(|v| !v.is_empty())
+            .is_some();
+    let (metadata, tmp) = run_cargo_metadata(name, version, &platform)?;
+    let root_id = find_root_package_id(&metadata, name, version)?;
+    let (plans, duplicate_blockers) = resolve_plan(&metadata, &root_id, proved);
+    if out_dir.exists() {
+        fs::remove_dir_all(&out_dir).map_err(|e| e.to_string())?;
+    }
+    fs::create_dir_all(out_dir.join("crates")).map_err(|e| e.to_string())?;
+    write_text(
+        &out_dir.join("MODULE.bazel"),
+        "module(name = \"dp_import_probe\")\n\nbazel_dep(name = \"rattle\", version = \"0.0.0\")\n",
+    )?;
+    write_text(&out_dir.join(".bazelversion"), "9.3.1\n")?;
+    let mut packages_report = Vec::new();
+    let mut root_plan = None;
+    for plan in &plans {
+        let pkg_out = out_dir.join("crates").join(&plan.dir_name);
+        let selected = plan.name == name && plan.version == version;
+        if selected {
+            root_plan = Some(plan.clone());
+        }
+        if plan.root_file.is_none() || !plan.blockers.is_empty() {
+            packages_report.push(json!({
+                "name": plan.name,
+                "version": plan.version,
+                "dir": format!("crates/{}", plan.dir_name),
+                "target": plan.target_name,
+                "selected": selected,
+                "warnings": plan.warnings,
+                "blockers": plan.blockers
+            }));
+            continue;
+        }
+        copy_tree(&plan.manifest_dir, &pkg_out)?;
+        write_text(
+            &pkg_out.join("BUILD.bazel"),
+            &render_package_build(plan, proved),
+        )?;
+        packages_report.push(json!({
+            "name": plan.name,
+            "version": plan.version,
+            "dir": format!("crates/{}", plan.dir_name),
+            "target": plan.target_name,
+            "edition": plan.edition,
+            "features": plan.features,
+            "dependencies": plan.deps,
+            "selected": selected,
+            "warnings": plan.warnings,
+            "blockers": plan.blockers
+        }));
+    }
+    let root_plan =
+        root_plan.ok_or_else(|| format!("root crate {name} {version} was not planned"))?;
+    let mut build_status = "skipped".to_string();
+    let mut build_seconds = 0i64;
+    let mut build_detail = String::new();
+    if do_build && root_plan.blockers.is_empty() {
+        if let Some(rattle_dir) = find_rattle_dir(flags.get("rattle-dir")) {
+            let (status, text, seconds) = build_probe(&out_dir, &root_plan, proved, &rattle_dir)?;
+            build_status = status;
+            build_seconds = seconds;
+            build_detail = text
+                .lines()
+                .rev()
+                .take(4)
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev()
+                .collect::<Vec<_>>()
+                .join(" | ");
+        } else {
+            build_status = "no_rattle".into();
+        }
+    }
+    let report = json!({
+        "schema": "definitely-proved.import.v1",
+        "crate": name,
+        "version": version,
+        "out_dir": out_dir.display().to_string(),
+        "platform": platform,
+        "proved": proved,
+        "root": {
+            "dir": format!("crates/{}", root_plan.dir_name),
+            "target": root_plan.target_name,
+            "edition": root_plan.edition,
+            "features": root_plan.features,
+            "dependencies": root_plan.deps,
+            "warnings": root_plan.warnings,
+            "blockers": root_plan.blockers
+        },
+        "packages": packages_report,
+        "duplicate_blockers": duplicate_blockers,
+        "build": {"status": build_status, "seconds": build_seconds, "detail": build_detail}
+    });
+    write_text(
+        &out_dir.join("import-report.json"),
+        &(serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n"),
+    )?;
+    if switches.iter().any(|s| s == "--json") {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+        );
+    } else {
+        println!(
+            "imported {name} {version}: {} packages, root {}:{} build={} ({})",
+            packages_report.len(),
+            root_plan.dir_name,
+            root_plan.target_name,
+            build_status,
+            out_dir.display()
+        );
+        if !root_plan.warnings.is_empty() {
+            println!("warnings: {}", root_plan.warnings.join("; "));
+        }
+        if !root_plan.blockers.is_empty() {
+            println!("blockers: {}", root_plan.blockers.join("; "));
+        }
+    }
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn package_build_uses_rs_root_features_and_deps() {
+        let plan = PackagePlan {
+            name: "demo".into(),
+            version: "1.0.0".into(),
+            dir_name: "demo-1.0.0".into(),
+            target_name: "demo".into(),
+            root_file: Some("src/lib.rs".into()),
+            edition: "2021".into(),
+            features: vec!["std".into()],
+            deps: vec!["//crates/dep-1.0.0:dep".into()],
+            warnings: vec![],
+            blockers: vec![],
+            manifest_dir: PathBuf::from("/tmp/demo"),
+        };
+        let text = render_package_build(&plan, false);
+        assert!(text.contains("root = \"src/lib.rs\""));
+        assert!(text.contains("crate_edition = \"2021\""));
+        assert!(text.contains("\"std\""));
+        assert!(text.contains("proved = False"));
+        assert!(text.contains("//crates/dep-1.0.0:dep"));
+        assert!(text.contains("@rattle//library/std"));
+    }
+
+    #[test]
+    fn normalizes_crate_and_directory_names() {
+        assert_eq!(normalize_crate("rounded-div"), "rounded_div");
+        assert_eq!(safe_dir("serde_json", "1.0.145"), "serde_json-1.0.145");
+    }
+
+    fn package_fixture(
+        id: &str,
+        name: &str,
+        version: &str,
+        edition: &str,
+        extra_target: Value,
+    ) -> Value {
+        let dir = format!("/tmp/{id}");
+        let mut targets = vec![json!({
+            "kind": ["lib"],
+            "name": name,
+            "src_path": format!("{dir}/src/lib.rs")
+        })];
+        if !extra_target.is_null() {
+            targets.push(extra_target);
+        }
+        json!({
+            "id": id,
+            "name": name,
+            "version": version,
+            "edition": edition,
+            "manifest_path": format!("{dir}/Cargo.toml"),
+            "targets": targets
+        })
+    }
+
+    #[test]
+    fn plan_walks_normal_dependencies_and_warns_about_build_scripts() {
+        let metadata = json!({
+            "packages": [
+                package_fixture("root", "root", "1.0.0", "2021", Value::Null),
+                package_fixture(
+                    "dep",
+                    "dep",
+                    "2.0.0",
+                    "2018",
+                    json!({"kind": ["custom-build"], "name": "build-script-build", "src_path": "/tmp/dep/build.rs"})
+                ),
+                package_fixture("dev", "dev", "3.0.0", "2021", Value::Null),
+                package_fixture("build", "build", "4.0.0", "2021", Value::Null)
+            ],
+            "resolve": {
+                "nodes": [
+                    {
+                        "id": "root",
+                        "features": ["std"],
+                        "deps": [
+                            {"name": "dep", "pkg": "dep", "dep_kinds": [{"kind": null, "target": null}]},
+                            {"name": "dev", "pkg": "dev", "dep_kinds": [{"kind": "dev", "target": null}]},
+                            {"name": "build", "pkg": "build", "dep_kinds": [{"kind": "build", "target": null}]}
+                        ]
+                    },
+                    {"id": "dep", "features": [], "deps": []},
+                    {"id": "dev", "features": [], "deps": []},
+                    {"id": "build", "features": [], "deps": []}
+                ]
+            }
+        });
+        let (plans, blockers) = resolve_plan(&metadata, "root", false);
+        assert_eq!(plans.len(), 2);
+        assert_eq!(blockers, json!([]));
+        let root = plans.iter().find(|p| p.name == "root").unwrap();
+        assert!(root.blockers.is_empty());
+        assert!(root.warnings.is_empty());
+        assert_eq!(root.features, vec!["std"]);
+        assert_eq!(root.edition, "2021");
+        assert_eq!(root.deps, vec!["//crates/dep-2.0.0:dep"]);
+        let dep = plans.iter().find(|p| p.name == "dep").unwrap();
+        assert!(dep.blockers.is_empty());
+        assert_eq!(dep.warnings, vec!["build.rs is not executed by Rattle"]);
+        assert_eq!(dep.edition, "2018");
+    }
+}

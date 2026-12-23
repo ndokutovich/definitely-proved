@@ -10,6 +10,7 @@ mod coverage;
 mod differential;
 #[allow(dead_code)]
 mod evidence;
+mod import;
 mod kani;
 mod native;
 mod rattle;
@@ -52,6 +53,7 @@ fn usage() -> &'static str {
        check <package> --rattle-dir <dir>\n\
        analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]\n\
        coverage [--registry index.json] [--json]\n\
+       import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]\n\
        native-tests <package>\n\
        build-demo\n\
        check-public <dir>"
@@ -541,6 +543,7 @@ fn main() {
         "new" => toolchain::cmd_new(rest),
         "analyze" => analyze::cmd_analyze(rest),
         "coverage" => coverage::cmd_coverage(rest),
+        "import" => import::cmd_import(rest),
         "doctor" => toolchain::cmd_doctor(rest),
         "toolchain" => match rest.first().map(|s| s.as_str()) {
             Some("install") => toolchain::cmd_toolchain_install(&rest[1..]),

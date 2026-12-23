@@ -100,6 +100,26 @@ composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-
 `rounded-div`/`checked_ops`) to five locked packages. `dp index` scans both `contracts/*` and
 `rattle-libs/*` for schema `definitely-proved.rattle-library.v1`. Rattle packages may use `src/lib.rt` or original `src/lib.rs` Rust-dialect roots; `rattle.kind` records `rust-source`, `rust-annotated`, or `rattle-native`.
 
+## Import an upstream crate (experimental)
+
+```text
+dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--json]
+```
+
+`dp import` runs `cargo fetch` and `cargo metadata --filter-platform` for an exact crates.io
+version (default target `x86_64-unknown-linux-gnu`, override with `--platform` or `DP_TARGET`),
+resolves the normal dependency graph, copies each original package tree unchanged into
+`<out>/crates/<crate>-<version>/` (tests/benches/examples are skipped), and generates
+`BUILD.bazel` files with `root = "src/lib.rs"`, the crate edition, resolved crate features, normal
+dependency labels, and `proved = False` (or `True` with `--proved`). `import-report.json`
+(`definitely-proved.import.v1`) records the graph, features, warnings, blockers, and build status.
+`build.rs` is reported as a warning because Rattle does not execute custom build scripts;
+proc-macro-only crates, missing library targets, and duplicate target names are blockers.
+`--rattle-dir`/`RATTLE_DIR` or `--build` invokes Bazel with the pinned Rattle checkout on Linux
+x86-64 or WSL2. Import is intended for compatibility diagnostics and as a starting point for
+contract packages: dev-dependencies are excluded, while Rattle proved builds also prove
+`#[cfg(test)]` tests, so test-only dev-dependencies can still block a proved build.
+
 ## Analyze coverage and obstacles
 
 ```text

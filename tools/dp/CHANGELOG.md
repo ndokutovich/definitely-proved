@@ -4,6 +4,16 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Added experimental `dp import <crate>@<version>`: resolves the normal Cargo dependency graph
+  with `cargo metadata --filter-platform` (default `x86_64-unknown-linux-gnu`), copies original
+  package sources into generated Bazel packages using `.rs` roots, edition, resolved crate
+  features, and dependency labels, and writes `import-report.json`
+  (`definitely-proved.import.v1`). Supports `--proved`, `--build`/`--rattle-dir`, `--platform`,
+  and `--json`; `build.rs` and dependency aliases are warnings, proc-macro/no-library/duplicate
+  names are blockers. Documented import workflow and updated skills.
+
 ## [0.3.0] - 2026-12-23
 
 - Added Rattle-native registry libraries under `rattle-libs/` (`definitely-proved.rattle-library.v1`),

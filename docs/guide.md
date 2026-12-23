@@ -39,7 +39,12 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
 
 For registry-level metrics use `dp coverage [--registry index.json] [--json]` (verification
 coverage vs Rattle compatibility plus L0–L6 counts), and `dp analyze crate@version` to classify
-public functions by likely Rust obstacle category.
+public functions by likely Rust obstacle category. To test whether original upstream `.rs` sources
+compile under Rattle's Rust dialect, `dp import crate@version --out <dir>` resolves the normal
+Cargo dependency graph (default `x86_64-unknown-linux-gnu`, override with `--platform`) and
+generates Bazel packages with original sources, edition, features, and dependency labels; add
+`--proved` or `--build` with `--rattle-dir`/`RATTLE_DIR` to build through Rattle. It reports
+`build.rs` and dependency aliases as warnings and proc-macro/no-library/duplicate names as blockers.
 
 Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do
