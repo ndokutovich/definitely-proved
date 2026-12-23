@@ -1,0 +1,20 @@
+-- Option result predicates.
+--
+-- `SomeIf` is the Rattle core predicate from
+-- `Rattle.core.specs.Numbers.Int`, re-exported here so Option contracts have
+-- one local entry point:
+--   SomeIf result Holds value  ==
+--     Some it ↦ Holds × (it ≡ value) | None ↦ ¬ Holds
+
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+pub from Rattle.core.specs.Numbers.Int use SomeIf, FalseIf, TrueIf
+
+abbrev pub SomeIs : {A : Type 0} → Option A → A → Type 0
+SomeIs result value = result ≡ some value
+
+abbrev pub NoneIs : {A : Type 0} → Option A → Type 0
+NoneIs result = result ≡ none
+
+abbrev pub NoneIf : {A : Type 0} → Option A → (Holds : Type 0) → Type 0
+NoneIf result Holds = elim result [ some _ ↦ ¬ Holds | none ↦ Holds ]

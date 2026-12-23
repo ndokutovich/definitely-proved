@@ -1,0 +1,23 @@
+-- Declarative order and equivalence law models for Ord, PartialOrd, Eq, and
+-- PartialEq. The laws are the Rattle core records, re-exported under the
+-- standard trait names; nothing here assumes an implementation, unsafe code,
+-- or an unproved law.
+
+from std.Bool use Bool
+from std.Option use Option
+pub from Rattle.core.specs.Traits.Cmp use
+    Ordering, Less, Equal, Greater,
+    IsEquivalence, IsPartialEquivalence, IsPartialOrder, IsTotalOrder
+
+abbrev pub IsEq : {A : Type 0} → (A → A → Bool) → Type 0
+IsEq eq = IsEquivalence eq
+
+abbrev pub IsPartialEq : {A : Type 0} → (A → A → Bool) → Type 0
+IsPartialEq eq = IsPartialEquivalence eq
+
+abbrev pub IsPartialOrd :
+    {A : Type 0} → (A → A → Bool) → (A → A → Option Ordering) → Type 0
+IsPartialOrd eq cmp = IsPartialOrder eq cmp
+
+abbrev pub IsOrd : {A : Type 0} → (A → A → Ordering) → Type 0
+IsOrd cmp = IsTotalOrder cmp

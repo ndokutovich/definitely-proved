@@ -1,0 +1,7 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "contract_use",
+    deps = ["//library/std"],
+    specs = ["//std-contracts/specs:specs"],
+)

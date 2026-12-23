@@ -1,0 +1,16 @@
+-- Result value predicates.
+
+from RattleGenerated.Prelude use Result, Ok, Err
+from std.Path use ◌≡◌
+
+abbrev pub OkIf : {A E : Type 0} → Result A E → (Holds : Type 0) → A → Type 0
+OkIf result Holds value = elim result [ Ok it ↦ Holds × (it ≡ value) | Err _ ↦ ¬ Holds ]
+
+abbrev pub ErrIf : {A E : Type 0} → Result A E → (Holds : Type 0) → E → Type 0
+ErrIf result Holds value = elim result [ Ok _ ↦ ¬ Holds | Err it ↦ Holds × (it ≡ value) ]
+
+abbrev pub OkIs : {A E : Type 0} → Result A E → A → Type 0
+OkIs result value = result ≡ Ok value
+
+abbrev pub ErrIs : {A E : Type 0} → Result A E → E → Type 0
+ErrIs result error = result ≡ Err error

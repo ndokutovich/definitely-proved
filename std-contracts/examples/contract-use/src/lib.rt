@@ -1,0 +1,42 @@
+// Example contracts that use the standard contract vocabulary.
+
+ghost { from Rattle.contract_use.specs.Nat use checked_add_u, FitsU };
+ghost { from Rattle.contract_use.specs.Option use NoneIs };
+ghost { from Rattle.contract_use.specs.Result use OkIs };
+ghost { from Rattle.contract_use.specs.Seq use HasLength };
+ghost { from Rattle.contract_use.specs.Traits use IsEq, IsOrd };
+
+#[total]
+pub fn checked_add_u8(a: u8, b: u8) -> Option<u8>
+    ensures { checked_add_u 8 a b result }
+{
+    if a > 255 - b { None } else { Some(a + b) }
+}
+
+#[total]
+pub fn add_fits_u8(a: u8, b: u8) -> bool
+    ensures { result ≡ true ↔ FitsU 8 (a + b) }
+{
+    a <= 255 - b
+}
+
+#[total]
+pub fn no_value() -> Option<u8>
+    ensures { NoneIs result }
+{
+    None
+}
+
+#[total]
+pub fn as_result(a: u8) -> Result<u8, u8>
+    ensures { OkIs result a }
+{
+    Ok(a)
+}
+
+#[total]
+pub fn length_of(items: &[u8]) -> usize
+    ensures { HasLength items.now result }
+{
+    items.len()
+}

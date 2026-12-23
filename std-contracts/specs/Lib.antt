@@ -1,0 +1,8 @@
+-- Definitely Proved standard contract vocabulary (initial P0/P1 slice).
+-- Contracts address these modules as `specs.<Module>.<name>`.
+
+pub mod Nat
+pub mod Option
+pub mod Result
+pub mod Seq
+pub mod Traits

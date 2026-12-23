@@ -1,0 +1,40 @@
+-- Sequence models: a contract sees arrays and slices as `List A`.
+--
+-- These predicates describe length, index, range, and read access. Mutation,
+-- aliasing, and lending models are intentionally outside this initial slice.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from native.List use drop, get_elem?, length, take
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+abbrev pub HasLength : {A : Type 0} → List A → (amount : ℕ) → Type 0
+HasLength list amount = length list ≡ amount
+
+abbrev pub HasAt : {A : Type 0} → List A → (index : ℕ) → A → Type 0
+HasAt list index value = get_elem? list index ≡ some value
+
+abbrev pub IsIndex : {A : Type 0} → List A → (index : ℕ) → Type 0
+IsIndex list index = index < length list
+
+abbrev pub ReadsAt : {A : Type 0} → List A → (index : ℕ) → A → Type 0
+ReadsAt list index value = IsIndex list index × HasAt list index value
+
+abbrev pub IsRange : {A : Type 0} → List A → (start end : ℕ) → Type 0
+IsRange list start end = start ≤ end × end ≤ length list
+
+abbrev pub between : {A : Type 0} → List A → (start end : ℕ) → List A
+between list start end = drop start (take end list)
+
+abbrev pub Gets : {A : Type 0} (Fits : Type 0) (Picks : A → Type 0) → Option A → Type 0
+Gets Fits Picks (some part) = Fits × Picks part
+Gets Fits _ none = Fits → ⊥
+
+abbrev pub GetsOr :
+    {A : Type 0} (Fits : Type 0) (Picks : A → Type 0) (Otherwise : Type 0) → Option A → Type 0
+GetsOr Fits Picks _ (some part) = Fits × Picks part
+GetsOr Fits _ Otherwise none = (Fits → ⊥) × Otherwise
+
+abbrev pub All : {A : Type 0} → (A → Type 0) → List A → Type 0
+All {A} Holds list = (index : ℕ) (value : A) → HasAt list index value → Holds value
