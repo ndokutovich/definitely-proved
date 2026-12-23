@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Cargo.lock to proofs: what dp check --locked verifies · Definitely Proved</title>
+  <meta name="description" content="The consumer workflow of Definitely Proved: exact crate version and checksum matching against a pinned registry, attested/local/replay modes, property statuses, GitHub Actions, and honest coverage metrics.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="From Cargo.lock to proofs: what dp check --locked verifies">
+  <meta property="og:description" content="How dp check --locked matches Cargo.lock against version-pinned contracts, what each status means, and what coverage numbers do not say.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/check-locked/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../#articles">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">CONSUMER WORKFLOW</span>
+        <span class="pill">Cargo.lock</span>
+        <span class="pill">EXACT PINS</span>
+        <span class="pill green">CI-READY</span>
+      </div>
+      <h1>From Cargo.lock to proofs: what <code>dp check --locked</code> verifies</h1>
+      <p class="lede">
+        You do not have to rewrite a dependency to consume its contract. <code>dp check --locked</code>
+        reads a normal <code>Cargo.lock</code>, matches exact crate versions and crates.io checksums
+        against a version-pinned registry, and reports each property with its method, scope, and trust
+        boundary. The output is useful in CI precisely because it refuses to collapse everything into
+        one green badge.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>19</b><span>registry packages today (16 external + 3 Rattle-native)</span></div>
+        <div class="stat"><b>34</b><span>recorded properties</span></div>
+        <div class="stat"><b>21/30</b><span>field repositories with at least one positive match</span></div>
+        <div class="stat"><b>33/16,183</b><span>locked dependency instances matched (0.204%)</span></div>
+      </div>
+
+      <h2>Run it from a Cargo project</h2>
+      <pre><code># install the CLI
+cargo install definitely-proved --locked
+
+# from a Cargo project directory
+dp check --locked
+
+# machine-readable consumer report
+dp check --locked --json
+
+# verify pinned packages locally with Kani / Rattle
+dp check --locked --registry index.json --mode local
+dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</code></pre>
+      <p>
+        The registry is a static <code>index.json</code>; without <code>--registry</code>, the CLI uses
+        a local <code>index.json</code> when present or fetches the index pinned to its own release tag
+        (<code>dp-v0.4.1/index.json</code>). A given <code>dp</code> version therefore uses the registry
+        it was released with.
+      </p>
+
+      <h2>What matching means</h2>
+      <p>
+        For every dependency in <code>Cargo.lock</code>, <code>dp</code> looks up an exact
+        <code>crate@version</code> entry and compares the crates.io source and checksum. Unknown
+        versions, missing source identity, mismatched checksums, or stale evidence never become
+        positive. The report lists every property separately; a package is not reduced to one status.
+      </p>
+
+      <h2>Three verification modes</h2>
+      <table>
+        <tr><th>Mode</th><th>Evidence source</th><th>Requires</th></tr>
+        <tr><td><code>attested</code> (default)</td><td>Pinned evidence recorded in the registry index</td><td>Nothing beyond <code>dp</code> and <code>Cargo.lock</code></td></tr>
+        <tr><td><code>local</code></td><td>Runs local Kani harnesses and, with <code>--rattle-dir</code>, Rattle package verification</td><td>A local registry checkout</td></tr>
+        <tr><td><code>replay</code></td><td>Re-runs Rattle package verification and the app build</td><td>A local registry checkout and <code>--rattle-dir</code></td></tr>
+      </table>
+      <p>
+        Local and replay modes never fall back to registry evidence when local verification is missing
+        or fails. Auxiliary native tests and mutant suites are separate commands; they are not silently
+        folded into a consumer check.
+      </p>
+
+      <h2>Statuses and exit behavior</h2>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><code>PROVED</code></td><td>Rattle accepted the contract proof</td></tr>
+        <tr><td><code>MODEL_CHECKED</code></td><td>Kani verified the named harness under its stated bounds</td></tr>
+        <tr><td><code>TESTED</code></td><td>Auxiliary native tests recorded for the package; not a proof</td></tr>
+        <tr><td><code>FAILED</code></td><td>A known counterexample witness is recorded for this property</td></tr>
+        <tr><td><code>STALE</code></td><td>No exact contract version, checksum mismatch, or evidence marked stale</td></tr>
+        <tr><td><code>UNCHECKED</code></td><td>No contract, or local evidence is unavailable in the selected mode</td></tr>
+        <tr><td><code>BUILD_ERROR</code> / <code>TOOL_ERROR</code></td><td>The verifier could not build or run</td></tr>
+      </table>
+      <p>
+        The command exits non-zero for <code>FAILED</code>, <code>STALE</code>,
+        <code>BUILD_ERROR</code>, or <code>TOOL_ERROR</code>. Plain <code>UNCHECKED</code>
+        dependencies — crates without a contract — do not fail the check. Human output hides
+        dependencies without contracts unless <code>--all</code> is passed; JSON output remains
+        complete.
+      </p>
+
+      <h2>Use it in GitHub Actions</h2>
+      <pre><code>steps:
+  - uses: actions/checkout@v4
+  - uses: ndokutovich/definitely-proved@dp-v0.4.1
+    with:
+      output: dp-report.json
+      # args: '--registry index.json --mode attested'</code></pre>
+      <p>
+        The composite action installs <code>dp</code> from the action checkout, runs
+        <code>dp check --locked --json</code>, prints the report even when the check fails, and
+        preserves the exit status. It requires a Rust toolchain on the runner.
+      </p>
+
+      <h2>Reach is not depth</h2>
+      <p>
+        A 30-repository survey of public <code>Cargo.lock</code> files found at least one positive
+        property result in <strong>21/30 repositories</strong> with <strong>0 stale</strong>. That is
+        repository reach, not broad coverage: only <strong>33 of 16,183</strong> locked dependency
+        instances matched a contract, across 2 crates and 8 crate versions — all Kani-only
+        (<code>hex</code>, <code>ipnet</code>), so Rattle-compatible matches in that particular sample
+        were <strong>0/30</strong>.
+      </p>
+      <p>
+        To see more than one number, <code>dp coverage [--registry index.json] [--json]</code> reports
+        inventory, verification coverage, Rattle compatibility, and independent <code>L0</code>–<code>L6</code>
+        support-level counts. <code>dp analyze crate@version</code> scans a crate's public functions
+        into heuristic obstacle categories before contracts are written.
+      </p>
+
+      <h2>What the levels do and do not claim</h2>
+      <ul>
+        <li><strong>L4 — formally verified:</strong> every positive declared property has a current formal result (Rattle accepted or Kani verified) for the declared scope.</li>
+        <li><strong>L5 — usable Rattle library:</strong> the package is a Rattle-native, installable library accepted by Rattle.</li>
+        <li><strong>L6 — equivalent to original Rust source:</strong> an explicit source-identity or translation certificate exists; manual adaptation alone does not satisfy it.</li>
+      </ul>
+      <p>
+        Levels are independent flags, not a single score. For example, a Kani harness on unmodified
+        pinned Rust source can be direct-source evidence while having no Rattle library; a hand-adapted
+        Rattle library can be installable and proved while its equivalence to upstream remains a
+        separate open claim.
+      </p>
+
+      <h2>Trust boundaries to read before treating a match as a guarantee</h2>
+      <ul>
+        <li>Positive results require a crates.io source in <code>Cargo.lock</code> and a checksum matching the contract pin.</li>
+        <li>Rattle proofs concern the adapted Rattle source and its MIR, with a trusted frontend, verified backend, x86/Linux model, and linked AnTT prover; <code>build/rattle</code> itself is not verified.</li>
+        <li>Kani results are bounded model-checking results under named harness assumptions and unwinding bounds; they are not unbounded proofs.</li>
+        <li>Each contract's <code>scope</code>, <code>trust_boundaries</code>, and <code>out/*.json</code> state what is and is not covered. Whole-crate correctness is not implied.</li>
+      </ul>
+      <p class="note">
+        In short: <code>dp check --locked</code> tells you which pinned contracts attest to or verify
+        which properties for the exact dependency versions in your lockfile. It does not tell you that
+        an uncovered crate is wrong, or that a covered crate is correct beyond its declared scope.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Read the guide</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/index.json">Browse index.json</a>
+        <a class="cta" href="../contract-strength/">Contract strength case</a>
+        <a class="cta" href="../../#articles">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · dependency verification without rewriting dependencies</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

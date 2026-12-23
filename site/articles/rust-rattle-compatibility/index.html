@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How much of the Rust ecosystem can Rattle compile today? · Definitely Proved</title>
+  <meta name="description" content="A top-100 crates.io compatibility benchmark: 100 crates imported from unmodified .rs sources, 18 unproved builds accepted, 13 proved builds accepted, and the Rattle dialect blockers behind the rest.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How much of the Rust ecosystem can Rattle compile today?">
+  <meta property="og:description" content="Top-100 crates.io compatibility benchmark for Rattle's Rust dialect, with blocker categories and a public searchable index.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../#articles">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">EXPERIMENT 02 · COMPATIBILITY</span>
+        <span class="pill">TOP 100 CRATES</span>
+        <span class="pill">RUST DIALECT</span>
+        <span class="pill green">PUBLIC INDEX</span>
+      </div>
+      <h1>How much of the Rust ecosystem can Rattle compile today?</h1>
+      <p class="lede">
+        Instead of guessing from hand-written adapters, we imported the top 100 crates.io crates from
+        unmodified <code>.rs</code> sources and built every generated package with Rattle. The result
+        is a concrete compatibility frontier: what compiles, what fails, which package blocks the
+        most crates, and which gaps belong to the importer rather than the language.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>100</b><span>crates tested from crates.io</span></div>
+        <div class="stat"><b>100/100</b><span>normal Cargo graphs resolved</span></div>
+        <div class="stat"><b>18/100</b><span>unproved builds accepted</span></div>
+        <div class="stat"><b>13/100</b><span>proved builds accepted</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Open the Compatibility Index</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/site/compat">Page source</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">dp import docs</a>
+      </div>
+
+      <h2>Why this experiment</h2>
+      <p>
+        Rattle can compile original Rust <code>.rs</code> sources in its Rust dialect, not only
+        hand-written adapted functions. Our earlier contract workflow still relied on a restricted
+        AST adapter and manual ports, so we did not know how much of the ecosystem Rattle could
+        actually consume without editing sources. The question was deliberately narrow:
+      </p>
+      <div class="callout">
+        <strong>Can Rattle build real crates.io packages unchanged, with their normal dependency graph,
+        and where exactly does it stop?</strong>
+      </div>
+
+      <h2>Method</h2>
+      <ol>
+        <li>Take the 100 crates and exact versions from the existing top-100 crates.io survey.</li>
+        <li>Run <code>dp import &lt;crate&gt;@&lt;version&gt;</code>: resolve normal Cargo dependencies
+          with <code>cargo metadata --filter-platform x86_64-unknown-linux-gnu</code>, copy original
+          package sources unchanged, and generate a Bazel package with
+          <code>root = "src/lib.rs"</code>, edition, resolved features, dependency labels, and
+          <code>const_eval = True</code>.</li>
+        <li>Build the root target in WSL with the pinned Rattle checkout
+          (<code>3237c149</code>), Bazel 9.3.1, and a shared Bazel disk cache. Each crate gets a
+          120-second build budget and its own Bazel output base is cleaned afterwards.</li>
+        <li>If the unproved build is accepted, import again with <code>--proved</code> and run the
+          proved build under the same budget. Rattle also proves <code>#[cfg(test)]</code> tests in a
+          proved build.</li>
+        <li>Classify each failure log with <code>dp import --diagnose-log</code> and aggregate crates
+          affected per category and blocking package.</li>
+      </ol>
+      <p class="note">
+        This benchmark measures Rust-dialect build compatibility, not functional correctness,
+        callable API fitness, or runtime behavior outside Rattle's model. <code>build.rs</code> is not
+        executed; dev-dependencies are outside the normal import graph; proved builds still prove
+        upstream test modules.
+      </p>
+
+      <h2>What the top 100 showed</h2>
+      <p>
+        All 100 crates resolved their normal dependency graphs through <code>dp import</code>; no
+        importer failed at the Cargo metadata stage. Two crates were blocked before building because
+        their root package is a proc-macro crate. The remaining 98 reached a Bazel/Rattle build:
+        <strong>18 compiled unproved</strong> and <strong>13 also passed the proved build</strong>.
+      </p>
+      <p>
+        The accepted set is broad enough to show the dialect is real, but not broad enough to claim
+        ecosystem coverage. It includes small leaf crates (<code>cfg-if</code>, <code>equivalent</code>,
+        <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, <code>unicode-ident</code>),
+        <code>bitflags</code>, <code>ryu</code>, <code>semver</code>, <code>scopeguard</code>, and eight
+        <code>windows-*</code> target crates. Two of the biggest winners for the importer were
+        structural: target-platform filtering dropped impossible <code>cfg(any())</code> edges, and
+        emitting <code>const_eval = True</code> let crates such as <code>ryu</code> compile.
+      </p>
+
+      <h3>Unproved blocker categories (crates affected)</h3>
+      <table>
+        <tr><th>Category</th><th>Crates</th><th>What it represents</th></tr>
+        <tr><td><code>unsized-type</code></td><td>15</td><td>unsized <code>str</code>/slice/<code>dyn</code> values or type parameters</td></tr>
+        <tr><td><code>union-unsupported</code></td><td>13</td><td>Rust unions are not supported yet</td></tr>
+        <tr><td><code>syntax-unsupported</code></td><td>10</td><td>unsupported keywords, attributes, and item shapes</td></tr>
+        <tr><td><code>unresolved-name</code></td><td>8</td><td>missing items or macros in scope</td></tr>
+        <tr><td><code>trait-resolution</code></td><td>7</td><td>missing trait impls or unsatisfied bounds</td></tr>
+        <tr><td><code>generic-const</code></td><td>6</td><td>const values depending on generic parameters</td></tr>
+        <tr><td><code>importer-blocked-dependency</code></td><td>6</td><td>root crate references a proc-macro package the importer did not materialize</td></tr>
+        <tr><td><code>macro-module</code></td><td>6</td><td><code>mod</code> declarations hidden inside macro expansion</td></tr>
+        <tr><td><code>unsupported-attribute</code></td><td>5</td><td>attributes Rattle does not understand</td></tr>
+        <tr><td><code>dependent-error</code></td><td>4</td><td>follow-on errors after an earlier failure</td></tr>
+        <tr><td><code>drop-bound-unsupported</code></td><td>4</td><td>Rust-dialect drop/ownership model differences</td></tr>
+        <tr><td><code>unsafe-required</code></td><td>4</td><td>extern/FFI or unsafe surface not in the safe subset</td></tr>
+      </table>
+      <p class="note">
+        Categories overlap per crate; a crate can have more than one blocker. The proved pass adds
+        its own failures: 4 proof failures, 1 auto-trait/Send-Sync limitation, and 1 test-module file
+        resolution issue.
+      </p>
+
+      <h3>Packages blocking the most crates</h3>
+      <table>
+        <tr><th>Blocking package</th><th>Crates</th><th>Samples</th></tr>
+        <tr><td><code>serde_core 1.0.230</code></td><td>6</td><td><code>serde</code>, <code>serde_json</code>, <code>time</code>, <code>toml</code>, <code>toml_datetime</code>, <code>toml_edit</code></td></tr>
+        <tr><td><code>memchr 2.8.4</code></td><td>5</td><td><code>aho-corasick</code>, <code>memchr</code>, <code>regex</code>, <code>regex-automata</code>, <code>winnow</code></td></tr>
+        <tr><td><code>itoa 1.0.19</code></td><td>4</td><td><code>http</code>, <code>http-body</code>, <code>itoa</code>, <code>serde_json</code></td></tr>
+        <tr><td><code>libc 0.2.192</code></td><td>4</td><td><code>errno</code>, <code>getrandom</code>, <code>libc</code>, <code>socket2</code></td></tr>
+        <tr><td><code>pin-project-lite 0.2.19</code></td><td>4</td><td><code>hyper</code>, <code>pin-project-lite</code>, <code>rustls</code>, <code>tokio</code></td></tr>
+        <tr><td><code>typenum 1.20.1</code></td><td>4</td><td><code>block-buffer</code>, <code>crypto-common</code>, <code>digest</code>, <code>typenum</code></td></tr>
+      </table>
+      <p>
+        This ranking is the practical output of the experiment: fixing one high-leverage dialect gap or
+        dependency blocker can unlock several crates at once. It also separates two kinds of work:
+        language changes in Rattle (unions, unsized values, macro modules, trait resolution) versus
+        importer work in <code>dp</code> (proc-macro dependency handling and test-only module layout).
+      </p>
+
+      <h2>What compiles is not the same as what is proved</h2>
+      <p>
+        The unproved build answers a limited question: Rattle's Rust dialect accepts the crate. The
+        proved build is stronger for the functions Rattle can compile, but it is still not a
+        functional contract: no per-crate specifications were written in this benchmark, and no
+        upstream source was edited. A crate that passes the proved build has been accepted by Rattle's
+        checker, not shown to implement an API contract.
+      </p>
+      <p>
+        That distinction is why the benchmark records both columns and puts
+        <code>functional_correctness: "unspecified"</code> in the import report. The Compatibility
+        Index is a map of the frontier, not a certificate of correctness.
+      </p>
+
+      <h2>Open the index</h2>
+      <p>
+        The searchable snapshot is at
+        <a href="../../compat/">the Rattle Compatibility Index</a>: search by crate, version, blocker
+        category, or blocking package; filter by unproved/proved status; and inspect the method and
+        limits at the bottom of the page.
+      </p>
+
+      <h2>What comes next</h2>
+      <ul>
+        <li>Attack the highest-leverage language gaps first: unsized types, unions, macro-expanded modules, and unsupported attributes/macros.</li>
+        <li>Reduce importer blockers: proc-macro dependency handling and test-module layout for proved builds.</li>
+        <li>Expand beyond the top-100 snapshot once the blocker distribution stabilizes.</li>
+        <li>Layer functional contracts on top of crates that already compile, instead of treating compilation as the finish line.</li>
+      </ul>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Rattle Compatibility Index</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved">Definitely Proved on GitHub</a>
+        <a class="cta" href="../../#articles">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rust → Rattle compatibility benchmark</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

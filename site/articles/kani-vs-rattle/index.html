@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kani or Rattle? Two proof backends, two different boundaries · Definitely Proved</title>
+  <meta name="description" content="Kani model-checks unmodified Rust with bounded harnesses; Rattle proves AnTT contracts over its Rust dialect. They answer different questions and carry different trust boundaries.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Kani or Rattle? Two proof backends, two different boundaries">
+  <meta property="og:description" content="Comparing direct Kani verification on unmodified Rust with Rattle contracts, frontend experiments, and L0-L6 evidence levels.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/kani-vs-rattle/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../#articles">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">BACKENDS</span>
+        <span class="pill">KANI 0.68 / CBMC 6.11</span>
+        <span class="pill">RATTLE 3237c149</span>
+        <span class="pill green">TRUST BOUNDARIES</span>
+      </div>
+      <h1>Kani or Rattle? Two proof backends, two different boundaries</h1>
+      <p class="lede">
+        A registry of correctness contracts has to be honest about what each backend proves. Kani model-checks
+        unmodified Rust under bounded harnesses. Rattle proves AnTT contracts over its Rust dialect, with a
+        different adaptation and trust story. They are complementary tools, not interchangeable checkmarks.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>26</b><span>functions in the frontend corpus</span></div>
+        <div class="stat"><b>20/26</b><span>Kani harnesses verified within budget</span></div>
+        <div class="stat"><b>6</b><span>Kani timeouts at 120s</span></div>
+        <div class="stat"><b>2/2</b><span>Kani negative controls failed as expected</span></div>
+      </div>
+
+      <h2>Kani: direct, bounded, close to the crate</h2>
+      <p>
+        Kani compiles a Rust crate and harnesses to a model checked by CBMC. In Definitely Proved a Kani
+        package keeps a <code>kani/</code> harness crate that depends directly on the pinned, unmodified
+        upstream source, and maps each named harness to a declared property. The consumer status is
+        <code>MODEL_CHECKED</code>, not <code>PROVED</code>.
+      </p>
+      <div class="panel">
+        <h3>Current Kani packages in the registry</h3>
+        <ul>
+          <li><code>hex 0.4.3</code> — lowercase encode/decode round-trip over a bounded 4-byte input.</li>
+          <li><code>ipnet</code> (7 versions, 2.9.0–2.12.3) — <code>Ipv4Net::contains</code> against prefix-mask membership for all 32-bit IPv4 addresses and prefix lengths 0..=32.</li>
+        </ul>
+      </div>
+      <p>
+        Kani's strengths are low setup and concrete counterexamples: it can check unmodified Rust and
+        catches a false postcondition immediately. Its limits are explicit: bounded input domains and
+        unwinding bounds, variable division/loops and larger slices can exceed the timeout, and a
+        successful harness only covers the property and assumptions recorded for that harness.
+      </p>
+
+      <h2>Rattle: contracts, unbounded proofs, adapted dialect</h2>
+      <p>
+        Rattle takes a Rattle library (a Rust-dialect <code>.rt</code> source or original
+        <code>.rs</code> root, AnTT specifications, and proofs) and discharges the declared contracts
+        with AnTT. The consumer status is <code>PROVED</code>. Because Rattle also supports projects and
+        transitive Rattle dependencies, a proved library can be installed into a Rattle app with
+        <code>dp add</code>, <code>dp prove</code>, and <code>dp build</code>.
+      </p>
+      <p>
+        The price is the trusted gap and dialect surface. Rattle proves the adapted Rattle source and
+        its MIR under the pinned compiler commit
+        <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>; the frontend, verified backend, x86/Linux
+        model, and linked AnTT prover are trust boundaries. Manual source adaptation is not a
+        source-equivalence certificate. The Rust-dialect compatibility benchmark makes the dialect
+        frontier explicit: 18/100 top crates compiled unproved and 13/100 proved.
+      </p>
+
+      <h2>What the frontend experiment taught us</h2>
+      <p>
+        Before committing to a general Rust frontend, we ran a 26-function corpus across arithmetic,
+        generics/traits, Option/Result, loops, slices/Vec, heap, and unsafe categories:
+      </p>
+      <table>
+        <tr><th>Approach</th><th>Observed result</th><th>Decision</th></tr>
+        <tr><td>Direct Kani</td><td>20/26 verified; 2/2 negative controls failed as expected; 6 timeouts at 120s</td><td>Keep as baseline for unmodified Rust and counterexample oracle</td></tr>
+        <tr><td>Charon LLBC</td><td>Extracted the whole corpus to a 1.5 MB LLBC JSON; no Rattle/AnTT backend or contract mapping</td><td>Timebox a narrow arithmetic/Option/Result spike only if needed</td></tr>
+        <tr><td>hax / Aeneas / Lean</td><td>Partial Lean extraction; Aeneas failed on the full corpus and on a slice case</td><td>Research option after a narrow supported subset is established</td></tr>
+        <tr><td>Restricted AST adapter + Rattle</td><td>Works for simple adapted contracts and unbounded arithmetic proofs</td><td>Keep for contracts where the restricted shape fits</td></tr>
+      </table>
+      <p>
+        The conclusion was not to build a general Rust-to-IR compiler now. A conversion pipeline without
+        a small explicit mapping and trust note creates a bigger gap than the one it closes.
+      </p>
+
+      <h2>Independent support levels: L4, L5, L6</h2>
+      <p>
+        Kani and Rattle can satisfy different levels for the same declared scope:
+      </p>
+      <ul>
+        <li><strong>L4 — formally verified:</strong> every positive declared property has a current formal result (Rattle accepted or Kani harness verified).</li>
+        <li><strong>L5 — usable Rattle library:</strong> installable Rattle package with accepted library proof; it can be consumed by a Rattle project.</li>
+        <li><strong>L6 — equivalent to original Rust source:</strong> direct-source harness identity or a mechanically checked translation certificate; manual adaptation alone is not enough.</li>
+      </ul>
+      <p>
+        In the current index snapshot, Kani packages can have direct-source identity without being
+        installable Rattle libraries; hand-adapted Rattle packages can be installable and proved
+        without an equivalence certificate. No package currently satisfies both L5 and L6. Keeping the
+        flags separate prevents a single badge from hiding that difference.
+      </p>
+
+      <h2>How to choose</h2>
+      <ul>
+        <li><strong>Use Kani</strong> to check a specific property of unmodified Rust with bounded inputs, especially when you want a counterexample or a small harness around existing code.</li>
+        <li><strong>Use Rattle</strong> for unbounded arithmetic-style proofs, AnTT contracts, and composable libraries/apps built from Rattle packages.</li>
+        <li><strong>Do not</strong> silently turn a Kani-only contract into a Rattle dependency: <code>dp add</code> rejects it because there is no <code>src/lib.rt</code> library to install.</li>
+        <li><strong>Always read the scope and trust boundary</strong>: a <code>MODEL_CHECKED</code> property is bounded, and a <code>PROVED</code> property is about the adapted artifact.</li>
+      </ul>
+
+      <div class="callout">
+        Kani answers “is this bounded harness assertion safe on the original Rust code?” Rattle answers
+        “does this Rattle library satisfy its AnTT contract under the pinned Rattle toolchain?” Those
+        are overlapping but different evidence claims — and the registry records both separately.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Rust → Rattle compatibility</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/hex-0.4.3">hex Kani package</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/ipnet-2.12.3">ipnet Kani package</a>
+        <a class="cta" href="../../#articles">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Kani and Rattle evidence boundaries</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

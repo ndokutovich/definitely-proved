@@ -19,6 +19,10 @@ const files = [
   "articles/rounded-div/demo-core.js",
   "articles/rounded-div/error-map.js",
   "articles/rounded-div/bit-demo.js",
+  "articles/rust-rattle-compatibility/index.html",
+  "articles/contract-strength/index.html",
+  "articles/check-locked/index.html",
+  "articles/kani-vs-rattle/index.html",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -65,7 +69,65 @@ check(index.includes("articles/rounded-div/"), "landing page does not link the c
 check(index.includes("assets/site.css"), "landing page does not load shared CSS");
 check(index.includes("assets/rounded-div-cover.png"), "landing page missing cover image");
 check(index.includes("compat/"), "landing page does not link the compatibility index");
+check(index.includes('id="articles"'), "landing page missing articles section");
+for (const target of [
+  "articles/rust-rattle-compatibility/",
+  "articles/contract-strength/",
+  "articles/check-locked/",
+  "articles/kani-vs-rattle/",
+]) {
+  check(index.includes(target), "landing page does not link " + target);
+  const linked = fs.readFileSync(path.join(root, target, "index.html"), "utf8");
+  check(linked.includes("assets/site.css"), target + " missing shared CSS");
+}
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
+check(article.includes("19"), "rounded-div article missing updated registry count");
+check(article.includes("What comes next?"), "rounded-div article missing next section");
+
+const articleMarkers = {
+  "articles/rust-rattle-compatibility/index.html": [
+    "How much of the Rust ecosystem can Rattle compile today?",
+    "18/100",
+    "13/100",
+    "Rattle Compatibility Index",
+    "unsized-type",
+    "union-unsupported",
+    "serde_core",
+    "const_eval = True",
+  ],
+  "articles/contract-strength/index.html": [
+    "rattle-budget",
+    "return 0",
+    "capped_rounded_share",
+    "verify.json",
+    "102 actions",
+    "8 actions",
+  ],
+  "articles/check-locked/index.html": [
+    "dp check --locked",
+    "attested",
+    "replay",
+    "21/30",
+    "33/16,183",
+    "L0",
+    "L6",
+  ],
+  "articles/kani-vs-rattle/index.html": [
+    "Kani",
+    "Rattle",
+    "20/26",
+    "MODEL_CHECKED",
+    "PROVED",
+    "L5",
+    "L6",
+  ],
+};
+for (const [file, markers] of Object.entries(articleMarkers)) {
+  const content = fs.readFileSync(path.join(root, file), "utf8");
+  for (const marker of markers) {
+    check(content.includes(marker), file + " missing marker: " + marker);
+  }
+}
 
 const compat = fs.readFileSync(path.join(root, "compat", "index.html"), "utf8");
 for (const marker of ["id=\"summary-cards\"", "id=\"compat-rows\"", "compat-data.js", "compat.js"]) {

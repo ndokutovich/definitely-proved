@@ -22,6 +22,8 @@
       <a class="brand" href="../../">Definitely Proved<span>.</span></a>
       <nav class="nav" aria-label="Site">
         <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../#articles">Articles</a>
         <a href="./" aria-current="page">Case study</a>
         <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
         <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
@@ -47,10 +49,10 @@
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>7</b><span>version-pinned contract packages</span></div>
+        <div class="stat"><b>19</b><span>version-pinned packages in the registry</span></div>
+        <div class="stat"><b>34</b><span>recorded contract properties</span></div>
         <div class="stat"><b>1</b><span>real upstream bug surfaced</span></div>
         <div class="stat"><b>6</b><span>unsigned integer types proved</span></div>
-        <div class="stat"><b>0 &lt; divisor</b><span>no upper bound in fixed proof</span></div>
       </div>
 
       <div class="cta-row">
@@ -63,8 +65,9 @@
       <p>
         <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> applies the
         DefinitelyTyped pattern to correctness: external contracts and proofs maintained outside the
-        original crate. The project is early: a small CLI, a static index of packages, and one real
-        case study so far.
+        original crate. The project now ships a CLI, a static registry of 19 version-pinned packages
+        with 34 recorded properties, a Rattle project toolchain, an experimental Rust-dialect import
+        layer, and this case study as its first proof story.
       </p>
       <p>
         This case started as one such external contract. The native reproducer and the full-range
@@ -318,13 +321,40 @@ remainder + remainder &gt;= divisor
         and the same artifact can carry the proof of the fix.
       </div>
 
-      <h2>What comes next?</h2>
-      <p>The case study is small on purpose; the open questions matter more than this one bug:</p>
+      <h2>Update 2026: from one case study to a registry and compatibility index</h2>
+      <p>
+        Since this case study was written, the project grew along four axes:
+      </p>
       <ul>
-        <li>Can we reduce the trusted gap between Rust and Rattle, or check unmodified Rust source more directly?</li>
-        <li>Can we automatically detect when an upstream change invalidates a contract or proof?</li>
-        <li>How should we measure the quality and coverage of a contract?</li>
-        <li>Can independently maintained specifications and proofs become reusable infrastructure for the Rust ecosystem?</li>
+        <li><strong>Consumer verification:</strong> <code>dp check --locked</code> matches a normal
+          <code>Cargo.lock</code> against exact version pins and crates.io checksums, with
+          <code>attested</code>, <code>local</code>, and <code>replay</code> modes and separate statuses
+          instead of one badge. See <a href="../check-locked/">From Cargo.lock to proofs</a>.</li>
+        <li><strong>Composable Rattle projects:</strong> <code>dp new/add/install/prove/build/run</code>
+          build multi-package Rattle libraries and apps, including three Rattle-native libraries
+          (<code>rattle-money</code>, <code>rattle-allocation</code>, <code>rattle-budget</code>).</li>
+        <li><strong>Contract quality:</strong> the <code>rattle-budget</code> case showed that a weak
+          upper-bound contract accepts a <code>return 0</code> mutant, which led to an exact equality
+          contract and saved <code>out/verify.json</code> evidence. See
+          <a href="../contract-strength/">When a proof proves the wrong thing</a>.</li>
+        <li><strong>Rust-dialect compatibility:</strong> <code>dp import</code> compiles unmodified
+          crates.io sources through Cargo metadata; the top-100 benchmark and public
+          <a href="../../compat/">Rattle Compatibility Index</a> map the frontier. See
+          <a href="../rust-rattle-compatibility/">How much of the Rust ecosystem can Rattle compile today?</a>.</li>
+      </ul>
+      <p>
+        The registry now covers 16 external contract packages and 3 Rattle-native libraries, and
+        <code>dp coverage</code> reports verification coverage, Rattle compatibility, and independent
+        <code>L0</code>–<code>L6</code> support levels.
+      </p>
+
+      <h2>What comes next?</h2>
+      <p>The open questions from the original case are still useful, but several have become concrete experiments:</p>
+      <ul>
+        <li>Can we reduce the trusted gap between Rust and Rattle? The compatibility benchmark and Rust-dialect import layer now measure the answer crate by crate; the remaining gaps are specific dialect features (<code>unsized-type</code>, unions, macro-expanded modules, trait resolution).</li>
+        <li>Can we automatically detect when an upstream change invalidates a contract or proof? Exact archive/source hashes, <code>dp generate</code> staleness marking, and <code>dp check --locked</code> source/checksum matching make this a first-class status.</li>
+        <li>How should we measure contract quality and coverage? Independent <code>L0</code>–<code>L6</code> flags, mutation rejection (including the <code>rattle-budget</code> <code>return 0</code> case), bounded enumeration, and separate verification/Rattle-compatibility metrics.</li>
+        <li>Can externally maintained specifications become reusable infrastructure? The static registry, pinned Rattle project toolchain, and composed Rattle-native libraries are the current attempt; see <a href="../kani-vs-rattle/">Kani or Rattle?</a> for the backend boundaries.</li>
       </ul>
       <p>
         Definitely Proved is an attempt to make those questions concrete enough to work on.

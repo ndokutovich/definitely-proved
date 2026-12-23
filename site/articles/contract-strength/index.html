@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When a proof proves the wrong thing: rattle-budget and the return-0 mutant · Definitely Proved</title>
+  <meta name="description" content="A proof only checks the statement you wrote. rattle-budget originally proved two upper bounds that a constant-zero implementation satisfied; strengthening the contract to exact equality rejected the mutant.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When a proof proves the wrong thing: rattle-budget and the return-0 mutant">
+  <meta property="og:description" content="A weak contract passed a proof and a return-0 mutant. Exact equality and mutation testing closed the gap.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/contract-strength/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../#articles">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">CONTRACT QUALITY</span>
+        <span class="pill">rattle-budget 0.1.0</span>
+        <span class="pill">MUTATION</span>
+        <span class="pill green">EXACT EQUALITY</span>
+      </div>
+      <h1>When a proof proves the wrong thing: <code>rattle-budget</code> and the return-0 mutant</h1>
+      <p class="lede">
+        A machine-checked proof is only as strong as the specification it checks. The first
+        <code>rattle-budget</code> contract proved two upper bounds that sounded like “never exceeds
+        the cap or the rounded share” — and <code>return 0</code> satisfied both. The story of the
+        surviving mutant, the strengthened specification, and why mutation belongs in a contract
+        registry.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>1</b><span>weak contract found by mutation</span></div>
+        <div class="stat"><b>return 0</b><span>mutant accepted by old bounds</span></div>
+        <div class="stat"><b>≡</b><span>exact equality in the strengthened contract</span></div>
+        <div class="stat"><b>3</b><span>Rattle-native libraries with verify.json evidence</span></div>
+      </div>
+
+      <h2>The composed library</h2>
+      <p>
+        <code>rattle-budget</code> is a Rattle-native library composed on top of
+        <code>rattle-allocation</code> and <code>rattle-money</code>, which in turn depend on the
+        external <code>rounded-div</code> and <code>checked_ops</code> contracts. Its public function
+        is:
+      </p>
+      <pre><code>pub fn capped_rounded_share(budget: u32, parts: u32, cap: u32) -&gt; u32
+    requires { 0 &lt; parts × budget ≤ 1000000 }</code></pre>
+      <p>
+        The intended behavior is simple to state: compute the nearest rounded share
+        <code>rounded_div_u32 budget parts</code> and cap it at <code>cap</code>, i.e.
+        <code>min(cap, rounded_div_u32 budget parts)</code>.
+      </p>
+
+      <h2>What the first contract actually said</h2>
+      <pre><code>ensures { result ≤ cap }
+ensures { result ≤ specs.rounded_div_u32 budget parts }</code></pre>
+      <p>
+        Both postconditions are true upper bounds of the intended function, and Rattle accepted the
+        proof of the real implementation. But they do not pin the result from below. The implementation
+        below satisfies both postconditions for every input in scope:
+      </p>
+      <pre><code>{
+    0
+}</code></pre>
+      <p>
+        That is not a compiler bug or a trick in the proof engine. It is the classic specification
+        gap: the contract says “the result is no larger than both values”, not “the result is the
+        capped share”. Any proof of a weaker property is still a proof of that weaker property.
+      </p>
+
+      <h2>Strengthening to the exact identity</h2>
+      <p>
+        The fix was to state the composition directly in the specification:
+      </p>
+      <pre><code>abbrev pub capped_rounded_share : ℕ → ℕ → ℕ → ℕ
+capped_rounded_share budget parts cap =
+  cond (leb cap (rounded_div_u32 budget parts)) cap (rounded_div_u32 budget parts)
+
+ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
+      <p>
+        Now the postcondition is an exact equality: the result must be <code>cap</code> when
+        <code>cap ≤ rounded_div_u32 budget parts</code>, and the rounded share otherwise. The two old
+        upper bounds are consequences of the equality rather than the whole contract.
+      </p>
+
+      <h2>The mutant experiment</h2>
+      <p>
+        We checked three variants in an external Bazel probe module against the pinned Rattle
+        checkout (<code>3237c149</code>) and Bazel 9.3.1:
+      </p>
+      <table>
+        <tr><th>Variant</th><th>Contract</th><th>Rattle result</th></tr>
+        <tr><td>Original implementation</td><td>New exact equality</td><td>Accepted — <code>Build completed successfully</code> (102 actions)</td></tr>
+        <tr><td><code>return 0</code> mutant</td><td>Old two upper bounds</td><td>Accepted — <code>Build completed successfully</code> (8 actions)</td></tr>
+        <tr><td><code>return 0</code> mutant</td><td>New exact equality</td><td>Rejected — goal <code>result ≡ specs.capped_rounded_share budget parts cap</code> with <code>result = 0</code></td></tr>
+      </table>
+      <p>
+        This is the contract-quality loop in miniature: the old proof was sound but uninformative; the
+        mutant exposed the weakness; the strengthened equality killed the mutant while the real
+        implementation still proved.
+      </p>
+
+      <h2>Evidence in the registry</h2>
+      <p>
+        The verified package now records its formal result in
+        <code>rattle-libs/rattle-budget/out/verify.json</code>:
+        <code>build.status = accepted</code>, <code>category = theorem_verified</code>, with the pinned
+        Rattle commit and compiler SHA-256. Equivalent <code>out/verify.json</code> records were
+        generated for <code>rattle-allocation</code> and <code>rattle-money</code>, so the index marks
+        all three Rattle-native libraries with stored formal evidence and <code>L4 = true</code>.
+      </p>
+      <p class="note">
+        Boundaries still apply: this is a Rattle-native library (not an external Rust crate), Rattle
+        proves the adapted Rattle code and its MIR, and no source-equivalence certificate is claimed.
+        The contract now states the intended capped-share identity over the declared precondition.
+      </p>
+
+      <h2>Why mutation belongs in a proof registry</h2>
+      <p>
+        Proofs and mutants answer different questions. A proof says the implementation satisfies the
+        stated contract. A surviving mutant says the contract is too weak to distinguish the intended
+        behavior from a wrong one. For external contracts, both matter: a registry that only records
+        “the theorem was accepted” can still carry a specification that no useful implementation is
+        required to satisfy.
+      </p>
+      <p>
+        The rest of the repository already uses ProofSlop-style body mutants for contract packages and
+        records separate bounded enumeration, native tests, mutation results, compiler metadata, and
+        trust boundaries. The <code>rattle-budget</code> case makes the same point at the specification
+        level: before trusting a proof, ask which obvious wrong implementations it rejects.
+      </p>
+
+      <div class="callout">
+        <strong>Contract review question:</strong> does the proof reject <code>return 0</code>, a swapped
+        operand, an off-by-one boundary, and the other constant shortcuts? If not, strengthen the
+        specification before celebrating the theorem.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-budget">rattle-budget package</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-budget/out/verify.json">verify.json</a>
+        <a class="cta" href="../rounded-div/">The rounded-div case study</a>
+        <a class="cta" href="../../#articles">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · contract strength and mutation testing</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

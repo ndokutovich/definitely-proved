@@ -20,6 +20,7 @@
       <nav class="nav" aria-label="Site">
         <a href="./" aria-current="page">Home</a>
         <a href="compat/">Compatibility</a>
+        <a href="#articles">Articles</a>
         <a href="articles/rounded-div/">Case study</a>
         <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
         <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
@@ -42,7 +43,7 @@
         <a class="cta" href="https://crates.io/crates/definitely-proved">Install dp</a>
       </div>
 
-      <div class="cards">
+      <div class="cards" id="articles">
         <a class="card" href="articles/rounded-div/">
           <span class="tag">Experiment 01 · Case study</span>
           <h2>What if Rust had a DefinitelyTyped for correctness proofs?</h2>
@@ -76,6 +77,38 @@
           <p>
             How much of the Rust ecosystem can Rattle compile today? Searchable results for top
             crates.io crates, blocker categories, and the packages blocking the most crates.
+          </p>
+        </a>
+        <a class="card" href="articles/rust-rattle-compatibility/">
+          <span class="tag">Article · Rust → Rattle</span>
+          <h2>How much of the Rust ecosystem can Rattle compile today?</h2>
+          <p>
+            Top-100 crates.io benchmark: 100/100 dependency graphs resolved, 18 unproved builds
+            accepted, 13 proved builds accepted, and the dialect blockers behind the rest.
+          </p>
+        </a>
+        <a class="card" href="articles/contract-strength/">
+          <span class="tag">Article · Contract quality</span>
+          <h2>When a proof proves the wrong thing</h2>
+          <p>
+            <code>rattle-budget</code> once proved two upper bounds that <code>return 0</code>
+            satisfied. Exact equality rejected the mutant; see the evidence and why mutation matters.
+          </p>
+        </a>
+        <a class="card" href="articles/check-locked/">
+          <span class="tag">Article · Consumer workflow</span>
+          <h2>From Cargo.lock to proofs</h2>
+          <p>
+            What <code>dp check --locked</code> matches, how attested/local/replay modes differ, what
+            each status means, and why repository reach is not dependency coverage depth.
+          </p>
+        </a>
+        <a class="card" href="articles/kani-vs-rattle/">
+          <span class="tag">Article · Backends</span>
+          <h2>Kani or Rattle? Two proof backends</h2>
+          <p>
+            Bounded model checking on unmodified Rust versus AnTT proofs over Rattle's dialect: the
+            frontend experiment, trust boundaries, and independent L4/L5/L6 evidence levels.
           </p>
         </a>
       </div>

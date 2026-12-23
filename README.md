@@ -22,6 +22,7 @@ each property. Upstream sources are left untouched.
 
 [Website](https://ndokutovich.github.io/definitely-proved/) ·
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) ·
+[Articles](https://ndokutovich.github.io/definitely-proved/#articles) ·
 [Case study](https://ndokutovich.github.io/definitely-proved/articles/rounded-div/) ·
 [Guide](docs/guide.md) · [Contract format](docs/contract-schema.md) · [Registry index](index.json) ·
 [crates.io](https://crates.io/crates/definitely-proved) · [Releases](https://github.com/ndokutovich/definitely-proved/releases) ·
