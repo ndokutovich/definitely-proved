@@ -19,6 +19,10 @@ const files = [
   "articles/rounded-div/demo-core.js",
   "articles/rounded-div/error-map.js",
   "articles/rounded-div/bit-demo.js",
+  "compat/index.html",
+  "compat/compat.css",
+  "compat/compat.js",
+  "compat/compat-data.js",
 ];
 for (const file of files) {
   const full = path.join(root, file);
@@ -60,7 +64,16 @@ const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 check(index.includes("articles/rounded-div/"), "landing page does not link the case study");
 check(index.includes("assets/site.css"), "landing page does not load shared CSS");
 check(index.includes("assets/rounded-div-cover.png"), "landing page missing cover image");
+check(index.includes("compat/"), "landing page does not link the compatibility index");
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
+
+const compat = fs.readFileSync(path.join(root, "compat", "index.html"), "utf8");
+for (const marker of ["id=\"summary-cards\"", "id=\"compat-rows\"", "compat-data.js", "compat.js"]) {
+  check(compat.includes(marker), "compat page missing marker: " + marker);
+}
+const compatData = fs.readFileSync(path.join(root, "compat", "compat-data.js"), "utf8");
+check(compatData.includes("RATTLE_COMPAT_DATA"), "compat-data.js missing RATTLE_COMPAT_DATA");
+check(compatData.includes('"schema": "definitely-proved.compat-benchmark.v1"') || compatData.includes('"schema":"definitely-proved.compat-benchmark.v1"'), "compat-data.js missing schema");
 
 console.log(
   "SITE_OK site files=" + files.length +

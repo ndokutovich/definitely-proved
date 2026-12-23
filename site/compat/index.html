@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rattle Compatibility Index · Definitely Proved</title>
+  <meta name="description" content="How much of the Rust ecosystem can Rattle compile today? A searchable compatibility matrix of top crates.io crates.">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="compat.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap compat-wrap">
+      <a class="brand" href="../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../">Home</a>
+        <a href="./" aria-current="page">Compatibility</a>
+        <a href="../articles/rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap compat-wrap">
+      <p class="kicker">RATTLE COMPATIBILITY INDEX</p>
+      <h1>How much of the Rust ecosystem can Rattle compile today?</h1>
+      <p class="lede">
+        We import top crates.io crates from unmodified <code>.rs</code> sources with
+        <code>dp import</code>, build each generated package with the pinned Rattle checkout, and classify
+        every failure. No upstream source edits, no contracts added: this measures the Rust-dialect
+        compatibility frontier, not functional correctness.
+      </p>
+
+      <div id="summary-cards" class="compat-stats" aria-label="Benchmark summary"></div>
+
+      <div class="compat-controls">
+        <label class="compat-search">
+          <span>Search</span>
+          <input id="search" type="search" placeholder="crate, version, category, package…" autocomplete="off">
+        </label>
+        <div id="status-filters" class="compat-filters" role="group" aria-label="Filter by status"></div>
+      </div>
+
+      <p id="result-count" class="note"></p>
+
+      <div class="compat-table-wrap">
+        <table class="compat-table">
+          <thead>
+            <tr>
+              <th>Crate</th>
+              <th>Version</th>
+              <th>Deps</th>
+              <th>Unproved</th>
+              <th>Unproved blockers</th>
+              <th>Proved</th>
+              <th>Proved blockers</th>
+              <th>Blocking packages</th>
+            </tr>
+          </thead>
+          <tbody id="compat-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="panel compat-method">
+        <h3>Method and limits</h3>
+        <ul>
+          <li><strong>Input:</strong> top crates.io crates by downloads, pinned versions; original package trees copied unchanged, only generated <code>BUILD.bazel</code> metadata is added.</li>
+          <li><strong>Unproved build:</strong> Rattle Rust-dialect compile of the crate and its normal Cargo dependencies (<code>x86_64-unknown-linux-gnu</code>); <code>build.rs</code> is not executed.</li>
+          <li><strong>Proved build:</strong> runs only when the unproved build was accepted; Rattle also proves <code>#[cfg(test)]</code> tests, so test-only dev-dependencies can block it.</li>
+          <li><strong>Classification:</strong> failures come from <code>dp import --diagnose-log</code>; a dependency failure is attributed to the package that emitted the first diagnostics.</li>
+          <li><strong>Not measured:</strong> callable app API fitness, functional contracts, runtime behavior outside Rattle's model, or proof completeness beyond build acceptance.</li>
+        </ul>
+        <p id="compat-generated" class="note"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap compat-wrap">
+      <span>Definitely Proved · Rattle Compatibility Index</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+
+  <script src="compat-data.js"></script>
+  <script src="compat.js"></script>
+</body>
+</html>

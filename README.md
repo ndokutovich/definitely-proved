@@ -21,6 +21,7 @@ what is proved, model-checked, stale, or unchecked — with the method, scope, a
 each property. Upstream sources are left untouched.
 
 [Website](https://ndokutovich.github.io/definitely-proved/) ·
+[Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) ·
 [Case study](https://ndokutovich.github.io/definitely-proved/articles/rounded-div/) ·
 [Guide](docs/guide.md) · [Contract format](docs/contract-schema.md) · [Registry index](index.json) ·
 [crates.io](https://crates.io/crates/definitely-proved) · [Releases](https://github.com/ndokutovich/definitely-proved/releases) ·
@@ -145,7 +146,10 @@ crate's public functions into `directly_adaptable`, `requires_std_models`,
 for measuring real coverage obstacles before adding models. `dp import crate@version` resolves a
 crate's normal Cargo dependency graph, generates an experimental Rattle Bazel workspace from
 unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
-(`dp import --diagnose-log FILE` classifies saved logs offline).
+(`dp import --diagnose-log FILE` classifies saved logs offline). The public
+[Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows the
+current top-100 snapshot: 100/100 crates imported, 18/100 unproved builds accepted, 13/100 proved
+builds accepted, with per-crate blocker categories and packages.
 
 ## Statuses and trust boundaries
 
