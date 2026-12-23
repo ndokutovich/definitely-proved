@@ -4,6 +4,20 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.3.0] - 2026-12-23
+
+- Added Rattle-native registry libraries under `rattle-libs/` (`definitely-proved.rattle-library.v1`),
+  indexed with `kind: rattle-library` and explicit file manifests; `dp index` scans both
+  `contracts/` and `rattle-libs/`.
+- Added composable libraries `rattle-money` (pinned `rounded-div` + `checked_ops`),
+  `rattle-allocation` (depends on `rattle-money`), and `rattle-budget` (depends on
+  `rattle-allocation` + `rattle-money`). `dp add rattle-budget@0.1.0` resolves five packages and
+  four transitive dependency edges.
+- Toolchain supports native Rattle library entries without upstream Rust pins; lock, install,
+  prove report, docs, skills, and Rattle CI path triggers cover the composed graph.
+- Added Windows CLI regression test for the five-package graph; validated end-to-end on the
+  external `rattle-composed-budget` application (`share=1429 capped=1400`).
+
 ## [0.2.1] - 2026-12-23
 
 - Fixed Rattle checkout revision verification: always run `git -C <rattle> rev-parse HEAD`
