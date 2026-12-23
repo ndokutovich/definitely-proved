@@ -4,8 +4,14 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-23
 
+- Added `dp analyze crate@version` heuristic public-API obstacle classification and `dp coverage`
+  reporting separate verification coverage, Rattle compatibility, and L0–L6 support-level counts.
+- Added initial P0/P1 AnTT specification vocabulary under `std-contracts/` (`Lib`, `Nat`,
+  `Option`, `Result`, `Seq`, `Traits`) with a Rattle-checked contract-use example.
+- Rattle toolchain accepts original `src/lib.rs` Rust-dialect roots alongside `.rt` packages;
+  `rattle.kind` records `rust-source`, `rust-annotated`, and `rattle-native` packages in the index.
 - Added experimental `dp import <crate>@<version>`: resolves the normal Cargo dependency graph
   with `cargo metadata --filter-platform` (default `x86_64-unknown-linux-gnu`), copies original
   package sources into generated Bazel packages using `.rs` roots, edition, resolved crate
