@@ -4,6 +4,11 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Added `percent-encoding-wide-pointer-debug-assert` adaptation rule for `percent-encoding 2.3.2`
+  and `form_urlencoded 1.2.3`, unlocking both as unproved-accepted in the adapted bucket.
+
 ## [0.4.2] - 2026-12-23
 
 - Fixed `dp import --out` to refuse overwriting non-empty directories unless they are a previous

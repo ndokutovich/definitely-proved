@@ -213,7 +213,10 @@
         <code>dp import --adapt</code> rewrites the unsized <code>MaybeUninit&lt;u8&gt;</code> slice
         pointer cast in <code>itoa 1.0.19</code> to <code>core::slice::from_raw_parts</code> over the
         same buffer pointer and length. That unlocks <code>itoa</code> itself as unproved-accepted,
-        while its proved build still has 14 open proof goals; <code>http</code> and
+        while its proved build still has 14 open proof goals. A second rule,
+        <code>percent-encoding-wide-pointer-debug-assert</code>, replaces an unsized wide-pointer
+        debug assertion with thin buffer pointers and unlocks both <code>percent-encoding 2.3.2</code>
+        and <code>form_urlencoded 1.2.3</code> as unproved-accepted. <code>http</code> and
         <code>http-body</code> remain blocked by <code>bytes</code> slice/str trait impls.
       </p>
 

@@ -123,8 +123,10 @@ proc-macro-only crates, missing library targets, and duplicate target names are 
 `--rattle-dir`/`RATTLE_DIR`, `--build`, or `--proved` invokes Bazel with the pinned Rattle checkout
 on Linux x86-64 or WSL2; `--proved` implies a build. `--adapt` applies known minimal compatibility
 rewrites only to the generated workspace copy (original cached source is untouched) and records
-each change under `adaptations` in `import-report.json`; the first rule (`itoa-slice-buffer-cast`)
-rewrites an unsized `MaybeUninit<u8>` slice pointer cast in `itoa 1.0.19`. Failed builds include deduplicated `build.diagnostics` with category, package,
+each change under `adaptations` in `import-report.json`; rules include `itoa-slice-buffer-cast`
+(unsized `MaybeUninit<u8>` slice pointer cast in `itoa 1.0.19`) and
+`percent-encoding-wide-pointer-debug-assert` (thin-buffer-pointer debug assertion in
+`percent-encoding 2.3.2` and `form_urlencoded 1.2.3`). Failed builds include deduplicated `build.diagnostics` with category, package,
 file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
 `final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
 `unresolved-name`, `module-file-missing`, `unsupported-attribute`, `unsafe-required`,

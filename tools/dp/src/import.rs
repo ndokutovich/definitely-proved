@@ -803,6 +803,9 @@ fn validate_out_dir(out_dir: &Path) -> Result<(), String> {
 const ITOA_SLICE_CAST: &str =
     "unsafe { str::from_utf8_unchecked(&*(written as *const [MaybeUninit<u8>] as *const [u8])) }";
 const ITOA_SLICE_FIX: &str = "unsafe { str::from_utf8_unchecked(core::slice::from_raw_parts(written.as_ptr() as *const u8, written.len())) }";
+const PERCENT_DEBUG_ASSERT: &str = "                    let raw_utf8: *const [u8] = utf8.as_bytes();\n                    debug_assert!(core::ptr::eq(raw_utf8, &*bytes));";
+const PERCENT_DEBUG_ASSERT_FIX: &str =
+    "                    debug_assert!(core::ptr::eq(utf8.as_bytes().as_ptr(), bytes.as_ptr()));";
 
 fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Value>, String> {
     let mut applied = Vec::new();
@@ -817,6 +820,22 @@ fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Val
                 "file": "src/lib.rs",
                 "rule": "itoa-slice-buffer-cast",
                 "description": "replace an unsized MaybeUninit<u8> slice pointer cast with core::slice::from_raw_parts over the same buffer pointer and length"
+            }));
+        }
+    }
+    let percent_encoding = plan.name == "percent-encoding" && plan.version == "2.3.2";
+    let form_urlencoded = plan.name == "form_urlencoded" && plan.version == "1.2.3";
+    if percent_encoding || form_urlencoded {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        if source.contains(PERCENT_DEBUG_ASSERT) {
+            write_text(&path, &source.replace(PERCENT_DEBUG_ASSERT, PERCENT_DEBUG_ASSERT_FIX))?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "percent-encoding-wide-pointer-debug-assert",
+                "description": "compare thin buffer data pointers in the debug_assert instead of an unsized *const [u8] wide pointer"
             }));
         }
     }
@@ -1394,6 +1413,45 @@ error: unexpected failure
         let updated = fs::read_to_string(pkg.join("src").join("lib.rs")).unwrap();
         assert!(updated.contains(ITOA_SLICE_FIX));
         assert!(!updated.contains(ITOA_SLICE_CAST));
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn applies_known_percent_encoding_pointer_adaptation() {
+        let base = std::env::temp_dir().join(format!(
+            "dp-import-percent-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let pkg = base.join("percent-encoding");
+        fs::create_dir_all(pkg.join("src")).unwrap();
+        fs::write(
+            pkg.join("src").join("lib.rs"),
+            format!("fn f() {{\n{PERCENT_DEBUG_ASSERT}\n}}\n"),
+        )
+        .unwrap();
+        let plan = PackagePlan {
+            name: "percent-encoding".into(),
+            version: "2.3.2".into(),
+            dir_name: "percent-encoding-2.3.2".into(),
+            target_name: "percent_encoding".into(),
+            root_file: Some("src/lib.rs".into()),
+            edition: "2021".into(),
+            features: vec!["alloc".into()],
+            deps: vec![],
+            warnings: vec![],
+            blockers: vec![],
+            manifest_dir: pkg.clone(),
+        };
+        let applied = apply_known_adaptations(&plan, &pkg).unwrap();
+        assert_eq!(applied.len(), 1);
+        assert_eq!(applied[0]["rule"], "percent-encoding-wide-pointer-debug-assert");
+        let updated = fs::read_to_string(pkg.join("src").join("lib.rs")).unwrap();
+        assert!(updated.contains(PERCENT_DEBUG_ASSERT_FIX));
+        assert!(!updated.contains(PERCENT_DEBUG_ASSERT));
         let _ = fs::remove_dir_all(&base);
     }
 

@@ -78,10 +78,11 @@ also recorded in each import report when the benchmark is rerun.
 - Failed multi-package builds: 48, of which **44 had no root-package blocker**
 
 Automatically adapted follow-up (kept separate from the unchanged matrix):
-`dp import --adapt` adds one known rewrite (`itoa-slice-buffer-cast`) to the generated copy of
-`itoa 1.0.19`; that makes `itoa` unproved-accepted, while its proved build still has 14 open proof
-goals. `http` and `http-body` remain blocked by `bytes` (`str`/slice trait impls) after adapting
-`itoa`.
+`dp import --adapt` applies recorded minimal rewrites only to generated copies. The
+`itoa-slice-buffer-cast` rule makes `itoa 1.0.19` unproved-accepted (its proved build still has
+14 open proof goals), and `percent-encoding-wide-pointer-debug-assert` makes both
+`percent-encoding 2.3.2` and `form_urlencoded 1.2.3` unproved-accepted. `http` and `http-body`
+remain blocked by `bytes` (`str`/slice trait impls) after adapting `itoa`.
 
 Top unproved blocker categories: `unsized-type` (15 crates), `union-unsupported` (13),
 `syntax-unsupported` (10), `unresolved-name` (8), `trait-resolution` (7), `generic-const` (6),
