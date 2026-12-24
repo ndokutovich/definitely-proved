@@ -127,9 +127,31 @@ pub fn compiler_info(rattle_dir: &Path) -> Value {
     })
 }
 
+fn bazel_disk_cache() -> Option<PathBuf> {
+    if let Ok(value) = std::env::var("DP_BAZEL_DISK_CACHE") {
+        if value == "off" || value.is_empty() {
+            return None;
+        }
+        return Some(PathBuf::from(value));
+    }
+    std::env::var("HOME")
+        .ok()
+        .or_else(|| std::env::var("USERPROFILE").ok())
+        .map(|home| {
+            PathBuf::from(home)
+                .join(".cache")
+                .join("definitely-proved")
+                .join("bazel-disk")
+        })
+}
+
 pub fn run_bazel(rattle_dir: &Path, label: &str) -> Value {
-    let output = Command::new("bazel")
-        .args(["build", label])
+    let mut command = Command::new("bazel");
+    command.args(["build", label]);
+    if let Some(cache) = bazel_disk_cache() {
+        command.arg(format!("--disk_cache={}", cache.display()));
+    }
+    let output = command
         .current_dir(rattle_dir)
         .output();
     match output {

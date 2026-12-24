@@ -8,14 +8,20 @@ on:
     branches: [main]
     paths:
       - 'contracts/**'
+      - 'rattle-libs/**'
       - 'dp-demo/**'
       - 'rest-demo/**'
       - 'ports/**'
-      - 'rattle-libs/**'
-      - 'tools/dp/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
       - 'index.json'
+      - 'tools/dp/src/checks.rs'
+      - 'tools/dp/src/rattle.rs'
+      - 'tools/dp/src/contract.rs'
+      - 'tools/dp/src/ast.rs'
+      - 'tools/dp/src/ast_audit.rs'
+      - 'tools/dp/src/checked_ops.rs'
+      - 'tools/dp/src/evidence.rs'
+      - 'tools/dp/src/kani.rs'
+      - 'tools/dp/src/util.rs'
       - '.github/workflows/rattle.yml'
 jobs:
   rattle:
@@ -25,6 +31,13 @@ jobs:
       RUSTUP_TOOLCHAIN: nightly-2026-08-15
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Bazel disk
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/definitely-proved/bazel-disk
+          key: rattle-bazel-${{ runner.os }}-${{ hashFiles('tools/dp/src/rattle.rs', '.github/workflows/rattle.yml') }}
+          restore-keys: |
+            rattle-bazel-${{ runner.os }}-
       - name: Checkout pinned Rattle source
         uses: actions/checkout@v4
         with:
