@@ -4,7 +4,7 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.6.1] - 2026-12-25
 
 - Added version-pinned adaptation rules for `fixedbitset 0.5.9`, `slab 0.4.12`, `ident_case 1.0.1`,
   `pin-project-lite 0.2.19`, `bumpalo 3.20.4`, and `event-listener 5.4.2`
@@ -12,6 +12,11 @@ GitHub Release notes.
   `pin-project-lite-drop-bound`, `bumpalo-layout-error-alias`, `event-listener-full-fence-fallback`);
   fixedbitset, slab, ident_case, and pin-project-lite import and build unproved under Rattle
   (ident_case also passes the proved build); event-listener reaches Rattle's pinned-pointer limit.
+- Refreshed the 300-crate compatibility snapshot: 70 unproved-accepted crates (55 unchanged plus
+  15 adapted) and 34 proved crates (33 unchanged plus 1 adapted), with 10 dependency builds and
+  20 API calls.
+- Narrowed `rattle.yml` path triggers to the ledger/contract inputs and added a shared Bazel disk
+  cache (`--disk_cache` in `dp rattle`); contribution workflows cache Bazel/Kani/Cargo state.
 
 ## [0.6.0] - 2026-12-25
 
