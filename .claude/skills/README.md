@@ -15,6 +15,9 @@ Project-authored:
   `dp doctor/new/add/install/prove/build/run`, and adding or reverifying Rattle/Kani contracts.
   The same skill is mirrored at `.agents/skills/definitely-proved/SKILL.md` for Codex and other
   agents that discover `.agents/skills/`.
+- `definitely-proved-contributor/SKILL.md` — contributing a version-pinned contract or
+  Rattle-native library: boundaries, local workflow, `dp check-contribution`, evidence rules,
+  and human-review handoff. Mirrored at `.agents/skills/definitely-proved-contributor/SKILL.md`.
 
 The skill texts refer to paths from the root of a Rattle checkout (`rattle/`, `antt/`). In this
 repository the Rattle checkout is external (see `scripts/rattle-bootstrap.sh`); adjust paths when

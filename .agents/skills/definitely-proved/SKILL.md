@@ -155,5 +155,7 @@ dp verify --package <package> --backend kani
 For Rattle packages with loops/invariants/manual normalization, edit the package directly, keep
 `contract.json` pins and adaptation rules truthful, and rerun generation, adaptation checks,
 verifier, and `dp index`. `dp check --locked` consumes the committed `index.json`; never
-hand-edit index entries. See `docs/guide.md` and `docs/contract-schema.md` in the project
-repository for the evidence schema and trust boundaries.
+hand-edit index entries. For external contributions follow `CONTRIBUTING.md` and the
+`definitely-proved-contributor` skill, and run `dp check-contribution <package> --json` before
+opening a PR. See `docs/guide.md` and `docs/contract-schema.md` in the project repository for the
+evidence schema and trust boundaries.

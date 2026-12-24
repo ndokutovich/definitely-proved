@@ -53,13 +53,16 @@ jobs:
       - name: Find changed Rattle packages
         id: changed
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          base="${{ github.event.pull_request.base.sha }}"
+          base="$BASE_SHA"
           git fetch --no-tags --depth=1 origin "$base" >/dev/null 2>&1 || true
           if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
-            base="origin/${{ github.base_ref }}"
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            base="origin/$BASE_REF"
           fi
           mapfile -t changed < <(
             git diff --name-only "$base"...HEAD -- contracts rattle-libs \
@@ -68,6 +71,7 @@ jobs:
           )
           rattle=()
           for package in "${changed[@]}"; do
+            [[ "$package" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid package path: $package" >&2; exit 1; }
             [ -f "$package/contract.json" ] || continue
             if ! grep -Eq '"adapter"[[:space:]]*:[[:space:]]*"kani"' "$package/contract.json"; then
               rattle+=("$package")
@@ -109,8 +113,10 @@ jobs:
       - name: Replay changed Rattle packages
         if: steps.changed.outputs.any == 'true'
         shell: bash
+        env:
+          CHANGED_PACKAGES: ${{ steps.changed.outputs.packages }}
         run: |
-          IFS=',' read -r -a packages <<< "${{ steps.changed.outputs.packages }}"
+          IFS=',' read -r -a packages <<< "$CHANGED_PACKAGES"
           ./target/release/dp check-contribution "${packages[@]}" \
             --replay-rattle --rattle-dir rattle-repo/rattle --json
 
@@ -125,13 +131,16 @@ jobs:
       - name: Find changed Kani packages
         id: changed
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
-          base="${{ github.event.pull_request.base.sha }}"
+          base="$BASE_SHA"
           git fetch --no-tags --depth=1 origin "$base" >/dev/null 2>&1 || true
           if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
-            base="origin/${{ github.base_ref }}"
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            base="origin/$BASE_REF"
           fi
           mapfile -t changed < <(
             git diff --name-only "$base"...HEAD -- contracts \
@@ -140,6 +149,7 @@ jobs:
           )
           kani=()
           for package in "${changed[@]}"; do
+            [[ "$package" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid package path: $package" >&2; exit 1; }
             [ -f "$package/contract.json" ] || continue
             if grep -Eq '"adapter"[[:space:]]*:[[:space:]]*"kani"' "$package/contract.json"; then
               kani+=("$package")
@@ -165,6 +175,8 @@ jobs:
       - name: Replay changed Kani packages
         if: steps.changed.outputs.any == 'true'
         shell: bash
+        env:
+          CHANGED_PACKAGES: ${{ steps.changed.outputs.packages }}
         run: |
-          IFS=',' read -r -a packages <<< "${{ steps.changed.outputs.packages }}"
+          IFS=',' read -r -a packages <<< "$CHANGED_PACKAGES"
           ./target/release/dp check-contribution "${packages[@]}" --replay-kani --json
