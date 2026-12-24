@@ -4,6 +4,13 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Added version-pinned adaptation rules for `fixedbitset 0.5.9`, `slab 0.4.12`, and `ident_case 1.0.1`
+  (`fixedbitset-clone-from-default`, `slab-clone-from-default`, `ident-case-legacy-ascii-ext-import`),
+  plus a `bumpalo-layout-error-alias` rule; the first three import and build unproved under Rattle
+  (ident_case also passes the proved build).
+
 ## [0.6.0] - 2026-12-25
 
 - Added `dp check-contribution <package-dir>... | --all [--json]` with layout, path-safety,

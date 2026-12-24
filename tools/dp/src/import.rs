@@ -1118,6 +1118,75 @@ fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Val
             }
         }
     }
+    if plan.name == "fixedbitset" && plan.version == "0.5.9" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let (updated, count) = remove_method_overrides(&source, "fn clone_from(&mut self, source: &Self) {");
+        if count > 0 {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "fixedbitset-clone-from-default",
+                "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations"
+            }));
+        }
+    }
+    if plan.name == "slab" && plan.version == "0.4.12" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let (updated, count) = remove_method_overrides(&source, "fn clone_from(&mut self, source: &Self) {");
+        if count > 0 {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "slab-clone-from-default",
+                "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations"
+            }));
+        }
+    }
+    if plan.name == "ident_case" && plan.version == "1.0.1" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let updated = source.replace("use std::ascii::AsciiExt;\n", "");
+        if updated != source {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "ident-case-legacy-ascii-ext-import",
+                "description": "remove the legacy trait import; ASCII case methods used here are inherent on str/char in the pinned Rust dialect"
+            }));
+        }
+    }
+    if plan.name == "bumpalo" && plan.version == "3.20.4" {
+        let mut changed = false;
+        for rel in ["src/alloc.rs", "src/collections/mod.rs"] {
+            let path = pkg_out.join(rel);
+            if !path.is_file() {
+                continue;
+            }
+            let source = read_text(&path)?;
+            let updated = source.replace("LayoutErr", "LayoutError");
+            if updated != source {
+                write_text(&path, &updated)?;
+                changed = true;
+            }
+        }
+        if changed {
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/alloc.rs,src/collections/mod.rs",
+                "rule": "bumpalo-layout-error-alias",
+                "description": "spell the legacy core::alloc::LayoutErr alias as the current LayoutError type; the represented allocation error type is unchanged"
+            }));
+        }
+    }
     if plan.name == "once_cell" && plan.version == "1.21.4" {
         let path = pkg_out.join("src").join("lib.rs");
         let source = read_text(&path)?;
@@ -2077,6 +2146,38 @@ error: unexpected failure
         );
         let thread_src = fs::read_to_string(thread.1.join("src").join("lib.rs")).unwrap();
         assert!(thread_src.contains("AtomicPtr::new(ptr::null_mut()), AtomicPtr::new(ptr::null_mut())"));
+        let fixedbitset = make(
+            "fixedbitset", "0.5.9", "fixedbitset-0.5.9", "fixedbitset", "src/lib.rs",
+            "impl Clone for FixedBitSet {\n    fn clone_from(&mut self, source: &Self) { let _ = source; }\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&fixedbitset.0, &fixedbitset.1).unwrap()[0]["rule"],
+            "fixedbitset-clone-from-default"
+        );
+        let slab = make(
+            "slab", "0.4.12", "slab-0.4.12", "slab", "src/lib.rs",
+            "impl<T: Clone> Clone for Slab<T> {\n    fn clone_from(&mut self, source: &Self) { let _ = source; }\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&slab.0, &slab.1).unwrap()[0]["rule"],
+            "slab-clone-from-default"
+        );
+        let ident = make(
+            "ident_case", "1.0.1", "ident_case-1.0.1", "ident_case", "src/lib.rs",
+            "use std::ascii::AsciiExt;\nuse std::str::FromStr;\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&ident.0, &ident.1).unwrap()[0]["rule"],
+            "ident-case-legacy-ascii-ext-import"
+        );
+        let bump = make(
+            "bumpalo", "3.20.4", "bumpalo-3.20.4", "bumpalo", "src/alloc.rs",
+            "pub use core::alloc::{Layout, LayoutErr};\nfn f() -> LayoutErr { todo!() }\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&bump.0, &bump.1).unwrap()[0]["rule"],
+            "bumpalo-layout-error-alias"
+        );
         let _ = fs::remove_dir_all(&base);
     }
 

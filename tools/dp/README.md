@@ -132,7 +132,8 @@ untouched) and records each change under `adaptations` in `import-report.json`; 
 `once-cell-clone-from-default`, `anstyle-parse-unsized-params-cast`,
 `same-file-dyn-error-object`, `bit-vec-clone-from-default`, `bit-set-clone-from-default`,
 `libloading-unsafe-extern`, `lazy-static-const-init-heap`, and
-`thread-local-explicit-null-buckets`. Failed builds include deduplicated `build.diagnostics` with category, package,
+`thread-local-explicit-null-buckets`, `fixedbitset-clone-from-default`, `slab-clone-from-default`, and
+`ident-case-legacy-ascii-ext-import`. Failed builds include deduplicated `build.diagnostics` with category, package,
 file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
 `final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
 `unresolved-name`, `module-file-missing`, `unsupported-attribute`, `unsafe-required`,
