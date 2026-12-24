@@ -21,6 +21,7 @@ const files = [
   "articles/rounded-div/error-map.js",
   "articles/rounded-div/bit-demo.js",
   "articles/rust-rattle-compatibility/index.html",
+  "articles/adaptation-rules/index.html",
   "articles/contract-strength/index.html",
   "articles/check-locked/index.html",
   "articles/kani-vs-rattle/index.html",
@@ -80,6 +81,7 @@ for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-
 for (const target of [
   "articles/rounded-div/",
   "articles/rust-rattle-compatibility/",
+  "articles/adaptation-rules/",
   "articles/contract-strength/",
   "articles/check-locked/",
   "articles/kani-vs-rattle/",
@@ -106,6 +108,15 @@ const articleMarkers = {
     "union-unsupported",
     "serde_core",
     "const_eval = True",
+  ],
+  "articles/adaptation-rules/index.html": [
+    "66",
+    "55 unchanged + 11 adapted",
+    "33",
+    "10",
+    "serde_core",
+    "lazy-static-const-init-heap",
+    "thread-local-explicit-null-buckets",
   ],
   "articles/contract-strength/index.html": [
     "rattle-budget",

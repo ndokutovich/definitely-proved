@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What counts as a compatibility win: 11 safe adaptations for Rust on Rattle · Definitely Proved</title>
+  <meta name="description" content="The 0.5.0 compatibility snapshot accepts 66 crates unproved: 55 unchanged and 11 through version-pinned deterministic adaptation rules. Here is every rule, its boundary, and what we refused to adapt.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What counts as a compatibility win: 11 safe adaptations for Rust on Rattle">
+  <meta property="og:description" content="55 unchanged plus 11 automatically adapted crates, 33 proved, 10 dependency builds, and the line we did not cross.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">EXPERIMENT 03 · ADAPTATION</span>
+        <span class="pill">0.5.0</span>
+        <span class="pill">TOP 300</span>
+        <span class="pill green">HONEST BUCKETS</span>
+      </div>
+      <h1>What counts as a compatibility win: 11 safe adaptations for Rust on Rattle</h1>
+      <p class="lede">
+        The 0.5.0 benchmark reaches <strong>66 unproved-accepted crates</strong>: 55 unchanged and
+        11 through automatic adaptations. This article lists every adaptation rule, what boundary
+        each one preserves, the importer defects that had to be fixed before adapting anything, and
+        the changes we refused to make.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>66</b><span>unproved accepted (55 unchanged + 11 adapted)</span></div>
+        <div class="stat"><b>33</b><span>proved accepted</span></div>
+        <div class="stat"><b>10</b><span>accepted builds with dependencies</span></div>
+        <div class="stat"><b>0</b><span>manually ported crates counted</span></div>
+      </div>
+
+      <h2>Three buckets, never one score</h2>
+      <p>
+        An automatically adapted crate is not the same result as an unchanged crate. The benchmark
+        keeps three buckets separate:
+      </p>
+      <ul>
+        <li><strong>unchanged</strong> — original source, no edits; 55/300 unproved, 33/300 proved;</li>
+        <li><strong>automatically adapted</strong> — a version-pinned deterministic rule rewrites
+          only the generated copy and is recorded under <code>adaptations</code>; 11/11 unproved, 0/11 proved;</li>
+        <li><strong>manually ported</strong> — kept separate and not counted; currently 0.</li>
+      </ul>
+      <p>
+        All rules follow the same contract: generated copy only, no public API removal, no
+        <code>build.rs</code> or proc-macro emulation, no weakened tests or contracts, no upstream
+        source changes, and a dedicated unit test. Applying <code>--adapt</code> does not silently
+        turn a failed unchanged result into a green one: adapted results are published in separate
+        files and covered by their own scoreboard.
+      </p>
+
+      <h2>Importer defects fixed first</h2>
+      <p>
+        Several “failures” were not Rattle limits at all:
+      </p>
+      <ul>
+        <li><strong>Optional dependencies were over-included.</strong> Cargo metadata lists optional
+          dependencies in a node even when no enabled feature activates them. The importer now
+          filters to active normal dependencies, which removed phantom proc-macro blockers from
+          crates such as <code>bit-vec</code> and <code>bit-set</code>.</li>
+        <li><strong>Nested <code>src/tests</code> was skipped.</strong> The copier treated any folder
+          named <code>tests</code> as upstream integration tests; only package-root
+          <code>tests</code>/<code>benches</code>/<code>examples</code> are skipped now.</li>
+        <li><strong>Cargo environment was missing.</strong> Generated rules now expose standard
+          <code>CARGO_PKG_*</code>, <code>CARGO_CRATE_NAME</code>, and <code>CARGO_MANIFEST_DIR</code>
+          values through <code>crate_env</code>.</li>
+        <li><strong>Roots outside <code>src/</code> were inaccessible.</strong> Crates such as
+          <code>fnv</code> keep <code>lib.rs</code> at package root; the generated rule now includes
+          package files through <code>srcs = glob(["**"])</code> when needed.</li>
+      </ul>
+
+      <h2>The 10 rules behind 11 crates</h2>
+      <table>
+        <tr><th>Rule</th><th>Crate(s)</th><th>What changed and why it is bounded</th></tr>
+        <tr>
+          <td><code>itoa-slice-buffer-cast</code></td>
+          <td><code>itoa 1.0.19</code></td>
+          <td>Replaces an unsized <code>MaybeUninit&lt;u8&gt;</code> slice pointer cast with <code>core::slice::from_raw_parts</code> over the same buffer pointer and length.</td>
+        </tr>
+        <tr>
+          <td><code>percent-encoding-wide-pointer-debug-assert</code></td>
+          <td><code>percent-encoding 2.3.2</code>, <code>form_urlencoded 1.2.3</code></td>
+          <td>Rewrites a debug-only wide-pointer equality assertion to compare thin buffer data pointers.</td>
+        </tr>
+        <tr>
+          <td><code>once-cell-clone-from-default</code></td>
+          <td><code>once_cell 1.21.4</code></td>
+          <td>Drops the optimized <code>Clone::clone_from</code> override and uses the trait default; the public impl and resulting value remain.</td>
+        </tr>
+        <tr>
+          <td><code>anstyle-parse-unsized-params-cast</code></td>
+          <td><code>anstyle-parse 1.0.1</code></td>
+          <td>Replaces an unsized <code>MaybeUninit&lt;&amp;[u8]&gt;</code> slice cast with <code>from_raw_parts</code> over the same initialized prefix.</td>
+        </tr>
+        <tr>
+          <td><code>same-file-dyn-error-object</code></td>
+          <td><code>same-file 1.0.6</code></td>
+          <td>Spells the existing <code>Box&lt;error::Error + Send + Sync&gt;</code> test type with an explicit <code>dyn</code>; same type and behavior.</td>
+        </tr>
+        <tr>
+          <td><code>bit-vec-clone-from-default</code></td>
+          <td><code>bit-vec 0.10.2</code></td>
+          <td>Drops the optimized <code>Clone::clone_from</code> override; default clone produces the same value.</td>
+        </tr>
+        <tr>
+          <td><code>bit-set-clone-from-default</code></td>
+          <td><code>bit-set 0.11.1</code></td>
+          <td>Same default-trait substitution for <code>BitSet::clone_from</code>.</td>
+        </tr>
+        <tr>
+          <td><code>libloading-unsafe-extern</code></td>
+          <td><code>libloading 0.9.1</code></td>
+          <td>Marks the existing <code>extern "C"</code> block as <code>unsafe</code> as the dialect requires, and replaces dialect-unknown <code>link(...)</code> directives with an inert attribute; symbols are unchanged.</td>
+        </tr>
+        <tr>
+          <td><code>lazy-static-const-init-heap</code></td>
+          <td><code>lazy_static 1.5.1</code></td>
+          <td>Replaces the generic associated-const initializer with a const fn that allocates the once-initialized value; macro API, once-only initialization, and reference address stability for the process lifetime are preserved. Boundary: storage moves to the heap and is intentionally process-lived like the original static.</td>
+        </tr>
+        <tr>
+          <td><code>thread-local-explicit-null-buckets</code></td>
+          <td><code>thread_local 1.1.10</code></td>
+          <td>Spells the 63 null atomic bucket pointers explicitly and allocates/deallocates the entry array through <code>Vec</code> with the same size/layout instead of generic associated consts and <code>Box&lt;[Entry]&gt;</code> collection. Boundary: target pointer width is 64-bit (the pinned benchmark platform).</td>
+        </tr>
+      </table>
+      <p class="note">
+        Eleven crates are accepted because <code>lazy_static</code> and <code>form_urlencoded</code>
+        each cover a dependent chain; the five dependency-bearing adapted crates are
+        <code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
+        <code>libloading</code>, and <code>thread_local</code>.
+      </p>
+
+      <h2>What we refused to adapt</h2>
+      <p>
+        The line matters more than the count. The blockers below were left in the honest failure
+        matrix because fixing them would remove public API, emulate a build script/proc-macro, or
+        rewrite semantics we could not certify as equivalent:
+      </p>
+      <table>
+        <tr><th>Blocker</th><th>Why no rule</th></tr>
+        <tr><td><code>serde_core</code> (6 crates) and <code>serde_json</code> chains</td><td>requires <code>crate_root!</code> macro-module expansion and <code>build.rs</code>-generated <code>include!</code>; emulating build scripts is explicitly out of bounds.</td></tr>
+        <tr><td><code>bytes</code>, <code>either</code>, <code>writeable</code>, <code>anstream</code></td><td>Rattle cannot implement traits for <code>str</code>/slices/<code>dyn</code>; deleting or narrowing public impls would be an API break.</td></tr>
+        <tr><td><code>memchr</code>, <code>linux-raw-sys</code>, <code>zerocopy</code></td><td>private or public unions would need a structural rewrite beyond a safe local fragment rewrite.</td></tr>
+        <tr><td><code>const-oid</code> (blocks <code>der</code>/<code>spki</code>/<code>pkcs8</code>)</td><td>unsized DST field is a public type-layout feature Rattle cannot express.</td></tr>
+        <tr><td><code>half</code>, <code>encoding_rs</code>, <code>windows-core</code>, <code>pin-project</code></td><td>required proc-macro dependencies are blockers under the rules.</td></tr>
+        <tr><td><code>libc</code>, <code>zeroize</code>, <code>nix</code></td><td>unsafe/FFI and target intrinsics outside the safe subset.</td></tr>
+      </table>
+
+      <h2>What the 0.5.0 scoreboard means</h2>
+      <ul>
+        <li><strong>Unproved accepted:</strong> 66/300 (55 unchanged + 11 adapted), well above the 30 target.</li>
+        <li><strong>Proved accepted:</strong> 33/300 (all unchanged), above the 20 target; 0 adapted crates passed proved because their test/proof obligations still fail.</li>
+        <li><strong>Accepted builds with dependencies:</strong> 10 (5 unchanged + 5 adapted), meeting the 10 target.</li>
+        <li><strong>Callable API probe:</strong> 20 calls from a proved Rattle app over <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, above the 10 target.</li>
+        <li><strong>Manually ported:</strong> 0 counted; kept separate by policy.</li>
+      </ul>
+      <p>
+        These numbers measure Rust-dialect build acceptance, not functional correctness or source
+        equivalence. Adapted crates are a weaker claim than unchanged builds and a much weaker claim
+        than a contract; the Compatibility Index exposes both buckets separately so the difference
+        stays visible.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Open the 300-crate Compatibility Index</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">Raw results and runner</a>
+        <a class="cta" href="../rust-rattle-compatibility/">The 300-crate benchmark article</a>
+        <a class="cta" href="../../articles/">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · 0.5.0 adaptation rules and boundaries</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

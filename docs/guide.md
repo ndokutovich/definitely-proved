@@ -42,15 +42,23 @@ coverage vs Rattle compatibility plus L0–L6 counts), and `dp analyze crate@ver
 public functions by likely Rust obstacle category. To test whether original upstream `.rs` sources
 compile under Rattle's Rust dialect, `dp import crate@version --out <dir>` resolves the normal
 Cargo dependency graph (default `x86_64-unknown-linux-gnu`, override with `--platform`) and
-generates Bazel packages with original sources, edition, features, and dependency labels; add
-`--proved` or `--build` with `--rattle-dir`/`RATTLE_DIR` to build through Rattle. It reports
+generates Bazel packages with original sources, edition, active features, normal dependency labels,
+Cargo `crate_env`, and `const_eval = True`; active-only dependency resolution skips optional
+dependencies not enabled by resolved features. Add `--proved` or `--build` with
+`--rattle-dir`/`RATTLE_DIR` to build through Rattle (`--proved` implies a build). It reports
 `build.rs` and dependency aliases as warnings and proc-macro/no-library/duplicate names as blockers;
 failed builds record deduplicated `build.diagnostics` categories with package/file/line, and
 `dp import --diagnose-log FILE [--json]` classifies a saved log offline. `--strict` exits non-zero
 when a requested build is not accepted; the report keeps `proof_requested`, `build_status`,
-`verification_status`, and `functional_correctness: "unspecified"` separate. The public
+`verification_status`, and `functional_correctness: "unspecified"` separate. `--out` refuses to
+overwrite a non-empty directory unless it is a prior `dp import` workspace. `--adapt` applies
+version-pinned deterministic rewrites only to the generated copy and records them under
+`adaptations`; no public API is removed and no `build.rs`/proc-macro is emulated. The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows a
-searchable snapshot of this matrix over top crates.io crates (`site/compat/`).
+searchable snapshot of the 300-crate matrix (`55` unchanged + `11` automatically adapted unproved
+accepted, `33` proved accepted, `10` accepted builds with dependencies; `site/compat/`). The
+reproducible crate lists, runner, raw/adapted results, and resolved dependency snapshot live in
+`benchmarks/rust-rattle-compatibility/`.
 
 Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do
