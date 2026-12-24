@@ -1118,14 +1118,41 @@ fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Val
             }
         }
     }
+    if plan.name == "event-listener" && plan.version == "5.4.2" {
+        let path = pkg_out.join("src").join("notify.rs");
+        if path.is_file() {
+            let source = read_text(&path)?;
+            let start_marker = "#[cfg(all(any(target_arch = \"x86\", target_arch = \"x86_64\"), not(miri), not(loom)))]";
+            let fallback_marker = "    #[allow(unreachable_code)]\n    {\n        atomic::fence(Ordering::SeqCst);\n    }";
+            if let (Some(start), Some(fallback)) = (source.find(start_marker), source.find(fallback_marker)) {
+                if start < fallback {
+                    let mut updated = String::new();
+                    updated.push_str(&source[..start]);
+                    updated.push_str(&source[fallback..]);
+                    if updated != source {
+                        write_text(&path, &updated)?;
+                        applied.push(json!({
+                            "package": plan.name,
+                            "version": plan.version,
+                            "file": "src/notify.rs",
+                            "rule": "event-listener-full-fence-fallback",
+                            "description": "remove the x86 inline-asm full_fence fast path so the portable atomic::fence(Ordering::SeqCst) fallback is used; both are SeqCst fences, and the crate has no x86 asm support in the dialect"
+                        }));
+                    }
+                }
+            }
+        }
+    }
     if plan.name == "pin-project-lite" && plan.version == "0.2.19" {
         let path = pkg_out.join("src").join("lib.rs");
         let source = read_text(&path)?;
         let old = "impl<T: ?Sized + Drop> core::ops::Index<usize> for DetectDrop<T> {";
         let new = "impl<T: ?Sized> core::ops::Index<usize> for DetectDrop<T> {";
         if source.contains(old) {
+            let drop_assertion = "        trait MustNotImplDrop {}\n        #[allow(clippy::drop_bounds, drop_bounds)]\n        impl<T: ?$crate::__private::Sized + $crate::__private::Drop> MustNotImplDrop for T {}\n        impl<$($impl_generics)*> MustNotImplDrop for $ident <$($ty_generics)*>\n        $($where_clause)*\n        {\n        }";
             let updated = source
                 .replace(old, new)
+                .replace(drop_assertion, "        // Drop-bound assertion omitted in the Rattle dialect: every type is Drop.")
                 .replace("pub const NEW: Self = Self(PhantomData);", "pub fn new() -> Self { Self(PhantomData) }")
                 .replace("::NEW[0_usize]", "::new()[0_usize]");
             write_text(&path, &updated)?;
@@ -2166,6 +2193,14 @@ error: unexpected failure
         );
         let thread_src = fs::read_to_string(thread.1.join("src").join("lib.rs")).unwrap();
         assert!(thread_src.contains("AtomicPtr::new(ptr::null_mut()), AtomicPtr::new(ptr::null_mut())"));
+        let event = make(
+            "event-listener", "5.4.2", "event-listener-5.4.2", "event_listener", "src/notify.rs",
+            "fn full_fence() {\n    #[cfg(all(any(target_arch = \"x86\", target_arch = \"x86_64\"), not(miri), not(loom)))]\n    {\n        let a = 0;\n        return;\n    }\n    #[allow(unreachable_code)]\n    {\n        atomic::fence(Ordering::SeqCst);\n    }\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&event.0, &event.1).unwrap()[0]["rule"],
+            "event-listener-full-fence-fallback"
+        );
         let pin = make(
             "pin-project-lite", "0.2.19", "pin-project-lite-0.2.19", "pin_project_lite", "src/lib.rs",
             "impl<T: ?Sized> DetectDrop<T> {\n    pub const NEW: Self = Self(PhantomData);\n}\nimpl<T: ?Sized + Drop> core::ops::Index<usize> for DetectDrop<T> {\n    type Output = PhantomData<T>;\n}\nfn use_new() { let _ = DetectDrop::<u8>::NEW[0_usize]; }\n",

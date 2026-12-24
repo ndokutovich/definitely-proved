@@ -7,10 +7,11 @@ GitHub Release notes.
 ## [Unreleased]
 
 - Added version-pinned adaptation rules for `fixedbitset 0.5.9`, `slab 0.4.12`, `ident_case 1.0.1`,
-  `pin-project-lite 0.2.19`, and `bumpalo 3.20.4` (`fixedbitset-clone-from-default`,
-  `slab-clone-from-default`, `ident-case-legacy-ascii-ext-import`, `pin-project-lite-drop-bound`,
-  `bumpalo-layout-error-alias`); fixedbitset, slab, ident_case, and pin-project-lite import and
-  build unproved under Rattle (ident_case also passes the proved build).
+  `pin-project-lite 0.2.19`, `bumpalo 3.20.4`, and `event-listener 5.4.2`
+  (`fixedbitset-clone-from-default`, `slab-clone-from-default`, `ident-case-legacy-ascii-ext-import`,
+  `pin-project-lite-drop-bound`, `bumpalo-layout-error-alias`, `event-listener-full-fence-fallback`);
+  fixedbitset, slab, ident_case, and pin-project-lite import and build unproved under Rattle
+  (ident_case also passes the proved build); event-listener reaches Rattle's pinned-pointer limit.
 
 ## [0.6.0] - 2026-12-25
 
