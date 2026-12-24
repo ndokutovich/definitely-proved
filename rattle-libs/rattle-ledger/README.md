@@ -44,3 +44,7 @@ dp verify --package rattle-libs/rattle-ledger --rattle-dir /path/to/rattle
 `out/verify.json` records the pinned Rattle checkout, compiler SHA-256, and
 `theorem_verified` result. The package is registered as `rattle-ledger@0.1.0`
 in `index.json` (Rattle-native, L4/L5 met; L6 source equivalence is not claimed).
+
+## Contribution gate
+
+Run `dp check-contribution rattle-libs/rattle-ledger --json` (or `--replay-rattle` / `--replay-kani` in CI) before opening a PR.

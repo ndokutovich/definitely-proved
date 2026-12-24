@@ -25,3 +25,7 @@ Kani `0.68.0` / CBMC `6.11.0` reports `verified / model_checked` in `out/kani.js
 Only the lowercase slice encode/decode round-trip for 4-byte inputs is covered. Other lengths,
 uppercase encoding, streaming/serde traits, and error variants are not verified. Kani is a bounded
 model checker; results depend on harness assumptions, unwinding bounds and Kani/CBMC trust.
+
+## Contribution gate
+
+Run `dp check-contribution contracts/hex-0.4.3 --json` (or `--replay-rattle` / `--replay-kani` in CI) before opening a PR.
