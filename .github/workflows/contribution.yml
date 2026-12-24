@@ -1,0 +1,170 @@
+name: contribution
+
+on:
+  pull_request:
+    paths:
+      - 'contracts/**'
+      - 'rattle-libs/**'
+      - 'index.json'
+      - 'tools/dp/**'
+      - 'scripts/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'CONTRIBUTING.md'
+      - '.github/workflows/contribution.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contribution-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ensure pinned Rust
+        run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
+      - name: Build dp
+        run: cargo build --release -p definitely-proved --locked
+      - name: Static contribution gate
+        run: |
+          ./target/release/dp validate --all
+          ./target/release/dp check-contribution --all --json
+          ./target/release/dp index --check
+      - name: Rust tests
+        run: cargo test --workspace --locked
+
+  rattle-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-08-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find changed Rattle packages
+        id: changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          git fetch --no-tags --depth=1 origin "$base" >/dev/null 2>&1 || true
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+            base="origin/${{ github.base_ref }}"
+          fi
+          mapfile -t changed < <(
+            git diff --name-only "$base"...HEAD -- contracts rattle-libs \
+              | awk -F/ 'NF >= 2 {print $1"/"$2}' \
+              | sort -u
+          )
+          rattle=()
+          for package in "${changed[@]}"; do
+            [ -f "$package/contract.json" ] || continue
+            if ! grep -Eq '"adapter"[[:space:]]*:[[:space:]]*"kani"' "$package/contract.json"; then
+              rattle+=("$package")
+            fi
+          done
+          if [ "${#rattle[@]}" -eq 0 ]; then
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=true" >> "$GITHUB_OUTPUT"
+            printf 'packages=%s\n' "$(IFS=,; echo "${rattle[*]}")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout pinned Rattle source
+        if: steps.changed.outputs.any == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: anthropics/rattle
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          path: rattle-repo
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install Bazelisk and pinned Rattle compiler
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          mkdir -p "$HOME/.local/bin" rattle-repo/rattle/build
+          curl -fsSL -o "$HOME/.local/bin/bazel" https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
+          chmod +x "$HOME/.local/bin/bazel"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          curl -fsSL -o rattle-repo/rattle/build/rattle https://github.com/ndokutovich/definitely-proved/releases/download/rattle-3237c14/rattle
+          echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  rattle-repo/rattle/build/rattle" | sha256sum -c -
+          chmod +x rattle-repo/rattle/build/rattle
+      - name: Install Rust nightly toolchain
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          rustup toolchain install nightly-2026-08-15 --profile minimal --no-self-update
+          rustup default nightly-2026-08-15
+      - name: Build dp tool
+        if: steps.changed.outputs.any == 'true'
+        run: cargo build --release --workspace --locked
+      - name: Replay changed Rattle packages
+        if: steps.changed.outputs.any == 'true'
+        shell: bash
+        run: |
+          IFS=',' read -r -a packages <<< "${{ steps.changed.outputs.packages }}"
+          ./target/release/dp check-contribution "${packages[@]}" \
+            --replay-rattle --rattle-dir rattle-repo/rattle --json
+
+  kani-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find changed Kani packages
+        id: changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          git fetch --no-tags --depth=1 origin "$base" >/dev/null 2>&1 || true
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+            base="origin/${{ github.base_ref }}"
+          fi
+          mapfile -t changed < <(
+            git diff --name-only "$base"...HEAD -- contracts \
+              | awk -F/ 'NF >= 2 {print $1"/"$2}' \
+              | sort -u
+          )
+          kani=()
+          for package in "${changed[@]}"; do
+            [ -f "$package/contract.json" ] || continue
+            if grep -Eq '"adapter"[[:space:]]*:[[:space:]]*"kani"' "$package/contract.json"; then
+              kani+=("$package")
+            fi
+          done
+          if [ "${#kani[@]}" -eq 0 ]; then
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=true" >> "$GITHUB_OUTPUT"
+            printf 'packages=%s\n' "$(IFS=,; echo "${kani[*]}")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ensure pinned Rust
+        if: steps.changed.outputs.any == 'true'
+        run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
+      - name: Install Kani 0.68.0
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          cargo install kani-verifier --version 0.68.0 --locked
+          cargo kani setup
+      - name: Build dp
+        if: steps.changed.outputs.any == 'true'
+        run: cargo build --release -p definitely-proved --locked
+      - name: Replay changed Kani packages
+        if: steps.changed.outputs.any == 'true'
+        shell: bash
+        run: |
+          IFS=',' read -r -a packages <<< "${{ steps.changed.outputs.packages }}"
+          ./target/release/dp check-contribution "${packages[@]}" --replay-kani --json

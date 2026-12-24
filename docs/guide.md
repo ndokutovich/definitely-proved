@@ -306,6 +306,15 @@ Checklist:
 7. Add the package to `tools/dp` (generation/check dispatch), `scripts/export-standalone.sh`, and the
    public export list if it is publishable.
 
+### Contributing contracts
+
+External contributors follow [CONTRIBUTING.md](../CONTRIBUTING.md). Before opening a PR, run
+`dp check-contribution <package> --json` from the repository root; CI reruns it with
+`--replay-rattle` or `--replay-kani` for changed packages. The gate checks layout, pins, license,
+generated files, current evidence, and registry uniqueness; it cannot judge whether the contract
+states the intended behavior, so every contract still needs human semantic review. Automated jobs
+run on `pull_request` with read-only permissions, no secrets, and no write token.
+
 ### Version updates and staleness
 
 `contract.json.source_sha256` is the pin. `dp generate` compares it with the current source before

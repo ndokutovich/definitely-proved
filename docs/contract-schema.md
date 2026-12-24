@@ -1,8 +1,11 @@
 # Contract package format and static index
 
-Every external contract package lives under `contracts/<crate>/` and is described by `contract.json`
-(schema `definitely-proved.contract.v1`). `dp validate` / `dp verify` validate the manifest and verify
-the archive/source checksums before any generation or verification runs.
+Every external contract package lives under `contracts/<crate>/` (new contributions should use
+`contracts/<crate>-<version>/`) and is described by `contract.json` (schema
+`definitely-proved.contract.v1`). `dp validate` / `dp verify` validate the manifest and verify the
+archive/source checksums before any generation or verification runs. Contributions must also pass
+`dp check-contribution <package-dir>` (or `--all`), which enforces package policy, generated-file
+freshness, current evidence, and registry uniqueness; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 Rattle-native registry libraries live under `rattle-libs/<name>/` with `contract.json` schema
 `definitely-proved.rattle-library.v1` (`crate`, `version`, `license`, `scope`, `contract`,

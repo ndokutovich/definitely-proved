@@ -255,6 +255,7 @@ dp validate <package>
 dp generate <package>
 dp verify --package <package> --rattle-dir /path/to/rattle   # or: --backend kani
 dp verify-adaptation --all
+dp check-contribution <package> --json
 dp index --check
 ```
 

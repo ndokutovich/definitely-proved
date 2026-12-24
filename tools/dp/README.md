@@ -180,6 +180,7 @@ dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
 dp check <package> --rattle-dir <dir>
+dp check-contribution <package-dir>... | --all [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]
 dp index [--check]
 dp native-tests <package>
 ```
@@ -197,6 +198,12 @@ dp native-tests <package>
   Rattle-native libraries as well as contract packages.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
+- `check-contribution` is the contributor gate: it checks package layout, path safety, manifest,
+  license allowlist, upstream pins, generated-file freshness, evidence currency, registry/index
+  uniqueness, and forbids symlinks, build scripts, and binaries outside `upstream/`. Add
+  `--replay-rattle --rattle-dir <dir>` or `--replay-kani` to rerun the backend before evaluating
+  evidence; `--json` emits `definitely-proved.contribution-check.v1`. It keeps semantic contract
+  review explicitly human (`human_review` in the report).
 - `index` builds the static `index.json`; `--check` fails if it is stale.
 - `native-tests` runs auxiliary upstream tests with a pinned `Cargo.lock`.
 

@@ -343,6 +343,20 @@ fn check_public_allows_cyrillic_in_ru_localized_pages() {
 }
 
 #[test]
+fn check_contribution_reports_json_for_known_packages() {
+    let (ok, stdout, stderr) =
+        run(&["check-contribution", "contracts/hex-0.4.3", "rattle-libs/rattle-ledger", "--json"]);
+    assert!(ok, "check-contribution failed: {stderr}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["schema"], "definitely-proved.contribution-check.v1");
+    assert_eq!(report["summary"]["accepted"], 2);
+    assert_eq!(report["summary"]["rejected"], 0);
+    assert_eq!(report["packages"][0]["kind"], "kani-contract");
+    assert_eq!(report["packages"][1]["kind"], "rattle-native");
+    assert_eq!(report["human_review"]["required"], true);
+}
+
+#[test]
 fn check_locked_reports_proved_and_stale() {
     let tmp = temp_dir("dp-consumer");
     let lock = tmp.join("Cargo.lock");

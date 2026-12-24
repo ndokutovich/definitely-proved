@@ -6,6 +6,7 @@ mod checked_ops;
 mod checks;
 mod consumer;
 mod contract;
+mod contribution;
 mod coverage;
 mod differential;
 #[allow(dead_code)]
@@ -56,6 +57,7 @@ fn usage() -> &'static str {
        import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--adapt] [--json]\n\
        import --diagnose-log FILE [--json]\n\
        native-tests <package>\n\
+       check-contribution <package-dir>... | --all [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]\n\
        build-demo\n\
        check-public <dir>"
 }
@@ -81,6 +83,8 @@ pub(crate) fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, Stri
                 | "--build"
                 | "--strict"
                 | "--adapt"
+                | "--replay-rattle"
+                | "--replay-kani"
         ) {
             switches.push(arg.clone());
             i += 1;
@@ -581,6 +585,7 @@ fn main() {
             _ => Err("usage: dp contract add crate@version --symbol NAME --ensures \"...\"".into()),
         },
         "validate" => cmd_validate(rest),
+        "check-contribution" => contribution::cmd_check_contribution(rest),
         "generate" => cmd_generate(rest),
         "index" => {
             let (_, _, switches) = parse_flags(rest);
