@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle · Definitely Proved</title>
-  <meta name="description" content="Снимок совместимости 0.5.0 принимает 66 крейтов в unproved-режиме: 55 без изменений и 11 через версионно-закреплённые детерминированные правила адаптации. Здесь каждое правило, его граница и то, что мы отказались адаптировать.">
+  <title>Что считается выигрышем совместимости: 15 безопасных адаптаций для Rust на Rattle · Definitely Proved</title>
+  <meta name="description" content="Текущий снимок совместимости принимает 70 крейтов в unproved-режиме: 55 без изменений и 15 через версионно-закреплённые детерминированные правила адаптации. Здесь каждое правило, его граница и то, что мы отказались адаптировать.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle">
-  <meta property="og:description" content="55 без изменений плюс 11 автоматически адаптированных крейтов, 33 proved, 10 сборок с зависимостями и граница, которую мы не перешли.">
+  <meta property="og:title" content="Что считается выигрышем совместимости: 15 безопасных адаптаций для Rust на Rattle">
+  <meta property="og:description" content="55 без изменений плюс 15 автоматически адаптированных крейтов, 34 proved, 10 сборок с зависимостями и граница, которую мы не перешли.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
   <link rel="stylesheet" href="../../assets/site.css">
 </head>
@@ -30,21 +30,21 @@
     <article class="article">
       <div class="meta">
         <span class="pill amber">ЭКСПЕРИМЕНТ 03 · АДАПТАЦИЯ</span>
-        <span class="pill">0.5.0</span>
+        <span class="pill">ТЕКУЩИЙ</span>
         <span class="pill">ТОП-300</span>
         <span class="pill green">ЧЕСТНЫЕ КОРЗИНЫ</span>
       </div>
-      <h1>Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle</h1>
+      <h1>Что считается выигрышем совместимости: 15 безопасных адаптаций для Rust на Rattle</h1>
       <p class="lede">
-        Benchmark 0.5.0 достигает <strong>66 принятых в unproved-режиме крейтов</strong>: 55 без
-        изменений и 11 через автоматические адаптации. Эта статья перечисляет все правила адаптации,
+        Текущий benchmark достигает <strong>70 принятых в unproved-режиме крейтов</strong>: 55 без
+        изменений и 15 через автоматические адаптации. Эта статья перечисляет все правила адаптации,
         какую границу сохраняет каждое, дефекты импортёра, которые пришлось исправить до адаптаций,
         и изменения, которые мы отказались делать.
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>66</b><span>unproved accepted (55 unchanged + 11 adapted)</span></div>
-        <div class="stat"><b>33</b><span>proved accepted</span></div>
+        <div class="stat"><b>70</b><span>unproved accepted (55 unchanged + 15 adapted)</span></div>
+        <div class="stat"><b>34</b><span>proved accepted (33 unchanged + 1 adapted)</span></div>
         <div class="stat"><b>10</b><span>принятых сборок с зависимостями</span></div>
         <div class="stat"><b>0</b><span>ручных портов засчитано</span></div>
       </div>
@@ -59,7 +59,7 @@
         <li><strong>unchanged</strong> — исходный исходник без правок; 55/300 unproved, 33/300 proved;</li>
         <li><strong>automatically adapted</strong> — версионно-закреплённое детерминированное правило
           переписывает только сгенерированную копию и записывается в <code>adaptations</code>;
-          11/11 unproved, 0/11 proved;</li>
+          15/15 unproved, 1/15 proved;</li>
         <li><strong>manually ported</strong> — учитывается отдельно и не засчитывается; сейчас 0.</li>
       </ul>
       <p>
@@ -90,7 +90,7 @@
           пакета через <code>srcs = glob(["**"])</code>, когда нужно.</li>
       </ul>
 
-      <h2>10 правил, стоящих за 11 крейтами</h2>
+      <h2>14 правил, стоящих за 15 крейтами</h2>
       <table>
         <tr><th>Правило</th><th>Крейт(ы)</th><th>Что изменилось и почему это ограничено</th></tr>
         <tr>
@@ -143,10 +143,30 @@
           <td><code>thread_local 1.1.10</code></td>
           <td>Явно прописывает 63 null-указателя atomic-корзин и аллоцирует/освобождает массив записей через <code>Vec</code> с тем же размером/раскладкой вместо generic associated const и сбора <code>Box&lt;[Entry]&gt;</code>. Граница: ширина указателя целевой платформы — 64 бита (закреплённая платформа benchmark).</td>
         </tr>
+        <tr>
+          <td><code>fixedbitset-clone-from-default</code></td>
+          <td><code>fixedbitset 0.5.9</code></td>
+          <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code> и использует реализацию трейта по умолчанию; итоговое значение для корректных реализаций <code>Clone</code> не меняется.</td>
+        </tr>
+        <tr>
+          <td><code>slab-clone-from-default</code></td>
+          <td><code>slab 0.4.12</code></td>
+          <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code> в пользу реализации по умолчанию; публичный API и итоговое значение сохраняются.</td>
+        </tr>
+        <tr>
+          <td><code>ident-case-legacy-ascii-ext-import</code></td>
+          <td><code>ident_case 1.0.1</code></td>
+          <td>Удаляет устаревший импорт <code>use std::ascii::AsciiExt;</code>; используемые методы ASCII-регистра в закреплённом диалекте встроены в <code>str</code>/<code>char</code>. Этот крейт также проходит proved-сборку.</td>
+        </tr>
+        <tr>
+          <td><code>pin-project-lite-drop-bound</code></td>
+          <td><code>pin-project-lite 0.2.19</code></td>
+          <td>Убирает bound <code>Drop</code> с приватного impl <code>DetectDrop</code>, поскольку в диалекте каждый тип <code>Drop</code>, и заменяет приватную generic associated const <code>NEW</code> на эквивалентный конструктор <code>new()</code> в месте использования макросом.</td>
+        </tr>
       </table>
       <p class="note">
-        Одиннадцать крейтов приняты потому, что <code>lazy_static</code> и <code>form_urlencoded</code>
-        каждый накрывают зависимую цепочку; пять адаптированных крейтов с зависимостями —
+        Пятнадцать крейтов приняты; <code>lazy_static</code> и <code>form_urlencoded</code>
+        каждый накрывают зависимую цепочку. Пять адаптированных крейтов с зависимостями —
         <code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
         <code>libloading</code> и <code>thread_local</code>.
       </p>
@@ -167,10 +187,10 @@
         <tr><td><code>libc</code>, <code>zeroize</code>, <code>nix</code></td><td>unsafe/FFI и платформенные intrinsics вне безопасного подмножества.</td></tr>
       </table>
 
-      <h2>Что означает таблица 0.5.0</h2>
+      <h2>Что означает текущая таблица</h2>
       <ul>
-        <li><strong>Unproved accepted:</strong> 66/300 (55 unchanged + 11 adapted), сильно выше цели 30.</li>
-        <li><strong>Proved accepted:</strong> 33/300 (все unchanged), выше цели 20; 0 адаптированных крейтов прошли proved, потому что их тестовые/доказательные обязательства всё ещё падают.</li>
+        <li><strong>Unproved accepted:</strong> 70/300 (55 unchanged + 15 adapted), сильно выше цели 30.</li>
+        <li><strong>Proved accepted:</strong> 34/300 (33 unchanged + 1 adapted), выше цели 20; <code>ident_case</code> — адаптированный крейт, который также проходит proved-сборку.</li>
         <li><strong>Принятые сборки с зависимостями:</strong> 10 (5 unchanged + 5 adapted), цель 10 достигнута.</li>
         <li><strong>Вызовы API:</strong> 20 вызовов из proved Rattle-приложения по <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, выше цели 10.</li>
         <li><strong>Ручные порты:</strong> 0 засчитано; по политике учитываются отдельно.</li>
@@ -193,7 +213,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Definitely Proved · правила адаптации и границы 0.5.0</span>
+      <span>Definitely Proved · правила адаптации и границы</span>
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>

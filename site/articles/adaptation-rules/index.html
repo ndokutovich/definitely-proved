@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What counts as a compatibility win: 11 safe adaptations for Rust on Rattle · Definitely Proved</title>
-  <meta name="description" content="The 0.5.0 compatibility snapshot accepts 66 crates unproved: 55 unchanged and 11 through version-pinned deterministic adaptation rules. Here is every rule, its boundary, and what we refused to adapt.">
+  <title>What counts as a compatibility win: 15 safe adaptations for Rust on Rattle · Definitely Proved</title>
+  <meta name="description" content="The current compatibility snapshot accepts 70 crates unproved: 55 unchanged and 15 through version-pinned deterministic adaptation rules. Here is every rule, its boundary, and what we refused to adapt.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What counts as a compatibility win: 11 safe adaptations for Rust on Rattle">
-  <meta property="og:description" content="55 unchanged plus 11 automatically adapted crates, 33 proved, 10 dependency builds, and the line we did not cross.">
+  <meta property="og:title" content="What counts as a compatibility win: 15 safe adaptations for Rust on Rattle">
+  <meta property="og:description" content="55 unchanged plus 15 automatically adapted crates, 34 proved, 10 dependency builds, and the line we did not cross.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
   <link rel="stylesheet" href="../../assets/site.css">
 </head>
@@ -30,21 +30,21 @@
     <article class="article">
       <div class="meta">
         <span class="pill amber">EXPERIMENT 03 · ADAPTATION</span>
-        <span class="pill">0.5.0</span>
+        <span class="pill">CURRENT</span>
         <span class="pill">TOP 300</span>
         <span class="pill green">HONEST BUCKETS</span>
       </div>
-      <h1>What counts as a compatibility win: 11 safe adaptations for Rust on Rattle</h1>
+      <h1>What counts as a compatibility win: 15 safe adaptations for Rust on Rattle</h1>
       <p class="lede">
-        The 0.5.0 benchmark reaches <strong>66 unproved-accepted crates</strong>: 55 unchanged and
-        11 through automatic adaptations. This article lists every adaptation rule, what boundary
+        The current benchmark reaches <strong>70 unproved-accepted crates</strong>: 55 unchanged and
+        15 through automatic adaptations. This article lists every adaptation rule, what boundary
         each one preserves, the importer defects that had to be fixed before adapting anything, and
         the changes we refused to make.
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>66</b><span>unproved accepted (55 unchanged + 11 adapted)</span></div>
-        <div class="stat"><b>33</b><span>proved accepted</span></div>
+        <div class="stat"><b>70</b><span>unproved accepted (55 unchanged + 15 adapted)</span></div>
+        <div class="stat"><b>34</b><span>proved accepted (33 unchanged + 1 adapted)</span></div>
         <div class="stat"><b>10</b><span>accepted builds with dependencies</span></div>
         <div class="stat"><b>0</b><span>manually ported crates counted</span></div>
       </div>
@@ -58,7 +58,7 @@
       <ul>
         <li><strong>unchanged</strong> — original source, no edits; 55/300 unproved, 33/300 proved;</li>
         <li><strong>automatically adapted</strong> — a version-pinned deterministic rule rewrites
-          only the generated copy and is recorded under <code>adaptations</code>; 11/11 unproved, 0/11 proved;</li>
+          only the generated copy and is recorded under <code>adaptations</code>; 15/15 unproved, 1/15 proved;</li>
         <li><strong>manually ported</strong> — kept separate and not counted; currently 0.</li>
       </ul>
       <p>
@@ -89,7 +89,7 @@
           package files through <code>srcs = glob(["**"])</code> when needed.</li>
       </ul>
 
-      <h2>The 10 rules behind 11 crates</h2>
+      <h2>The 14 rules behind 15 crates</h2>
       <table>
         <tr><th>Rule</th><th>Crate(s)</th><th>What changed and why it is bounded</th></tr>
         <tr>
@@ -142,10 +142,30 @@
           <td><code>thread_local 1.1.10</code></td>
           <td>Spells the 63 null atomic bucket pointers explicitly and allocates/deallocates the entry array through <code>Vec</code> with the same size/layout instead of generic associated consts and <code>Box&lt;[Entry]&gt;</code> collection. Boundary: target pointer width is 64-bit (the pinned benchmark platform).</td>
         </tr>
+        <tr>
+          <td><code>fixedbitset-clone-from-default</code></td>
+          <td><code>fixedbitset 0.5.9</code></td>
+          <td>Drops the optimized <code>Clone::clone_from</code> override and uses the trait default; the resulting value is unchanged for compliant <code>Clone</code> implementations.</td>
+        </tr>
+        <tr>
+          <td><code>slab-clone-from-default</code></td>
+          <td><code>slab 0.4.12</code></td>
+          <td>Drops the optimized <code>Clone::clone_from</code> override in favor of the trait default; the public API and resulting value remain.</td>
+        </tr>
+        <tr>
+          <td><code>ident-case-legacy-ascii-ext-import</code></td>
+          <td><code>ident_case 1.0.1</code></td>
+          <td>Removes the legacy <code>use std::ascii::AsciiExt;</code> import; ASCII case methods used here are inherent on <code>str</code>/<code>char</code> in the pinned dialect. This crate also passes the proved build.</td>
+        </tr>
+        <tr>
+          <td><code>pin-project-lite-drop-bound</code></td>
+          <td><code>pin-project-lite 0.2.19</code></td>
+          <td>Omits the <code>Drop</code> bound on the private <code>DetectDrop</code> impl because every dialect type is <code>Drop</code>, and replaces the private generic associated const <code>NEW</code> with an equivalent <code>new()</code> constructor at its macro use site.</td>
+        </tr>
       </table>
       <p class="note">
-        Eleven crates are accepted because <code>lazy_static</code> and <code>form_urlencoded</code>
-        each cover a dependent chain; the five dependency-bearing adapted crates are
+        Fifteen crates are accepted; <code>lazy_static</code> and <code>form_urlencoded</code>
+        each cover a dependent chain. The five dependency-bearing adapted crates are
         <code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
         <code>libloading</code>, and <code>thread_local</code>.
       </p>
@@ -166,10 +186,10 @@
         <tr><td><code>libc</code>, <code>zeroize</code>, <code>nix</code></td><td>unsafe/FFI and target intrinsics outside the safe subset.</td></tr>
       </table>
 
-      <h2>What the 0.5.0 scoreboard means</h2>
+      <h2>What the current scoreboard means</h2>
       <ul>
-        <li><strong>Unproved accepted:</strong> 66/300 (55 unchanged + 11 adapted), well above the 30 target.</li>
-        <li><strong>Proved accepted:</strong> 33/300 (all unchanged), above the 20 target; 0 adapted crates passed proved because their test/proof obligations still fail.</li>
+        <li><strong>Unproved accepted:</strong> 70/300 (55 unchanged + 15 adapted), well above the 30 target.</li>
+        <li><strong>Proved accepted:</strong> 34/300 (33 unchanged + 1 adapted), above the 20 target; <code>ident_case</code> is the adapted crate that also passes the proved build.</li>
         <li><strong>Accepted builds with dependencies:</strong> 10 (5 unchanged + 5 adapted), meeting the 10 target.</li>
         <li><strong>Callable API probe:</strong> 20 calls from a proved Rattle app over <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, above the 10 target.</li>
         <li><strong>Manually ported:</strong> 0 counted; kept separate by policy.</li>
@@ -192,7 +212,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Definitely Proved · 0.5.0 adaptation rules and boundaries</span>
+      <span>Definitely Proved · adaptation rules and boundaries</span>
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>

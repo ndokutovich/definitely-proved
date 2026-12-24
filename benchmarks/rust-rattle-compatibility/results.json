@@ -1,6 +1,6 @@
 {
   "schema": "definitely-proved.compat-benchmark.v1",
-  "generated_at": "2026-12-24T00:27:27.375131+00:00",
+  "generated_at": "2026-12-24T23:13:43.564900+00:00",
   "platform": "x86_64-unknown-linux-gnu",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "variant": "unchanged",
@@ -1450,23 +1450,29 @@
         ]
       },
       "automatically_adapted": {
-        "total": 11,
-        "unproved_accepted": 11,
+        "total": 15,
+        "unproved_accepted": 15,
         "unproved_accepted_crates": [
           "anstyle-parse",
           "bit-set",
           "bit-vec",
+          "fixedbitset",
           "form_urlencoded",
+          "ident_case",
           "itoa",
           "lazy_static",
           "libloading",
           "once_cell",
           "percent-encoding",
+          "pin-project-lite",
           "same-file",
+          "slab",
           "thread_local"
         ],
-        "proved_accepted": 0,
-        "proved_accepted_crates": []
+        "proved_accepted": 1,
+        "proved_accepted_crates": [
+          "ident_case"
+        ]
       },
       "manually_ported": {
         "total": 0,
@@ -1478,13 +1484,13 @@
     },
     "scoreboard": {
       "benchmark_size": 300,
-      "unproved_accepted_total": 66,
+      "unproved_accepted_total": 70,
       "unchanged_unproved_accepted": 55,
-      "automatically_adapted_unproved_accepted": 11,
+      "automatically_adapted_unproved_accepted": 15,
       "manually_ported_unproved_accepted": 0,
-      "proved_accepted_total": 33,
+      "proved_accepted_total": 34,
       "unchanged_proved_accepted": 33,
-      "automatically_adapted_proved_accepted": 0,
+      "automatically_adapted_proved_accepted": 1,
       "dependency_builds_unproved_accepted": 10,
       "dependency_build_crates": [
         {

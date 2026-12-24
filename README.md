@@ -154,8 +154,9 @@ crate's normal Cargo dependency graph, generates an experimental Rattle Bazel wo
 unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
 (`dp import --diagnose-log FILE` classifies saved logs offline). The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows the
-current top-300 snapshot: 300/300 crates imported, **55/300 unchanged** plus **11/11 automatically
-adapted** unproved builds accepted (66 total), **33/300 proved** builds accepted, and **10**
+current top-300 snapshot: 300/300 crates imported, **55/300 unchanged** plus **15/15 automatically
+adapted** unproved builds accepted (70 total), **34/300 proved** builds accepted (33 unchanged +
+1 adapted), and **10**
 unproved-accepted builds with dependencies. The fixed crate lists (`crates-300.json`,
 `adapted-crates.json`), runner, raw/adapted results, resolved dependency snapshot, and site
 generator live in [`benchmarks/rust-rattle-compatibility/`](benchmarks/rust-rattle-compatibility/).

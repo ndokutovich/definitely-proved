@@ -2,7 +2,7 @@
   "schema": "definitely-proved.compat-benchmark-crates.v1",
   "source": "subset of crates-300.json exercised with dp import --adapt",
   "selection": "crates whose generated copy uses a recorded deterministic adaptation rule",
-  "count": 11,
+  "count": 15,
   "crates": [
     {
       "crate": "itoa",
@@ -17,10 +17,22 @@
       "downloads": 1791132467
     },
     {
+      "crate": "pin-project-lite",
+      "version": "0.2.19",
+      "rank": 45,
+      "downloads": 1487410756
+    },
+    {
       "crate": "lazy_static",
       "version": "1.5.1",
       "rank": 67,
       "downloads": 1352765433
+    },
+    {
+      "crate": "slab",
+      "version": "0.4.12",
+      "rank": 74,
+      "downloads": 1338389478
     },
     {
       "crate": "percent-encoding",
@@ -63,6 +75,18 @@
       "version": "0.10.2",
       "rank": 256,
       "downloads": 729416339
+    },
+    {
+      "crate": "fixedbitset",
+      "version": "0.5.9",
+      "rank": 267,
+      "downloads": 703838960
+    },
+    {
+      "crate": "ident_case",
+      "version": "1.0.1",
+      "rank": 278,
+      "downloads": 682734521
     },
     {
       "crate": "bit-set",

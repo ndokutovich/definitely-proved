@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How much of the Rust ecosystem can Rattle compile today? · Definitely Proved</title>
-  <meta name="description" content="A top-300 crates.io compatibility benchmark: 300 crates imported from unmodified .rs sources, 55 unchanged plus 11 automatically adapted unproved builds accepted, 33 proved builds accepted, and the Rattle dialect blockers behind the rest.">
+  <meta name="description" content="A top-300 crates.io compatibility benchmark: 300 crates imported from unmodified .rs sources, 55 unchanged plus 15 automatically adapted unproved builds accepted, 34 proved builds accepted, and the Rattle dialect blockers behind the rest.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="How much of the Rust ecosystem can Rattle compile today?">
   <meta property="og:description" content="Top-300 crates.io compatibility benchmark for Rattle's Rust dialect, with unchanged/adapted buckets, blocker categories, and a public searchable index.">
@@ -46,8 +46,8 @@
       <div class="hero-stats">
         <div class="stat"><b>300</b><span>crates surveyed from crates.io</span></div>
         <div class="stat"><b>300/300</b><span>normal Cargo graphs resolved</span></div>
-        <div class="stat"><b>66</b><span>unproved accepted: 55 unchanged + 11 adapted</span></div>
-        <div class="stat"><b>33</b><span>proved builds accepted</span></div>
+        <div class="stat"><b>70</b><span>unproved accepted: 55 unchanged + 15 adapted</span></div>
+        <div class="stat"><b>34</b><span>proved builds accepted (33 unchanged + 1 adapted)</span></div>
       </div>
 
       <div class="cta-row">
@@ -98,8 +98,9 @@
         importer failed at the Cargo metadata stage. Twenty were blocked before building because
         their root package is a proc-macro crate. The remaining 280 reached a Bazel/Rattle build:
         <strong>55 compiled unproved</strong> and <strong>33 also passed the proved build</strong>.
-        A separate automatically adapted pass added <strong>11 more unproved-accepted crates</strong>
-        (66 accepted in total across the two buckets).
+        A separate automatically adapted pass added <strong>15 more unproved-accepted crates</strong>
+        (1 of them, <code>ident_case</code>, also passes the proved build), for 70 unproved-accepted
+        and 34 proved-accepted across the two buckets.
       </p>
       <p>
         The accepted set is broad enough to show the dialect is real, but not broad enough to claim
@@ -221,14 +222,15 @@
       <h2 id="automatically-adapted">What counts as a compatibility win</h2>
       <p>
         We keep three buckets separate: <strong>unchanged</strong> (55/300 unproved, 33/300 proved,
-        no source edits), <strong>automatically adapted</strong> (11 targeted crates, all 11
-        unproved-accepted, 0 proved; version-pinned deterministic rewrites applied only to the
-        generated copy), and <strong>manually ported</strong> (0 counted). The 11 adapted crates are
-        <code>anstyle-parse</code>, <code>bit-set</code>, <code>bit-vec</code>,
-        <code>form_urlencoded</code>, <code>itoa</code>, <code>lazy_static</code>,
-        <code>libloading</code>, <code>once_cell</code>, <code>percent-encoding</code>,
-        <code>same-file</code>, and <code>thread_local</code>. Five of them have normal dependencies
-        and bring the combined dependency-build count from 5 to 10. Every rule is recorded under
+        no source edits), <strong>automatically adapted</strong> (15 targeted crates, all 15
+        unproved-accepted, 1 proved — <code>ident_case</code>; version-pinned deterministic rewrites
+        applied only to the generated copy), and <strong>manually ported</strong> (0 counted). The 15
+        adapted crates are <code>anstyle-parse</code>, <code>bit-set</code>, <code>bit-vec</code>,
+        <code>fixedbitset</code>, <code>form_urlencoded</code>, <code>ident_case</code>,
+        <code>itoa</code>, <code>lazy_static</code>, <code>libloading</code>, <code>once_cell</code>,
+        <code>percent-encoding</code>, <code>pin-project-lite</code>, <code>same-file</code>,
+        <code>slab</code>, and <code>thread_local</code>. Five of them have normal dependencies and
+        bring the combined dependency-build count from 5 to 10. Every rule is recorded under
         <code>adaptations</code>; no public API is removed and no <code>build.rs</code>/proc-macro is
         emulated. <code>http</code> and <code>http-body</code> remain blocked by <code>bytes</code>
         slice/str trait impls even after adapting <code>itoa</code>.

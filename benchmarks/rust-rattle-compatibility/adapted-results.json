@@ -1,6 +1,6 @@
 {
   "schema": "definitely-proved.compat-benchmark.v1",
-  "generated_at": "2026-12-24T00:27:34.951672+00:00",
+  "generated_at": "2026-12-24T23:12:59.504216+00:00",
   "platform": "x86_64-unknown-linux-gnu",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "variant": "automatically_adapted",
@@ -11,20 +11,20 @@
     "classification": "dp import --diagnose-log"
   },
   "summary": {
-    "total": 11,
-    "import_ok": 11,
+    "total": 15,
+    "import_ok": 15,
     "import_errors": 0,
-    "unproved_accepted": 11,
+    "unproved_accepted": 15,
     "unproved_failed": 0,
     "unproved_blocked": 0,
     "unproved_timeout": 0,
-    "proved_accepted": 0,
-    "proved_failed": 11,
+    "proved_accepted": 1,
+    "proved_failed": 14,
     "proved_timeout": 0,
     "proved_not_accepted": 0,
     "blocker_categories": {},
     "proved_blocker_categories": {
-      "proof-failure": 5,
+      "proof-failure": 8,
       "other": 3,
       "unsupported-macro": 2,
       "auto-trait-unsupported": 1,
@@ -40,18 +40,24 @@
     },
     "breakdown": {
       "dependency_free": {
-        "total": 6,
-        "unproved_accepted": 6,
+        "total": 10,
+        "unproved_accepted": 10,
         "unproved_accepted_crates": [
           "bit-vec",
+          "fixedbitset",
+          "ident_case",
           "itoa",
           "lazy_static",
           "once_cell",
           "percent-encoding",
-          "same-file"
+          "pin-project-lite",
+          "same-file",
+          "slab"
         ],
-        "proved_accepted": 0,
-        "proved_accepted_crates": []
+        "proved_accepted": 1,
+        "proved_accepted_crates": [
+          "ident_case"
+        ]
       },
       "with_dependencies": {
         "total": 5,
@@ -74,23 +80,29 @@
         "proved_accepted_crates": []
       },
       "non_platform_crates": {
-        "total": 11,
-        "unproved_accepted": 11,
+        "total": 15,
+        "unproved_accepted": 15,
         "unproved_accepted_crates": [
           "anstyle-parse",
           "bit-set",
           "bit-vec",
+          "fixedbitset",
           "form_urlencoded",
+          "ident_case",
           "itoa",
           "lazy_static",
           "libloading",
           "once_cell",
           "percent-encoding",
+          "pin-project-lite",
           "same-file",
+          "slab",
           "thread_local"
         ],
-        "proved_accepted": 0,
-        "proved_accepted_crates": []
+        "proved_accepted": 1,
+        "proved_accepted_crates": [
+          "ident_case"
+        ]
       },
       "multi_package_unproved_failures": {
         "total": 0,
@@ -107,23 +119,29 @@
         "proved_accepted_crates": []
       },
       "automatically_adapted": {
-        "total": 11,
-        "unproved_accepted": 11,
+        "total": 15,
+        "unproved_accepted": 15,
         "unproved_accepted_crates": [
           "anstyle-parse",
           "bit-set",
           "bit-vec",
+          "fixedbitset",
           "form_urlencoded",
+          "ident_case",
           "itoa",
           "lazy_static",
           "libloading",
           "once_cell",
           "percent-encoding",
+          "pin-project-lite",
           "same-file",
+          "slab",
           "thread_local"
         ],
-        "proved_accepted": 0,
-        "proved_accepted_crates": []
+        "proved_accepted": 1,
+        "proved_accepted_crates": [
+          "ident_case"
+        ]
       },
       "manually_ported": {
         "total": 0,
@@ -319,6 +337,171 @@
       }
     },
     {
+      "crate": "fixedbitset",
+      "version": "0.5.9",
+      "import": {
+        "status": "ok",
+        "seconds": 1.2,
+        "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "fixedbitset",
+            "version": "0.5.9"
+          }
+        ],
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations",
+            "file": "src/lib.rs",
+            "package": "fixedbitset",
+            "rule": "fixedbitset-clone-from-default",
+            "version": "0.5.9"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 26.0,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/fixedbitset-0.5.9/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 11.9,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "fixedbitset-0.5.9"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 227,
+            "message": "`impl-FixedBitSet-as_mut_simd_slice_uninit` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 161,
+            "message": "`impl-FixedBitSet-grow_inner` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/block/mod.rs",
+            "line": 86,
+            "message": "`block-impl-Block-from_usize_array` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 183,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 182,
+            "message": "`impl-FixedBitSet-get_unchecked_mut` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 791,
+            "message": "`impl-FixedBitSet-into_ones` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 178,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 177,
+            "message": "`impl-FixedBitSet-get_unchecked` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 736,
+            "message": "`impl-FixedBitSet-as_slice` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 750,
+            "message": "`impl-FixedBitSet-as_mut_slice` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 213,
+            "message": "`impl-FixedBitSet-as_mut_simd_slice` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 1064,
+            "message": "`impl-Drop-for-FixedBitSet-drop` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 206,
+            "message": "`impl-FixedBitSet-as_simd_slice` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 220,
+            "message": "`impl-FixedBitSet-as_simd_slice_uninit` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/block/mod.rs",
+            "line": 81,
+            "message": "`block-impl-Block-into_usize_array` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/fixedbitset-0.5.9/src/lib.rs",
+            "line": 60,
+            "message": "`vec_into_parts` has goals that proofs/ doesn't answer",
+            "package": "fixedbitset-0.5.9"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/fixedbitset-0.5.9-proved/build.log"
+      }
+    },
+    {
       "crate": "form_urlencoded",
       "version": "1.2.3",
       "import": {
@@ -377,6 +560,54 @@
           }
         ],
         "log": "_tmp/compat-benchmark-adapted/workspaces/form_urlencoded-1.2.3-proved/build.log"
+      }
+    },
+    {
+      "crate": "ident_case",
+      "version": "1.0.1",
+      "import": {
+        "status": "ok",
+        "seconds": 1.0,
+        "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "ident_case",
+            "version": "1.0.1"
+          }
+        ],
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "remove the legacy trait import; ASCII case methods used here are inherent on str/char in the pinned Rust dialect",
+            "file": "src/lib.rs",
+            "package": "ident_case",
+            "rule": "ident-case-legacy-ascii-ext-import",
+            "version": "1.0.1"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 25.7,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/ident_case-1.0.1/build.log"
+      },
+      "proved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 6.0,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/ident_case-1.0.1-proved/build.log"
       }
     },
     {
@@ -784,6 +1015,73 @@
       }
     },
     {
+      "crate": "pin-project-lite",
+      "version": "0.2.19",
+      "import": {
+        "status": "ok",
+        "seconds": 1.3,
+        "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "pin-project-lite",
+            "version": "0.2.19"
+          }
+        ],
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "omit the Drop bound on the DetectDrop impl (every dialect type is Drop) and replace the generic associated const New with an equivalent new() constructor at its private macro use site; behavior is unchanged",
+            "file": "src/lib.rs",
+            "package": "pin-project-lite",
+            "rule": "pin-project-lite-drop-bound",
+            "version": "0.2.19"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 17.7,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/pin-project-lite-0.2.19/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 4.3,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "pin-project-lite-0.2.19"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/pin-project-lite-0.2.19/src/lib.rs",
+            "line": 1815,
+            "message": "`__private-impl-Drop-for-UnsafeDropInPlaceGuard-T-drop` has goals that proofs/ doesn't answer",
+            "package": "pin-project-lite-0.2.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/pin-project-lite-0.2.19/src/lib.rs",
+            "line": 1838,
+            "message": "`__private-impl-Drop-for-UnsafeOverwriteGuard-T-drop` has goals that proofs/ doesn't answer",
+            "package": "pin-project-lite-0.2.19"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/pin-project-lite-0.2.19-proved/build.log"
+      }
+    },
+    {
       "crate": "same-file",
       "version": "1.0.6",
       "import": {
@@ -835,6 +1133,101 @@
           }
         ],
         "log": "_tmp/compat-benchmark-adapted/workspaces/same-file-1.0.6-proved/build.log"
+      }
+    },
+    {
+      "crate": "slab",
+      "version": "0.4.12",
+      "import": {
+        "status": "ok",
+        "seconds": 1.0,
+        "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "slab",
+            "version": "0.4.12"
+          }
+        ],
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations",
+            "file": "src/lib.rs",
+            "package": "slab",
+            "rule": "slab-clone-from-default",
+            "version": "0.4.12"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 26.0,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/slab-0.4.12/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 11.3,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "slab-0.4.12"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/slab-0.4.12/src/lib.rs",
+            "line": 946,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "slab-0.4.12"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/slab-0.4.12/src/lib.rs",
+            "line": 941,
+            "message": "`impl-Slab-T-get2_unchecked_mut` has goals that proofs/ doesn't answer",
+            "package": "slab-0.4.12"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/slab-0.4.12/src/lib.rs",
+            "line": 839,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "slab-0.4.12"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/slab-0.4.12/src/lib.rs",
+            "line": 813,
+            "message": "`impl-Slab-T-get_disjoint_mut` has goals that proofs/ doesn't answer",
+            "package": "slab-0.4.12"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/slab-0.4.12/src/lib.rs",
+            "line": 875,
+            "message": "`impl-Slab-T-get_unchecked` has goals that proofs/ doesn't answer",
+            "package": "slab-0.4.12"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/slab-0.4.12/src/lib.rs",
+            "line": 907,
+            "message": "`impl-Slab-T-get_unchecked_mut` has goals that proofs/ doesn't answer",
+            "package": "slab-0.4.12"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/slab-0.4.12-proved/build.log"
       }
     },
     {
