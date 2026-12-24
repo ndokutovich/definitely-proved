@@ -241,7 +241,9 @@ by `config/generate.py`: eight accounts, debit/credit sides, and eight bounded p
 dependency edges, and Rattle proves the composed application through the library contracts.
 
 Contract authoring uses `dp contract add` (`dp add` with authoring flags remains a compatibility
-alias).
+alias). External contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and run
+`dp check-contribution <package> --json`; see the [contributor skill](.claude/skills/definitely-proved-contributor/SKILL.md)
+for the agent workflow.
 
 ## Add or update a contract
 
