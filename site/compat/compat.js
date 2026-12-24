@@ -1,11 +1,23 @@
 (function () {
   "use strict";
 
+  const locale = window.RATTLE_COMPAT_LOCALE || {};
+  const label = (key, fallback) => locale[key] || fallback;
+  const statusLabel = (status) =>
+    status === "not_run"
+      ? "—"
+      : (locale.status && locale.status[status]) || status;
+  const template = (key, fallback, values) =>
+    Object.entries(values).reduce(
+      (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+      label(key, fallback)
+    );
+
   const data = window.RATTLE_COMPAT_DATA;
   if (!data || !Array.isArray(data.crates)) {
     document.body.insertAdjacentHTML(
       "afterbegin",
-      '<p class="note">Compatibility data is missing. Regenerate compat-data.js.</p>'
+      `<p class="note">${escapeHtml(label("missingData", "Compatibility data is missing. Regenerate compat-data.js."))}</p>`
     );
     return;
   }
@@ -45,8 +57,7 @@
   });
 
   function pill(status) {
-    const text = status === "not_run" ? "—" : status;
-    return `<span class="compat-pill ${escapeAttr(status)}">${escapeHtml(text)}</span>`;
+    return `<span class="compat-pill ${escapeAttr(status)}">${escapeHtml(statusLabel(status))}</span>`;
   }
 
   function tags(items) {
@@ -72,16 +83,16 @@
   const scoreboard = summary.scoreboard || null;
   const cards = scoreboard
     ? [
-        ["Crates surveyed", scoreboard.benchmark_size, ""],
-        ["Unproved accepted (total)", `${scoreboard.unproved_accepted_total}/${scoreboard.benchmark_size}`, "good"],
-        ["Proved accepted", `${scoreboard.proved_accepted_total}/${scoreboard.benchmark_size}`, "warn"],
-        ["Dependency builds accepted", `${scoreboard.dependency_builds_unproved_accepted}`, "good"],
+        [label("cratesSurveyed", "Crates surveyed"), scoreboard.benchmark_size, ""],
+        [label("unprovedTotal", "Unproved accepted (total)"), `${scoreboard.unproved_accepted_total}/${scoreboard.benchmark_size}`, "good"],
+        [label("provedAccepted", "Proved accepted"), `${scoreboard.proved_accepted_total}/${scoreboard.benchmark_size}`, "warn"],
+        [label("dependencyBuilds", "Dependency builds accepted"), `${scoreboard.dependency_builds_unproved_accepted}`, "good"],
       ]
     : [
-        ["Crates tested", summary.total ?? rows.length, ""],
-        ["Dependencies resolved", `${summary.import_ok ?? 0}/${summary.total ?? rows.length}`, "good"],
-        ["Unproved build accepted", `${summary.unproved_accepted ?? 0}/${summary.total ?? rows.length}`, "good"],
-        ["Proved build accepted", `${summary.proved_accepted ?? 0}/${summary.total ?? rows.length}`, "warn"],
+        [label("cratesTested", "Crates tested"), summary.total ?? rows.length, ""],
+        [label("dependenciesResolved", "Dependencies resolved"), `${summary.import_ok ?? 0}/${summary.total ?? rows.length}`, "good"],
+        [label("unprovedBuild", "Unproved build accepted"), `${summary.unproved_accepted ?? 0}/${summary.total ?? rows.length}`, "good"],
+        [label("provedBuild", "Proved build accepted"), `${summary.proved_accepted ?? 0}/${summary.total ?? rows.length}`, "warn"],
       ];
   document.getElementById("summary-cards").innerHTML = cards
     .map(
@@ -94,10 +105,10 @@
   const breakdownEl = document.getElementById("breakdown-cards");
   if (scoreboard && breakdownEl) {
     const extra = [
-      ["Unchanged unproved", `${scoreboard.unchanged_unproved_accepted}/${scoreboard.benchmark_size}`, "good"],
-      ["Adapted unproved", `${scoreboard.automatically_adapted_unproved_accepted}`, "warn"],
-      ["Manually ported", `${scoreboard.manually_ported_unproved_accepted}`, ""],
-      ["Verified API calls", `${scoreboard.api_calls_verified}`, "good"],
+      [label("unchangedUnproved", "Unchanged unproved"), `${scoreboard.unchanged_unproved_accepted}/${scoreboard.benchmark_size}`, "good"],
+      [label("adaptedUnproved", "Adapted unproved"), `${scoreboard.automatically_adapted_unproved_accepted}`, "warn"],
+      [label("manuallyPorted", "Manually ported"), `${scoreboard.manually_ported_unproved_accepted}`, ""],
+      [label("apiCalls", "Verified API calls"), `${scoreboard.api_calls_verified}`, "good"],
     ];
     breakdownEl.innerHTML = extra
       .map(
@@ -111,10 +122,10 @@
     const nonPlatform = breakdown.non_platform_crates;
     const multi = breakdown.multi_package_unproved_failures;
     const extra = [
-      ["Dependency-free unproved", `${depFree.unproved_accepted}/${depFree.total}`, "good"],
-      ["With dependencies unproved", `${withDeps.unproved_accepted}/${withDeps.total}`, "bad"],
-      ["Non-platform proved", `${nonPlatform.proved_accepted}/${nonPlatform.total}`, "warn"],
-      ["Dependency-only blockers", `${multi.without_root_blocker}/${multi.total}`, "warn"],
+      [label("depFreeUnproved", "Dependency-free unproved"), `${depFree.unproved_accepted}/${depFree.total}`, "good"],
+      [label("withDepsUnproved", "With dependencies unproved"), `${withDeps.unproved_accepted}/${withDeps.total}`, "bad"],
+      [label("nonPlatformProved", "Non-platform proved"), `${nonPlatform.proved_accepted}/${nonPlatform.total}`, "warn"],
+      [label("depOnlyBlockers", "Dependency-only blockers"), `${multi.without_root_blocker}/${multi.total}`, "warn"],
     ];
     breakdownEl.innerHTML = extra
       .map(
@@ -125,12 +136,12 @@
   }
 
   const filterDefs = [
-    ["all", "All"],
-    ["accepted", "Unproved accepted"],
-    ["proved", "Proved accepted"],
-    ["failed", "Failed"],
-    ["timeout", "Timeout"],
-    ["blocked", "Blocked / import"],
+    ["all", label("filterAll", "All")],
+    ["accepted", label("filterAccepted", "Unproved accepted")],
+    ["proved", label("filterProved", "Proved accepted")],
+    ["failed", label("filterFailed", "Failed")],
+    ["timeout", label("filterTimeout", "Timeout")],
+    ["blocked", label("filterBlocked", "Blocked / import")],
   ];
   let activeFilter = "all";
   const filtersEl = document.getElementById("status-filters");
@@ -162,9 +173,12 @@
     const filtered = rows.filter(
       (row) => matchesFilter(row, activeFilter) && (!query || row.search.includes(query))
     );
-    countEl.textContent = `Showing ${filtered.length} of ${rows.length} crates.`;
+    countEl.textContent = template("showingTemplate", "Showing {shown} of {total} crates.", {
+      shown: filtered.length,
+      total: rows.length,
+    });
     if (!filtered.length) {
-      rowsEl.innerHTML = '<tr><td colspan="8" class="compat-empty">No crates match this filter.</td></tr>';
+      rowsEl.innerHTML = `<tr><td colspan="8" class="compat-empty">${escapeHtml(label("empty", "No crates match this filter."))}</td></tr>`;
       return;
     }
     rowsEl.innerHTML = filtered
@@ -197,7 +211,11 @@
 
   const generated = document.getElementById("compat-generated");
   if (generated) {
-    generated.textContent = `Snapshot generated ${data.generated_at || "unknown"} · Rattle commit ${data.rattle_commit || "unknown"}`;
+    generated.textContent = template(
+      "generatedTemplate",
+      "Snapshot generated {date} · Rattle commit {commit}",
+      { date: data.generated_at || "unknown", commit: data.rattle_commit || "unknown" }
+    );
   }
   render();
 })();

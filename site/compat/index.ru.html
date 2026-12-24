@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Индекс совместимости Rattle · Definitely Proved</title>
+  <meta name="description" content="Какую часть экосистемы Rust Rattle может скомпилировать сегодня? Поисковая матрица совместимости топовых крейтов crates.io.">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="compat.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap compat-wrap">
+      <a class="brand" href="../index.ru.html">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../index.ru.html">Главная</a>
+        <a href="./index.ru.html" aria-current="page">Совместимость</a>
+        <a href="../articles/index.ru.html">Статьи</a>
+        <a href="../articles/rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap compat-wrap">
+      <p class="kicker">ИНДЕКС СОВМЕСТИМОСТИ RATTLE</p>
+      <h1>Какую часть экосистемы Rust Rattle может скомпилировать сегодня?</h1>
+      <p class="lede">
+        Мы импортируем топ-300 крейтов crates.io из неизменённых <code>.rs</code>-исходников через
+        <code>dp import</code>, собираем каждый сгенерированный пакет закреплённым checkout'ом Rattle
+        и классифицируем каждое падение. Исходники upstream не правятся, контракты не добавляются:
+        это измеряет границу совместимости Rust-диалекта, а не функциональную корректность. Таблица
+        ниже — неизменённая матрица; отдельная корзина автоматических адаптаций показана в таблице
+        результатов и <code>benchmarks/rust-rattle-compatibility/adapted-results.json</code>.
+      </p>
+
+      <div id="summary-cards" class="compat-stats" aria-label="Сводка benchmark"></div>
+      <div id="breakdown-cards" class="compat-stats compat-breakdown" aria-label="Разбиение benchmark"></div>
+
+      <div class="compat-controls">
+        <label class="compat-search">
+          <span>Поиск</span>
+          <input id="search" type="search" placeholder="крейт, версия, категория, пакет…" autocomplete="off">
+        </label>
+        <div id="status-filters" class="compat-filters" role="group" aria-label="Фильтр по статусу"></div>
+      </div>
+
+      <p id="result-count" class="note"></p>
+
+      <div class="compat-table-wrap">
+        <table class="compat-table">
+          <thead>
+            <tr>
+              <th>Крейт</th>
+              <th>Версия</th>
+              <th>Зав.</th>
+              <th>Unproved</th>
+              <th>Блокеры unproved</th>
+              <th>Proved</th>
+              <th>Блокеры proved</th>
+              <th>Блокирующие пакеты</th>
+            </tr>
+          </thead>
+          <tbody id="compat-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="panel compat-method">
+        <h3>Метод и ограничения</h3>
+        <ul>
+          <li><strong>Вход:</strong> фиксированный снимок топ-300 crates.io по скачиваниям, закреплённые версии; исходные деревья пакетов копируются без изменений для матрицы unchanged; генерируются только метаданные <code>BUILD.bazel</code>.</li>
+          <li><strong>Unproved-сборка:</strong> компиляция крейта и его нормальных Cargo-зависимостей Rust-диалектом Rattle (<code>x86_64-unknown-linux-gnu</code>); <code>build.rs</code> не исполняется.</li>
+          <li><strong>Proved-сборка:</strong> запускается только если unproved-сборка принята; Rattle также доказывает тесты <code>#[cfg(test)]</code>, поэтому test-only dev-зависимости могут её заблокировать.</li>
+          <li><strong>Классификация:</strong> падения берутся из <code>dp import --diagnose-log</code>; падение зависимости приписывается пакету, который первым выдал диагностику.</li>
+          <li><strong>Корзины:</strong> <code>unchanged</code> (без правок исходников), <code>automatically adapted</code> (версионно-закреплённые детерминированные правила, записанные в сгенерированных копиях; публичный API не удаляется, build.rs/proc-macro не эмулируются) и <code>manually ported</code> (учитывается отдельно, сейчас 0).</li>
+          <li><strong>Здесь не измеряется:</strong> пригодность вызываемого API приложения, функциональные контракты, поведение рантайма вне модели Rattle или полнота доказательств за пределами принятия сборки. Отдельный зонд выполняет 20 вызовов API из proved Rattle-приложения по трём принятым крейтам (<a href="../articles/rust-rattle-compatibility/index.ru.html#callable-apis">подробности</a>).</li>
+        </ul>
+        <p id="compat-generated" class="note"></p>
+        <p class="note">
+          Читайте разбор эксперимента:
+          <a href="../articles/rust-rattle-compatibility/index.ru.html">Какую часть экосистемы Rust Rattle может скомпилировать сегодня?</a>
+          · Воспроизвести по фиксированному списку крейтов, runner и сырым результатам в
+          <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">benchmarks/rust-rattle-compatibility</a>.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap compat-wrap">
+      <span>Definitely Proved · Индекс совместимости Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+
+  <script>
+window.RATTLE_COMPAT_LOCALE = {
+  missingData: "Данные совместимости отсутствуют. Перегенерируйте compat-data.js.",
+  cratesSurveyed: "Крейтов исследовано",
+  unprovedTotal: "Unproved accepted (всего)",
+  provedAccepted: "Proved accepted",
+  dependencyBuilds: "Принятых сборок с зависимостями",
+  cratesTested: "Крейтов проверено",
+  dependenciesResolved: "Зависимостей разрешено",
+  unprovedBuild: "Unproved-сборка принята",
+  provedBuild: "Proved-сборка принята",
+  unchangedUnproved: "Unchanged unproved",
+  adaptedUnproved: "Адаптированных unproved",
+  manuallyPorted: "Ручных портов",
+  apiCalls: "Проверенных вызовов API",
+  depFreeUnproved: "Unproved без зависимостей",
+  withDepsUnproved: "Unproved с зависимостями",
+  nonPlatformProved: "Proved без платформы",
+  depOnlyBlockers: "Блокеры только зависимостей",
+  filterAll: "Все",
+  filterAccepted: "Unproved accepted",
+  filterProved: "Proved accepted",
+  filterFailed: "Упавшие",
+  filterTimeout: "Таймауты",
+  filterBlocked: "Blocked / импорт",
+  showingTemplate: "Показано {shown} из {total} крейтов.",
+  empty: "Нет крейтов, подходящих под фильтр.",
+  generatedTemplate: "Снимок сгенерирован {date} · коммит Rattle {commit}",
+  status: {
+    accepted: "принято",
+    failed: "упало",
+    blocked: "заблокировано",
+    timeout: "таймаут",
+    import_error: "ошибка импорта",
+    import_timeout: "таймаут импорта",
+    unknown: "неизвестно"
+  }
+};
+  </script>
+  <script src="compat-data.js"></script>
+  <script src="compat.js"></script>
+</body>
+</html>
