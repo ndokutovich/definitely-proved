@@ -4,6 +4,27 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.6.0] - 2026-12-25
+
+- Added `dp check-contribution <package-dir>... | --all [--json]` with layout, path-safety,
+  manifest, license-allowlist, pin, generated-file freshness, evidence, registry-uniqueness, and
+  human-review checks; `--replay-rattle --rattle-dir <dir>` and `--replay-kani` rerun the matching
+  backend before evaluating evidence.
+- Added the contribution process: `CONTRIBUTING.md`, pull-request template, code owners, a
+  contributor skill (mirrored under `.claude/skills` and `.agents/skills`), and pull-request
+  workflows for static checks plus Rattle/Kani replay of changed packages (read-only permissions,
+  no secrets or write token, injection-safe output handling, Bazel/Kani caches).
+- `dp contract add` now defaults to versioned `contracts/<crate>-<version>/` directories,
+  includes package-root Rust sources, and only selects functions reachable through public modules
+  or `pub use`; `dp analyze` also scans package-root Rust sources.
+- Bounded AST mutation generation is deterministically capped at 64 variants; `dp index` falls
+  back to `out/<package>.proofslop.json` for `bounded_enumeration`/`mutants` when `out/rattle.json`
+  is absent; the bounded evaluator now understands `leb`.
+- Expanded the registry to 24 packages / 55 recorded properties: added Kani contracts for
+  `byteorder 1.5.1`, `adler2 2.0.1`, and `fnv 1.0.7`, plus the config-generated
+  `rattle-ledger-enterprise 0.1.0` (eight-account ledger with eight posting templates). Added
+  `rattle-libs/rattle-ledger/config/generate.py` and `enterprise.json`.
+
 ## [0.5.0] - 2026-12-24
 
 - Fixed `dp import` to include only active normal dependencies (filters optional dependencies not

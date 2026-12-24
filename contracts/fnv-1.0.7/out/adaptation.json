@@ -1,0 +1,22 @@
+{
+  "adaptation_rules": [
+    "Direct Kani harness on the pinned, unmodified upstream crate.",
+    "Only the default FNV-1a state and 4-byte writes are covered; with_key, longer inputs, and 32-bit aliases are outside this contract."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: fnv1a_4_matches_definition"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/fnv-1.0.7",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/fnv-1.0.7/lib.rs",
+  "source_sha256": "32bf17ff841b4c285985d9e9df79c5099318c11bf0436ee8582dec30fc9ec826",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

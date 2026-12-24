@@ -1,0 +1,30 @@
+{
+  "adapter": "kani",
+  "crate": "adler2",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 7.624709s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "adler32_4_matches_definition",
+      "seconds": 9.616791373,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/adler2-2.0.1",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "4acd41668fe30daffa37084e7e223f268957b816afc1864ffb3f5d6d7adf0890",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+  ],
+  "version": "2.0.1"
+}

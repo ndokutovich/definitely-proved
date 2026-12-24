@@ -24,7 +24,7 @@ to an old pin.
   `contract.json`, and no `src/lib.rt`.
 - For Rattle-native libraries: `src/lib.rt`, `specs/Lib.antt`, `proofs/Lib.antt`, and `BUILD.bazel`.
 - A license from the allowlist: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`,
-  `MPL-2.0`, `Unicode-3.0`, `CC0-1.0`, `BSL-1.0` (combinations separated by `/`, ` OR `, or ` AND `
+  `MPL-2.0`, `Unicode-3.0`, `CC0-1.0`, `BSL-1.0`, `0BSD`, `Unlicense` (combinations separated by `/`, ` OR `, or ` AND `
   are allowed). The allowlist lives in `ALLOWED_LICENSES` in `tools/dp/src/contribution.rs`.
 - New external packages should live at `contracts/<crate>-<version>/`; Rattle-native libraries live
   at `rattle-libs/<name>/`. One package per `crate@version`. `dp contract add` uses the versioned

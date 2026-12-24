@@ -21,7 +21,7 @@ mod util;
 use crate::ast::{compile_function, parse_function, tokenize_rust};
 use crate::contract::{generate_package, validate_contract, verify_contract};
 use crate::rattle::{build_index, verify_package};
-use crate::util::{project_root, read_text, sha256_bytes, sha256_file, toml_field, write_text};
+use crate::util::{is_public_api_source, project_root, read_text, sha256_bytes, sha256_file, toml_field, write_text};
 use flate2::read::GzDecoder;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -335,15 +335,35 @@ fn cmd_add(args: &[String]) -> Result<(), String> {
             return Err(format!("manifest version mismatch: expected {version}, got {manifest_version}"));
         }
         let mut source_files = Vec::new();
-        walk_rs(&crate_root.join("src"), &mut source_files)?;
+        if crate_root.join("src").is_dir() {
+            walk_rs(&crate_root.join("src"), &mut source_files)?;
+        }
+        if let Ok(entries) = fs::read_dir(&crate_root) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_file()
+                    && path.extension().and_then(|e| e.to_str()) == Some("rs")
+                    && path.file_name().and_then(|n| n.to_str()) != Some("build.rs")
+                {
+                    source_files.push(path);
+                }
+            }
+        }
+        source_files.sort();
+        source_files.dedup();
         let source_path = source_files
             .into_iter()
             .find(|file| {
-                fs::read_to_string(file)
+                let pub_fn = fs::read_to_string(file)
                     .map(|text| has_pub_fn(&text, symbol))
-                    .unwrap_or(false)
+                    .unwrap_or(false);
+                let rel = file
+                    .strip_prefix(&crate_root)
+                    .map(|p| p.to_string_lossy().replace('\\', "/"))
+                    .unwrap_or_default();
+                pub_fn && is_public_api_source(&crate_root, &rel, symbol)
             })
-            .ok_or_else(|| format!("public function {symbol} not found in src/**/*.rs"))?;
+            .ok_or_else(|| format!("public function {symbol} not found in public API sources"))?;
         let source_text = read_text(&source_path)?;
         let ast = parse_function(&source_text, symbol)
             .map_err(|e| format!("Unsupported function shape for one-command onboarding: {e}. Only the restricted AST subset (public fn, optional generics, if/else if/else, comparisons) is supported."))?;

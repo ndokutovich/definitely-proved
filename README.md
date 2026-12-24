@@ -57,7 +57,7 @@ Example output:
 ```text
 Dependency verification report
 lockfile: /path/to/Cargo.lock
-registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.5.0/index.json
+registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.6.0/index.json
 
 hex 0.4.3
   MODEL_CHECKED Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array [kani; attested]
@@ -95,7 +95,7 @@ commands (`dp native-tests`, `dp check <package>`).
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.5.0
+  - uses: ndokutovich/definitely-proved@dp-v0.6.0
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'
@@ -114,8 +114,8 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. At `dp 0.5.0` it contains **20 registry
-packages** — 16 external contract packages plus 4 Rattle-native libraries — and **41 recorded
+The registry is intentionally narrow and version-pinned. At `dp 0.6.0` it contains **24 registry
+packages** — 19 external contract packages plus 5 Rattle-native libraries — and **55 recorded
 properties**:
 
 | Crate | Version(s) | Method | Property |
@@ -128,11 +128,15 @@ properties**:
 | `use-arithmetic` | 0.0.6 | Rattle | `checked_is_divisible_by` (`u64 -> Option<bool>`) and the full multi-file `ports/use-arithmetic` Rattle library through `rattle.package` |
 | `rounded-div` | 0.1.4, 0.1.5 | Rattle | `rounded_div_u32` nearest rounding; 0.1.4 records the upstream overflow witness, 0.1.5 covers the merged fix over `0 < divisor` |
 | `hex` | 0.4.3 | Kani | lowercase 4-byte encode/decode slice round-trip |
+| `byteorder` | 1.5.1 | Kani | `BigEndian::read_u32` / `write_u32` match standard byte conversions |
+| `adler2` | 2.0.1 | Kani | `adler32_slice` over 4-byte slices equals the byte-wise Adler-32 definition |
+| `fnv` | 1.0.7 | Kani | FNV-1a 64-bit hash of 4 bytes matches the standard definition |
 | `ipnet` | 2.9.0, 2.10.1, 2.11.0, 2.12.0, 2.12.1, 2.12.2, 2.12.3 | Kani | `Ipv4Net::contains(&Ipv4Addr)` and `Ipv4Net::contains(&Ipv4Net)` against prefix-mask formulas |
 | `rattle-money` | 0.1.0 | Rattle-native | checked add/sub and rounded average, depending on `rounded-div` + `checked_ops` |
 | `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
 | `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 | `rattle-ledger` | 0.1.0 | Rattle-native | fixed chart of accounts and double-entry transitions preserving `Cash + Expense = Payable + Revenue` |
+| `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides and 8 posting templates preserving the trial balance |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in
 **21/30 repositories** with **0 stale**. That is repository reach, not broad depth: only **33 of
@@ -225,12 +229,14 @@ build in a fresh cache proves Rattle's `core` and `std` crates and can take seve
 dependency scopes/properties, scanned app functions, assumptions, and trust boundaries; the human
 message is derived from that structured report.
 
-The registry also includes four Rattle-native libraries under `rattle-libs/`:
+The registry also includes five Rattle-native libraries under `rattle-libs/`:
 `rattle-money` (checked money add/sub and rounded average, depending on `rounded-div` and
 `checked_ops`), `rattle-allocation` (floor/remainder and rounded share, depending on
 `rattle-money`), `rattle-budget` (capped rounded share, depending on `rattle-allocation` and
-`rattle-money`), and `rattle-ledger` (standalone double-entry ledger core: a fixed four-account
-chart of accounts and five bounded posting transitions that preserve the trial balance equation).
+`rattle-money`), `rattle-ledger` (standalone double-entry ledger core: a fixed four-account
+chart of accounts and five bounded posting transitions that preserve the trial balance equation),
+and `rattle-ledger-enterprise` (generated from `rattle-libs/rattle-ledger/config/enterprise.json`
+by `config/generate.py`: eight accounts, debit/credit sides, and eight bounded posting templates).
 `dp add rattle-budget@0.1.0` resolves the whole graph to five locked packages with transitive
 dependency edges, and Rattle proves the composed application through the library contracts.
 

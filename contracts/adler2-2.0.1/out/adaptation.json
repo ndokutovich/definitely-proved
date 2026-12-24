@@ -1,0 +1,22 @@
+{
+  "adaptation_rules": [
+    "Direct Kani harness on the pinned, unmodified upstream crate.",
+    "Only 4-byte slices and the slice checksum API are covered; streaming/BufRead APIs and other lengths are outside this contract."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: adler32_4_matches_definition"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/adler2-2.0.1",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/adler2-2.0.1/src/lib.rs",
+  "source_sha256": "4acd41668fe30daffa37084e7e223f268957b816afc1864ffb3f5d6d7adf0890",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

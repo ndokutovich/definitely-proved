@@ -189,9 +189,18 @@ dp add rattle-ledger@0.1.0
 dp prove
 dp build</code></pre>
       <p>
-        The library is the fourth Rattle-native package in the registry, alongside
-        <code>rattle-money</code>, <code>rattle-allocation</code>, and <code>rattle-budget</code>. The
-        current registry has 20 packages and 41 recorded properties in total.
+        The library is one of five Rattle-native packages in the registry, alongside
+        <code>rattle-ledger-enterprise</code>, <code>rattle-money</code>,
+        <code>rattle-allocation</code>, and <code>rattle-budget</code>. The current registry has 24
+        packages and 55 recorded properties in total.
+      </p>
+      <p>
+        To configure another chart, edit a JSON config with account ids, kinds, debit/credit sides,
+        opening balances, and posting templates, then run
+        <code>python3 rattle-libs/rattle-ledger/config/generate.py &lt;config&gt; &lt;out-dir&gt; --force</code>.
+        <code>rattle-ledger-enterprise</code> is generated from
+        <code>rattle-libs/rattle-ledger/config/enterprise.json</code>; generation rejects unbalanced
+        opening balances and emits a package ready for <code>dp verify</code>.
       </p>
 
       <h2>What this proves — and what it does not</h2>

@@ -1,0 +1,154 @@
+#![dialect(Rust)]
+
+// Generated from enterprise.json. Account ids:
+// 0 = Cash (kind 1, debit-normal, opening 250000)
+// 1 = Receivable (kind 1, debit-normal, opening 40000)
+// 2 = Inventory (kind 1, debit-normal, opening 60000)
+// 3 = Expense (kind 2, debit-normal, opening 0)
+// 4 = Payable (kind 3, credit-normal, opening 50000)
+// 5 = TaxPayable (kind 3, credit-normal, opening 10000)
+// 6 = Equity (kind 5, credit-normal, opening 200000)
+// 7 = Revenue (kind 4, credit-normal, opening 90000)
+
+#[total]
+pub fn account_kind(account: u32) -> u32
+    ensures { result ≡ specs.account_kind account }
+{
+    if account == 0 { 1 } else { if account == 1 { 1 } else { if account == 2 { 1 } else { if account == 3 { 2 } else { if account == 4 { 3 } else { if account == 5 { 3 } else { if account == 6 { 5 } else { if account == 7 { 4 } else { 0 } } } } } } } }
+}
+
+#[total]
+pub fn trial_balance(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32) -> bool
+    requires { c0 + c1 + c2 + c3 ≤ 8000000 × c4 + c5 + c6 + c7 ≤ 8000000 }
+    ensures { result ≡ specs.trial_balance c0 c1 c2 c3 c4 c5 c6 c7 }
+{
+    (c0 + c1 + c2 + c3) == (c4 + c5 + c6 + c7)
+}
+
+#[total]
+pub fn record_sale(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × c0 + amount ≤ 1000000 × c7 + amount ≤ 1000000 }
+    ensures { result.0 ≡ c0 + amount }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 }
+    ensures { result.4 ≡ c4 }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 + amount }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 + amount, c1, c2, c3, c4, c5, c6, c7 + amount)
+}
+
+#[total]
+pub fn receive_receivable(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × c0 + amount ≤ 1000000 × amount ≤ c1 }
+    ensures { result.0 ≡ c0 + amount }
+    ensures { result.1 ≡ c1 - amount }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 }
+    ensures { result.4 ≡ c4 }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 + amount, c1 - amount, c2, c3, c4, c5, c6, c7)
+}
+
+#[total]
+pub fn pay_expense_cash(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × amount ≤ c0 × c3 + amount ≤ 1000000 }
+    ensures { result.0 ≡ c0 - amount }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 + amount }
+    ensures { result.4 ≡ c4 }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 - amount, c1, c2, c3 + amount, c4, c5, c6, c7)
+}
+
+#[total]
+pub fn incur_expense_credit(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × c3 + amount ≤ 1000000 × c4 + amount ≤ 1000000 }
+    ensures { result.0 ≡ c0 }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 + amount }
+    ensures { result.4 ≡ c4 + amount }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0, c1, c2, c3 + amount, c4 + amount, c5, c6, c7)
+}
+
+#[total]
+pub fn settle_payable(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × amount ≤ c0 × amount ≤ c4 }
+    ensures { result.0 ≡ c0 - amount }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 }
+    ensures { result.4 ≡ c4 - amount }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 - amount, c1, c2, c3, c4 - amount, c5, c6, c7)
+}
+
+#[total]
+pub fn purchase_inventory_cash(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × amount ≤ c0 × c2 + amount ≤ 1000000 }
+    ensures { result.0 ≡ c0 - amount }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 + amount }
+    ensures { result.3 ≡ c3 }
+    ensures { result.4 ≡ c4 }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 - amount, c1, c2 + amount, c3, c4, c5, c6, c7)
+}
+
+#[total]
+pub fn capital_injection(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × c0 + amount ≤ 1000000 × c6 + amount ≤ 1000000 }
+    ensures { result.0 ≡ c0 + amount }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 }
+    ensures { result.4 ≡ c4 }
+    ensures { result.5 ≡ c5 }
+    ensures { result.6 ≡ c6 + amount }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 + amount, c1, c2, c3, c4, c5, c6 + amount, c7)
+}
+
+#[total]
+pub fn remit_tax(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × amount ≤ c0 × amount ≤ c5 }
+    ensures { result.0 ≡ c0 - amount }
+    ensures { result.1 ≡ c1 }
+    ensures { result.2 ≡ c2 }
+    ensures { result.3 ≡ c3 }
+    ensures { result.4 ≡ c4 }
+    ensures { result.5 ≡ c5 - amount }
+    ensures { result.6 ≡ c6 }
+    ensures { result.7 ≡ c7 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (c0 - amount, c1, c2, c3, c4, c5 - amount, c6, c7)
+}

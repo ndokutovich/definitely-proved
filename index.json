@@ -2,6 +2,285 @@
   "contracts": [
     {
       "contract": {
+        "ensures": "Adler-32 over a 4-byte slice equals the byte-wise definition",
+        "meaning": "Adler-32 over a 4-byte slice equals the byte-wise definition",
+        "requires": ""
+      },
+      "crate": "adler2",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/adler2-2.0.1/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "adler32_4_matches_definition",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/adler2-2.0.1/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "0BSD OR MIT OR Apache-2.0",
+      "package": "contracts/adler2-2.0.1",
+      "pin": {
+        "crate_sha256": "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa",
+        "source": "upstream/adler2-2.0.1/src/lib.rs",
+        "source_sha256": "4acd41668fe30daffa37084e7e223f268957b816afc1864ffb3f5d6d7adf0890"
+      },
+      "properties": [
+        {
+          "harness": "adler32_4_matches_definition",
+          "id": "adler32_4_matches_definition",
+          "meaning": "adler32_slice over every 4-byte slice equals the independent byte-wise Adler-32 definition"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/adler2-2.0.1/README.md",
+      "repository": "https://github.com/oyvindln/adler2",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: Adler-32 over a 4-byte slice equals the byte-wise definition over the bounded harness inputs; all other APIs and lengths are outside this contract.",
+        "symbol": "adler2::adler32_slice",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "adler2::adler32_slice",
+      "version": "2.0.1"
+    },
+    {
+      "contract": {
+        "ensures": "BigEndian u32 read/write match standard byte conversions",
+        "meaning": "BigEndian u32 read/write match standard byte conversions",
+        "requires": ""
+      },
+      "crate": "byteorder",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/byteorder-1.5.1/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "read_u32_matches_from_be_bytes",
+              "status": "verified"
+            },
+            {
+              "name": "write_u32_matches_to_be_bytes",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/byteorder-1.5.1/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "Unlicense OR MIT",
+      "package": "contracts/byteorder-1.5.1",
+      "pin": {
+        "crate_sha256": "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816",
+        "source": "upstream/byteorder-1.5.1/src/lib.rs",
+        "source_sha256": "a6ecb378ad8a1fa52b7aaa180bea0f0088b504244c3c1004cd48c13c99dcd26a"
+      },
+      "properties": [
+        {
+          "harness": "read_u32_matches_from_be_bytes",
+          "id": "read_u32_matches_from_be_bytes",
+          "meaning": "BigEndian::read_u32 over a 4-byte array equals u32::from_be_bytes"
+        },
+        {
+          "harness": "write_u32_matches_to_be_bytes",
+          "id": "write_u32_matches_to_be_bytes",
+          "meaning": "BigEndian::write_u32 writes value.to_be_bytes for every u32"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/byteorder-1.5.1/README.md",
+      "repository": "https://github.com/BurntSushi/byteorder",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: BigEndian u32 read/write match standard byte conversions over the bounded harness inputs; all other APIs and lengths are outside this contract.",
+        "symbol": "BigEndian::read_u32",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "BigEndian::read_u32",
+      "version": "1.5.1"
+    },
+    {
+      "contract": {
         "ensures": "result ≡ specs.as_u8 value",
         "meaning": "Some(value as u8) when value fits in u8 (0..=255), otherwise None",
         "requires": ""
@@ -1094,6 +1373,141 @@
       },
       "symbol": "clamp",
       "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "FNV-1a 64-bit hashing of 4 bytes matches the standard definition",
+        "meaning": "FNV-1a 64-bit hashing of 4 bytes matches the standard definition",
+        "requires": ""
+      },
+      "crate": "fnv",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/fnv-1.0.7/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "fnv1a_4_matches_definition",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+          ]
+        },
+        "report": "contracts/fnv-1.0.7/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "Apache-2.0 / MIT",
+      "package": "contracts/fnv-1.0.7",
+      "pin": {
+        "crate_sha256": "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1",
+        "source": "upstream/fnv-1.0.7/lib.rs",
+        "source_sha256": "32bf17ff841b4c285985d9e9df79c5099318c11bf0436ee8582dec30fc9ec826"
+      },
+      "properties": [
+        {
+          "harness": "fnv1a_4_matches_definition",
+          "id": "fnv1a_4_matches_definition",
+          "meaning": "FnvHasher::default writing 4 bytes equals the independent 64-bit FNV-1a definition"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/fnv-1.0.7/README.md",
+      "repository": "https://github.com/servo/rust-fnv",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani: FNV-1a 64-bit hashing of 4 bytes matches the standard definition over the bounded harness inputs; all other APIs and lengths are outside this contract.",
+        "symbol": "fnv::FnvHasher::write",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "fnv::FnvHasher::write",
+      "version": "1.0.7"
     },
     {
       "contract": {
@@ -3288,6 +3702,176 @@
         }
       },
       "symbol": "rattle-ledger",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "",
+        "meaning": "Configurable double-entry ledger core: posting templates preserve sum(debit-normal balances) = sum(credit-normal balances).",
+        "requires": ""
+      },
+      "crate": "rattle-ledger-enterprise",
+      "evidence": {
+        "bounded_enumeration": null,
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [],
+        "native_tests": null,
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_category": "theorem_verified",
+          "original_status": "accepted",
+          "summary": null
+        },
+        "report": "rattle-libs/rattle-ledger-enterprise/out/verify.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "kind": "rattle-library",
+      "license": "Apache-2.0",
+      "package": "rattle-libs/rattle-ledger-enterprise",
+      "properties": [
+        {
+          "id": "account_kind",
+          "meaning": "configured account ids map to their declared kinds"
+        },
+        {
+          "id": "trial_balance",
+          "meaning": "sum of debit-normal balances equals sum of credit-normal balances"
+        },
+        {
+          "id": "record_sale",
+          "meaning": "debit Cash and credit Revenue by amount, preserving the trial balance"
+        },
+        {
+          "id": "receive_receivable",
+          "meaning": "debit Cash and credit Receivable by amount, preserving the trial balance"
+        },
+        {
+          "id": "pay_expense_cash",
+          "meaning": "debit Expense and credit Cash by amount, preserving the trial balance"
+        },
+        {
+          "id": "incur_expense_credit",
+          "meaning": "debit Expense and credit Payable by amount, preserving the trial balance"
+        },
+        {
+          "id": "settle_payable",
+          "meaning": "debit Payable and credit Cash by amount, preserving the trial balance"
+        },
+        {
+          "id": "purchase_inventory_cash",
+          "meaning": "debit Inventory and credit Cash by amount, preserving the trial balance"
+        },
+        {
+          "id": "capital_injection",
+          "meaning": "debit Cash and credit Equity by amount, preserving the trial balance"
+        },
+        {
+          "id": "remit_tax",
+          "meaning": "debit TaxPayable and credit Cash by amount, preserving the trial balance"
+        }
+      ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "kind": "rattle-native",
+        "package": "rattle-libs/rattle-ledger-enterprise",
+        "target": "rattle_ledger_enterprise"
+      },
+      "rattle_compatible": true,
+      "readme": "rattle-libs/rattle-ledger-enterprise/README.md",
+      "repository": "https://github.com/ndokutovich/definitely-proved",
+      "scope": {
+        "instantiation": {},
+        "kind": "crate",
+        "note": "Generated from enterprise.json: 8 accounts with debit/credit sides and 8 posting templates; balances bounded u32 <= 1000000.",
+        "symbol": "rattle-ledger-enterprise",
+        "whole_crate": true
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
+      },
+      "symbol": "rattle-ledger-enterprise",
       "version": "0.1.0"
     },
     {

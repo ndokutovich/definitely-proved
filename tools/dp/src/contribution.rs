@@ -21,6 +21,8 @@ const ALLOWED_LICENSES: &[&str] = &[
     "Unicode-3.0",
     "CC0-1.0",
     "BSL-1.0",
+    "0BSD",
+    "Unlicense",
 ];
 
 const HUMAN_REVIEW: &[&str] = &[
@@ -258,6 +260,19 @@ fn check_layout(
                 && !dir.join("specs/Lib.antt").is_file()
             {
                 return Err("contract references specs.* but specs/Lib.antt is missing".into());
+            }
+            let manifest = contract.get("manifest").and_then(|v| v.as_str()).unwrap_or("");
+            let source = contract.get("source").and_then(|v| v.as_str()).unwrap_or("");
+            let symbol = contract.get("symbol").and_then(|v| v.as_str()).unwrap_or("");
+            let crate_root = dir.join(manifest).parent().unwrap_or(dir).to_path_buf();
+            let source_path = dir.join(source);
+            if let Ok(rel) = source_path.strip_prefix(&crate_root) {
+                let rel = slash_path(rel);
+                if !crate::util::is_public_api_source(&crate_root, &rel, symbol) {
+                    return Err(format!(
+                        "contract source {source} is not reachable through the public API module path"
+                    ));
+                }
             }
         }
         PackageKind::KaniContract => {

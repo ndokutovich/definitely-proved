@@ -49,8 +49,8 @@
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>20</b><span>version-pinned packages in the registry</span></div>
-        <div class="stat"><b>41</b><span>recorded contract properties</span></div>
+        <div class="stat"><b>24</b><span>version-pinned packages in the registry</span></div>
+        <div class="stat"><b>55</b><span>recorded contract properties</span></div>
         <div class="stat"><b>1</b><span>real upstream bug surfaced</span></div>
         <div class="stat"><b>6</b><span>unsigned integer types proved</span></div>
       </div>
@@ -65,8 +65,8 @@
       <p>
         <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> applies the
         DefinitelyTyped pattern to correctness: external contracts and proofs maintained outside the
-        original crate. The project now ships a CLI, a static registry of 20 version-pinned packages
-        with 41 recorded properties, a Rattle project toolchain, an experimental Rust-dialect import
+        original crate. The project now ships a CLI, a static registry of 24 version-pinned packages
+        with 55 recorded properties, a Rattle project toolchain, an experimental Rust-dialect import
         layer, and this case study as its first proof story.
       </p>
       <p>
@@ -331,8 +331,8 @@ remainder + remainder &gt;= divisor
           <code>attested</code>, <code>local</code>, and <code>replay</code> modes and separate statuses
           instead of one badge. See <a href="../check-locked/">From Cargo.lock to proofs</a>.</li>
         <li><strong>Composable Rattle projects:</strong> <code>dp new/add/install/prove/build/run</code>
-          build multi-package Rattle libraries and apps, including four Rattle-native libraries
-          (<code>rattle-money</code>, <code>rattle-allocation</code>, <code>rattle-budget</code>, <code>rattle-ledger</code>).</li>
+          build multi-package Rattle libraries and apps, including five Rattle-native libraries
+          (<code>rattle-money</code>, <code>rattle-allocation</code>, <code>rattle-budget</code>, <code>rattle-ledger</code>, <code>rattle-ledger-enterprise</code>).</li>
         <li><strong>Contract quality:</strong> the <code>rattle-budget</code> case showed that a weak
           upper-bound contract accepts a <code>return 0</code> mutant, which led to an exact equality
           contract and saved <code>out/verify.json</code> evidence. See
@@ -343,7 +343,7 @@ remainder + remainder &gt;= divisor
           <a href="../rust-rattle-compatibility/">How much of the Rust ecosystem can Rattle compile today?</a>.</li>
       </ul>
       <p>
-        The registry now covers 16 external contract packages and 4 Rattle-native libraries, and
+        The registry now covers 19 external contract packages and 5 Rattle-native libraries, and
         <code>dp coverage</code> reports verification coverage, Rattle compatibility, and independent
         <code>L0</code>–<code>L6</code> support levels.
       </p>

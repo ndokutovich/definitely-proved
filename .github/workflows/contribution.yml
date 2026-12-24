@@ -83,6 +83,14 @@ jobs:
             echo "any=true" >> "$GITHUB_OUTPUT"
             printf 'packages=%s\n' "$(IFS=,; echo "${rattle[*]}")" >> "$GITHUB_OUTPUT"
           fi
+      - name: Cache Bazel disk
+        if: steps.changed.outputs.any == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/definitely-proved/bazel-disk
+          key: bazel-disk-${{ runner.os }}-${{ hashFiles('tools/dp/src/rattle.rs') }}
+          restore-keys: |
+            bazel-disk-${{ runner.os }}-
       - name: Checkout pinned Rattle source
         if: steps.changed.outputs.any == 'true'
         uses: actions/checkout@v4
@@ -164,6 +172,17 @@ jobs:
       - name: Ensure pinned Rust
         if: steps.changed.outputs.any == 'true'
         run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
+      - name: Cache Kani and Cargo
+        if: steps.changed.outputs.any == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.kani
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: kani-0.68.0-${{ runner.os }}-${{ hashFiles('tools/dp/src/kani.rs') }}
+          restore-keys: |
+            kani-0.68.0-${{ runner.os }}-
       - name: Install Kani 0.68.0
         if: steps.changed.outputs.any == 'true'
         run: |

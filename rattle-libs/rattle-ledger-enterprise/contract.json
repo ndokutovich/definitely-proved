@@ -1,0 +1,66 @@
+{
+  "schema": "definitely-proved.rattle-library.v1",
+  "crate": "rattle-ledger-enterprise",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "symbol": "rattle-ledger-enterprise",
+  "scope": {
+    "kind": "crate",
+    "symbol": "rattle-ledger-enterprise",
+    "instantiation": {},
+    "whole_crate": true,
+    "note": "Generated from enterprise.json: 8 accounts with debit/credit sides and 8 posting templates; balances bounded u32 <= 1000000."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "",
+    "meaning": "Configurable double-entry ledger core: posting templates preserve sum(debit-normal balances) = sum(credit-normal balances)."
+  },
+  "properties": [
+    {
+      "id": "account_kind",
+      "meaning": "configured account ids map to their declared kinds"
+    },
+    {
+      "id": "trial_balance",
+      "meaning": "sum of debit-normal balances equals sum of credit-normal balances"
+    },
+    {
+      "id": "record_sale",
+      "meaning": "debit Cash and credit Revenue by amount, preserving the trial balance"
+    },
+    {
+      "id": "receive_receivable",
+      "meaning": "debit Cash and credit Receivable by amount, preserving the trial balance"
+    },
+    {
+      "id": "pay_expense_cash",
+      "meaning": "debit Expense and credit Cash by amount, preserving the trial balance"
+    },
+    {
+      "id": "incur_expense_credit",
+      "meaning": "debit Expense and credit Payable by amount, preserving the trial balance"
+    },
+    {
+      "id": "settle_payable",
+      "meaning": "debit Payable and credit Cash by amount, preserving the trial balance"
+    },
+    {
+      "id": "purchase_inventory_cash",
+      "meaning": "debit Inventory and credit Cash by amount, preserving the trial balance"
+    },
+    {
+      "id": "capital_injection",
+      "meaning": "debit Cash and credit Equity by amount, preserving the trial balance"
+    },
+    {
+      "id": "remit_tax",
+      "meaning": "debit TaxPayable and credit Cash by amount, preserving the trial balance"
+    }
+  ],
+  "rattle": {
+    "target": "rattle_ledger_enterprise",
+    "dependencies": []
+  }
+}

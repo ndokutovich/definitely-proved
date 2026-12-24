@@ -95,7 +95,7 @@ for (const target of [
   check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
-check(article.includes("20") && article.includes("41"), "rounded-div article missing updated registry count");
+check(article.includes("24") && article.includes("55"), "rounded-div article missing updated registry count");
 check(article.includes("What comes next?"), "rounded-div article missing next section");
 
 const articleMarkers = {
@@ -153,7 +153,8 @@ const articleMarkers = {
     "settle_payable",
     "reverse_payment",
     "theorem_verified",
-    "20 packages and 41 recorded properties",
+    "24",
+    "55 recorded properties",
   ],
 };
 for (const [file, markers] of Object.entries(articleMarkers)) {

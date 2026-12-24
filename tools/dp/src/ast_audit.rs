@@ -1220,6 +1220,7 @@ fn builtin_arities() -> HashMap<String, usize> {
     let mut map = HashMap::new();
     map.insert("cond".to_string(), 3);
     map.insert("ltb".to_string(), 2);
+    map.insert("leb".to_string(), 2);
     map.insert("eqb".to_string(), 2);
     map.insert("some".to_string(), 1);
     map
@@ -1410,6 +1411,14 @@ fn eval_antt(
                 let a = eval_antt(&args[0], env, defs, depth + 1)?.num()?;
                 let b = eval_antt(&args[1], env, defs, depth + 1)?.num()?;
                 return Ok(Val::Bool(a < b));
+            }
+            if short == "leb" {
+                if args.len() != 2 {
+                    return Err("leb expects 2 arguments".into());
+                }
+                let a = eval_antt(&args[0], env, defs, depth + 1)?.num()?;
+                let b = eval_antt(&args[1], env, defs, depth + 1)?.num()?;
+                return Ok(Val::Bool(a <= b));
             }
             if short == "eqb" {
                 if args.len() != 2 {
@@ -1667,6 +1676,17 @@ pub fn eval_ast_oracle(expr: &Expr, env: &[(String, u64)]) -> Result<String, Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bounded_evaluator_understands_leb() {
+        let arities = builtin_arities();
+        let expr = parse_antt_expr("leb 2 2", &arities).unwrap();
+        let value = eval_antt(&expr, &HashMap::new(), &SpecDefs::default(), 0).unwrap();
+        assert_eq!(value, Val::Bool(true));
+        let false_expr = parse_antt_expr("leb 3 2", &arities).unwrap();
+        let false_value = eval_antt(&false_expr, &HashMap::new(), &SpecDefs::default(), 0).unwrap();
+        assert_eq!(false_value, Val::Bool(false));
+    }
 
     #[test]
     fn mutation_generation_is_bounded_for_nested_if_chains() {

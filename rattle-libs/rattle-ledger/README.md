@@ -44,3 +44,26 @@ dp verify --package rattle-libs/rattle-ledger --rattle-dir /path/to/rattle
 `out/verify.json` records the pinned Rattle checkout, compiler SHA-256, and
 `theorem_verified` result. The package is registered as `rattle-ledger@0.1.0`
 in `index.json` (Rattle-native, L4/L5 met; L6 source equivalence is not claimed).
+
+## Config-driven ledgers
+
+`config/generate.py` compiles a JSON chart configuration into a new Rattle-native ledger package:
+accounts with contiguous ids, kinds, debit/credit sides and opening balances; posting templates
+naming a debit and a credit account. It validates that opening balances satisfy the trial balance,
+then emits `src/lib.rt`, `specs/Lib.antt`, `proofs/Lib.antt`, `contract.json`, `BUILD.bazel`, and a
+README. The generated functions require the incoming invariant and prove exact balances plus the
+outgoing invariant under Rattle.
+
+`config/enterprise.json` is the reference eight-account configuration (Cash, Receivable, Inventory,
+Expense, Payable, TaxPayable, Equity, Revenue) with eight posting templates. It generates the
+registered `rattle-ledger-enterprise@0.1.0` package:
+
+```sh
+python3 rattle-libs/rattle-ledger/config/generate.py \
+  rattle-libs/rattle-ledger/config/enterprise.json \
+  rattle-libs/rattle-ledger-enterprise --force
+dp verify --package rattle-libs/rattle-ledger-enterprise --rattle-dir /path/to/rattle
+```
+
+Configuration is compiled into the verified code: changing the chart or templates means
+regenerating and re-proving a package. Balances remain bounded `u32 <= 1,000,000`.

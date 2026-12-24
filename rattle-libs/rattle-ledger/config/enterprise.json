@@ -1,0 +1,27 @@
+{
+  "package": "rattle-ledger-enterprise",
+  "version": "0.1.0",
+  "target": "rattle_ledger_enterprise",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "accounts": [
+    {"id": 0, "name": "Cash", "kind": 1, "side": "debit", "opening": 250000},
+    {"id": 1, "name": "Receivable", "kind": 1, "side": "debit", "opening": 40000},
+    {"id": 2, "name": "Inventory", "kind": 1, "side": "debit", "opening": 60000},
+    {"id": 3, "name": "Expense", "kind": 2, "side": "debit", "opening": 0},
+    {"id": 4, "name": "Payable", "kind": 3, "side": "credit", "opening": 50000},
+    {"id": 5, "name": "TaxPayable", "kind": 3, "side": "credit", "opening": 10000},
+    {"id": 6, "name": "Equity", "kind": 5, "side": "credit", "opening": 200000},
+    {"id": 7, "name": "Revenue", "kind": 4, "side": "credit", "opening": 90000}
+  ],
+  "postings": [
+    {"function": "record_sale", "debit": "Cash", "credit": "Revenue"},
+    {"function": "receive_receivable", "debit": "Cash", "credit": "Receivable"},
+    {"function": "pay_expense_cash", "debit": "Expense", "credit": "Cash"},
+    {"function": "incur_expense_credit", "debit": "Expense", "credit": "Payable"},
+    {"function": "settle_payable", "debit": "Payable", "credit": "Cash"},
+    {"function": "purchase_inventory_cash", "debit": "Inventory", "credit": "Cash"},
+    {"function": "capital_injection", "debit": "Cash", "credit": "Equity"},
+    {"function": "remit_tax", "debit": "TaxPayable", "credit": "Cash"}
+  ]
+}

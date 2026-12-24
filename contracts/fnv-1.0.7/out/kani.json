@@ -1,0 +1,30 @@
+{
+  "adapter": "kani",
+  "crate": "fnv",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 9.940677s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "fnv1a_4_matches_definition",
+      "seconds": 11.853107875,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/fnv-1.0.7",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "32bf17ff841b4c285985d9e9df79c5099318c11bf0436ee8582dec30fc9ec826",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+  ],
+  "version": "1.0.7"
+}

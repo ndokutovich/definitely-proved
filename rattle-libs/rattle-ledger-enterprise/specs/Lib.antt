@@ -1,0 +1,10 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use Bool, cond, ◌&&◌
+
+abbrev pub account_kind : ℕ → ℕ
+account_kind account = cond (leb account 0) 1 (cond (leb account 1) 1 (cond (leb account 2) 1 (cond (leb account 3) 2 (cond (leb account 4) 3 (cond (leb account 5) 3 (cond (leb account 6) 5 (cond (leb account 7) 4 (0))))))))
+
+abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+trial_balance c0 c1 c2 c3 c4 c5 c6 c7 =
+  leb (c0 + c1 + c2 + c3) (c4 + c5 + c6 + c7) && leb (c4 + c5 + c6 + c7) (c0 + c1 + c2 + c3)
