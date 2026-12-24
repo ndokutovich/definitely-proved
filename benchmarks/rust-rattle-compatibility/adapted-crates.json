@@ -1,0 +1,74 @@
+{
+  "schema": "definitely-proved.compat-benchmark-crates.v1",
+  "source": "subset of crates-300.json exercised with dp import --adapt",
+  "selection": "crates whose generated copy uses a recorded deterministic adaptation rule",
+  "count": 11,
+  "crates": [
+    {
+      "crate": "itoa",
+      "version": "1.0.19",
+      "rank": 21,
+      "downloads": 1942592517
+    },
+    {
+      "crate": "once_cell",
+      "version": "1.21.4",
+      "rank": 28,
+      "downloads": 1791132467
+    },
+    {
+      "crate": "lazy_static",
+      "version": "1.5.1",
+      "rank": 67,
+      "downloads": 1352765433
+    },
+    {
+      "crate": "percent-encoding",
+      "version": "2.3.2",
+      "rank": 82,
+      "downloads": 1300783002
+    },
+    {
+      "crate": "form_urlencoded",
+      "version": "1.2.3",
+      "rank": 100,
+      "downloads": 1171558882
+    },
+    {
+      "crate": "thread_local",
+      "version": "1.1.10",
+      "rank": 149,
+      "downloads": 972598033
+    },
+    {
+      "crate": "anstyle-parse",
+      "version": "1.0.1",
+      "rank": 153,
+      "downloads": 964278830
+    },
+    {
+      "crate": "same-file",
+      "version": "1.0.6",
+      "rank": 196,
+      "downloads": 886139257
+    },
+    {
+      "crate": "libloading",
+      "version": "0.9.1",
+      "rank": 251,
+      "downloads": 745762154
+    },
+    {
+      "crate": "bit-vec",
+      "version": "0.10.2",
+      "rank": 256,
+      "downloads": 729416339
+    },
+    {
+      "crate": "bit-set",
+      "version": "0.11.1",
+      "rank": 289,
+      "downloads": 649181670
+    }
+  ]
+}

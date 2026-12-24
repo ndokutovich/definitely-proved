@@ -1,0 +1,1035 @@
+{
+  "schema": "definitely-proved.compat-benchmark.v1",
+  "generated_at": "2026-12-24T00:27:34.951672+00:00",
+  "platform": "x86_64-unknown-linux-gnu",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "variant": "automatically_adapted",
+  "method": {
+    "importer": "dp import --adapt",
+    "build_timeout_seconds": 120,
+    "crate_list": "benchmarks/rust-rattle-compatibility/adapted-crates.json",
+    "classification": "dp import --diagnose-log"
+  },
+  "summary": {
+    "total": 11,
+    "import_ok": 11,
+    "import_errors": 0,
+    "unproved_accepted": 11,
+    "unproved_failed": 0,
+    "unproved_blocked": 0,
+    "unproved_timeout": 0,
+    "proved_accepted": 0,
+    "proved_failed": 11,
+    "proved_timeout": 0,
+    "proved_not_accepted": 0,
+    "blocker_categories": {},
+    "proved_blocker_categories": {
+      "proof-failure": 5,
+      "other": 3,
+      "unsupported-macro": 2,
+      "auto-trait-unsupported": 1,
+      "syntax-unsupported": 1
+    },
+    "blocked_crates_by_package": [],
+    "importer_blockers": {},
+    "import_error_samples": [],
+    "root_vs_dependency": {
+      "root": 0,
+      "dependency": 0,
+      "unknown": 0
+    },
+    "breakdown": {
+      "dependency_free": {
+        "total": 6,
+        "unproved_accepted": 6,
+        "unproved_accepted_crates": [
+          "bit-vec",
+          "itoa",
+          "lazy_static",
+          "once_cell",
+          "percent-encoding",
+          "same-file"
+        ],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      },
+      "with_dependencies": {
+        "total": 5,
+        "unproved_accepted": 5,
+        "unproved_accepted_crates": [
+          "anstyle-parse",
+          "bit-set",
+          "form_urlencoded",
+          "libloading",
+          "thread_local"
+        ],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      },
+      "platform_crates": {
+        "total": 0,
+        "unproved_accepted": 0,
+        "unproved_accepted_crates": [],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      },
+      "non_platform_crates": {
+        "total": 11,
+        "unproved_accepted": 11,
+        "unproved_accepted_crates": [
+          "anstyle-parse",
+          "bit-set",
+          "bit-vec",
+          "form_urlencoded",
+          "itoa",
+          "lazy_static",
+          "libloading",
+          "once_cell",
+          "percent-encoding",
+          "same-file",
+          "thread_local"
+        ],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      },
+      "multi_package_unproved_failures": {
+        "total": 0,
+        "without_root_blocker": 0,
+        "dependency_only_crates": []
+      }
+    },
+    "buckets": {
+      "unchanged": {
+        "total": 0,
+        "unproved_accepted": 0,
+        "unproved_accepted_crates": [],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      },
+      "automatically_adapted": {
+        "total": 11,
+        "unproved_accepted": 11,
+        "unproved_accepted_crates": [
+          "anstyle-parse",
+          "bit-set",
+          "bit-vec",
+          "form_urlencoded",
+          "itoa",
+          "lazy_static",
+          "libloading",
+          "once_cell",
+          "percent-encoding",
+          "same-file",
+          "thread_local"
+        ],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      },
+      "manually_ported": {
+        "total": 0,
+        "unproved_accepted": 0,
+        "unproved_accepted_crates": [],
+        "proved_accepted": 0,
+        "proved_accepted_crates": []
+      }
+    }
+  },
+  "crates": [
+    {
+      "crate": "anstyle-parse",
+      "version": "1.0.1",
+      "import": {
+        "status": "ok",
+        "seconds": 1.3,
+        "packages": 2,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "replace an unsized MaybeUninit<&[u8]> slice pointer cast with core::slice::from_raw_parts over the same initialized prefix",
+            "file": "src/lib.rs",
+            "package": "anstyle-parse",
+            "rule": "anstyle-parse-unsized-params-cast",
+            "version": "1.0.1"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 23.2,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/anstyle-parse-1.0.1/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 29.0,
+        "categories": [
+          "unsupported-macro"
+        ],
+        "packages": [
+          "anstyle-parse-1.0.1"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "unsupported-macro",
+            "file": "crates/anstyle-parse-1.0.1/src/state/codegen.rs",
+            "line": 56,
+            "message": "no macro named `generate_state_changes` is in scope",
+            "package": "anstyle-parse-1.0.1"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/anstyle-parse-1.0.1-proved/build.log"
+      }
+    },
+    {
+      "crate": "bit-set",
+      "version": "0.11.1",
+      "import": {
+        "status": "ok",
+        "seconds": 2.4,
+        "packages": 2,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations",
+            "file": "src/set.rs",
+            "package": "bit-set",
+            "rule": "bit-set-clone-from-default",
+            "version": "0.11.1"
+          },
+          {
+            "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations",
+            "file": "src/lib.rs",
+            "package": "bit-vec",
+            "rule": "bit-vec-clone-from-default",
+            "version": "0.10.2"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 26.3,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-set-0.11.1/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 38.9,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "bit-vec-0.10.2"
+        ],
+        "root_blocked": false,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-vec-0.10.2/src/lib.rs",
+            "line": 810,
+            "message": "`impl-BitVec-B-get_unchecked` has goals that proofs/ doesn't answer",
+            "package": "bit-vec-0.10.2"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-vec-0.10.2/src/lib.rs",
+            "line": 2254,
+            "message": "`impl-Iterator-for-Iter-B-nth` has goals that proofs/ doesn't answer",
+            "package": "bit-vec-0.10.2"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-set-0.11.1-proved/build.log"
+      }
+    },
+    {
+      "crate": "bit-vec",
+      "version": "0.10.2",
+      "import": {
+        "status": "ok",
+        "seconds": 2.1,
+        "packages": 1,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations",
+            "file": "src/lib.rs",
+            "package": "bit-vec",
+            "rule": "bit-vec-clone-from-default",
+            "version": "0.10.2"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 21.4,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-vec-0.10.2/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 51.8,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "bit-vec-0.10.2"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-vec-0.10.2/src/lib.rs",
+            "line": 810,
+            "message": "`impl-BitVec-B-get_unchecked` has goals that proofs/ doesn't answer",
+            "package": "bit-vec-0.10.2"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-vec-0.10.2/src/lib.rs",
+            "line": 2254,
+            "message": "`impl-Iterator-for-Iter-B-nth` has goals that proofs/ doesn't answer",
+            "package": "bit-vec-0.10.2"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-vec-0.10.2-proved/build.log"
+      }
+    },
+    {
+      "crate": "form_urlencoded",
+      "version": "1.2.3",
+      "import": {
+        "status": "ok",
+        "seconds": 1.3,
+        "packages": 2,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "compare thin buffer data pointers in the debug_assert instead of an unsized *const [u8] wide pointer",
+            "file": "src/lib.rs",
+            "package": "form_urlencoded",
+            "rule": "percent-encoding-wide-pointer-debug-assert",
+            "version": "1.2.3"
+          },
+          {
+            "description": "compare thin buffer data pointers in the debug_assert instead of an unsized *const [u8] wide pointer",
+            "file": "src/lib.rs",
+            "package": "percent-encoding",
+            "rule": "percent-encoding-wide-pointer-debug-assert",
+            "version": "2.3.2"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 23.3,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/form_urlencoded-1.2.3/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 29.2,
+        "categories": [
+          "other"
+        ],
+        "packages": [
+          "percent-encoding-2.3.2"
+        ],
+        "root_blocked": false,
+        "diagnostics": [
+          {
+            "category": "other",
+            "file": "crates/percent-encoding-2.3.2/src/lib.rs",
+            "line": 452,
+            "message": "the standard library lacks an item that this needs",
+            "package": "percent-encoding-2.3.2"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/form_urlencoded-1.2.3-proved/build.log"
+      }
+    },
+    {
+      "crate": "itoa",
+      "version": "1.0.19",
+      "import": {
+        "status": "ok",
+        "seconds": 2.7,
+        "packages": 1,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "replace an unsized MaybeUninit<u8> slice pointer cast with core::slice::from_raw_parts over the same buffer pointer and length",
+            "file": "src/lib.rs",
+            "package": "itoa",
+            "rule": "itoa-slice-buffer-cast",
+            "version": "1.0.19"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 23.2,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/itoa-1.0.19/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 37.7,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "itoa-1.0.19"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 108,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 106,
+            "message": "`impl-Buffer-format` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 247,
+            "message": "`slice_buffer_to_str` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 336,
+            "message": "`impl-Unsigned-for-u128-fmt` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 414,
+            "message": "`enc_16lsd` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 185,
+            "message": "`impl-private-Sealed-for-i8-write` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 186,
+            "message": "`impl-private-Sealed-for-i16-write` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 187,
+            "message": "`impl-private-Sealed-for-i32-write` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 188,
+            "message": "`impl-private-Sealed-for-i64-write` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 189,
+            "message": "`impl-private-Sealed-for-i128-write` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 329,
+            "message": "`impl-Unsigned-for-u8-fmt` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 330,
+            "message": "`impl-Unsigned-for-u16-fmt` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 331,
+            "message": "`impl-Unsigned-for-u32-fmt` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/itoa-1.0.19/src/lib.rs",
+            "line": 332,
+            "message": "`impl-Unsigned-for-u64-fmt` has goals that proofs/ doesn't answer",
+            "package": "itoa-1.0.19"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/itoa-1.0.19-proved/build.log"
+      }
+    },
+    {
+      "crate": "lazy_static",
+      "version": "1.5.1",
+      "import": {
+        "status": "ok",
+        "seconds": 2.7,
+        "packages": 1,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "replace the generic associated const initializer with a const fn that allocates the once-initialized value; the public macro API, reference address stability for the process lifetime, and once-only initialization are preserved",
+            "file": "src/inline_lazy.rs",
+            "package": "lazy_static",
+            "rule": "lazy-static-const-init-heap",
+            "version": "1.5.1"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 22.7,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/lazy_static-1.5.1/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 36.2,
+        "categories": [
+          "auto-trait-unsupported",
+          "proof-failure"
+        ],
+        "packages": [
+          "lazy_static-1.5.1"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/lazy_static-1.5.1/src/inline_lazy.rs",
+            "line": 32,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "lazy_static-1.5.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/lazy_static-1.5.1/src/inline_lazy.rs",
+            "line": 25,
+            "message": "`lazy-impl-Lazy-T-get` has goals that proofs/ doesn't answer",
+            "package": "lazy_static-1.5.1"
+          },
+          {
+            "category": "auto-trait-unsupported",
+            "file": "crates/lazy_static-1.5.1/src/inline_lazy.rs",
+            "line": 36,
+            "message": "this impl would let another thread have a field that its bounds don't make `Send` or `Sync`",
+            "package": "lazy_static-1.5.1"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/lazy_static-1.5.1-proved/build.log"
+      }
+    },
+    {
+      "crate": "libloading",
+      "version": "0.9.1",
+      "import": {
+        "status": "ok",
+        "seconds": 1.2,
+        "packages": 2,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "mark the existing extern \"C\" block as unsafe and replace link directives unknown to the dialect with an inert attribute; declared symbols and behavior are unchanged",
+            "file": "src/os/unix/mod.rs",
+            "package": "libloading",
+            "rule": "libloading-unsafe-extern",
+            "version": "0.9.1"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 22.3,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/libloading-0.9.1/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 34.1,
+        "categories": [
+          "other"
+        ],
+        "packages": [
+          "libloading-0.9.1"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "other",
+            "file": "crates/libloading-0.9.1/src/os/unix/mod.rs",
+            "line": 492,
+            "message": "a proved function uses `libloading::os::unix::dlopen`, which is foreign and unsafe",
+            "package": "libloading-0.9.1"
+          },
+          {
+            "category": "other",
+            "file": "crates/libloading-0.9.1/src/os/unix/mod.rs",
+            "line": 497,
+            "message": "a proved function uses `libloading::os::unix::dlsym`, which is foreign and unsafe",
+            "package": "libloading-0.9.1"
+          },
+          {
+            "category": "other",
+            "file": "crates/libloading-0.9.1/src/os/unix/mod.rs",
+            "line": 502,
+            "message": "a proved function uses `libloading::os::unix::dladdr`, which is foreign and unsafe",
+            "package": "libloading-0.9.1"
+          },
+          {
+            "category": "other",
+            "file": "crates/libloading-0.9.1/src/os/unix/mod.rs",
+            "line": 501,
+            "message": "a proved function uses `libloading::os::unix::dlerror`, which is foreign and unsafe",
+            "package": "libloading-0.9.1"
+          },
+          {
+            "category": "other",
+            "file": "crates/libloading-0.9.1/src/os/unix/mod.rs",
+            "line": 496,
+            "message": "a proved function uses `libloading::os::unix::dlclose`, which is foreign and unsafe",
+            "package": "libloading-0.9.1"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/libloading-0.9.1-proved/build.log"
+      }
+    },
+    {
+      "crate": "once_cell",
+      "version": "1.21.4",
+      "import": {
+        "status": "ok",
+        "seconds": 2.7,
+        "packages": 1,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "drop optimized Clone::clone_from overrides in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations",
+            "file": "src/lib.rs",
+            "package": "once_cell",
+            "rule": "once-cell-clone-from-default",
+            "version": "1.21.4"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 23.1,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/once_cell-1.21.4/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 32.0,
+        "categories": [
+          "syntax-unsupported"
+        ],
+        "packages": [
+          "once_cell-1.21.4"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "syntax-unsupported",
+            "file": "crates/once_cell-1.21.4/src/imp_std.rs",
+            "line": 317,
+            "message": "not supported yet: `static mut`",
+            "package": "once_cell-1.21.4"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/once_cell-1.21.4-proved/build.log"
+      }
+    },
+    {
+      "crate": "percent-encoding",
+      "version": "2.3.2",
+      "import": {
+        "status": "ok",
+        "seconds": 1.3,
+        "packages": 1,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "compare thin buffer data pointers in the debug_assert instead of an unsized *const [u8] wide pointer",
+            "file": "src/lib.rs",
+            "package": "percent-encoding",
+            "rule": "percent-encoding-wide-pointer-debug-assert",
+            "version": "2.3.2"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 19.8,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/percent-encoding-2.3.2/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 32.3,
+        "categories": [
+          "other"
+        ],
+        "packages": [
+          "percent-encoding-2.3.2"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "other",
+            "file": "crates/percent-encoding-2.3.2/src/lib.rs",
+            "line": 452,
+            "message": "the standard library lacks an item that this needs",
+            "package": "percent-encoding-2.3.2"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/percent-encoding-2.3.2-proved/build.log"
+      }
+    },
+    {
+      "crate": "same-file",
+      "version": "1.0.6",
+      "import": {
+        "status": "ok",
+        "seconds": 1.5,
+        "packages": 1,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "spell the existing Box<error::Error + Send + Sync> type with an explicit dyn keyword; same type and behavior",
+            "file": "src/lib.rs",
+            "package": "same-file",
+            "rule": "same-file-dyn-error-object",
+            "version": "1.0.6"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 18.6,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/same-file-1.0.6/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 29.3,
+        "categories": [
+          "unsupported-macro"
+        ],
+        "packages": [
+          "same-file-1.0.6"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "unsupported-macro",
+            "file": "crates/same-file-1.0.6/src/lib.rs",
+            "line": 72,
+            "message": "no macro named `doctest` is in scope",
+            "package": "same-file-1.0.6"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/same-file-1.0.6-proved/build.log"
+      }
+    },
+    {
+      "crate": "thread_local",
+      "version": "1.1.10",
+      "import": {
+        "status": "ok",
+        "seconds": 1.1,
+        "packages": 2,
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "spell the 63 null atomic bucket pointers explicitly and allocate/deallocate the entry array through Vec with the same size/layout, avoiding generic associated consts and Box<[Entry]> collection limits",
+            "file": "src/lib.rs",
+            "package": "thread_local",
+            "rule": "thread-local-explicit-null-buckets",
+            "version": "1.1.10"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 14.9,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/thread_local-1.1.10/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 25.4,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "thread_local-1.1.10"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 427,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 414,
+            "message": "`impl-RawIter-next` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 549,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 549,
+            "message": "`impl-Iterator-for-IterMut-a-T-next-closure-1-FnOnce-call_once` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 471,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 447,
+            "message": "`impl-RawIter-next_mut` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 583,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 579,
+            "message": "`impl-Iterator-for-IntoIter-T-next-closure-1-FnOnce-call_once` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 119,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 119,
+            "message": "`impl-Entry-T-as_ref-closure-1-FnOnce-call_once` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 235,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 223,
+            "message": "`impl-ThreadLocal-T-get_inner` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 279,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 297,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 242,
+            "message": "`impl-ThreadLocal-T-insert` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 133,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 124,
+            "message": "`impl-Drop-for-Entry-T-drop` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 614,
+            "message": "`deallocate_bucket` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 199,
+            "message": "`impl-ThreadLocal-T-get_or` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/lib.rs",
+            "line": 306,
+            "message": "`impl-ThreadLocal-T-get_bucket` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/thread_local-1.1.10/src/thread_id.rs",
+            "line": 80,
+            "message": "`thread_id-impl-THREAD_GUARD-LocalKey-access` has goals that proofs/ doesn't answer",
+            "package": "thread_local-1.1.10"
+          }
+        ],
+        "log": "_tmp/compat-benchmark-adapted/workspaces/thread_local-1.1.10-proved/build.log"
+      }
+    }
+  ]
+}

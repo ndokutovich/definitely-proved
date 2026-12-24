@@ -69,12 +69,20 @@
     return String(value).replace(/[^a-zA-Z0-9_-]/g, "_");
   }
 
-  const cards = [
-    ["Crates tested", summary.total ?? rows.length, ""],
-    ["Dependencies resolved", `${summary.import_ok ?? 0}/${summary.total ?? rows.length}`, "good"],
-    ["Unproved build accepted", `${summary.unproved_accepted ?? 0}/${summary.total ?? rows.length}`, "good"],
-    ["Proved build accepted", `${summary.proved_accepted ?? 0}/${summary.total ?? rows.length}`, "warn"],
-  ];
+  const scoreboard = summary.scoreboard || null;
+  const cards = scoreboard
+    ? [
+        ["Crates surveyed", scoreboard.benchmark_size, ""],
+        ["Unproved accepted (total)", `${scoreboard.unproved_accepted_total}/${scoreboard.benchmark_size}`, "good"],
+        ["Proved accepted", `${scoreboard.proved_accepted_total}/${scoreboard.benchmark_size}`, "warn"],
+        ["Dependency builds accepted", `${scoreboard.dependency_builds_unproved_accepted}`, "good"],
+      ]
+    : [
+        ["Crates tested", summary.total ?? rows.length, ""],
+        ["Dependencies resolved", `${summary.import_ok ?? 0}/${summary.total ?? rows.length}`, "good"],
+        ["Unproved build accepted", `${summary.unproved_accepted ?? 0}/${summary.total ?? rows.length}`, "good"],
+        ["Proved build accepted", `${summary.proved_accepted ?? 0}/${summary.total ?? rows.length}`, "warn"],
+      ];
   document.getElementById("summary-cards").innerHTML = cards
     .map(
       ([label, value, tone]) =>
@@ -84,7 +92,20 @@
 
   const breakdown = summary.breakdown;
   const breakdownEl = document.getElementById("breakdown-cards");
-  if (breakdown && breakdownEl) {
+  if (scoreboard && breakdownEl) {
+    const extra = [
+      ["Unchanged unproved", `${scoreboard.unchanged_unproved_accepted}/${scoreboard.benchmark_size}`, "good"],
+      ["Adapted unproved", `${scoreboard.automatically_adapted_unproved_accepted}`, "warn"],
+      ["Manually ported", `${scoreboard.manually_ported_unproved_accepted}`, ""],
+      ["Verified API calls", `${scoreboard.api_calls_verified}`, "good"],
+    ];
+    breakdownEl.innerHTML = extra
+      .map(
+        ([label, value, tone]) =>
+          `<div class="compat-stat ${tone}"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`
+      )
+      .join("");
+  } else if (breakdown && breakdownEl) {
     const depFree = breakdown.dependency_free;
     const withDeps = breakdown.with_dependencies;
     const nonPlatform = breakdown.non_platform_crates;

@@ -27,10 +27,12 @@
       <p class="kicker">RATTLE COMPATIBILITY INDEX</p>
       <h1>How much of the Rust ecosystem can Rattle compile today?</h1>
       <p class="lede">
-        We import top crates.io crates from unmodified <code>.rs</code> sources with
+        We import the top 300 crates.io crates from unmodified <code>.rs</code> sources with
         <code>dp import</code>, build each generated package with the pinned Rattle checkout, and classify
-        every failure. No upstream source edits, no contracts added: this measures the Rust-dialect
-        compatibility frontier, not functional correctness.
+        every failure. No upstream source edits and no contracts are added: this measures the
+        Rust-dialect compatibility frontier, not functional correctness. The table below is the
+        unchanged matrix; a separate automatically adapted bucket is reported in the scoreboard and
+        <code>benchmarks/rust-rattle-compatibility/adapted-results.json</code>.
       </p>
 
       <div id="summary-cards" class="compat-stats" aria-label="Benchmark summary"></div>
@@ -67,10 +69,11 @@
       <div class="panel compat-method">
         <h3>Method and limits</h3>
         <ul>
-          <li><strong>Input:</strong> top crates.io crates by downloads, pinned versions; original package trees copied unchanged, only generated <code>BUILD.bazel</code> metadata is added.</li>
+          <li><strong>Input:</strong> fixed top-300 crates.io snapshot by downloads, pinned versions; original package trees copied unchanged for the unchanged matrix; generated <code>BUILD.bazel</code> metadata only.</li>
           <li><strong>Unproved build:</strong> Rattle Rust-dialect compile of the crate and its normal Cargo dependencies (<code>x86_64-unknown-linux-gnu</code>); <code>build.rs</code> is not executed.</li>
           <li><strong>Proved build:</strong> runs only when the unproved build was accepted; Rattle also proves <code>#[cfg(test)]</code> tests, so test-only dev-dependencies can block it.</li>
           <li><strong>Classification:</strong> failures come from <code>dp import --diagnose-log</code>; a dependency failure is attributed to the package that emitted the first diagnostics.</li>
+          <li><strong>Buckets:</strong> <code>unchanged</code> (no source edits), <code>automatically adapted</code> (version-pinned deterministic rules recorded in generated copies; no public API removed, no build.rs/proc-macro emulation), and <code>manually ported</code> (kept separate, currently 0 counted).</li>
           <li><strong>Not measured here:</strong> callable app API fitness, functional contracts, runtime behavior outside Rattle's model, or proof completeness beyond build acceptance. A follow-up probe exercises 20 API calls from a proved Rattle app over three accepted crates (<a href="../articles/rust-rattle-compatibility/#callable-apis">details</a>).</li>
         </ul>
         <p id="compat-generated" class="note"></p>

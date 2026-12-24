@@ -121,12 +121,18 @@ non-empty directory unless it is identified as a previous `dp import` workspace
 `build.rs` is reported as a warning because Rattle does not execute custom build scripts;
 proc-macro-only crates, missing library targets, and duplicate target names are blockers.
 `--rattle-dir`/`RATTLE_DIR`, `--build`, or `--proved` invokes Bazel with the pinned Rattle checkout
-on Linux x86-64 or WSL2; `--proved` implies a build. `--adapt` applies known minimal compatibility
-rewrites only to the generated workspace copy (original cached source is untouched) and records
-each change under `adaptations` in `import-report.json`; rules include `itoa-slice-buffer-cast`
-(unsized `MaybeUninit<u8>` slice pointer cast in `itoa 1.0.19`) and
-`percent-encoding-wide-pointer-debug-assert` (thin-buffer-pointer debug assertion in
-`percent-encoding 2.3.2` and `form_urlencoded 1.2.3`). Failed builds include deduplicated `build.diagnostics` with category, package,
+on Linux x86-64 or WSL2; `--proved` implies a build. Only active normal Cargo dependencies are
+imported (optional dependencies not enabled by resolved features are skipped). Generated rules also expose standard Cargo
+`CARGO_PKG_*`/`CARGO_CRATE_NAME`/`CARGO_MANIFEST_DIR` values through `crate_env`, copy nested
+`src/tests` source modules (skipping only package-root `tests`/`benches`/`examples`), and include
+all package files via `srcs` when the library root lives outside `src/`. `--adapt` applies known
+minimal compatibility rewrites only to the generated workspace copy (original cached source is
+untouched) and records each change under `adaptations` in `import-report.json`; rules include
+`itoa-slice-buffer-cast`, `percent-encoding-wide-pointer-debug-assert`,
+`once-cell-clone-from-default`, `anstyle-parse-unsized-params-cast`,
+`same-file-dyn-error-object`, `bit-vec-clone-from-default`, `bit-set-clone-from-default`,
+`libloading-unsafe-extern`, `lazy-static-const-init-heap`, and
+`thread-local-explicit-null-buckets`. Failed builds include deduplicated `build.diagnostics` with category, package,
 file, line, and message; known Rattle dialect categories include `macro-module`, `unsized-type`,
 `final-trait-method-override`, `union-unsupported`, `generic-const`, `unsized-pointer-cast`,
 `unresolved-name`, `module-file-missing`, `unsupported-attribute`, `unsafe-required`,

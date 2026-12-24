@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-DEFAULT_CRATES = HERE / "crates.json"
+DEFAULT_CRATES = HERE / "crates-300.json"
 DEFAULT_OUT = HERE / "resolved-dependencies.json"
 DEFAULT_TIMEOUT = 120
 DEFAULT_WORKERS = 3

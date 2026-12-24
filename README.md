@@ -57,7 +57,7 @@ Example output:
 ```text
 Dependency verification report
 lockfile: /path/to/Cargo.lock
-registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.4.3/index.json
+registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.5.0/index.json
 
 hex 0.4.3
   MODEL_CHECKED Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array [kani; attested]
@@ -95,7 +95,7 @@ commands (`dp native-tests`, `dp check <package>`).
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.4.3
+  - uses: ndokutovich/definitely-proved@dp-v0.5.0
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'
@@ -114,7 +114,7 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. At `dp 0.4.3` it contains **19 registry
+The registry is intentionally narrow and version-pinned. At `dp 0.5.0` it contains **19 registry
 packages** — 16 external contract packages plus 3 Rattle-native libraries — and **34 recorded
 properties**:
 
@@ -149,13 +149,15 @@ crate's normal Cargo dependency graph, generates an experimental Rattle Bazel wo
 unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
 (`dp import --diagnose-log FILE` classifies saved logs offline). The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows the
-current top-100 snapshot: 100/100 crates imported, 18/100 unproved builds accepted, 13/100 proved
-builds accepted, with per-crate blocker categories and packages. The fixed crate list, runner,
-raw results, resolved dependency snapshot, and site generator live in
-[`benchmarks/rust-rattle-compatibility/`](benchmarks/rust-rattle-compatibility/). The dependency
-breakdown is stark: dependency-free crates achieved 17/49 unproved and 12/49 proved, while crates
-with dependencies achieved 1/51 and 1/51; excluding 9 `windows*` crates, 10/91 were unproved and
-5/91 proved.
+current top-300 snapshot: 300/300 crates imported, **55/300 unchanged** plus **11/11 automatically
+adapted** unproved builds accepted (66 total), **33/300 proved** builds accepted, and **10**
+unproved-accepted builds with dependencies. The fixed crate lists (`crates-300.json`,
+`adapted-crates.json`), runner, raw/adapted results, resolved dependency snapshot, and site
+generator live in [`benchmarks/rust-rattle-compatibility/`](benchmarks/rust-rattle-compatibility/).
+The dependency breakdown is stark: unchanged dependency-free crates achieved 50/130 unproved and
+32/130 proved, while crates with dependencies achieved 5/170 and 1/170; excluding 12 `windows*`
+crates, 45/288 were unproved and 23/288 proved. Adapted crates are kept in a separate bucket with
+recorded, generated-copy-only rules; manually ported crates are not counted.
 
 ## Statuses and trust boundaries
 

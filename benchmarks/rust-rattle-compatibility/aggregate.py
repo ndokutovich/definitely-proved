@@ -136,6 +136,36 @@ def aggregate(rows: list) -> dict:
             "dependency_only_crates": sorted(row["crate"] for row in without_root_blocker),
         },
     }
+    def variant_bucket(rows_subset: list) -> dict:
+        unproved = sorted(
+            row["crate"]
+            for row in rows_subset
+            if (row.get("unproved") or {}).get("status") == "accepted"
+        )
+        proved = sorted(
+            row["crate"]
+            for row in rows_subset
+            if (row.get("proved") or {}).get("status") == "accepted"
+        )
+        return {
+            "total": len(rows_subset),
+            "unproved_accepted": len(unproved),
+            "unproved_accepted_crates": unproved,
+            "proved_accepted": len(proved),
+            "proved_accepted_crates": proved,
+        }
+
+    unchanged_rows = [
+        row for row in rows if not (row.get("import") or {}).get("adaptations")
+    ]
+    adapted_rows = [
+        row for row in rows if (row.get("import") or {}).get("adaptations")
+    ]
+    summary["buckets"] = {
+        "unchanged": variant_bucket(unchanged_rows),
+        "automatically_adapted": variant_bucket(adapted_rows),
+        "manually_ported": variant_bucket([]),
+    }
     return summary
 
 
@@ -146,7 +176,7 @@ def render_markdown(report: dict) -> str:
         "# Rust → Rattle compatibility benchmark",
         "",
         f"Generated: {report['generated_at']}. Method: `dp import` on the top {summary['total']} crates.io",
-        "crates (fixed list in `benchmarks/rust-rattle-compatibility/crates.json`), generated Bazel packages from original `.rs`",
+        f"crates (fixed list in `{report.get('method', {}).get('crate_list', 'benchmarks/rust-rattle-compatibility/crates-300.json')}`), generated Bazel packages from original `.rs`",
         "sources, unproved Rattle build in WSL with pinned Rattle, then proved build for crates whose",
         "unproved build was accepted; failures classified by `dp import --diagnose-log`.",
         "",
@@ -177,6 +207,24 @@ def render_markdown(report: dict) -> str:
             f"- Multi-package unproved failures: {multi['total']}; without a root-package blocker: {multi['without_root_blocker']}.",
             f"- The only accepted crate with dependencies: {', '.join(with_deps['unproved_accepted_crates']) or 'none'}.",
         ]
+    buckets = summary.get("buckets", {})
+    if buckets:
+        lines += [
+            "",
+            "### Published buckets",
+            "",
+            "| Bucket | Total | Unproved accepted | Proved accepted |",
+            "|---|---:|---:|---:|",
+        ]
+        for key, label in [
+            ("unchanged", "unchanged"),
+            ("automatically_adapted", "automatically adapted"),
+            ("manually_ported", "manually ported"),
+        ]:
+            item = buckets.get(key, {})
+            lines.append(
+                f"| {label} | {item.get('total', 0)} | {item.get('unproved_accepted', 0)} | {item.get('proved_accepted', 0)} |"
+            )
     lines += [
         "",
         "### Unproved blocker categories (crates affected)",

@@ -4,6 +4,21 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [0.5.0] - 2026-12-24
+
+- Fixed `dp import` to include only active normal dependencies (filters optional dependencies not
+  enabled by resolved features), copy nested `src/tests` modules while skipping only package-root
+  `tests`/`benches`/`examples`, expose Cargo `crate_env` values, and include all package files when
+  a library root lives outside `src/`.
+- Published the 300-crate compatibility snapshot: 300/300 dependency graphs resolved, 55 unchanged plus 11 automatically adapted unproved builds accepted, 33 proved accepted, and 10 unproved-accepted builds with dependencies; added `crates-300.json`, `adapted-crates.json`, adapted results, and updated the public Compatibility Index.
+- Added opt-in `--adapt` rules `once-cell-clone-from-default`, `anstyle-parse-unsized-params-cast`,
+  `same-file-dyn-error-object`, `bit-vec-clone-from-default`, `bit-set-clone-from-default`,
+  `libloading-unsafe-extern`, `lazy-static-const-init-heap`, and
+  `thread-local-explicit-null-buckets` (all recorded in `adaptations`; generated copy only; no
+  public API removed, no `build.rs`/proc-macro emulation). The 300-crate benchmark reaches 66
+  unproved accepted (55 unchanged + 11 adapted), 33 proved accepted, and 10 unproved-accepted
+  builds with dependencies.
+
 ## [0.4.3] - 2026-12-24
 
 - Added `percent-encoding-wide-pointer-debug-assert` adaptation rule for `percent-encoding 2.3.2`

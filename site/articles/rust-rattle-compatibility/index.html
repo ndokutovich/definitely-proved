@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How much of the Rust ecosystem can Rattle compile today? · Definitely Proved</title>
-  <meta name="description" content="A top-100 crates.io compatibility benchmark: 100 crates imported from unmodified .rs sources, 18 unproved builds accepted, 13 proved builds accepted, and the Rattle dialect blockers behind the rest.">
+  <meta name="description" content="A top-300 crates.io compatibility benchmark: 300 crates imported from unmodified .rs sources, 55 unchanged plus 11 automatically adapted unproved builds accepted, 33 proved builds accepted, and the Rattle dialect blockers behind the rest.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="How much of the Rust ecosystem can Rattle compile today?">
-  <meta property="og:description" content="Top-100 crates.io compatibility benchmark for Rattle's Rust dialect, with blocker categories and a public searchable index.">
+  <meta property="og:description" content="Top-300 crates.io compatibility benchmark for Rattle's Rust dialect, with unchanged/adapted buckets, blocker categories, and a public searchable index.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/">
   <link rel="stylesheet" href="../../assets/site.css">
 </head>
@@ -30,23 +30,24 @@
     <article class="article">
       <div class="meta">
         <span class="pill amber">EXPERIMENT 02 · COMPATIBILITY</span>
-        <span class="pill">TOP 100 CRATES</span>
+        <span class="pill">TOP 300 CRATES</span>
         <span class="pill">RUST DIALECT</span>
         <span class="pill green">PUBLIC INDEX</span>
       </div>
       <h1>How much of the Rust ecosystem can Rattle compile today?</h1>
       <p class="lede">
-        Instead of guessing from hand-written adapters, we imported the top 100 crates.io crates from
-        unmodified <code>.rs</code> sources and built every generated package with Rattle. The result
-        is a concrete compatibility frontier: what compiles, what fails, which package blocks the
-        most crates, and which gaps belong to the importer rather than the language.
+        Instead of guessing from hand-written adapters, we imported the top 300 crates.io crates from
+        unmodified <code>.rs</code> sources, built every generated package with Rattle, and kept a
+        separate automatically adapted bucket. The result is a concrete compatibility frontier: what
+        compiles, what fails, which package blocks the most crates, and which gaps belong to the
+        importer rather than the language.
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>100</b><span>crates tested from crates.io</span></div>
-        <div class="stat"><b>100/100</b><span>normal Cargo graphs resolved</span></div>
-        <div class="stat"><b>18/100</b><span>unproved builds accepted</span></div>
-        <div class="stat"><b>13/100</b><span>proved builds accepted</span></div>
+        <div class="stat"><b>300</b><span>crates surveyed from crates.io</span></div>
+        <div class="stat"><b>300/300</b><span>normal Cargo graphs resolved</span></div>
+        <div class="stat"><b>66</b><span>unproved accepted: 55 unchanged + 11 adapted</span></div>
+        <div class="stat"><b>33</b><span>proved builds accepted</span></div>
       </div>
 
       <div class="cta-row">
@@ -69,7 +70,7 @@
 
       <h2>Method</h2>
       <ol>
-        <li>Take the 100 crates and exact versions from the existing top-100 crates.io survey.</li>
+        <li>Take the fixed top-300 crate@version snapshot from <code>crates-300.json</code> (overlapping crates keep the earlier top-100 pinned versions).</li>
         <li>Run <code>dp import &lt;crate&gt;@&lt;version&gt;</code>: resolve normal Cargo dependencies
           with <code>cargo metadata --filter-platform x86_64-unknown-linux-gnu</code>, copy original
           package sources unchanged, and generate a Bazel package with
@@ -91,21 +92,26 @@
         upstream test modules.
       </p>
 
-      <h2>What the top 100 showed</h2>
+      <h2>What the top 300 showed</h2>
       <p>
-        All 100 crates resolved their normal dependency graphs through <code>dp import</code>; no
-        importer failed at the Cargo metadata stage. Two crates were blocked before building because
-        their root package is a proc-macro crate. The remaining 98 reached a Bazel/Rattle build:
-        <strong>18 compiled unproved</strong> and <strong>13 also passed the proved build</strong>.
+        All 300 crates resolved their normal dependency graphs through <code>dp import</code>; no
+        importer failed at the Cargo metadata stage. Twenty were blocked before building because
+        their root package is a proc-macro crate. The remaining 280 reached a Bazel/Rattle build:
+        <strong>55 compiled unproved</strong> and <strong>33 also passed the proved build</strong>.
+        A separate automatically adapted pass added <strong>11 more unproved-accepted crates</strong>
+        (66 accepted in total across the two buckets).
       </p>
       <p>
         The accepted set is broad enough to show the dialect is real, but not broad enough to claim
         ecosystem coverage. It includes small leaf crates (<code>cfg-if</code>, <code>equivalent</code>,
         <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, <code>unicode-ident</code>),
-        <code>bitflags</code>, <code>ryu</code>, <code>semver</code>, <code>scopeguard</code>, and eight
-        <code>windows-*</code> target crates. Two of the biggest winners for the importer were
-        structural: target-platform filtering dropped impossible <code>cfg(any())</code> edges, and
-        emitting <code>const_eval = True</code> let crates such as <code>ryu</code> compile.
+        <code>bitflags</code>, <code>ryu</code>, <code>semver</code>, <code>scopeguard</code>,
+        <code>toml_datetime</code>, <code>fnv</code>, a set of <code>windows-*</code> target crates,
+        and other small pure crates such as <code>adler2</code>, <code>anstyle</code>, <code>base64ct</code>,
+        <code>byteorder</code>, <code>httpdate</code>, <code>num-conv</code>, <code>pin-utils</code>,
+        <code>rustc-demangle</code>, and <code>static_assertions</code>. Structural fixes such as
+        target-platform filtering, <code>const_eval = True</code>, crate <code>crate_env</code>, active
+        optional-dependency filtering, and nested <code>src/tests</code> copying moved many of these.
       </p>
 
       <h3>Where the barrier is: dependencies and platform packages</h3>
@@ -115,50 +121,57 @@
       </p>
       <table>
         <tr><th>Slice</th><th>Total</th><th>Unproved accepted</th><th>Proved accepted</th></tr>
-        <tr><td>Dependency-free (1 imported package)</td><td>49</td><td>17 (34.7%)</td><td>12</td></tr>
-        <tr><td>With dependencies (&gt;1 imported packages)</td><td>51</td><td>1 (2.0%)</td><td>1</td></tr>
-        <tr><td>Non-platform (excluding 9 <code>windows*</code> crates)</td><td>91</td><td>10</td><td>5</td></tr>
+        <tr><td>Dependency-free (1 imported package)</td><td>130</td><td>50 (38.5%)</td><td>32</td></tr>
+        <tr><td>With dependencies (&gt;1 imported packages)</td><td>170</td><td>5 (2.9%)</td><td>1</td></tr>
+        <tr><td>Non-platform (excluding 12 <code>windows*</code> crates)</td><td>288</td><td>45</td><td>23</td></tr>
       </table>
       <p>
-        The only accepted crate with dependencies is <code>windows-targets</code>. Of the 48 failed
-        multi-package builds, 44 had no root crate among the diagnosed blocking packages: the
-        dependency graph itself blocked them. Likewise, 8 of the 13 proved results are Windows target
-        packages; excluding the 9 <code>windows*</code> crates leaves 5/91 proved and 10/91 unproved
-        accepted. The headline numbers stay unchanged, but the non-platform slice is the more honest
-        view of portable Rust code compiled on Linux.
+        The five unchanged accepted crates with dependencies are <code>crc32fast</code>,
+        <code>utf8_iter</code>, <code>want</code>, <code>wasm-bindgen-shared</code>, and
+        <code>windows-targets</code>; the adapted bucket adds five more dependency builds
+        (<code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
+        <code>libloading</code>, <code>thread_local</code>), for <strong>10 total</strong>. Of the 147
+        failed unchanged multi-package builds, 138 had no root crate among the diagnosed blocking
+        packages: the dependency graph itself blocked them. Ten of the 33 proved results are Windows
+        target packages; excluding the 12 <code>windows*</code> crates leaves 23/288 proved and 45/288
+        unproved accepted. The non-platform slice is the more honest view of portable Rust code
+        compiled on Linux.
       </p>
 
       <h3>Unproved blocker categories (crates affected)</h3>
       <table>
         <tr><th>Category</th><th>Crates</th><th>What it represents</th></tr>
-        <tr><td><code>unsized-type</code></td><td>15</td><td>unsized <code>str</code>/slice/<code>dyn</code> values or type parameters</td></tr>
-        <tr><td><code>union-unsupported</code></td><td>13</td><td>Rust unions are not supported yet</td></tr>
-        <tr><td><code>syntax-unsupported</code></td><td>10</td><td>unsupported keywords, attributes, and item shapes</td></tr>
-        <tr><td><code>unresolved-name</code></td><td>8</td><td>missing items or macros in scope</td></tr>
-        <tr><td><code>trait-resolution</code></td><td>7</td><td>missing trait impls or unsatisfied bounds</td></tr>
-        <tr><td><code>generic-const</code></td><td>6</td><td>const values depending on generic parameters</td></tr>
-        <tr><td><code>importer-blocked-dependency</code></td><td>6</td><td>root crate references a proc-macro package the importer did not materialize</td></tr>
-        <tr><td><code>macro-module</code></td><td>6</td><td><code>mod</code> declarations hidden inside macro expansion</td></tr>
-        <tr><td><code>unsupported-attribute</code></td><td>5</td><td>attributes Rattle does not understand</td></tr>
-        <tr><td><code>dependent-error</code></td><td>4</td><td>follow-on errors after an earlier failure</td></tr>
-        <tr><td><code>drop-bound-unsupported</code></td><td>4</td><td>Rust-dialect drop/ownership model differences</td></tr>
-        <tr><td><code>unsafe-required</code></td><td>4</td><td>extern/FFI or unsafe surface not in the safe subset</td></tr>
+        <tr><td><code>unresolved-name</code></td><td>38</td><td>missing items or macros in scope</td></tr>
+        <tr><td><code>unsized-type</code></td><td>35</td><td>unsized <code>str</code>/slice/<code>dyn</code> values or type parameters</td></tr>
+        <tr><td><code>importer-blocked-dependency</code></td><td>30</td><td>proc-macro package blocked or not materialized</td></tr>
+        <tr><td><code>syntax-unsupported</code></td><td>26</td><td>unsupported keywords, attributes, and item shapes</td></tr>
+        <tr><td><code>union-unsupported</code></td><td>21</td><td>Rust unions are not supported yet</td></tr>
+        <tr><td><code>importer_blocker</code></td><td>20</td><td>root package is a proc-macro or otherwise unsupported library shape</td></tr>
+        <tr><td><code>other</code></td><td>16</td><td>uncategorised dialect diagnostics</td></tr>
+        <tr><td><code>drop-bound-unsupported</code></td><td>15</td><td>Rust-dialect drop/ownership model differences</td></tr>
+        <tr><td><code>generic-const</code></td><td>15</td><td>const values depending on generic parameters</td></tr>
+        <tr><td><code>trait-resolution</code></td><td>14</td><td>missing trait impls or unsatisfied bounds</td></tr>
+        <tr><td><code>unsupported-attribute</code></td><td>14</td><td>attributes Rattle does not understand</td></tr>
+        <tr><td><code>final-trait-method-override</code></td><td>12</td><td>overrides of final/provided trait methods</td></tr>
+        <tr><td><code>unsafe-required</code></td><td>12</td><td>extern/FFI or unsafe surface not in the safe subset</td></tr>
       </table>
       <p class="note">
         Categories overlap per crate; a crate can have more than one blocker. The proved pass adds
-        its own failures: 4 proof failures, 1 auto-trait/Send-Sync limitation, and 1 test-module file
-        resolution issue.
+        its own failures: 13 proof failures, 3 unresolved-name failures, 2 auto-trait/Send-Sync
+        limitations, 2 other failures, 1 test-module file-resolution issue, 1 unclassified failure,
+        1 union-unsupported failure, and 1 unsupported-macro failure.
       </p>
 
       <h3>Packages blocking the most crates</h3>
       <table>
         <tr><th>Blocking package</th><th>Crates</th><th>Samples</th></tr>
-        <tr><td><code>serde_core 1.0.230</code></td><td>6</td><td><code>serde</code>, <code>serde_json</code>, <code>time</code>, <code>toml</code>, <code>toml_datetime</code>, <code>toml_edit</code></td></tr>
-        <tr><td><code>memchr 2.8.4</code></td><td>5</td><td><code>aho-corasick</code>, <code>memchr</code>, <code>regex</code>, <code>regex-automata</code>, <code>winnow</code></td></tr>
-        <tr><td><code>itoa 1.0.19</code></td><td>4</td><td><code>http</code>, <code>http-body</code>, <code>itoa</code>, <code>serde_json</code></td></tr>
-        <tr><td><code>libc 0.2.192</code></td><td>4</td><td><code>errno</code>, <code>getrandom</code>, <code>libc</code>, <code>socket2</code></td></tr>
-        <tr><td><code>pin-project-lite 0.2.19</code></td><td>4</td><td><code>hyper</code>, <code>pin-project-lite</code>, <code>rustls</code>, <code>tokio</code></td></tr>
-        <tr><td><code>typenum 1.20.1</code></td><td>4</td><td><code>block-buffer</code>, <code>crypto-common</code>, <code>digest</code>, <code>typenum</code></td></tr>
+        <tr><td><code>pin-project-lite 0.2.19</code></td><td>15</td><td><code>axum-core</code>, <code>event-listener</code>, <code>futures-executor</code>, <code>h2</code>, <code>http-body-util</code>, <code>hyper</code>, <code>hyper-rustls</code>, <code>hyper-util</code> …</td></tr>
+        <tr><td><code>displaydoc 0.2.7</code></td><td>10</td><td><code>icu_collections</code>, <code>icu_locale_core</code>, <code>icu_normalizer</code>, <code>icu_properties</code>, <code>icu_provider</code>, <code>idna</code>, <code>idna_adapter</code>, <code>tinystr</code> …</td></tr>
+        <tr><td><code>libc 0.2.192</code></td><td>10</td><td><code>errno</code>, <code>getrandom</code>, <code>is_terminal_polyfill</code>, <code>jobserver</code>, <code>libc</code>, <code>nix</code>, <code>num_cpus</code>, <code>ring</code> …</td></tr>
+        <tr><td><code>itoa 1.0.19</code></td><td>6</td><td><code>http</code>, <code>http-body</code>, <code>hyper-util</code>, <code>itoa</code>, <code>serde_json</code>, <code>serde_urlencoded</code></td></tr>
+        <tr><td><code>memchr 2.8.4</code></td><td>6</td><td><code>aho-corasick</code>, <code>memchr</code>, <code>nom</code>, <code>quick-xml</code>, <code>regex</code>, <code>regex-automata</code></td></tr>
+        <tr><td><code>serde_core 1.0.230</code></td><td>6</td><td><code>serde</code>, <code>serde_core</code>, <code>serde_json</code>, <code>serde_spanned</code>, <code>serde_urlencoded</code>, <code>toml</code></td></tr>
+        <tr><td><code>zeroize 1.9.2</code></td><td>6</td><td><code>rustls-native-certs</code>, <code>rustls-pemfile</code>, <code>rustls-pki-types</code>, <code>rustls-webpki</code>, <code>tokio-rustls</code>, <code>zeroize</code></td></tr>
       </table>
       <p>
         This ranking is the practical output of the experiment: fixing one high-leverage dialect gap or
@@ -207,17 +220,18 @@
 
       <h2 id="automatically-adapted">What counts as a compatibility win</h2>
       <p>
-        We keep three buckets separate: <strong>unchanged</strong> (the headline 18/100 unproved,
-        13/100 proved), <strong>automatically adapted</strong> (a documented rewrite applied only to
-        the generated copy), and <strong>manually ported</strong>. As a first adaptation experiment,
-        <code>dp import --adapt</code> rewrites the unsized <code>MaybeUninit&lt;u8&gt;</code> slice
-        pointer cast in <code>itoa 1.0.19</code> to <code>core::slice::from_raw_parts</code> over the
-        same buffer pointer and length. That unlocks <code>itoa</code> itself as unproved-accepted,
-        while its proved build still has 14 open proof goals. A second rule,
-        <code>percent-encoding-wide-pointer-debug-assert</code>, replaces an unsized wide-pointer
-        debug assertion with thin buffer pointers and unlocks both <code>percent-encoding 2.3.2</code>
-        and <code>form_urlencoded 1.2.3</code> as unproved-accepted. <code>http</code> and
-        <code>http-body</code> remain blocked by <code>bytes</code> slice/str trait impls.
+        We keep three buckets separate: <strong>unchanged</strong> (55/300 unproved, 33/300 proved,
+        no source edits), <strong>automatically adapted</strong> (11 targeted crates, all 11
+        unproved-accepted, 0 proved; version-pinned deterministic rewrites applied only to the
+        generated copy), and <strong>manually ported</strong> (0 counted). The 11 adapted crates are
+        <code>anstyle-parse</code>, <code>bit-set</code>, <code>bit-vec</code>,
+        <code>form_urlencoded</code>, <code>itoa</code>, <code>lazy_static</code>,
+        <code>libloading</code>, <code>once_cell</code>, <code>percent-encoding</code>,
+        <code>same-file</code>, and <code>thread_local</code>. Five of them have normal dependencies
+        and bring the combined dependency-build count from 5 to 10. Every rule is recorded under
+        <code>adaptations</code>; no public API is removed and no <code>build.rs</code>/proc-macro is
+        emulated. <code>http</code> and <code>http-body</code> remain blocked by <code>bytes</code>
+        slice/str trait impls even after adapting <code>itoa</code>.
       </p>
 
       <h2>Open the index</h2>
@@ -230,12 +244,12 @@
 
       <h2>What comes next</h2>
       <ul>
-        <li>Measure and publish <code>unchanged</code>, <code>automatically adapted</code>, and <code>manually ported</code> results separately, so compatibility gains are not confused with importer workarounds.</li>
-        <li>Start with the highest-leverage dependency blockers: <code>serde_core</code> (6 crates), <code>memchr</code> (5), and <code>itoa</code>/<code>libc</code>/<code>pin-project-lite</code>/<code>typenum</code> (4 each). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
-        <li>Attack language gaps behind them: unsized types, unions, macro-expanded modules, and unsupported attributes/macros.</li>
-        <li>Reduce importer blockers: proc-macro dependency handling and test-module layout for proved builds.</li>
-        <li>Try calling functions from accepted crates such as <code>fastrand</code>, <code>rustc-hash</code>, and <code>strsim</code> directly from a Rattle app before claiming callability.</li>
-        <li>Expand beyond the top-100 snapshot once the blocker distribution stabilizes, and layer functional contracts on accepted crates.</li>
+        <li>Keep publishing <code>unchanged</code>, <code>automatically adapted</code>, and <code>manually ported</code> results separately; the 300-crate snapshot is now the baseline.</li>
+        <li>Start with the highest-leverage dependency blockers: <code>pin-project-lite</code> (15 crates), <code>displaydoc</code> (10), <code>libc</code> (10), and <code>itoa</code>/<code>memchr</code>/<code>serde_core</code>/<code>zeroize</code> (6 each). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
+        <li>Attack language gaps behind them: unresolved names, unsized types, proc-macro importer blockers, unions, macro-expanded modules, and final-trait-method overrides.</li>
+        <li>Reduce proved blockers: proof failures are now the largest proved-pass category (13 crates).</li>
+        <li>Try calling more accepted APIs from a Rattle app before claiming broader callability.</li>
+        <li>Layer functional contracts on accepted crates instead of treating compilation as the finish line.</li>
       </ul>
       <p class="note">
         Reproducibility: the fixed crate list, runner, raw results, and site generator are in

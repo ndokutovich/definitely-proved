@@ -97,8 +97,10 @@ check(article.includes("What comes next?"), "rounded-div article missing next se
 const articleMarkers = {
   "articles/rust-rattle-compatibility/index.html": [
     "How much of the Rust ecosystem can Rattle compile today?",
-    "18/100",
-    "13/100",
+    "300/300",
+    "55 compiled unproved",
+    "33 also passed the proved build",
+    "11 more unproved-accepted",
     "Rattle Compatibility Index",
     "unsized-type",
     "union-unsupported",

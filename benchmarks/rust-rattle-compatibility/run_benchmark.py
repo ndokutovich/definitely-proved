@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproduce the Rust -> Rattle compatibility benchmark on Linux/WSL.
 
-Reads the fixed crate list from crates.json, imports each crate with `dp import`,
+Reads the fixed crate list from crates-300.json, imports each crate with `dp import`,
 builds the generated Bazel target with a pinned Rattle checkout, classifies failures
 with `dp import --diagnose-log`, and writes results.json + results.md.
 """
@@ -18,7 +18,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-DEFAULT_CRATES = HERE / "crates.json"
+DEFAULT_CRATES = HERE / "crates-300.json"
 DEFAULT_RESULTS = HERE / "results.json"
 DEFAULT_MARKDOWN = HERE / "results.md"
 DEFAULT_WORK = ROOT / "out" / "compat-benchmark"
@@ -28,10 +28,12 @@ DEFAULT_WORKERS = 2
 EXIT_TIMEOUT = 124
 
 
-def run_import(dp: str, spec: str, out_dir: pathlib.Path, proved: bool, timeout: int) -> dict:
+def run_import(dp: str, spec: str, out_dir: pathlib.Path, proved: bool, timeout: int, adapt: bool = False) -> dict:
     args = [dp, "import", spec, "--out", str(out_dir), "--json"]
     if proved:
         args.append("--proved")
+    if adapt:
+        args.append("--adapt")
     started = time.monotonic()
     try:
         proc = subprocess.run(
@@ -96,7 +98,7 @@ def run_build(bazel: str, rattle_dir: str, disk_cache: str, workdir: pathlib.Pat
         "status": status,
         "exit_code": exit_code,
         "seconds": round(time.monotonic() - started, 1),
-        "log": str(log_path.relative_to(ROOT)).replace("\\", "/") if log_path.is_file() else None,
+        "log": str(log_path.resolve().relative_to(ROOT.resolve())).replace("\\", "/") if log_path.is_file() else None,
     }
 
 
@@ -135,7 +137,7 @@ def benchmark_crate(row: dict, args, results_dir: pathlib.Path, work_root: pathl
         shutil.rmtree(workdir, ignore_errors=True)
     spec = f"{crate}@{version}"
     result = {"crate": crate, "version": version}
-    imported = run_import(args.dp, spec, workdir, False, args.timeout)
+    imported = run_import(args.dp, spec, workdir, False, args.timeout, args.adapt)
     if imported["status"] != "ok":
         result["import"] = {k: imported[k] for k in imported if k != "report"}
         result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -150,6 +152,8 @@ def benchmark_crate(row: dict, args, results_dir: pathlib.Path, work_root: pathl
         "seconds": imported["seconds"],
         "packages": len(report.get("packages", [])),
         "resolved_packages": resolved,
+        "adapted": bool(report.get("adapted")),
+        "adaptations": report.get("adaptations", []),
         "root_blockers": report["root"].get("blockers", []),
         "root_warnings": report["root"].get("warnings", []),
         "package_blockers": {
@@ -167,7 +171,7 @@ def benchmark_crate(row: dict, args, results_dir: pathlib.Path, work_root: pathl
     result["unproved"] = summarize_build(report, build, diagnostics)
     if build["status"] == "accepted":
         proved_dir = work_root / "workspaces" / f"{crate}-{version}-proved"
-        proved_import = run_import(args.dp, spec, proved_dir, True, args.timeout)
+        proved_import = run_import(args.dp, spec, proved_dir, True, args.timeout, args.adapt)
         if proved_import["status"] == "ok":
             proved_report = proved_import["report"]
             if proved_report["root"].get("blockers"):
@@ -204,10 +208,11 @@ def main() -> int:
     parser.add_argument("--results-dir", default="")
     parser.add_argument("--out-json", default=str(DEFAULT_RESULTS))
     parser.add_argument("--out-md", default=str(DEFAULT_MARKDOWN))
-    parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--adapt", action="store_true")
     args = parser.parse_args()
     if not args.rattle_dir:
         print("--rattle-dir (or RATTLE_DIR) is required", file=sys.stderr)
@@ -216,7 +221,9 @@ def main() -> int:
     work_root = pathlib.Path(args.work_dir)
     results_dir = pathlib.Path(args.results_dir) if args.results_dir else work_root / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    crates = json.loads(pathlib.Path(args.crates).read_text(encoding="utf-8"))["crates"][: args.limit]
+    crates = json.loads(pathlib.Path(args.crates).read_text(encoding="utf-8"))["crates"]
+    if args.limit:
+        crates = crates[: args.limit]
     if args.force:
         for row in crates:
             path = results_dir / f"{row['crate']}-{row['version']}.json"
@@ -237,10 +244,13 @@ def main() -> int:
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "platform": "x86_64-unknown-linux-gnu",
         "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "variant": "automatically_adapted" if args.adapt else "unchanged",
         "method": {
-            "importer": "dp import",
+            "importer": "dp import --adapt" if args.adapt else "dp import",
             "build_timeout_seconds": args.timeout,
-            "crate_list": "benchmarks/rust-rattle-compatibility/crates.json",
+            "crate_list": str(pathlib.Path(args.crates).resolve().relative_to(ROOT).as_posix())
+            if pathlib.Path(args.crates).resolve().is_relative_to(ROOT)
+            else str(args.crates),
             "classification": "dp import --diagnose-log",
         },
         "summary": load_aggregate().aggregate(results),

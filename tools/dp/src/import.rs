@@ -14,10 +14,153 @@ struct PackagePlan {
     root_file: Option<String>,
     edition: String,
     features: Vec<String>,
+    crate_env: BTreeMap<String, String>,
     deps: Vec<String>,
     warnings: Vec<String>,
     blockers: Vec<String>,
     manifest_dir: PathBuf,
+}
+
+fn package_crate_env(
+    package: &Value,
+    version: &str,
+    dir_name: &str,
+    target_name: &str,
+) -> BTreeMap<String, String> {
+    let mut env = BTreeMap::new();
+    let field = |key: &str| {
+        package
+            .get(key)
+            .and_then(|value| value.as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    let authors = package
+        .get("authors")
+        .and_then(|value| value.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_str())
+                .collect::<Vec<_>>()
+                .join(":")
+        })
+        .unwrap_or_default();
+    let without_build = version.split_once('+').map(|(left, _)| left).unwrap_or(version);
+    let (core, pre) = without_build.split_once('-').unwrap_or((without_build, ""));
+    let mut parts = core.split('.');
+    let major = parts.next().unwrap_or("");
+    let minor = parts.next().unwrap_or("");
+    let patch = parts.next().unwrap_or("");
+    env.insert("CARGO_CRATE_NAME".into(), target_name.to_string());
+    env.insert("CARGO_MANIFEST_DIR".into(), format!("crates/{dir_name}"));
+    env.insert("CARGO_PKG_NAME".into(), field("name"));
+    env.insert("CARGO_PKG_VERSION".into(), version.to_string());
+    env.insert("CARGO_PKG_VERSION_MAJOR".into(), major.to_string());
+    env.insert("CARGO_PKG_VERSION_MINOR".into(), minor.to_string());
+    env.insert("CARGO_PKG_VERSION_PATCH".into(), patch.to_string());
+    env.insert("CARGO_PKG_VERSION_PRE".into(), pre.to_string());
+    env.insert("CARGO_PKG_AUTHORS".into(), authors);
+    env.insert("CARGO_PKG_DESCRIPTION".into(), field("description"));
+    env.insert("CARGO_PKG_HOMEPAGE".into(), field("homepage"));
+    env.insert("CARGO_PKG_REPOSITORY".into(), field("repository"));
+    env.insert("CARGO_PKG_LICENSE".into(), field("license"));
+    env.insert("CARGO_PKG_LICENSE_FILE".into(), field("license_file"));
+    env.insert("CARGO_PKG_RUST_VERSION".into(), field("rust_version"));
+    env
+}
+
+fn activated_optional_deps(node: &Value, package: &Value) -> (BTreeSet<String>, BTreeSet<String>) {
+    let mut enabled: BTreeSet<String> = node
+        .get("features")
+        .and_then(|value| value.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|value| value.as_str().map(str::to_string))
+        .collect();
+    let feature_map = package.get("features").and_then(|value| value.as_object());
+    let mut pending: Vec<String> = enabled.iter().cloned().collect();
+    let mut activated = BTreeSet::new();
+    while let Some(feature) = pending.pop() {
+        let Some(tokens) = feature_map
+            .and_then(|map| map.get(&feature))
+            .and_then(|value| value.as_array())
+        else {
+            continue;
+        };
+        for token in tokens.iter().filter_map(|value| value.as_str()) {
+            if let Some(dep) = token.strip_prefix("dep:") {
+                activated.insert(dep.to_string());
+            } else if let Some((dep, _)) = token.split_once('/') {
+                if !dep.ends_with('?') {
+                    activated.insert(dep.to_string());
+                }
+            } else if feature_map.is_some_and(|map| map.contains_key(token))
+                && enabled.insert(token.to_string())
+            {
+                pending.push(token.to_string());
+            }
+        }
+    }
+    (enabled, activated)
+}
+
+fn active_normal_deps<'a>(
+    node: &'a Value,
+    package: &Value,
+    packages: &BTreeMap<String, Value>,
+) -> Vec<&'a Value> {
+    let (enabled, activated) = activated_optional_deps(node, package);
+    let dependency_meta = package
+        .get("dependencies")
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+    node.get("deps")
+        .and_then(|value| value.as_array())
+        .into_iter()
+        .flatten()
+        .filter(|dep| {
+            if !is_normal_dep(dep) {
+                return false;
+            }
+            let Some(pkg_id) = dep.get("pkg").and_then(|value| value.as_str()) else {
+                return false;
+            };
+            let Some(dep_pkg) = packages.get(pkg_id) else {
+                return false;
+            };
+            let alias = dep
+                .get("name")
+                .and_then(|value| value.as_str())
+                .unwrap_or("");
+            let dep_name = dep_pkg.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            let meta = dependency_meta.iter().find(|item| {
+                let key = item
+                    .get("rename")
+                    .and_then(|value| value.as_str())
+                    .or_else(|| item.get("name").and_then(|value| value.as_str()))
+                    .unwrap_or("");
+                let kind_ok = matches!(
+                    item.get("kind").and_then(|value| value.as_str()),
+                    None | Some("normal")
+                );
+                kind_ok && (key == alias || key == dep_name || item.get("name").and_then(|v| v.as_str()) == Some(dep_name))
+            });
+            let optional = meta
+                .and_then(|item| item.get("optional"))
+                .and_then(|value| value.as_bool())
+                .unwrap_or(false);
+            if !optional {
+                return true;
+            }
+            let key = meta
+                .and_then(|item| item.get("rename").and_then(|value| value.as_str()))
+                .or_else(|| meta.and_then(|item| item.get("name").and_then(|value| value.as_str())))
+                .unwrap_or(alias);
+            enabled.contains(alias) || enabled.contains(key) || activated.contains(key) || activated.contains(alias)
+        })
+        .collect()
 }
 
 fn is_normal_dep(dep: &Value) -> bool {
@@ -107,25 +250,22 @@ fn safe_dir(name: &str, version: &str) -> String {
 }
 
 fn copy_tree(src: &Path, dst: &Path) -> Result<(), String> {
+    copy_tree_at(src, dst, true)
+}
+
+fn copy_tree_at(src: &Path, dst: &Path, package_root: bool) -> Result<(), String> {
     fs::create_dir_all(dst).map_err(|e| e.to_string())?;
     for entry in fs::read_dir(src).map_err(|e| e.to_string())?.flatten() {
         let name = entry.file_name().to_string_lossy().to_string();
-        if [
-            ".git",
-            "target",
-            ".cargo-ok",
-            "tests",
-            "benches",
-            "examples",
-        ]
-        .contains(&name.as_str())
+        if [".git", "target", ".cargo-ok"].contains(&name.as_str())
+            || (package_root && ["tests", "benches", "examples"].contains(&name.as_str()))
         {
             continue;
         }
         let from = entry.path();
         let to = dst.join(entry.file_name());
         if from.is_dir() {
-            copy_tree(&from, &to)?;
+            copy_tree_at(&from, &to, false)?;
         } else if from.is_file() {
             if let Some(parent) = to.parent() {
                 fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -220,17 +360,12 @@ fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackageP
         if !reachable.insert(id.clone()) {
             continue;
         }
-        let Some(node) = nodes.get(&id) else { continue };
-        for dep in node
-            .get("deps")
-            .and_then(|v| v.as_array())
-            .into_iter()
-            .flatten()
-        {
-            if is_normal_dep(dep) {
-                if let Some(pkg_id) = dep.get("pkg").and_then(|v| v.as_str()) {
-                    stack.push(pkg_id.to_string());
-                }
+        let (Some(node), Some(package)) = (nodes.get(&id), packages.get(&id)) else {
+            continue;
+        };
+        for dep in active_normal_deps(node, package, &packages) {
+            if let Some(pkg_id) = dep.get("pkg").and_then(|v| v.as_str()) {
+                stack.push(pkg_id.to_string());
             }
         }
     }
@@ -306,15 +441,7 @@ fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackageP
             .push(dir_name.clone());
         let mut deps = Vec::new();
         if let Some(node) = nodes.get(id) {
-            for dep in node
-                .get("deps")
-                .and_then(|v| v.as_array())
-                .into_iter()
-                .flatten()
-            {
-                if !is_normal_dep(dep) {
-                    continue;
-                }
+            for dep in active_normal_deps(node, package, &packages) {
                 if let Some(dep_id) = dep.get("pkg").and_then(|v| v.as_str()) {
                     if let Some(dep_pkg) = packages.get(dep_id) {
                         let dep_name = dep_pkg.get("name").and_then(|v| v.as_str()).unwrap_or("");
@@ -342,6 +469,7 @@ fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackageP
         }
         deps.sort();
         deps.dedup();
+        let crate_env = package_crate_env(package, &version, &dir_name, &target_name);
         plans.push(PackagePlan {
             name,
             version,
@@ -350,6 +478,7 @@ fn resolve_plan(metadata: &Value, root_id: &str, _proved: bool) -> (Vec<PackageP
             root_file,
             edition,
             features,
+            crate_env,
             deps,
             warnings: pkg_warnings,
             blockers: pkg_blockers,
@@ -383,6 +512,9 @@ fn render_package_build(plan: &PackagePlan, proved: bool) -> String {
     ));
     if let Some(root) = &plan.root_file {
         out.push_str(&format!("    root = {},\n", starlark_string(root)));
+        if !root.starts_with("src/") {
+            out.push_str("    srcs = glob([\"**\"], exclude = [\"BUILD.bazel\"]),\n");
+        }
     }
     out.push_str(&format!(
         "    crate_edition = {},\n",
@@ -394,6 +526,17 @@ fn render_package_build(plan: &PackagePlan, proved: bool) -> String {
             out.push_str(&format!("        {},\n", starlark_string(feature)));
         }
         out.push_str("    ],\n");
+    }
+    if !plan.crate_env.is_empty() {
+        out.push_str("    crate_env = {\n");
+        for (key, value) in &plan.crate_env {
+            out.push_str(&format!(
+                "        {}: {},\n",
+                starlark_string(key),
+                starlark_string(value)
+            ));
+        }
+        out.push_str("    },\n");
     }
     out.push_str("    const_eval = True,\n");
     out.push_str(&format!(
@@ -839,7 +982,205 @@ fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Val
             }));
         }
     }
+    if plan.name == "anstyle-parse" && plan.version == "1.0.1" {
+        const ANSTYLE_PARAMS_OLD: &str = "            let params = &slices[..num_params] as *const [MaybeUninit<&[u8]>] as *const [&[u8]];\n            performer.osc_dispatch(&*params, byte == 0x07);";
+        const ANSTYLE_PARAMS_NEW: &str = "            let params = core::slice::from_raw_parts(slices.as_ptr() as *const &[u8], num_params);\n            performer.osc_dispatch(params, byte == 0x07);";
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        if source.contains(ANSTYLE_PARAMS_OLD) {
+            write_text(&path, &source.replace(ANSTYLE_PARAMS_OLD, ANSTYLE_PARAMS_NEW))?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "anstyle-parse-unsized-params-cast",
+                "description": "replace an unsized MaybeUninit<&[u8]> slice pointer cast with core::slice::from_raw_parts over the same initialized prefix"
+            }));
+        }
+    }
+    if plan.name == "same-file" && plan.version == "1.0.6" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let updated = source
+            .replace(
+                "Box<error::Error + Send + Sync>",
+                "Box<dyn error::Error + Send + Sync>",
+            )
+            .replace(
+                "Box::<error::Error + Send + Sync>",
+                "Box::<dyn error::Error + Send + Sync>",
+            );
+        if updated != source {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "same-file-dyn-error-object",
+                "description": "spell the existing Box<error::Error + Send + Sync> type with an explicit dyn keyword; same type and behavior"
+            }));
+        }
+    }
+    if plan.name == "bit-vec" && plan.version == "0.10.2" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let (updated, count) = remove_method_overrides(&source, "fn clone_from(&mut self, source: &Self) {");
+        if count > 0 {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "bit-vec-clone-from-default",
+                "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations"
+            }));
+        }
+    }
+    if plan.name == "bit-set" && plan.version == "0.11.1" {
+        let path = pkg_out.join("src").join("set.rs");
+        let source = read_text(&path)?;
+        let (updated, count) = remove_method_overrides(&source, "fn clone_from(&mut self, other: &Self) {");
+        if count > 0 {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/set.rs",
+                "rule": "bit-set-clone-from-default",
+                "description": "drop the optimized Clone::clone_from override in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations"
+            }));
+        }
+    }
+    if plan.name == "thread_local" && plan.version == "1.1.10" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let old_bucket = "    #[allow(clippy::declare_interior_mutable_const)]\n    const NULL_BUCKET: AtomicPtr<Entry<T>> = AtomicPtr::new(ptr::null_mut());\n\n";
+        let array = format!(
+            "[{}]",
+            vec!["AtomicPtr::new(ptr::null_mut())"; 63].join(", ")
+        );
+        let mut updated = source.replacen(old_bucket, "", 1);
+        updated = updated.replace("[Self::NULL_BUCKET; BUCKETS]", &array);
+        let old_alloc = "fn allocate_bucket<T>(size: usize) -> *mut Entry<T> {\n    Box::into_raw(\n        (0..size)\n            .map(|_| Entry::<T> {\n                present: AtomicBool::new(false),\n                value: UnsafeCell::new(MaybeUninit::uninit()),\n            })\n            .collect(),\n    ) as *mut _\n}";
+        let new_alloc = "fn allocate_bucket<T>(size: usize) -> *mut Entry<T> {\n    let mut entries: Vec<Entry<T>> = (0..size)\n        .map(|_| Entry::<T> {\n            present: AtomicBool::new(false),\n            value: UnsafeCell::new(MaybeUninit::uninit()),\n        })\n        .collect();\n    let ptr = entries.as_mut_ptr();\n    std::mem::forget(entries);\n    ptr\n}";
+        updated = updated.replace(old_alloc, new_alloc);
+        let old_dealloc = "    let slice = unsafe { std::slice::from_raw_parts_mut(bucket, size) };\n    // SAFETY: It's the caller's responsibliity that the bucket was created\n    // from `allocate_bucket`, which ensures that it was allocated using the\n    // global allocator.\n    drop(unsafe { Box::from_raw(slice) });";
+        let new_dealloc = "    let entries: Vec<Entry<T>> = unsafe { Vec::from_raw_parts(bucket, size, size) };\n    drop(entries);";
+        updated = updated.replace(old_dealloc, new_dealloc);
+        if updated != source {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "thread-local-explicit-null-buckets",
+                "description": "spell the 63 null atomic bucket pointers explicitly and allocate/deallocate the entry array through Vec with the same size/layout, avoiding generic associated consts and Box<[Entry]> collection limits"
+            }));
+        }
+    }
+    if plan.name == "libloading" && plan.version == "0.9.1" {
+        let path = pkg_out.join("src").join("os").join("unix").join("mod.rs");
+        let source = read_text(&path)?;
+        let updated = source
+            .replace("extern \"C\" {", "unsafe extern \"C\" {")
+            .replace("link(name = \"dl\")", "allow(dead_code)")
+            .replace("link(name = \"c\")", "allow(dead_code)");
+        if updated != source {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/os/unix/mod.rs",
+                "rule": "libloading-unsafe-extern",
+                "description": "mark the existing extern \"C\" block as unsafe and replace link directives unknown to the dialect with an inert attribute; declared symbols and behavior are unchanged"
+            }));
+        }
+    }
+    if plan.name == "lazy_static" && plan.version == "1.5.1" {
+        let path = pkg_out.join("src").join("inline_lazy.rs");
+        let source = read_text(&path)?;
+        if let (Some(start), Some(end)) = (
+            source.find("use self::std::cell::Cell;"),
+            source.find("#[macro_export]"),
+        ) {
+            let body = "use self::std::boxed::Box;\nuse self::std::cell::Cell;\nuse self::std::prelude::v1::*;\nuse self::std::sync::Once;\n\n#[allow(dead_code)]\npub struct Lazy<T: Sync>(Cell<*mut T>, Once);\n\nimpl<T: Sync> Lazy<T> {\n    pub const fn new() -> Self {\n        Lazy(Cell::new(core::ptr::null_mut()), Once::new())\n    }\n\n    #[inline(always)]\n    pub fn get<F>(&'static self, f: F) -> &T\n    where\n        F: FnOnce() -> T,\n    {\n        self.1.call_once(|| {\n            self.0.set(Box::into_raw(Box::new(f())));\n        });\n        unsafe { &*self.0.get() }\n    }\n}\n\nunsafe impl<T: Sync> Sync for Lazy<T> {}\n\n";
+            let mut updated = format!("{}{}{}", &source[..start], body, &source[end..]);
+            updated = updated.replace("Lazy::INIT", "Lazy::new()");
+            if updated != source {
+                write_text(&path, &updated)?;
+                applied.push(json!({
+                    "package": plan.name,
+                    "version": plan.version,
+                    "file": "src/inline_lazy.rs",
+                    "rule": "lazy-static-const-init-heap",
+                    "description": "replace the generic associated const initializer with a const fn that allocates the once-initialized value; the public macro API, reference address stability for the process lifetime, and once-only initialization are preserved"
+                }));
+            }
+        }
+    }
+    if plan.name == "once_cell" && plan.version == "1.21.4" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let (updated, count) = remove_method_overrides(&source, "fn clone_from(&mut self, source: &Self) {");
+        if count > 0 {
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "once-cell-clone-from-default",
+                "description": "drop optimized Clone::clone_from overrides in favor of the trait default; the public API and resulting value are unchanged for compliant Clone implementations"
+            }));
+        }
+    }
     Ok(applied)
+}
+
+fn remove_method_overrides(source: &str, signature: &str) -> (String, usize) {
+    let mut text = source.to_string();
+    let mut count = 0;
+    while let Some(start) = text.find(signature) {
+        let mut line_start = text[..start].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        while line_start > 0 {
+            let prev_end = line_start - 1;
+            let prev_start = text[..prev_end].rfind('\n').map(|i| i + 1).unwrap_or(0);
+            if text[prev_start..prev_end].trim_start().starts_with("#[") {
+                line_start = prev_start;
+            } else {
+                break;
+            }
+        }
+        let Some(brace_rel) = text[start..].find('{') else {
+            break;
+        };
+        let brace = start + brace_rel;
+        let bytes = text.as_bytes();
+        let mut depth = 0usize;
+        let mut end = None;
+        for (offset, byte) in bytes[brace..].iter().enumerate() {
+            match byte {
+                b'{' => depth += 1,
+                b'}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        let mut finish = brace + offset + 1;
+                        if finish < bytes.len() && bytes[finish] == b'\n' {
+                            finish += 1;
+                        }
+                        end = Some(finish);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let Some(finish) = end else {
+            break;
+        };
+        text.replace_range(line_start..finish, "");
+        count += 1;
+    }
+    (text, count)
 }
 
 fn should_build(switches: &[String], rattle_dir_flag: bool, rattle_dir_env: bool) -> bool {
@@ -1058,6 +1399,7 @@ mod tests {
             root_file: Some("src/lib.rs".into()),
             edition: "2021".into(),
             features: vec!["std".into()],
+            crate_env: BTreeMap::new(),
             deps: vec!["//crates/dep-1.0.0:dep".into()],
             warnings: vec![],
             blockers: vec![],
@@ -1089,6 +1431,7 @@ mod tests {
             root_file: Some("src/lib.rs".into()),
             edition: "2021\"; load(\"//evil:evil\")".into(),
             features: vec!["evil\"\nload(\"//evil:evil\")".into()],
+            crate_env: BTreeMap::new(),
             deps: vec!["//crates/dep-1.0.0:dep\nload(\"//evil:evil\")".into()],
             warnings: vec![],
             blockers: vec![],
@@ -1402,6 +1745,7 @@ error: unexpected failure
             root_file: Some("src/lib.rs".into()),
             edition: "2021".into(),
             features: vec![],
+            crate_env: BTreeMap::new(),
             deps: vec![],
             warnings: vec![],
             blockers: vec![],
@@ -1441,6 +1785,7 @@ error: unexpected failure
             root_file: Some("src/lib.rs".into()),
             edition: "2021".into(),
             features: vec!["alloc".into()],
+            crate_env: BTreeMap::new(),
             deps: vec![],
             warnings: vec![],
             blockers: vec![],
@@ -1452,6 +1797,286 @@ error: unexpected failure
         let updated = fs::read_to_string(pkg.join("src").join("lib.rs")).unwrap();
         assert!(updated.contains(PERCENT_DEBUG_ASSERT_FIX));
         assert!(!updated.contains(PERCENT_DEBUG_ASSERT));
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn filters_optional_dependencies_not_enabled_by_features() {
+        let package = json!({
+            "name": "demo",
+            "features": {
+                "default": ["std"],
+                "std": ["serde?/std"],
+                "derive": ["dep:serde"]
+            },
+            "dependencies": [
+                {"name": "serde", "optional": true, "kind": null},
+                {"name": "cfg-if", "optional": false, "kind": null}
+            ]
+        });
+        let mut packages = BTreeMap::new();
+        packages.insert("demo".to_string(), package.clone());
+        packages.insert("serde".to_string(), json!({"name": "serde", "version": "1"}));
+        packages.insert("cfg-if".to_string(), json!({"name": "cfg-if", "version": "1"}));
+        let node = json!({
+            "features": ["default", "std"],
+            "deps": [
+                {"name": "serde", "pkg": "serde", "dep_kinds": [{"kind": null}]},
+                {"name": "cfg-if", "pkg": "cfg-if", "dep_kinds": [{"kind": null}]}
+            ]
+        });
+        let active = active_normal_deps(&node, &package, &packages);
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0]["pkg"], "cfg-if");
+        let node_derive = json!({
+            "features": ["default", "std", "derive"],
+            "deps": [
+                {"name": "serde", "pkg": "serde", "dep_kinds": [{"kind": null}]},
+                {"name": "cfg-if", "pkg": "cfg-if", "dep_kinds": [{"kind": null}]}
+            ]
+        });
+        assert_eq!(active_normal_deps(&node_derive, &package, &packages).len(), 2);
+    }
+
+    #[test]
+    fn renders_srcs_glob_when_root_is_outside_src() {
+        let plan = PackagePlan {
+            name: "fnv".into(),
+            version: "1.0.7".into(),
+            dir_name: "fnv-1.0.7".into(),
+            target_name: "fnv".into(),
+            root_file: Some("lib.rs".into()),
+            edition: "2015".into(),
+            features: vec![],
+            crate_env: BTreeMap::new(),
+            deps: vec![],
+            warnings: vec![],
+            blockers: vec![],
+            manifest_dir: PathBuf::from("/tmp/fnv"),
+        };
+        let text = render_package_build(&plan, false);
+        assert!(text.contains("root = \"lib.rs\""));
+        assert!(text.contains("srcs = glob([\"**\"], exclude = [\"BUILD.bazel\"])"));
+    }
+
+    #[test]
+    fn builds_cargo_package_env() {
+        let package = json!({
+            "name": "demo",
+            "version": "1.2.3-rc1+build",
+            "authors": ["A", "B"],
+            "description": "demo crate",
+            "license": "MIT",
+            "rust_version": "1.70"
+        });
+        let env = package_crate_env(&package, "1.2.3-rc1+build", "demo-1.2.3-rc1", "demo_lib");
+        assert_eq!(env.get("CARGO_PKG_NAME").map(String::as_str), Some("demo"));
+        assert_eq!(env.get("CARGO_CRATE_NAME").map(String::as_str), Some("demo_lib"));
+        assert_eq!(env.get("CARGO_PKG_VERSION_MAJOR").map(String::as_str), Some("1"));
+        assert_eq!(env.get("CARGO_PKG_VERSION_MINOR").map(String::as_str), Some("2"));
+        assert_eq!(env.get("CARGO_PKG_VERSION_PATCH").map(String::as_str), Some("3"));
+        assert_eq!(env.get("CARGO_PKG_VERSION_PRE").map(String::as_str), Some("rc1"));
+        assert_eq!(env.get("CARGO_PKG_AUTHORS").map(String::as_str), Some("A:B"));
+        assert_eq!(env.get("CARGO_PKG_LICENSE").map(String::as_str), Some("MIT"));
+        assert_eq!(
+            env.get("CARGO_MANIFEST_DIR").map(String::as_str),
+            Some("crates/demo-1.2.3-rc1")
+        );
+    }
+
+    #[test]
+    fn copies_nested_src_tests_but_skips_package_root_tests() {
+        let base = std::env::temp_dir().join(format!(
+            "dp-import-copy-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let src = base.join("src");
+        let dst = base.join("dst");
+        fs::create_dir_all(src.join("tests")).unwrap();
+        fs::create_dir_all(src.join("src").join("tests")).unwrap();
+        fs::write(src.join("tests").join("integration.rs"), "fn it() {}\n").unwrap();
+        fs::write(src.join("src").join("lib.rs"), "mod tests;\n").unwrap();
+        fs::write(src.join("src").join("tests").join("all.rs"), "fn t() {}\n").unwrap();
+        copy_tree(&src, &dst).unwrap();
+        assert!(!dst.join("tests").join("integration.rs").exists());
+        assert!(dst.join("src").join("lib.rs").is_file());
+        assert!(dst.join("src").join("tests").join("all.rs").is_file());
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn applies_once_cell_anstyle_and_same_file_adaptations() {
+        let base = std::env::temp_dir().join(format!(
+            "dp-import-rules-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let make = |name: &str, version: &str, dir_name: &str, target: &str, source: &str| {
+            let pkg = base.join(dir_name);
+            fs::create_dir_all(pkg.join("src")).unwrap();
+            fs::write(pkg.join("src").join("lib.rs"), source).unwrap();
+            let plan = PackagePlan {
+                name: name.into(),
+                version: version.into(),
+                dir_name: dir_name.into(),
+                target_name: target.into(),
+                root_file: Some("src/lib.rs".into()),
+                edition: "2021".into(),
+                features: vec![],
+                crate_env: BTreeMap::new(),
+                deps: vec![],
+                warnings: vec![],
+                blockers: vec![],
+                manifest_dir: pkg.clone(),
+            };
+            (plan, pkg)
+        };
+        let once = make(
+            "once_cell",
+            "1.21.4",
+            "once_cell-1.21.4",
+            "once_cell",
+            "impl<T: Clone> Clone for OnceCell<T> {\n    fn clone_from(&mut self, source: &Self) {\n        let _ = source;\n    }\n}\n",
+        );
+        let applied = apply_known_adaptations(&once.0, &once.1).unwrap();
+        assert_eq!(applied[0]["rule"], "once-cell-clone-from-default");
+        assert!(!fs::read_to_string(once.1.join("src").join("lib.rs"))
+            .unwrap()
+            .contains("clone_from"));
+        let anstyle = make(
+            "anstyle-parse",
+            "1.0.1",
+            "anstyle-parse-1.0.1",
+            "anstyle_parse",
+            "fn f() {\n            let params = &slices[..num_params] as *const [MaybeUninit<&[u8]>] as *const [&[u8]];\n            performer.osc_dispatch(&*params, byte == 0x07);\n}\n",
+        );
+        let applied = apply_known_adaptations(&anstyle.0, &anstyle.1).unwrap();
+        assert_eq!(applied[0]["rule"], "anstyle-parse-unsized-params-cast");
+        assert!(fs::read_to_string(anstyle.1.join("src").join("lib.rs"))
+            .unwrap()
+            .contains("from_raw_parts"));
+        let same = make(
+            "same-file",
+            "1.0.6",
+            "same-file-1.0.6",
+            "same_file",
+            "type Result<T> = result::Result<T, Box<error::Error + Send + Sync>>;\n",
+        );
+        let applied = apply_known_adaptations(&same.0, &same.1).unwrap();
+        assert_eq!(applied[0]["rule"], "same-file-dyn-error-object");
+        assert!(fs::read_to_string(same.1.join("src").join("lib.rs"))
+            .unwrap()
+            .contains("Box<dyn error::Error + Send + Sync>"));
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn applies_remaining_adaptation_rules() {
+        let base = std::env::temp_dir().join(format!(
+            "dp-import-more-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let make = |name: &str, version: &str, dir_name: &str, target: &str, rel: &str, source: &str| {
+            let pkg = base.join(dir_name);
+            let path = pkg.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, source).unwrap();
+            let plan = PackagePlan {
+                name: name.into(),
+                version: version.into(),
+                dir_name: dir_name.into(),
+                target_name: target.into(),
+                root_file: Some("src/lib.rs".into()),
+                edition: "2021".into(),
+                features: vec![],
+                crate_env: BTreeMap::new(),
+                deps: vec![],
+                warnings: vec![],
+                blockers: vec![],
+                manifest_dir: pkg.clone(),
+            };
+            (plan, pkg)
+        };
+        let bit_vec = make(
+            "bit-vec",
+            "0.10.2",
+            "bit-vec-0.10.2",
+            "bit_vec",
+            "src/lib.rs",
+            "impl<B: BitBlock> Clone for BitVec<B> {\n    #[inline]\n    fn clone_from(&mut self, source: &Self) {\n        let _ = source;\n    }\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&bit_vec.0, &bit_vec.1).unwrap()[0]["rule"],
+            "bit-vec-clone-from-default"
+        );
+        let bit_set = make(
+            "bit-set",
+            "0.11.1",
+            "bit-set-0.11.1",
+            "bit_set",
+            "src/set.rs",
+            "impl<B: BitBlock> Clone for BitSet<B> {\n    fn clone_from(&mut self, other: &Self) {\n        let _ = other;\n    }\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&bit_set.0, &bit_set.1).unwrap()[0]["rule"],
+            "bit-set-clone-from-default"
+        );
+        let libloading = make(
+            "libloading",
+            "0.9.1",
+            "libloading-0.9.1",
+            "libloading",
+            "src/os/unix/mod.rs",
+            "#[cfg_attr(any(), link(name = \"dl\"))]\nextern \"C\" {\n    fn dlopen();\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&libloading.0, &libloading.1).unwrap()[0]["rule"],
+            "libloading-unsafe-extern"
+        );
+        let lib_src = fs::read_to_string(libloading.1.join("src").join("os").join("unix").join("mod.rs")).unwrap();
+        assert!(lib_src.contains("unsafe extern \"C\""));
+        assert!(lib_src.contains("allow(dead_code)"));
+        let lazy = make(
+            "lazy_static",
+            "1.5.1",
+            "lazy_static-1.5.1",
+            "lazy_static",
+            "src/inline_lazy.rs",
+            "extern crate core;\nuse self::std::cell::Cell;\nuse self::std::sync::Once;\npub struct Lazy<T: Sync>(Cell<MaybeUninit<T>>, Once);\n#[macro_export]\nmacro_rules! x { () => { Lazy::INIT }; }\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&lazy.0, &lazy.1).unwrap()[0]["rule"],
+            "lazy-static-const-init-heap"
+        );
+        let lazy_src = fs::read_to_string(lazy.1.join("src").join("inline_lazy.rs")).unwrap();
+        assert!(lazy_src.contains("pub const fn new()"));
+        assert!(lazy_src.contains("Box::into_raw"));
+        assert!(lazy_src.contains("Lazy::new()"));
+        let thread = make(
+            "thread_local",
+            "1.1.10",
+            "thread_local-1.1.10",
+            "thread_local",
+            "src/lib.rs",
+            "    #[allow(clippy::declare_interior_mutable_const)]\n    const NULL_BUCKET: AtomicPtr<Entry<T>> = AtomicPtr::new(ptr::null_mut());\n\n    let _ = [Self::NULL_BUCKET; BUCKETS];\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&thread.0, &thread.1).unwrap()[0]["rule"],
+            "thread-local-explicit-null-buckets"
+        );
+        let thread_src = fs::read_to_string(thread.1.join("src").join("lib.rs")).unwrap();
+        assert!(thread_src.contains("AtomicPtr::new(ptr::null_mut()), AtomicPtr::new(ptr::null_mut())"));
         let _ = fs::remove_dir_all(&base);
     }
 

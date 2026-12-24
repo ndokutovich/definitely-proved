@@ -1,49 +1,78 @@
 # Rust → Rattle compatibility benchmark
 
 How much of the top crates.io surface can Rattle compile unchanged? This directory contains the
-fixed input list, raw results, and scripts used to produce the
+fixed input list, raw results, adapted follow-up, and scripts used to produce the
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/).
 
 ## Files
 
-- `crates.json` — fixed top-100 crate@version snapshot (selection and source are recorded in the
-  file). Each entry is an exact crates.io crate and version; no floating version ranges.
-- `results.json` — machine-readable benchmark report (`definitely-proved.compat-benchmark.v1`),
-  including per-crate import/build statuses, diagnostics, durations, and summary breakdowns.
+- `crates-300.json` — fixed top-300 crate@version snapshot (rank, source, and selection are recorded
+  in the file). Each entry is an exact crates.io crate and version; no floating version ranges.
+- `results.json` — machine-readable 300-crate unchanged benchmark report
+  (`definitely-proved.compat-benchmark.v1`), including per-crate statuses, diagnostics, durations,
+  the unchanged/adapted/manual buckets, and the combined scoreboard.
 - `results.md` — human-readable summary and full matrix rendered from `results.json`.
+- `adapted-crates.json` — the subset exercised with `dp import --adapt`.
+- `adapted-results.json` / `adapted-results.md` — automatically adapted bucket results.
 - `aggregate.py` — summary aggregation and Markdown renderer shared by the runner.
-- `run_benchmark.py` — reproducible Linux/WSL runner.
+- `run_benchmark.py` — reproducible Linux/WSL runner (`--adapt` switches to the adapted bucket).
 - `render_site.py` — regenerates `site/compat/compat-data.js` from `results.json`.
-- `resolved-dependencies.json` — transitive normal dependency versions captured for each root crate
-  at the snapshot using Cargo metadata (`capture_dependencies.py`).
-- `capture_dependencies.py` — regenerates `resolved-dependencies.json` from `crates.json` using
+- `resolved-dependencies.json` — resolved normal dependency versions for all 300 roots
+  (`capture_dependencies.py`).
+- `capture_dependencies.py` — regenerates `resolved-dependencies.json` from `crates-300.json` using
   `cargo metadata --filter-platform x86_64-unknown-linux-gnu`.
 - `api-calls/` — follow-up Rattle app probe calling **20 APIs** across accepted `fastrand`,
-  `rustc-hash`, and `strsim` crates; includes source, BUILD, expected output, and reproduction
-  notes.
+  `rustc-hash`, and `strsim` crates; includes source, BUILD, expected output, and reproduction notes.
+- `crates.json` — preserved top-100 snapshot from the previous benchmark revision.
 
 ## Method
 
-1. Take the 100 root crates/versions from `crates.json` (crates.io top-download snapshot;
-   selection method is recorded in the file).
+1. Take the 300 root crates/versions from `crates-300.json` (crates.io top-download snapshot;
+   overlapping crates keep the pinned versions from the top-100 snapshot).
 2. For each root, run `dp import <crate>@<version> --out <work>/<crate>-<version> --json` with the
-   default `x86_64-unknown-linux-gnu` platform. `dp import` resolves normal Cargo dependencies via
-   `cargo metadata --filter-platform`, copies original `.rs` sources unchanged, and writes a Bazel
-   workspace with `root = "src/lib.rs"`, edition, resolved features, normal dependency labels, and
-   `const_eval = True`.
-3. If the root has no import blocker, build the root Bazel target with the pinned Rattle checkout,
-   Bazel 9.3.1, a shared disk cache, and a 120-second budget per build. After each build run
-   `bazel clean --expunge` so per-workspace output bases do not accumulate.
+   default `x86_64-unknown-linux-gnu` platform. `dp import` resolves active normal Cargo
+   dependencies via `cargo metadata --filter-platform`, copies original `.rs` sources unchanged,
+   and writes a Bazel workspace with `root`, edition, resolved features, Cargo `crate_env`,
+   normal dependency labels, and `const_eval = True`.
+3. If the root has no import blocker, build the root Bazel target with the pinned Rattle checkout
+   (`3237c1496bb7566637d2bacf51c67d8c984d4e56`), Bazel 9.3.1, a shared disk cache, and a
+   120-second budget per build; run `bazel clean --expunge` after each build.
 4. When the unproved build is accepted, import with `--proved` and run the proved build under the
    same budget. Rattle proved builds also prove `#[cfg(test)]` test modules; dev-dependencies are
    not in the normal import graph.
 5. Classify failure logs with `dp import --diagnose-log`, attribute diagnostics to root vs
    dependency packages, and aggregate crates affected per category/package.
-6. Write `results.json` + `results.md`, then run `render_site.py` to update the public page data.
+6. For the automatically adapted bucket, rerun `adapted-crates.json` with `--adapt`. Rules are
+   version-pinned, deterministic, generated-copy-only, and recorded under `adaptations` in import
+   reports; no public API is removed and no build script or proc-macro is emulated.
+7. Write `results.json` + `results.md`, then run `render_site.py` to update the public page data.
 
-The published snapshot was produced with Rattle checkout commit
-`3237c1496bb7566637d2bacf51c67d8c984d4e56`, compiler SHA-256
-`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`, and Bazel 9.3.1.
+## Results snapshot (300 crates)
+
+- Imported with dependencies resolved: **300/300** (no import errors/timeouts in the final run)
+- **Unchanged** bucket: **55/300** unproved accepted, **33/300** proved accepted
+- **Automatically adapted** bucket: **11/11** unproved accepted, **0/11** proved accepted
+- **Combined scoreboard**: **66/300** unproved accepted (55 unchanged + 11 adapted), **33** proved
+  accepted, **10** unproved accepted builds with dependencies, **20** verified API calls
+- Manually ported: **0** counted (kept separate by policy)
+- Dependency split (unchanged): dependency-free 130 total (50 unproved / 32 proved); with
+  dependencies 170 total (5 unproved / 1 proved); non-platform excluding 12 `windows*` crates 288
+  total (45 unproved / 23 proved); multi-package unproved failures 147, of which 138 had no
+  root-package blocker
+
+Adapted crates: `anstyle-parse 1.0.1`, `bit-set 0.11.1`, `bit-vec 0.10.2`, `form_urlencoded 1.2.3`,
+`itoa 1.0.19`, `lazy_static 1.5.1`, `libloading 0.9.1`, `once_cell 1.21.4`, `percent-encoding 2.3.2`,
+`same-file 1.0.6`, `thread_local 1.1.10`.
+
+Dependency-build blocklist for the combined scoreboard: unchanged — `crc32fast`, `utf8_iter`,
+`want`, `wasm-bindgen-shared`, `windows-targets`; adapted — `anstyle-parse`, `bit-set`,
+`form_urlencoded`, `libloading`, `thread_local`.
+
+Top unchanged blocker categories (crates affected): `unresolved-name` (38), `unsized-type` (35),
+`importer-blocked-dependency` (30), `syntax-unsupported` (26), `union-unsupported` (21),
+`importer_blocker` (20), `drop-bound-unsupported` (15), `generic-const` (15), `trait-resolution`
+(14), `unsupported-attribute` (14). Top blocking packages: `pin-project-lite` (15), `displaydoc`
+(10), `libc` (10), `itoa` (6), `memchr` (6), `serde_core` (6), `zeroize` (6).
 
 ## Run it
 
@@ -56,42 +85,22 @@ python3 benchmarks/rust-rattle-compatibility/run_benchmark.py \
   --dp target/debug/dp \
   --rattle-dir /path/to/rattle-repo/rattle \
   --workers 2
+
+# automatically adapted bucket
+python3 benchmarks/rust-rattle-compatibility/run_benchmark.py \
+  --crates benchmarks/rust-rattle-compatibility/adapted-crates.json \
+  --dp target/debug/dp --rattle-dir /path/to/rattle-repo/rattle --adapt \
+  --out-json benchmarks/rust-rattle-compatibility/adapted-results.json \
+  --out-md benchmarks/rust-rattle-compatibility/adapted-results.md
 ```
 
-Useful options: `--limit N`, `--timeout SECONDS`, `--work-dir DIR`, `--force` (rerun existing
-results), `--out-json FILE`, `--out-md FILE`. Per-crate results are resumable under
-`<work-dir>/results/`.
-
-If the fixed crate list is available but the workspace has no results, a clean run fetches and
-builds all 100 crates. Resolved normal dependency versions for this snapshot are stored in
-`resolved-dependencies.json` (captured by `capture_dependencies.py`); `cargo metadata` resolution is
-also recorded in each import report when the benchmark is rerun.
-
-## Results snapshot at a glance
-
-- Imported with dependencies resolved: **100/100**
-- Unproved build accepted: **18/100**
-- Proved build accepted: **13/100**
-- Dependency-free crates: 49 total, **17 unproved / 12 proved** accepted
-- Crates with dependencies: 51 total, **1 unproved / 1 proved** accepted (`windows-targets`)
-- Non-platform crates (excluding 9 `windows*` crates): 91 total, **10 unproved / 5 proved**
-- Failed multi-package builds: 48, of which **44 had no root-package blocker**
-
-Automatically adapted follow-up (kept separate from the unchanged matrix):
-`dp import --adapt` applies recorded minimal rewrites only to generated copies. The
-`itoa-slice-buffer-cast` rule makes `itoa 1.0.19` unproved-accepted (its proved build still has
-14 open proof goals), and `percent-encoding-wide-pointer-debug-assert` makes both
-`percent-encoding 2.3.2` and `form_urlencoded 1.2.3` unproved-accepted. `http` and `http-body`
-remain blocked by `bytes` (`str`/slice trait impls) after adapting `itoa`.
-
-Top unproved blocker categories: `unsized-type` (15 crates), `union-unsupported` (13),
-`syntax-unsupported` (10), `unresolved-name` (8), `trait-resolution` (7), `generic-const` (6),
-`importer-blocked-dependency` (6), `macro-module` (6). Top blocking packages: `serde_core` (6),
-`memchr` (5), `itoa`/`libc`/`pin-project-lite`/`typenum` (4 each).
+Useful options: `--limit N`, `--timeout SECONDS`, `--work-dir DIR`, `--force`, `--adapt`,
+`--out-json FILE`, `--out-md FILE`. Per-crate results are resumable under `<work-dir>/results/`.
 
 ## Limits
 
 This benchmark measures Rust-dialect build compatibility, not functional correctness, callable API
 fitness, or runtime behavior outside Rattle's model. `build.rs` is not executed; dev-dependencies
-are outside the normal import graph; proved builds still prove `#[cfg(test)]` tests. The 100-crate
-sample is a snapshot, not a claim about the whole ecosystem. Category counts overlap per crate.
+are outside the normal import graph; proved builds still prove `#[cfg(test)]` tests. The 300-crate
+sample is a snapshot, not a claim about the whole ecosystem. Category counts overlap per crate,
+and the unchanged matrix intentionally excludes recorded `--adapt` rewrites.
