@@ -1118,6 +1118,26 @@ fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Val
             }
         }
     }
+    if plan.name == "pin-project-lite" && plan.version == "0.2.19" {
+        let path = pkg_out.join("src").join("lib.rs");
+        let source = read_text(&path)?;
+        let old = "impl<T: ?Sized + Drop> core::ops::Index<usize> for DetectDrop<T> {";
+        let new = "impl<T: ?Sized> core::ops::Index<usize> for DetectDrop<T> {";
+        if source.contains(old) {
+            let updated = source
+                .replace(old, new)
+                .replace("pub const NEW: Self = Self(PhantomData);", "pub fn new() -> Self { Self(PhantomData) }")
+                .replace("::NEW[0_usize]", "::new()[0_usize]");
+            write_text(&path, &updated)?;
+            applied.push(json!({
+                "package": plan.name,
+                "version": plan.version,
+                "file": "src/lib.rs",
+                "rule": "pin-project-lite-drop-bound",
+                "description": "omit the Drop bound on the DetectDrop impl (every dialect type is Drop) and replace the generic associated const New with an equivalent new() constructor at its private macro use site; behavior is unchanged"
+            }));
+        }
+    }
     if plan.name == "fixedbitset" && plan.version == "0.5.9" {
         let path = pkg_out.join("src").join("lib.rs");
         let source = read_text(&path)?;
@@ -2146,6 +2166,17 @@ error: unexpected failure
         );
         let thread_src = fs::read_to_string(thread.1.join("src").join("lib.rs")).unwrap();
         assert!(thread_src.contains("AtomicPtr::new(ptr::null_mut()), AtomicPtr::new(ptr::null_mut())"));
+        let pin = make(
+            "pin-project-lite", "0.2.19", "pin-project-lite-0.2.19", "pin_project_lite", "src/lib.rs",
+            "impl<T: ?Sized> DetectDrop<T> {\n    pub const NEW: Self = Self(PhantomData);\n}\nimpl<T: ?Sized + Drop> core::ops::Index<usize> for DetectDrop<T> {\n    type Output = PhantomData<T>;\n}\nfn use_new() { let _ = DetectDrop::<u8>::NEW[0_usize]; }\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&pin.0, &pin.1).unwrap()[0]["rule"],
+            "pin-project-lite-drop-bound"
+        );
+        let pin_src = fs::read_to_string(pin.1.join("src").join("lib.rs")).unwrap();
+        assert!(pin_src.contains("pub fn new() -> Self"));
+        assert!(pin_src.contains("::new()[0_usize]"));
         let fixedbitset = make(
             "fixedbitset", "0.5.9", "fixedbitset-0.5.9", "fixedbitset", "src/lib.rs",
             "impl Clone for FixedBitSet {\n    fn clone_from(&mut self, source: &Self) { let _ = source; }\n}\n",
