@@ -93,7 +93,7 @@ for (const target of [
   check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
-check(article.includes("19"), "rounded-div article missing updated registry count");
+check(article.includes("20") && article.includes("41"), "rounded-div article missing updated registry count");
 check(article.includes("What comes next?"), "rounded-div article missing next section");
 
 const articleMarkers = {

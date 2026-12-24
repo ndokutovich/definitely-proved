@@ -1,0 +1,14 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌, ◌≤◌
+from native.Bool use leb
+from std.Bool use Bool, cond, ◌&&◌
+
+abbrev pub account_kind : ℕ → ℕ
+account_kind account =
+  cond (leb account 0) 1
+    (cond (leb account 1) 2
+      (cond (leb account 2) 3
+        (cond (leb account 3) 4 0)))
+
+abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → Bool
+trial_balance cash expense payable revenue =
+  leb (cash + expense) (payable + revenue) && leb (payable + revenue) (cash + expense)

@@ -1,0 +1,54 @@
+{
+  "schema": "definitely-proved.rattle-library.v1",
+  "crate": "rattle-ledger",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "symbol": "rattle-ledger",
+  "scope": {
+    "kind": "crate",
+    "symbol": "rattle-ledger",
+    "instantiation": {},
+    "whole_crate": true,
+    "note": "Rattle-native double-entry ledger core over a fixed four-account chart of accounts: Cash, Expense, Payable, Revenue, with bounded u32 balances (<= 1000000)."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "",
+    "meaning": "Double-entry posting transitions preserve the trial balance equation: Cash + Expense = Payable + Revenue, with explicit bounded arithmetic."
+  },
+  "properties": [
+    {
+      "id": "account_kind",
+      "meaning": "account_kind maps the fixed chart ids 0..3 to kinds 1..4 and unknown ids to 0"
+    },
+    {
+      "id": "trial_balance",
+      "meaning": "trial_balance checks Cash + Expense = Payable + Revenue"
+    },
+    {
+      "id": "post_payment",
+      "meaning": "Pay an expense from Cash, preserving the trial balance equation"
+    },
+    {
+      "id": "post_revenue",
+      "meaning": "Receive Revenue into Cash, preserving the trial balance equation"
+    },
+    {
+      "id": "incur_expense",
+      "meaning": "Incur an Expense on credit as Payable, preserving the trial balance equation"
+    },
+    {
+      "id": "settle_payable",
+      "meaning": "Pay down Payable from Cash, preserving the trial balance equation"
+    },
+    {
+      "id": "reverse_payment",
+      "meaning": "Reverse part of a paid Expense back into Cash, preserving the trial balance equation"
+    }
+  ],
+  "rattle": {
+    "target": "rattle_ledger",
+    "dependencies": []
+  }
+}

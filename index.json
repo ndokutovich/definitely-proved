@@ -3135,6 +3135,164 @@
     {
       "contract": {
         "ensures": "",
+        "meaning": "Double-entry posting transitions preserve the trial balance equation: Cash + Expense = Payable + Revenue, with explicit bounded arithmetic.",
+        "requires": ""
+      },
+      "crate": "rattle-ledger",
+      "evidence": {
+        "bounded_enumeration": null,
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [],
+        "native_tests": null,
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_category": "theorem_verified",
+          "original_status": "accepted",
+          "summary": null
+        },
+        "report": "rattle-libs/rattle-ledger/out/verify.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "kind": "rattle-library",
+      "license": "Apache-2.0",
+      "package": "rattle-libs/rattle-ledger",
+      "properties": [
+        {
+          "id": "account_kind",
+          "meaning": "account_kind maps the fixed chart ids 0..3 to kinds 1..4 and unknown ids to 0"
+        },
+        {
+          "id": "trial_balance",
+          "meaning": "trial_balance checks Cash + Expense = Payable + Revenue"
+        },
+        {
+          "id": "post_payment",
+          "meaning": "Pay an expense from Cash, preserving the trial balance equation"
+        },
+        {
+          "id": "post_revenue",
+          "meaning": "Receive Revenue into Cash, preserving the trial balance equation"
+        },
+        {
+          "id": "incur_expense",
+          "meaning": "Incur an Expense on credit as Payable, preserving the trial balance equation"
+        },
+        {
+          "id": "settle_payable",
+          "meaning": "Pay down Payable from Cash, preserving the trial balance equation"
+        },
+        {
+          "id": "reverse_payment",
+          "meaning": "Reverse part of a paid Expense back into Cash, preserving the trial balance equation"
+        }
+      ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "kind": "rattle-native",
+        "package": "rattle-libs/rattle-ledger",
+        "target": "rattle_ledger"
+      },
+      "rattle_compatible": true,
+      "readme": "rattle-libs/rattle-ledger/README.md",
+      "repository": "https://github.com/ndokutovich/definitely-proved",
+      "scope": {
+        "instantiation": {},
+        "kind": "crate",
+        "note": "Rattle-native double-entry ledger core over a fixed four-account chart of accounts: Cash, Expense, Payable, Revenue, with bounded u32 balances (<= 1000000).",
+        "symbol": "rattle-ledger",
+        "whole_crate": true
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
+      },
+      "symbol": "rattle-ledger",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "",
         "meaning": "Checked u32 money arithmetic with explicit overflow behavior and rounded per-part average.",
         "requires": ""
       },
