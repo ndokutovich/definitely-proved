@@ -251,7 +251,12 @@ fn cmd_add(args: &[String]) -> Result<(), String> {
         .get("out")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("contracts"));
-    let target_dir = out_dir.join(crate_name);
+    let package_dir_name = if flags.contains_key("out") {
+        crate_name.to_string()
+    } else {
+        format!("{crate_name}-{version}")
+    };
+    let target_dir = out_dir.join(&package_dir_name);
     let force = switches.iter().any(|s| s == "--force");
     if target_dir.exists() && !force {
         return Err(format!("package already exists: {} (use --force to replace)", target_dir.display()));
@@ -431,7 +436,7 @@ fn cmd_add(args: &[String]) -> Result<(), String> {
         }
         copy_tree(&staging, &target_dir)?;
         generate_package(&target_dir)?;
-        println!("created contracts/{crate_name}: {symbol}@{version}, license {license}");
+        println!("created contracts/{package_dir_name}: {symbol}@{version}, license {license}");
         Ok(())
     })();
     let _ = fs::remove_dir_all(&staging);

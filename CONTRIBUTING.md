@@ -26,6 +26,12 @@ to an old pin.
 - A license from the allowlist: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`,
   `MPL-2.0`, `Unicode-3.0`, `CC0-1.0`, `BSL-1.0` (combinations separated by `/`, ` OR `, or ` AND `
   are allowed). The allowlist lives in `ALLOWED_LICENSES` in `tools/dp/src/contribution.rs`.
+- New external packages should live at `contracts/<crate>-<version>/`; Rattle-native libraries live
+  at `rattle-libs/<name>/`. One package per `crate@version`. `dp contract add` uses the versioned
+  directory by default; with `--out DIR` it writes `DIR/<crate>`, so rename or pass a versioned
+  `--out` target explicitly if needed. `dp contract add` may select a `pub fn` from a private
+  module; verify that the function is part of the intended public API and document any limitation
+  in `scope.note`.
 - Every path in `contract.json` must be relative and stay inside the package.
 - No symlinks, no `build.rs` outside `upstream/`, and no binary artifacts (`.exe`, `.dll`, `.so`,
   `.dylib`, `.bin`, `.o`, `.a`, `.wasm`) outside `upstream/`.
@@ -37,7 +43,12 @@ to an old pin.
   Rattle commit and compiler SHA-256 for Rattle packages, or `out/kani.json` with all declared
   harnesses `verified / model_checked` for Kani packages. No report may be marked stale.
 - Rattle contracts also need the bounded mutation report `out/<package-name>.proofslop.json`: it
-  must match `source_sha256`, contain no failure witness, and contain no surviving mutant.
+  must match `source_sha256`, contain no failure witness, and contain no surviving mutant. The
+  bounded evaluator in `ast_audit` understands single-line `specs/Lib.antt` definitions and the
+  built-in `cond`/`ltb`/`eqb`/`some` forms; use those when authoring AST contracts.
+- `dp check` mutation runs are sequential and can be slow for packages with many nested
+  branches/mutants (hundreds of Rattle variants); run it before opening a PR, and state if a
+  package is too heavy for the local budget.
 - The package must be present in `index.json` with matching `crate`, `version`, and a non-stale
   evidence entry. Run `dp index` after adding or refreshing evidence.
 

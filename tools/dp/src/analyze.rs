@@ -240,6 +240,12 @@ fn function_category(header: &str, body: &str) -> (&'static str, Vec<&'static st
     ("directly_adaptable", reasons)
 }
 
+fn source_file_candidate(rel: &str) -> bool {
+    rel.ends_with(".rs")
+        && rel != "build.rs"
+        && (rel.starts_with("src/") || !rel.contains('/'))
+}
+
 pub fn analyze_source(file: &str, src: &str) -> Vec<AnalyzedFunction> {
     let stripped = strip_comments_and_strings(src);
     let without_tests = skip_test_regions(&stripped);
@@ -353,7 +359,7 @@ fn read_crate_sources(name: &str, version: &str, archive_path: Option<&str>) -> 
         let mut entry = entry.map_err(|e| e.to_string())?;
         let path = entry.path().map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/");
         let rel = path.split_once('/').map(|(_, r)| r).unwrap_or(&path);
-        if !rel.starts_with("src/") || !rel.ends_with(".rs") {
+        if !source_file_candidate(rel) {
             continue;
         }
         if entry.size() > 2 * 1024 * 1024 {
@@ -412,7 +418,7 @@ pub fn analyze_crate(
         "functions": records,
         "method": "heuristic_public_fn_scan",
         "limits": [
-            "Counts public `pub fn` items with bodies in src/**/*.rs; trait impls and macro-generated items may be undercounted.",
+            "Counts public `pub fn` items with bodies in src/**/*.rs and package-root *.rs (except build.rs); trait impls and macro-generated items may be undercounted.",
             "Classification is lexical (signature/body keywords), not semantic type checking or proof feasibility.",
             "Test modules gated by #[cfg(test)] are excluded; generated code and build scripts are not analyzed."
         ]
@@ -458,6 +464,15 @@ pub fn cmd_analyze(args: &[String]) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn source_file_candidate_includes_package_root_and_excludes_build_rs() {
+        assert!(super::source_file_candidate("src/lib.rs"));
+        assert!(super::source_file_candidate("lib.rs"));
+        assert!(!super::source_file_candidate("build.rs"));
+        assert!(!super::source_file_candidate("tests/foo.rs"));
+        assert!(!super::source_file_candidate("README.md"));
+    }
+
     use super::*;
 
     #[test]

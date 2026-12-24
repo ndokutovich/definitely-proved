@@ -40,7 +40,11 @@ Run from the repository root. If `dp` is not installed, use
    ```
    Record `scope.note`, `contract.meaning`, and every adaptation rule truthfully. Put the
    specification in `specs/Lib.antt` and proofs in `proofs/Lib.antt` (or loop invariants in
-   `proofs/Invariants.antt`).
+   `proofs/Invariants.antt`). `dp contract add` writes the versioned directory by default; if you
+   pass `--out DIR`, it writes `DIR/<crate>`. It may select a `pub fn` from a private module, so
+   check public API exposure and document it. For AST bounded checks, keep `specs/Lib.antt`
+   single-line and use `cond`/`ltb`/`eqb`/`some`; `leb` is available in AnTT proofs but not in the
+   bounded evaluator.
 3. **Generate and inspect.**
    ```sh
    dp generate contracts/<package>
@@ -61,7 +65,8 @@ Run from the repository root. If `dp` is not installed, use
    ```
    Rattle/Kani need their pinned toolchains; see `docs/guide.md`. Final acceptance status is
    `accepted / theorem_verified` or Kani `verified / model_checked`, with stated scope and trust
-   boundaries.
+   boundaries. Nested branch functions can produce hundreds of Rattle mutants; `dp check` can be
+   slow, so timebox it and report if it cannot finish.
 5. **Refresh the index and run the gate.**
    ```sh
    dp index
