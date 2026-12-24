@@ -65,8 +65,8 @@ Run from the repository root. If `dp` is not installed, use
    ```
    Rattle/Kani need their pinned toolchains; see `docs/guide.md`. Final acceptance status is
    `accepted / theorem_verified` or Kani `verified / model_checked`, with stated scope and trust
-   boundaries. Nested branch functions can produce hundreds of Rattle mutants; `dp check` can be
-   slow, so timebox it and report if it cannot finish.
+   boundaries. AST mutation generation is deterministically capped at 64 variants; `dp check` is still
+   sequential, so timebox it and report if it cannot finish.
 5. **Refresh the index and run the gate.**
    ```sh
    dp index

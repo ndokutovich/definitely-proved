@@ -4,6 +4,8 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
+pub const MAX_AST_MUTANTS: usize = 64;
+
 #[derive(Debug, Clone)]
 pub struct AstMutant {
     pub id: String,
@@ -769,6 +771,9 @@ pub fn generate_ast_mutants(ast: &FunctionAst, contract: &Value) -> Vec<AstMutan
     out.retain(|mutant| {
         crate::ast::validate_body_types(ast, &mutant.body, contract).is_ok()
     });
+    // Nested branch chains can otherwise produce hundreds of single-leaf variants and make
+    // sequential Rattle replay impractically long. Keep a deterministic bounded subset.
+    out.truncate(MAX_AST_MUTANTS);
     out
 }
 
@@ -1657,4 +1662,23 @@ pub fn eval_ast_oracle(expr: &Expr, env: &[(String, u64)]) -> Result<String, Str
         .collect();
     let result = eval_expr(expr, &map)?;
     Ok(format_eval_val(&result))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mutation_generation_is_bounded_for_nested_if_chains() {
+        let mut body = "0".to_string();
+        for threshold in (1..=9).rev() {
+            body = format!("if v < {threshold} {{ {threshold} }} else {{ {body} }}");
+        }
+        let source = format!("pub fn f(v: u32) -> u32 {{ {body} }}");
+        let ast = crate::ast::parse_function(&source, "f").unwrap();
+        let contract = serde_json::json!({"scope": {"instantiation": {}}});
+        let mutants = generate_ast_mutants(&ast, &contract);
+        assert!(!mutants.is_empty());
+        assert!(mutants.len() <= MAX_AST_MUTANTS);
+    }
 }

@@ -46,9 +46,9 @@ to an old pin.
   must match `source_sha256`, contain no failure witness, and contain no surviving mutant. The
   bounded evaluator in `ast_audit` understands single-line `specs/Lib.antt` definitions and the
   built-in `cond`/`ltb`/`eqb`/`some` forms; use those when authoring AST contracts.
-- `dp check` mutation runs are sequential and can be slow for packages with many nested
-  branches/mutants (hundreds of Rattle variants); run it before opening a PR, and state if a
-  package is too heavy for the local budget.
+- `dp check` mutation runs are sequential; AST mutation generation is deterministically capped
+  at 64 variants so nested branch chains stay replayable. Run it before opening a PR, and state if a
+  package is still too heavy for the local budget.
 - The package must be present in `index.json` with matching `crate`, `version`, and a non-stale
   evidence entry. Run `dp index` after adding or refreshing evidence.
 

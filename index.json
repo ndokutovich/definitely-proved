@@ -3707,13 +3707,104 @@
           "semantic_status": "trusted_normalization",
           "syntactic_match": null
         },
-        "bounded_enumeration": null,
+        "bounded_enumeration": {
+          "cases": 441,
+          "equivalent": 0,
+          "killed": 6,
+          "survived": 0
+        },
+        "bounded_report": "contracts/rounded-div-0.1.5/out/rounded-div-0.1.5.proofslop.json",
         "compiler": {
           "bazel": "bazel 9.3.1",
           "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
           "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
         },
-        "mutants": [],
+        "mutants": [
+          {
+            "bounded": "killed",
+            "id": "always-zero",
+            "rattle_category": null,
+            "rattle_status": null,
+            "witness": {
+              "inputs": [
+                1,
+                1
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "floor-only",
+            "rattle_category": null,
+            "rattle_status": null,
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "ceil-only",
+            "rattle_category": null,
+            "rattle_status": null,
+            "witness": {
+              "inputs": [
+                1,
+                3
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "tie-down",
+            "rattle_category": null,
+            "rattle_status": null,
+            "witness": {
+              "inputs": [
+                1,
+                2
+              ],
+              "original": 1,
+              "result": 0
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "threshold-wrong",
+            "rattle_category": null,
+            "rattle_status": null,
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          },
+          {
+            "bounded": "killed",
+            "id": "wrong-increment",
+            "rattle_category": null,
+            "rattle_status": null,
+            "witness": {
+              "inputs": [
+                0,
+                1
+              ],
+              "original": 0,
+              "result": 1
+            }
+          }
+        ],
         "native_tests": null,
         "rattle": {
           "negative_category": null,
@@ -3799,13 +3890,13 @@
           "status": "met"
         },
         "L3": {
-          "evidence": [],
-          "met": false,
-          "missing": [
-            "current bounded/differential/native report"
+          "evidence": [
+            "bounded_enumeration/differential/native_tests"
           ],
-          "reason": "no current empirical check",
-          "status": "unmet"
+          "met": true,
+          "missing": [],
+          "reason": "current empirical check present",
+          "status": "met"
         },
         "L4": {
           "evidence": [

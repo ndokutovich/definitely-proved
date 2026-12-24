@@ -710,7 +710,42 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
                     .map_err(|e| e.to_string())?;
             let build = verify.get("build").cloned().unwrap_or(json!({}));
             let stale = verify.get("stale").and_then(|v| v.as_bool()).unwrap_or(false);
-            Some(json!({
+            let stem = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            let bounded_path = dir.join("out").join(format!("{stem}.proofslop.json"));
+            let mut bounded_enumeration = Value::Null;
+            let mut mutants = Vec::new();
+            let mut bounded_report = Value::Null;
+            if !stem.is_empty() && bounded_path.is_file() {
+                if let Ok(bounded) = serde_json::from_str::<Value>(&read_text(&bounded_path)?) {
+                    let rows = bounded.get("rows").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                    let count = |status: &str| {
+                        rows.iter()
+                            .filter(|row| row.get("status").and_then(|v| v.as_str()) == Some(status))
+                            .count()
+                    };
+                    let survived = count("survived");
+                    let killed = count("killed");
+                    let equivalent = count("equivalent");
+                    bounded_enumeration = json!({
+                        "cases": bounded.get("cases").cloned().unwrap_or(Value::Null),
+                        "killed": killed,
+                        "survived": survived,
+                        "equivalent": equivalent
+                    });
+                    mutants = rows
+                        .iter()
+                        .map(|row| json!({
+                            "id": row.get("code").cloned().unwrap_or(Value::Null),
+                            "bounded": row.get("status").cloned().unwrap_or(Value::Null),
+                            "rattle_status": Value::Null,
+                            "rattle_category": Value::Null,
+                            "witness": row.get("difference").cloned().unwrap_or(Value::Null)
+                        }))
+                        .collect();
+                    bounded_report = Value::String(format!("{relative}/out/{stem}.proofslop.json"));
+                }
+            }
+            let mut evidence = json!({
                 "report":format!("{relative}/out/verify.json"),
                 "stale": stale,
                 "stale_reason": verify.get("stale_reason").cloned().unwrap_or(Value::Null),
@@ -727,9 +762,13 @@ pub fn build_index(check_only: bool) -> Result<(), String> {
                     "summary":Value::Null
                 },
                 "native_tests":Value::Null,
-                "bounded_enumeration":Value::Null,
-                "mutants":[]
-            }))
+                "bounded_enumeration": bounded_enumeration,
+                "mutants": mutants
+            });
+            if !bounded_report.is_null() {
+                evidence["bounded_report"] = bounded_report;
+            }
+            Some(evidence)
         } else {
             None
         };
