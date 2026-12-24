@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Что если бы у Rust был DefinitelyTyped для доказательств корректности? · Definitely Proved</title>
+  <meta name="description" content="Definitely Proved — эксперимент с версионно-закреплёнными, машинно-проверяемыми внешними контрактами для крейтов Rust. Первый кейс: предусловие контракта выявило небольшой баг округления в rounded-div, с нативным репродьюсером и доказательством Rattle на всём диапазоне.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Что если бы у Rust был DefinitelyTyped для доказательств корректности?">
+  <meta property="og:description" content="Эксперимент с внешними контрактами корректности для Rust: первый кейс, небольшой баг округления, выявленный предусловием, и доказательство Rattle на всём диапазоне.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rounded-div/">
+  <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/rounded-div-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../">Главная</a>
+        <a href="../../compat/">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="./index.ru.html" aria-current="page">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">ЭКСПЕРИМЕНТ 01</span>
+        <span class="pill">rounded-div 0.1.4 → 0.1.5</span>
+        <span class="pill">ПРЕДУСЛОВИЕ КОНТРАКТА</span>
+        <span class="pill green">ДОКАЗАТЕЛЬСТВО НА ВСЁМ ДИАПАЗОНЕ</span>
+      </div>
+      <h1>Что если бы у Rust был DefinitelyTyped для доказательств корректности?</h1>
+      <p class="lede">
+        Что если бы сторонние разработчики могли поддерживать доказательства корректности для
+        крейтов Rust примерно так же, как они поддерживают объявления типов для JavaScript-библиотек?
+        Этот кейс — первая попытка такой идеи: внешние, версионно-закреплённые контракты для
+        существующего крейта, проверенные через Rattle. Она выявила небольшой, но настоящий баг
+        округления в <code>rounded-div</code>; интересна здесь сама процедура, которая обнажила
+        границу, и доказательство исправления на всём диапазоне.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>20</b><span>версионно-закреплённых пакетов в реестре</span></div>
+        <div class="stat"><b>41</b><span>записанное свойство контрактов</span></div>
+        <div class="stat"><b>1</b><span>реальный баг, выявленный в upstream</span></div>
+        <div class="stat"><b>6</b><span>типов беззнаковых целых доказано</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Смёрженный PR #35</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/rounded-div/repro">Нативный репродьюсер</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">Доказательство Rattle</a>
+      </div>
+
+      <h2>Что такое Definitely Proved</h2>
+      <p>
+        <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> применяет
+        подход DefinitelyTyped к корректности: внешние контракты и доказательства поддерживаются
+        вне исходного крейта. Сейчас проект поставляет CLI, статический реестр из 20
+        версионно-закреплённых пакетов с 41 записанным свойством, инструментарий Rattle-проектов,
+        экспериментальный слой импорта Rust-диалекта и этот кейс как первую историю доказательства.
+      </p>
+      <p>
+        Этот кейс начался именно с такого внешнего контракта. Нативный репродьюсер и доказательство
+        Rattle на всём диапазоне включены в репозиторий.
+      </p>
+
+      <h2>Зачем внешние контракты?</h2>
+      <p>Аналогия с DefinitelyTyped полезна, но не точна:</p>
+      <table>
+        <thead>
+          <tr><th></th><th>DefinitelyTyped</th><th>Definitely Proved</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Существующая библиотека</td><td>JavaScript / TypeScript-библиотека</td><td>Существующий крейт Rust</td></tr>
+          <tr><td>Внешний артефакт</td><td>Объявления типов</td><td>Контракты корректности и доказательства</td></tr>
+          <tr><td>Кто поддерживает</td><td>Определения, поддерживаемые сообществом</td><td>Спецификации и доказательства, поддерживаемые сообществом</td></tr>
+          <tr><td>Проверщик</td><td>Компилятор TypeScript</td><td>Rattle / AnTT</td></tr>
+          <tr><td>Свойство</td><td>Совместимость API</td><td>Поведенческие свойства</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Есть важное различие. Объявление типа описывает API, не воспроизводя реализацию; пакет
+        контракта адаптирует закреплённый исходник Rust в Rattle. Эквивалентность между
+        адаптированной реализацией и оригинальным исходником Rust остаётся отдельным обязательством,
+        которое фиксируется закреплёнными хешами, правилами адаптации, нативными репродьюсерами и
+        тестами, а не доказывается напрямую Rattle.
+      </p>
+
+      <h2>Что выявил контракт</h2>
+      <p><code>rounded-div</code> 0.1.4 — небольшой крейт Rust для округлённого целочисленного деления (более 128 000 загрузок на момент написания). Его реализация для беззнаковых типов выглядит безобидно:</p>
+      <pre><code>let quotient = dividend / divisor;
+let remainder = dividend % divisor;
+quotient + (remainder &lt;&lt; 1 &gt;= divisor) as $data</code></pre>
+      <p>Задуманное условие — «округлять вверх, когда <code>2 * remainder &gt;= divisor</code>», с округлением ничьих вверх (от нуля для беззнаковых значений). В реализации есть настоящий баг переполнения:</p>
+      <pre><code>rounded_div_u32(2147483648, 2147483649)
+  quotient  = 0
+  remainder = 2147483648
+  expected  = 1        // 2147483648 / 2147483649 = 0.9999999995...
+  actual    = 0</code></pre>
+      <p><code>remainder &lt;&lt; 1</code> вычисляется в том же беззнаковом типе, что и операнды. Для <code>u32</code> сдвиг <code>2147483648</code> (<code>2^31</code>) влево на один отбрасывает старший бит и даёт <code>0</code>. Сравнение <code>0 &gt;= 2147483649</code> ложно, поэтому функция возвращается к делению с округлением вниз.</p>
+      <p>Тот же дефект затрагивает все шесть типов беззнаковых целых (<code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code>), когда <code>divisor &gt; 2^(N-1)</code> и <code>remainder &gt;= 2^(N-1)</code>. Существующий набор тестов остаётся в диапазонах, где сдвиг помещается, поэтому никогда этого не замечает. Для <code>u8</code> полный перебор всех 65 280 пар с ненулевым делителем даёт 8 128 неверных результатов — 12,45%, если все пары входов взвешивать одинаково. Эта цифра описывает исчерпывающую модель <code>u8</code>, а не реальную частоту сбоев.</p>
+
+      <p>
+        Это небольшой граничный баг, а не уязвимость безопасности. Его можно было бы найти и
+        исчерпывающим или property-based тестом по верхней половине диапазона делителя;
+        существующий набор просто туда не заглядывал. Процесс работы с контрактом добавил явную
+        границу для проверки, закреплённый репродьюсер и машинно-проверяемое доказательство
+        исправленной формулы.
+      </p>
+
+      <h2>Исследуйте карту ошибок u8</h2>
+      <figure>
+        <img src="../../assets/rounded-div-error-map.png" width="2400" height="1704" loading="lazy" alt="Карты ошибок u8 рядом: у оригинальной формулы красный треугольник из 8 128 ошибок в правой верхней части; у исправленной формулы ошибок ноль.">
+        <figcaption>Все 65 280 допустимых пар <code>u8</code>, с равным весом. Оригинал: 8 128 ошибок. Исправлено: 0 ошибок.</figcaption>
+      </figure>
+
+      <p>
+        Каждый пиксель — одна пара <code>(dividend, divisor)</code> для <code>u8</code>. По X —
+        делимое, по Y — делитель. Наведите курсор, чтобы проверить пару; переключайтесь между
+        оригинальной формулой и исправлением без переполнения.
+      </p>
+
+      <div class="panel">
+        <div class="demo-controls" role="group" aria-label="Режим карты ошибок">
+          <button class="btn" type="button" data-map-mode="original" aria-pressed="true">Оригинал</button>
+          <button class="btn" type="button" data-map-mode="fixed" aria-pressed="false">Исправлено</button>
+          <span class="note">Сетка 256 × 256 · 65 280 пар с делителем &gt; 0</span>
+        </div>
+        <div class="map-layout">
+          <div class="map-box">
+            <canvas id="error-map" width="256" height="256" aria-label="Карта неверных результатов rounded-div для u8"></canvas>
+            <div class="map-axis"><span>X: делимое 0 → 255</span><span>Y: делитель 0 → 255</span></div>
+          </div>
+          <div>
+            <div class="legend">
+              <div class="legend-item"><span class="swatch green"></span> корректный результат</div>
+              <div class="legend-item"><span class="swatch red"></span> неверный результат</div>
+              <div class="legend-item"><span class="swatch gray"></span> делитель 0 (деление на ноль)</div>
+            </div>
+            <div class="big-count bad" id="map-wrong-count">8 128</div>
+            <div class="note" id="map-count-label">неверных результатов среди 65 280 пар с делителем &gt; 0 (12,45%)</div>
+            <div class="readout" id="map-readout" style="margin-top: 16px;">Наведите курсор на карту, чтобы проверить пару (делимое, делитель).</div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        На оригинальной карте ошибки образуют треугольник: <code>128 ≤ dividend &lt; divisor ≤ 255</code>,
+        который содержит <code>127 × 128 / 2 = 8 128</code> пар. На исправленной карте каждый пиксель с
+        <code>divisor &gt; 0</code> зелёный.
+      </p>
+
+      <h2>Посмотрите, как исчезает старший бит</h2>
+      <p>
+        Самое маленькое воспроизведение — <code>rounded_div_u8(128, 129)</code>. Остаток равен
+        <code>10000000₂</code>; сдвиг влево даёт <code>00000000₂</code> в 8-битном регистре.
+      </p>
+
+      <div class="panel">
+        <div class="demo-controls">
+          <label>делимое <input id="bit-dividend" type="number" min="0" max="255" value="128" inputmode="numeric"></label>
+          <label>делитель <input id="bit-divisor" type="number" min="1" max="255" value="129" inputmode="numeric"></label>
+          <button class="btn" id="bit-step" type="button">Шаг: остаток &lt;&lt; 1</button>
+          <button class="btn" id="bit-reset" type="button">Сброс</button>
+        </div>
+        <div class="bit-row-label"><span id="bit-row-label">остаток</span><span id="bit-row-value">128  (10000000)</span></div>
+        <div class="bit-cells" id="bit-cells" aria-label="Биты остатка"></div>
+        <p class="note" id="bit-dropped">Нажмите «Шаг», чтобы вычислить остаток &lt;&lt; 1 и посмотреть сдвиг.</p>
+        <p class="error-text" id="bit-error"></p>
+        <div class="result-grid">
+          <div class="result-card bad">Оригинальный результат <b id="bit-original">0</b></div>
+          <div class="result-card ok">Ожидаемый результат <b id="bit-expected">1</b></div>
+          <div class="result-card ok">Исправленный результат <b id="bit-fixed">1</b></div>
+        </div>
+        <p class="note" id="bit-equation" style="margin-top: 14px;"></p>
+      </div>
+
+      <figure>
+        <img src="../../assets/lost-bit.png" width="2400" height="1512" loading="lazy" alt="Схема: остаток 128 (10000000) сдвигается влево в 00000000, поэтому оригинальное сравнение 0 >= 129 ложно и возвращает 0; исправленное сравнивает 128 >= 129 - 128 и возвращает 1.">
+        <figcaption>Один бит меняет ответ: сдвиг <code>remainder = 128</code> в регистре <code>u8</code> отбрасывает старший бит до сравнения.</figcaption>
+      </figure>
+
+      <p>
+        Старший бит отбрасывается ещё до того, как происходит сравнение. В арифметике ничто не
+        «выглядит» переполненным — результат просто похожий на корректный <code>u8</code>, который
+        отличается на единицу.
+      </p>
+
+      <h2>Как контракт это выявил</h2>
+      <p>
+        Мы писали машинно-проверяемый внешний контракт для <code>rounded-div</code> 0.1.4 с помощью
+        <a href="https://github.com/anthropics/rattle">Rattle</a>. Контракт для
+        <code>rounded_div_u32</code> гласит, что результат соответствует точному округлению до
+        ближайшего, причём <code>2 * (dividend % divisor) &gt;= divisor</code> решает, прибавлять ли
+        единицу.
+      </p>
+      <p>
+        Оригинальная реализация вычисляет <code>remainder &lt;&lt; 1</code>. По контракту мы
+        нормализовали это в <code>remainder * 2</code>, и затем должны были сформулировать
+        предусловие, предотвращающее переполнение. Мы написали:
+      </p>
+      <pre><code>requires { 0 &lt; divisor × divisor ≤ 2147483648 }</code></pre>
+      <p>
+        В Rattle <code>×</code> между суждениями — конъюнкция, поэтому это
+        <code>0 &lt; divisor</code> и <code>divisor ≤ 2^31</code>. Верхняя граница — не
+        математическое требование округлённого деления; это наибольший диапазон делителя, для
+        которого удвоение остатка гарантированно помещается в <code>u32</code> при любом возможном
+        делимом.
+      </p>
+      <p>
+        Запись этого предусловия сделала скрытое допущение явным. Как только граница оказалась на
+        бумаге, следующий вопрос стал очевиден: что происходит выше <code>2^31</code>? Нативный тест
+        Rust дал ответ — upstream-реализация возвращает <code>0</code> для входа, который должен
+        округляться до <code>1</code>.
+      </p>
+      <div class="callout">
+        <strong>Чтобы было ясно:</strong> Rattle не обнаружил баг автономно. Написание явного
+        контракта заставило нас записать, почему область ограничена; проверка причины выявила
+        переполнение. Контракт корректен только для объявленной области, и именно эта граница стала
+        сообщением о баге.
+      </div>
+
+      <h2>Исправление</h2>
+      <p>Наш первый патч заменил сдвиг на сравнение, которое не может переполниться:</p>
+      <pre><code>quotient + (remainder &gt;= divisor - remainder) as $data</code></pre>
+      <p>Для ненулевого делителя <code>remainder &lt; divisor</code>, поэтому <code>divisor - remainder</code> не может уйти в минус. Алгебраически:</p>
+      <pre><code>remainder &gt;= divisor - remainder
+remainder + remainder &gt;= divisor
+2 * remainder &gt;= divisor</code></pre>
+      <p>Upstream смёржил исправление в PR #35 и выпустил <code>rounded-div</code> 0.1.5 с эквивалентной формой, которая позволяет компиляторам заранее вычислить порог для константных делителей:</p>
+      <pre><code>quotient + (remainder &gt; (divisor - 1) / 2) as $data</code></pre>
+      <p>Для чётного <code>divisor = 2k</code> имеем <code>(divisor - 1) / 2 = k - 1</code>, поэтому <code>remainder &gt; k - 1</code> — это <code>remainder ≥ k</code>; для нечётного <code>divisor = 2k + 1</code> это <code>remainder &gt; k</code>. Обе формы дают ровно <code>2 * remainder &gt;= divisor</code>, с округлением ничьих вверх, без переполнения и без расширяющего приведения. Выражение по-прежнему пригодно в <code>pub const fn</code> и не добавляет зависимостей.</p>
+      <p>Upstream-патч добавляет <code>tests/unsigned_high_divisor.rs</code>:</p>
+      <pre><code>macro_rules! test_unsigned {
+    ($name:ident) =&gt; {
+        #[test]
+        fn $name() {
+            let half: $name = 1 &lt;&lt; (&lt;$name&gt;::BITS - 1);
+            assert_eq!(rounded_div::$name(half, half + 1), 1);
+            assert_eq!(rounded_div::$name($name::MAX - 1, $name::MAX), 1);
+        }
+    };
+}</code></pre>
+      <p>плюс тест на ничьи. До патча новые тесты падают на всех шести типах беззнаковых целых; после него <code>cargo test --locked</code> проходит все 112 тестов, а <code>cargo fmt -- --check</code> и <code>cargo clippy --all-targets --locked -- -D warnings</code> чистые.</p>
+
+      <h2>Области доказательства: оригинал vs исправление</h2>
+      <figure>
+        <img src="../../assets/proof-domain.png" width="2400" height="1296" loading="lazy" alt="Столбчатая диаграмма: оригинальный порт покрывает 1 <= divisor <= 2^31, остальное вне контракта; исправленный порт покрывает все 4 294 967 295 ненулевых делителей u32.">
+        <figcaption>Покрытие контракта по ненулевым делителям <code>u32</code>: оригинальный порт <code>1 ≤ divisor ≤ 2^31</code>; исправленный порт — все 4 294 967 295 делителей.</figcaption>
+      </figure>
+      <table>
+        <thead>
+          <tr><th>Метрика</th><th>Оригинальный контракт (0.1.4)</th><th>Исправленное доказательство</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Минимальный делитель</td><td><code>1</code></td><td><code>1</code></td></tr>
+          <tr><td>Максимальный делитель</td><td><code>2^31</code></td><td><code>2^32 − 1</code></td></tr>
+          <tr><td>Покрытие ненулевых делителей <code>u32</code></td><td>≈ 50%</td><td>100%</td></tr>
+          <tr><td>Ошибок в исчерпывающей модели <code>u8</code></td><td><code>8 128</code></td><td><code>0</code></td></tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Покрытие — это доля всех ненулевых делителей <code>u32</code>, допускаемых предусловием
+        контракта. Это другая метрика, нежели доля неверных вычислений в исчерпывающей модели
+        <code>u8</code>.
+      </p>
+
+      <h2>Доказательство исправленной реализации на всём диапазоне</h2>
+      <p>
+        В репозитории есть
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix"><code>spikes/rounded-div-fix</code></a> —
+        доказательство Rattle для исправленного выражения на всех шести типах беззнаковых целых.
+        Контракт сохраняет ту же функциональную спецификацию:
+      </p>
+      <pre><code>rounded_div dividend divisor =
+  dividend / divisor + cond (leb divisor (2 * (dividend % divisor))) 1 0</code></pre>
+      <p>но предусловие теперь только такое:</p>
+      <pre><code>requires { 0 &lt; divisor }</code></pre>
+      <p>Без верхней границы, без исключённых диапазонов делителя. С закреплённым <code>build/rattle</code> на коммите <code>3237c149</code> (SHA-256 <code>f33002fb…</code>) повторите доказательство командой:</p>
+      <pre><code>cargo run --bin dp -- verify \
+  --package spikes/rounded-div-fix --target rounded_div_fix \
+  --rattle-dir /path/to/rattle-repo/rattle</code></pre>
+      <p><code>dp verify</code> сообщает:</p>
+      <pre><code>//spikes/rounded-div-fix:rounded_div_fix  accepted / theorem_verified</code></pre>
+      <p>Все шесть функций доказаны штатной тактикой <code>auto</code>, без добавленных аксиом.</p>
+
+      <h2>Что это доказывает — и что нет</h2>
+      <ul>
+        <li>Доказательство Rattle относится к адаптированным функциям Rattle и их MIR, а не напрямую к upstream-крейту Rust. Upstream-патч валидируется общей формулой и нативными тестами.</li>
+        <li>Доказательство покрывает все шесть типов беззнаковых целых для каждого делимого каждого типа и каждого ненулевого делителя. Знаковые вспомогательные функции не изменены и формально не доказаны в этой заметке.</li>
+        <li>Действуют обычные границы доверия: доказательства относятся к MIR, с доверенным фронтендом Rattle, верифицированным бэкендом и моделью x86/Linux, а также связанным доказывателем AnTT; сам <code>build/rattle</code> не верифицирован.</li>
+        <li>Исправление смёржено как upstream PR <a href="https://github.com/KSXGitHub/rounded-div/pull/35">#35</a> и выпущено в <code>rounded-div</code> 0.1.5; репозиторий включает пакет контракта 0.1.5 с доказательством на всём диапазоне.</li>
+      </ul>
+
+      <h2>Воспроизведение нативно</h2>
+      <p>В публичном репозитории есть небольшой нативный репродьюсер на Rust, зависящий от вендоренного upstream-исходника:</p>
+      <pre><code>cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
+      <p>
+        Он падает на всех шести типах беззнаковых целых против 0.1.4 (<code>0</code> вместо
+        <code>1</code>). Тот же баг всё ещё присутствует в upstream <code>master</code> на коммите
+        <code>fc8d726</code>.
+      </p>
+
+      <h2>Как устроен пакет контракта</h2>
+      <p>
+        Пакет записывает upstream-архив и хеши исходников, адаптированный исходник Rattle,
+        спецификации и доказательства AnTT, ограниченный перебор, мутанты тела и вспомогательные
+        нативные тесты. CLI <code>dp</code> валидирует пакеты, генерирует код Rattle, запускает
+        проверки в стиле ProofSlop и строит статический индекс.
+      </p>
+
+      <div class="callout">
+        Эксперимент — про упаковку внешних контрактов так, чтобы допущения становились явными,
+        воспроизводимыми и машинно-проверяемыми: предусловие может указать на границу, достойную
+        теста, а тот же артефакт может нести доказательство исправления.
+      </div>
+
+      <h2>Обновление 2026: от одного кейса к реестру и индексу совместимости</h2>
+      <p>
+        С момента написания этого кейса проект вырос по четырём направлениям:
+      </p>
+      <ul>
+        <li><strong>Проверка потребителей:</strong> <code>dp check --locked</code> сопоставляет
+          обычный <code>Cargo.lock</code> с точными закреплениями версий и контрольными суммами
+          crates.io, с режимами <code>attested</code>, <code>local</code> и <code>replay</code> и
+          отдельными статусами вместо одного значка. См. <a href="../check-locked/index.ru.html">От Cargo.lock к доказательствам</a>.</li>
+        <li><strong>Композируемые Rattle-проекты:</strong> команды
+          <code>dp new/add/install/prove/build/run</code> собирают многопакетные библиотеки и
+          приложения Rattle, включая четыре Rattle-native библиотеки
+          (<code>rattle-money</code>, <code>rattle-allocation</code>, <code>rattle-budget</code>, <code>rattle-ledger</code>).</li>
+        <li><strong>Качество контракта:</strong> кейс <code>rattle-budget</code> показал, что слабый
+          контракт с верхней границей принимает мутанта <code>return 0</code>, что привело к
+          точному контракту равенства и сохранённому свидетельству <code>out/verify.json</code>. См.
+          <a href="../contract-strength/index.ru.html">Когда доказательство доказывает не то</a>.</li>
+        <li><strong>Совместимость Rust-диалекта:</strong> <code>dp import</code> компилирует
+          немодифицированные исходники crates.io через метаданные Cargo; benchmark top-300 и
+          публичный <a href="../../compat/">Индекс совместимости Rattle</a> показывают границу
+          возможностей. См.
+          <a href="../rust-rattle-compatibility/index.ru.html">Какую часть экосистемы Rust Rattle может скомпилировать сегодня?</a>.</li>
+      </ul>
+      <p>
+        Теперь реестр покрывает 16 внешних пакетов контрактов и 4 Rattle-native библиотеки, а
+        <code>dp coverage</code> сообщает покрытие верификации, совместимость с Rattle и
+        независимые уровни поддержки <code>L0</code>–<code>L6</code>.
+      </p>
+
+      <h2>Что дальше?</h2>
+      <p>Открытые вопросы из исходного кейса всё ещё полезны, но несколько из них стали конкретными экспериментами:</p>
+      <ul>
+        <li>Можем ли мы сократить разрыв доверия между Rust и Rattle? Benchmark совместимости и слой импорта Rust-диалекта теперь измеряют ответ по каждому крейту; оставшиеся пробелы — конкретные возможности диалекта (<code>unsized-type</code>, объединения, модули, раскрытые макросами, разрешение трейтов).</li>
+        <li>Можем ли мы автоматически обнаруживать, когда upstream-изменение инвалидирует контракт или доказательство? Точные хеши архива/исходников, пометка устаревших данных <code>dp generate</code> и сопоставление исходников/контрольных сумм в <code>dp check --locked</code> делают это первоклассным статусом.</li>
+        <li>Как измерять качество и покрытие контрактов? Независимые флаги <code>L0</code>–<code>L6</code>, отклонение мутантов (включая случай <code>return 0</code> в <code>rattle-budget</code>), ограниченный перебор и раздельные метрики верификации и совместимости с Rattle.</li>
+        <li>Могут ли внешне поддерживаемые спецификации стать переиспользуемой инфраструктурой? Статический реестр, закреплённый инструментарий Rattle-проектов и композируемые Rattle-native библиотеки — текущая попытка; см. <a href="../kani-vs-rattle/index.ru.html">Kani или Rattle?</a> о границах бэкендов.</li>
+      </ul>
+      <p>
+        Definitely Proved — попытка сделать эти вопросы достаточно конкретными, чтобы над ними можно
+        было работать. Вклад, контрпримеры и более удачные идеи упаковки приветствуются.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/KSXGitHub/rounded-div/pull/35">Смёрженный PR #35</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved">Definitely Proved на GitHub</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · внешние контракты для библиотек Rust, проверенные с Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+
+  <script>
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.RoundedDivCore = factory();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  const NONZERO_PAIRS = 256 * 255;
+
+  function compute(dividend, divisor) {
+    if (divisor === 0) {
+      return {
+        dividend,
+        divisor,
+        valid: false,
+        q: null,
+        r: null,
+        expected: null,
+        shifted: null,
+        original: null,
+        fixed: null,
+        originalCorrect: false,
+        fixedCorrect: false,
+      };
+    }
+    const q = Math.floor(dividend / divisor);
+    const r = dividend % divisor;
+    const expected = q + (2 * r >= divisor ? 1 : 0);
+    const shifted = (r << 1) & 0xff;
+    const original = q + (shifted >= divisor ? 1 : 0);
+    const fixed = q + (r >= divisor - r ? 1 : 0);
+    return {
+      dividend,
+      divisor,
+      valid: true,
+      q,
+      r,
+      expected,
+      shifted,
+      original,
+      fixed,
+      originalCorrect: original === expected,
+      fixedCorrect: fixed === expected,
+    };
+  }
+
+  function analyzeMap() {
+    let wrongOriginal = 0;
+    let wrongFixed = 0;
+    for (let dividend = 0; dividend < 256; dividend += 1) {
+      for (let divisor = 0; divisor < 256; divisor += 1) {
+        const result = compute(dividend, divisor);
+        if (!result.valid) continue;
+        if (!result.originalCorrect) wrongOriginal += 1;
+        if (!result.fixedCorrect) wrongFixed += 1;
+      }
+    }
+    return { wrongOriginal, wrongFixed, nonzeroPairs: NONZERO_PAIRS };
+  }
+
+  function bits8(value) {
+    return (value & 0xff).toString(2).padStart(8, "0").split("").map(Number);
+  }
+
+  return { compute, analyzeMap, bits8, NONZERO_PAIRS };
+});
+  </script>
+  <script>
+(function () {
+  const core = window.RoundedDivCore;
+  const canvas = document.getElementById("error-map");
+  if (!core || !canvas || !canvas.getContext) return;
+
+  const ctx = canvas.getContext("2d");
+  const size = 256;
+  canvas.width = size;
+  canvas.height = size;
+
+  const colors = {
+    correct: [88, 201, 135, 255],
+    wrong: [242, 109, 109, 255],
+    zero: [110, 118, 125, 255],
+  };
+
+  let mode = "original";
+  const stats = core.analyzeMap();
+  const readout = document.getElementById("map-readout");
+  const countEl = document.getElementById("map-wrong-count");
+  const countLabel = document.getElementById("map-count-label");
+  const modeButtons = Array.from(document.querySelectorAll("[data-map-mode]"));
+
+  function paint() {
+    const image = ctx.createImageData(size, size);
+    for (let divisor = 0; divisor < size; divisor += 1) {
+      for (let dividend = 0; dividend < size; dividend += 1) {
+        const result = core.compute(dividend, divisor);
+        let color;
+        if (!result.valid) {
+          color = colors.zero;
+        } else if (mode === "original" ? result.originalCorrect : result.fixedCorrect) {
+          color = colors.correct;
+        } else {
+          color = colors.wrong;
+        }
+        const offset = (divisor * size + dividend) * 4;
+        image.data[offset] = color[0];
+        image.data[offset + 1] = color[1];
+        image.data[offset + 2] = color[2];
+        image.data[offset + 3] = color[3];
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    paintStats();
+  }
+
+  function paintStats() {
+    const wrong = mode === "original" ? stats.wrongOriginal : stats.wrongFixed;
+    if (countEl) {
+      countEl.textContent = wrong.toLocaleString("ru-RU");
+      countEl.className = "big-count " + (wrong === 0 ? "ok" : "bad");
+    }
+    if (countLabel) {
+      countLabel.textContent =
+        wrong === 0
+          ? "неверных результатов среди " + stats.nonzeroPairs.toLocaleString("ru-RU") + " пар с делителем > 0"
+          : "неверных результатов среди " + stats.nonzeroPairs.toLocaleString("ru-RU") + " пар с делителем > 0 (12,45%)";
+    }
+    modeButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.dataset.mapMode === mode ? "true" : "false");
+    });
+  }
+
+  function describe(dividend, divisor) {
+    if (!readout) return;
+    const result = core.compute(dividend, divisor);
+    if (!result.valid) {
+      readout.textContent =
+        "делимое " + dividend + " · делитель " + divisor + " — деление на ноль (вне модели)";
+      return;
+    }
+    readout.textContent =
+      "делимое " + dividend + " · делитель " + divisor + "\n" +
+      "частное " + result.q + " · остаток " + result.r + " (" + bits(result.r) + ")\n" +
+      "остаток << 1 = " + result.shifted + " (" + bits(result.shifted) + ")\n" +
+      "ожидается " + result.expected + " · оригинал " + result.original + " · исправлено " + result.fixed;
+  }
+
+  function bits(value) {
+    return (value & 0xff).toString(2).padStart(8, "0");
+  }
+
+  canvas.addEventListener("mousemove", function (event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.min(size - 1, Math.max(0, Math.floor(((event.clientX - rect.left) / rect.width) * size)));
+    const y = Math.min(size - 1, Math.max(0, Math.floor(((event.clientY - rect.top) / rect.height) * size)));
+    describe(x, y);
+  });
+
+  canvas.addEventListener("mouseleave", function () {
+    if (readout) readout.textContent = "Наведите курсор на карту, чтобы проверить пару (делимое, делитель).";
+  });
+
+  modeButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      mode = button.dataset.mapMode;
+      paint();
+    });
+  });
+
+  paint();
+})();
+  </script>
+  <script>
+(function () {
+  const core = window.RoundedDivCore;
+  const dividendInput = document.getElementById("bit-dividend");
+  const divisorInput = document.getElementById("bit-divisor");
+  const stepButton = document.getElementById("bit-step");
+  const resetButton = document.getElementById("bit-reset");
+  if (!core || !dividendInput || !divisorInput) return;
+
+  const cellsEl = document.getElementById("bit-cells");
+  const rowLabel = document.getElementById("bit-row-label");
+  const rowValue = document.getElementById("bit-row-value");
+  const droppedEl = document.getElementById("bit-dropped");
+  const errorEl = document.getElementById("bit-error");
+  const originalEl = document.getElementById("bit-original");
+  const expectedEl = document.getElementById("bit-expected");
+  const fixedEl = document.getElementById("bit-fixed");
+  const equationEl = document.getElementById("bit-equation");
+
+  let shifted = false;
+
+  function bits(value) {
+    return (value & 0xff).toString(2).padStart(8, "0");
+  }
+
+  function renderCells(value, markDropped) {
+    if (!cellsEl) return;
+    cellsEl.textContent = "";
+    const digits = core.bits8(value);
+    digits.forEach(function (digit, index) {
+      const cell = document.createElement("span");
+      cell.className = "bit-cell " + (digit ? "one" : "zero");
+      if (markDropped && index === 0 && digit === 1) cell.classList.add("dropped");
+      cell.textContent = String(digit);
+      cellsEl.appendChild(cell);
+    });
+  }
+
+  function readU8(input) {
+    const raw = Number(input.value);
+    if (!Number.isInteger(raw) || raw < 0 || raw > 255) return null;
+    return raw;
+  }
+
+  function update() {
+    const dividend = readU8(dividendInput);
+    const divisor = readU8(divisorInput);
+    if (dividend === null || divisor === null) {
+      if (errorEl) errorEl.textContent = "Введите целые в диапазоне u8 0..255.";
+      if (stepButton) stepButton.disabled = true;
+      return;
+    }
+    const result = core.compute(dividend, divisor);
+    if (!result.valid) {
+      if (errorEl) errorEl.textContent = "делитель должен быть ненулевым (1..255).";
+      if (stepButton) stepButton.disabled = true;
+      return;
+    }
+    if (errorEl) errorEl.textContent = "";
+    if (stepButton) stepButton.disabled = false;
+
+    if (rowLabel) {
+      rowLabel.textContent = shifted ? "остаток << 1 (u8)" : "остаток";
+    }
+    const shown = shifted ? result.shifted : result.r;
+    renderCells(shown, shifted);
+    if (rowValue) rowValue.textContent = shown + "  (" + bits(shown) + ")";
+    if (droppedEl) {
+      if (shifted) {
+        const lost = (result.r & 0x80) !== 0;
+        droppedEl.textContent = lost
+          ? "Потерянный старший бит: 1 — сдвиг u8 не вмещает бит 8."
+          : "Потерянный старший бит: 0 — при сдвиге влево ни один установленный бит не потерялся.";
+      } else {
+        droppedEl.textContent = "Нажмите «Шаг», чтобы вычислить остаток << 1 и посмотреть сдвиг.";
+      }
+    }
+    if (originalEl) originalEl.textContent = String(result.original);
+    if (expectedEl) expectedEl.textContent = String(result.expected);
+    if (fixedEl) fixedEl.textContent = String(result.fixed);
+    if (equationEl) {
+      equationEl.textContent =
+        "q = " + dividend + " / " + divisor + " = " + result.q +
+        ", r = " + dividend + " % " + divisor + " = " + result.r +
+        "; оригинал = q + ((" + result.r + " << 1) >= " + divisor + ") = " + result.original +
+        "; исправлено = q + (" + result.r + " >= " + divisor + " - " + result.r + ") = " + result.fixed;
+    }
+  }
+
+  if (stepButton) {
+    stepButton.addEventListener("click", function () {
+      shifted = true;
+      update();
+    });
+  }
+  if (resetButton) {
+    resetButton.addEventListener("click", function () {
+      shifted = false;
+      update();
+    });
+  }
+  dividendInput.addEventListener("input", function () {
+    shifted = false;
+    update();
+  });
+  divisorInput.addEventListener("input", function () {
+    shifted = false;
+    update();
+  });
+
+  update();
+})();
+  </script>
+</body>
+</html>

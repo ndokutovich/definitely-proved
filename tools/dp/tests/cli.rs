@@ -324,6 +324,25 @@ fn check_public_detects_cyrillic_and_clean_tree_passes() {
 }
 
 #[test]
+fn check_public_allows_cyrillic_in_ru_localized_pages() {
+    let tmp = temp_dir("dp-public-ru");
+    let cyr = String::from_utf8(vec![0xD0, 0x90]).unwrap();
+    fs::write(
+        tmp.join("index.ru.html"),
+        format!("<html lang=\"ru\"><body>{cyr}</body></html>\n"),
+    )
+    .unwrap();
+    let (ok, stdout, stderr) = run(&["check-public", tmp.to_str().unwrap()]);
+    assert!(ok, "localized page failed: {stderr}");
+    assert!(stdout.contains("PUBLIC_TREE_OK"));
+    fs::write(tmp.join("not-localized.html"), format!("{cyr}\n")).unwrap();
+    let (ok, _, stderr) = run(&["check-public", tmp.to_str().unwrap()]);
+    assert!(!ok);
+    assert!(stderr.contains("Cyrillic"));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
 fn check_locked_reports_proved_and_stale() {
     let tmp = temp_dir("dp-consumer");
     let lock = tmp.join("Cargo.lock");

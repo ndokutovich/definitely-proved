@@ -490,6 +490,11 @@ fn cmd_check_public(dir: &str) -> Result<(), String> {
     collect_text_files(base, &mut files);
     let mut problems = Vec::new();
     for file in files {
+        let localized = file
+            .file_name()
+            .and_then(|name| name.to_str())
+            .map(|name| name.ends_with(".ru.html"))
+            .unwrap_or(false);
         let Ok(text) = fs::read_to_string(&file) else { continue };
         for (index, line) in text.lines().enumerate() {
             let mut issue = None;
@@ -520,7 +525,10 @@ fn cmd_check_public(dir: &str) -> Result<(), String> {
             if issue.is_none() && (line.contains(&email) || line.contains(&gmail)) {
                 issue = Some("personal email");
             }
-            if issue.is_none() && line.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c)) {
+            if issue.is_none()
+                && !localized
+                && line.chars().any(|c| ('\u{0400}'..='\u{04FF}').contains(&c))
+            {
                 issue = Some("Cyrillic text");
             }
             if let Some(label) = issue {

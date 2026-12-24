@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Когда доказательство доказывает не то: rattle-budget и мутант return-0 · Definitely Proved</title>
+  <meta name="description" content="Доказательство проверяет только записанное утверждение. Первый контракт rattle-budget доказывал две верхние границы, которым удовлетворяла реализация с константой 0; усиление контракта до точного равенства отвергло мутанта.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Когда доказательство доказывает не то: rattle-budget и мутант return-0">
+  <meta property="og:description" content="Слабый контракт прошёл доказательство и мутант return-0. Точное равенство и mutation testing закрыли разрыв.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/contract-strength/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../">Главная</a>
+        <a href="../../compat/">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">КАЧЕСТВО КОНТРАКТА</span>
+        <span class="pill">rattle-budget 0.1.0</span>
+        <span class="pill">МУТАЦИИ</span>
+        <span class="pill green">ТОЧНОЕ РАВЕНСТВО</span>
+      </div>
+      <h1>Когда доказательство доказывает не то: <code>rattle-budget</code> и мутант return-0</h1>
+      <p class="lede">
+        Машинно-проверяемое доказательство сильно ровно настолько, насколько сильна проверяемая
+        спецификация. Первый контракт <code>rattle-budget</code> доказывал две верхние границы,
+        звучавшие как «никогда не превышает лимит или округлённую долю», — и <code>return 0</code>
+        удовлетворял обеим. История выжившего мутанта, усиленной спецификации и того, почему мутации
+        нужны в реестре контрактов.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>1</b><span>слабый контракт найден мутацией</span></div>
+        <div class="stat"><b>return 0</b><span>мутант, принятый старыми границами</span></div>
+        <div class="stat"><b>≡</b><span>точное равенство в усиленном контракте</span></div>
+        <div class="stat"><b>4</b><span>Rattle-native библиотеки со свидетельством verify.json</span></div>
+      </div>
+
+      <h2>Скомпонованная библиотека</h2>
+      <p>
+        <code>rattle-budget</code> — Rattle-native библиотека, собранная поверх
+        <code>rattle-allocation</code> и <code>rattle-money</code>, которые, в свою очередь, зависят
+        от внешних контрактов <code>rounded-div</code> и <code>checked_ops</code>. Её публичная
+        функция:
+      </p>
+      <pre><code>pub fn capped_rounded_share(budget: u32, parts: u32, cap: u32) -&gt; u32
+    requires { 0 &lt; parts × budget ≤ 1000000 }</code></pre>
+      <p>
+        Задуманное поведение просто: вычислить ближайшую округлённую долю
+        <code>rounded_div_u32 budget parts</code> и ограничить её сверху значением <code>cap</code>,
+        то есть <code>min(cap, rounded_div_u32 budget parts)</code>.
+      </p>
+
+      <h2>Что на самом деле утверждал первый контракт</h2>
+      <pre><code>ensures { result ≤ cap }
+ensures { result ≤ specs.rounded_div_u32 budget parts }</code></pre>
+      <p>
+        Оба постусловия — истинные верхние границы задуманной функции, и Rattle принял доказательство
+        реальной реализации. Но они не фиксируют результат снизу. Реализация ниже удовлетворяет
+        обоим постусловиям для любого входа из области:
+      </p>
+      <pre><code>{
+    0
+}</code></pre>
+      <p>
+        Это не баг компилятора и не трюк движка доказательств. Это классический разрыв спецификации:
+        контракт говорит «результат не больше обоих значений», а не «результат — округлённая доля с
+        ограничением». Любое доказательство более слабого свойства всё равно остаётся
+        доказательством этого более слабого свойства.
+      </p>
+
+      <h2>Усиление до точного тождества</h2>
+      <p>
+        Исправление — записать композицию прямо в спецификации:
+      </p>
+      <pre><code>abbrev pub capped_rounded_share : ℕ → ℕ → ℕ → ℕ
+capped_rounded_share budget parts cap =
+  cond (leb cap (rounded_div_u32 budget parts)) cap (rounded_div_u32 budget parts)
+
+ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
+      <p>
+        Теперь постусловие — точное равенство: результат должен быть <code>cap</code>, когда
+        <code>cap ≤ rounded_div_u32 budget parts</code>, и округлённой долей иначе. Две старые
+        верхние границы стали следствиями равенства, а не всем контрактом.
+      </p>
+
+      <h2>Эксперимент с мутантом</h2>
+      <p>
+        Мы проверили три варианта во внешней Bazel-пробе против закреплённого checkout Rattle
+        (<code>3237c149</code>) и Bazel 9.3.1:
+      </p>
+      <table>
+        <tr><th>Вариант</th><th>Контракт</th><th>Результат Rattle</th></tr>
+        <tr><td>Оригинальная реализация</td><td>Новое точное равенство</td><td>Принято — <code>Build completed successfully</code> (102 actions)</td></tr>
+        <tr><td>Мутант <code>return 0</code></td><td>Старые две верхние границы</td><td>Принято — <code>Build completed successfully</code> (8 actions)</td></tr>
+        <tr><td>Мутант <code>return 0</code></td><td>Новое точное равенство</td><td>Отвергнуто — цель <code>result ≡ specs.capped_rounded_share budget parts cap</code> при <code>result = 0</code></td></tr>
+      </table>
+      <p>
+        Это петля качества контракта в миниатюре: старое доказательство было корректным, но
+        неинформативным; мутант показал слабость; усиленное равенство убило мутанта, а реальная
+        реализация всё равно доказалась.
+      </p>
+
+      <h2>Свидетельства в реестре</h2>
+      <p>
+        Проверенный пакет теперь записывает формальный результат в
+        <code>rattle-libs/rattle-budget/out/verify.json</code>: <code>build.status = accepted</code>,
+        <code>category = theorem_verified</code>, с закреплёнными коммитом Rattle и SHA-256
+        компилятора. Эквивалентные записи <code>out/verify.json</code> сгенерированы для
+        <code>rattle-allocation</code>, <code>rattle-money</code> и <code>rattle-ledger</code>, поэтому
+        индекс помечает все четыре Rattle-native библиотеки сохранённым формальным свидетельством и
+        <code>L4 = true</code>.
+      </p>
+      <p class="note">
+        Границы по-прежнему действуют: это Rattle-native библиотека (не внешний Rust-крейт), Rattle
+        доказывает адаптированный Rattle-код и его MIR, и сертификат эквивалентности исходников не
+        заявляется. Контракт теперь выражает задуманное тождество ограниченной доли на объявленном
+        предусловии.
+      </p>
+
+      <h2>Почему мутации нужны в реестре доказательств</h2>
+      <p>
+        Доказательства и мутанты отвечают на разные вопросы. Доказательство говорит, что реализация
+        удовлетворяет записанному контракту. Выживший мутант говорит, что контракт слишком слаб,
+        чтобы отличить задуманное поведение от неправильного. Для внешних контрактов важны оба: реестр,
+        который записывает только «теорема принята», всё ещё может нести спецификацию, которой не
+        обязана удовлетворять ни одна полезная реализация.
+      </p>
+      <p>
+        Остальная часть репозитория уже использует мутанты тела в стиле ProofSlop для пакетов
+        контрактов и записывает отдельно ограниченный перебор, нативные тесты, результаты мутаций,
+        метаданные компилятора и границы доверия. Случай <code>rattle-budget</code> делает ту же
+        мысль на уровне спецификации: прежде чем доверять доказательству, спроси, какие очевидные
+        неправильные реализации оно отвергает.
+      </p>
+
+      <div class="callout">
+        <strong>Вопрос ревью контракта:</strong> отвергает ли доказательство <code>return 0</code>,
+        перестановку операндов, сдвиг границы на единицу и другие константные сокращения? Если нет —
+        усиль спецификацию до празднования теоремы.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-budget">Пакет rattle-budget</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-budget/out/verify.json">verify.json</a>
+        <a class="cta" href="../rounded-div/index.ru.html">Кейс rounded-div</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · сила контракта и mutation testing</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

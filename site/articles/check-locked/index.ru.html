@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>От Cargo.lock к доказательствам: что проверяет dp check --locked · Definitely Proved</title>
+  <meta name="description" content="Потребительский workflow Definitely Proved: точное сопоставление версий и контрольных сумм с закреплённым реестром, режимы attested/local/replay, статусы свойств, GitHub Actions и честные метрики покрытия.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="От Cargo.lock к доказательствам: что проверяет dp check --locked">
+  <meta property="og:description" content="Как dp check --locked сопоставляет Cargo.lock с версионно-закреплёнными контрактами, что значит каждый статус и что не говорят цифры покрытия.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/check-locked/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../">Главная</a>
+        <a href="../../compat/">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">ПОТРЕБИТЕЛЬСКИЙ WORKFLOW</span>
+        <span class="pill">Cargo.lock</span>
+        <span class="pill">ТОЧНЫЕ ЗАКРЕПЛЕНИЯ</span>
+        <span class="pill green">ГОТОВО К CI</span>
+      </div>
+      <h1>От Cargo.lock к доказательствам: что проверяет <code>dp check --locked</code></h1>
+      <p class="lede">
+        Чтобы использовать контракт зависимости, её не нужно переписывать. <code>dp check --locked</code>
+        читает обычный <code>Cargo.lock</code>, сопоставляет точные версии и контрольные суммы
+        crates.io с версионно-закреплённым реестром и сообщает о каждом свойстве вместе с методом,
+        областью и границей доверия. Вывод полезен в CI именно потому, что не схлопывает всё в один
+        зелёный значок.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>20</b><span>пакетов в реестре (16 внешних + 4 Rattle-native)</span></div>
+        <div class="stat"><b>41</b><span>записанное свойство</span></div>
+        <div class="stat"><b>21/30</b><span>репозиториев с хотя бы одним положительным совпадением</span></div>
+        <div class="stat"><b>33/16,183</b><span>экземпляров зависимостей в lock-файлах совпало (0,204%)</span></div>
+      </div>
+
+      <h2>Запуск из Cargo-проекта</h2>
+      <pre><code># установить CLI
+cargo install definitely-proved --locked
+
+# из каталога Cargo-проекта
+dp check --locked
+
+# машиночитаемый отчёт потребителя
+dp check --locked --json
+
+# локально проверить закреплённые пакеты через Kani / Rattle
+dp check --locked --registry index.json --mode local
+dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</code></pre>
+      <p>
+        Реестр — статический <code>index.json</code>; без <code>--registry</code> CLI использует
+        локальный <code>index.json</code>, если он есть, или скачивает индекс, закреплённый за тегом
+        релиза CLI (<code>dp-v0.5.0/index.json</code>). Таким образом, конкретная версия
+        <code>dp</code> использует тот реестр, с которым была выпущена.
+      </p>
+
+      <h2>Что значит совпадение</h2>
+      <p>
+        Для каждой зависимости в <code>Cargo.lock</code> <code>dp</code> ищет точную запись
+        <code>crate@version</code> и сравнивает источник crates.io и контрольную сумму. Неизвестные
+        версии, отсутствие идентичности источника, несовпадение контрольных сумм или устаревшие
+        свидетельства никогда не становятся положительными. Отчёт перечисляет каждое свойство
+        отдельно; пакет не сводится к одному статусу.
+      </p>
+
+      <h2>Три режима проверки</h2>
+      <table>
+        <tr><th>Режим</th><th>Источник свидетельства</th><th>Что нужно</th></tr>
+        <tr><td><code>attested</code> (по умолчанию)</td><td>Закреплённое свидетельство из индекса реестра</td><td>Только <code>dp</code> и <code>Cargo.lock</code></td></tr>
+        <tr><td><code>local</code></td><td>Запускает локальные Kani-harness'ы и, с <code>--rattle-dir</code>, проверку Rattle-пакетов</td><td>Локальный checkout реестра</td></tr>
+        <tr><td><code>replay</code></td><td>Заново запускает проверку Rattle-пакета и сборку приложения</td><td>Локальный checkout реестра и <code>--rattle-dir</code></td></tr>
+      </table>
+      <p>
+        Режимы <code>local</code> и <code>replay</code> никогда не откатываются к свидетельствам
+        реестра, если локальная проверка отсутствует или падает. Вспомогательные нативные тесты и
+        наборы мутантов — отдельные команды; они не подмешиваются молча в проверку потребителя.
+      </p>
+
+      <h2>Статусы и код выхода</h2>
+      <table>
+        <tr><th>Статус</th><th>Значение</th></tr>
+        <tr><td><code>PROVED</code></td><td>Rattle принял доказательство контракта</td></tr>
+        <tr><td><code>MODEL_CHECKED</code></td><td>Kani проверил указанный harness в заявленных границах</td></tr>
+        <tr><td><code>TESTED</code></td><td>Для пакета записаны вспомогательные нативные тесты; это не доказательство</td></tr>
+        <tr><td><code>FAILED</code></td><td>Для этого свойства записан известный контрпример-свидетель</td></tr>
+        <tr><td><code>STALE</code></td><td>Нет точной версии контракта, несовпадение контрольной суммы или свидетельство помечено устаревшим</td></tr>
+        <tr><td><code>UNCHECKED</code></td><td>Контракта нет, или локальное свидетельство недоступно в выбранном режиме</td></tr>
+        <tr><td><code>BUILD_ERROR</code> / <code>TOOL_ERROR</code></td><td>Проверяющий инструмент не смог собрать или запуститься</td></tr>
+      </table>
+      <p>
+        Команда завершается ненулевым кодом при <code>FAILED</code>, <code>STALE</code>,
+        <code>BUILD_ERROR</code> или <code>TOOL_ERROR</code>. Обычные <code>UNCHECKED</code>
+        зависимости — крейты без контракта — не валят проверку. Человеческий вывод скрывает
+        зависимости без контрактов, если не передан <code>--all</code>; JSON-вывод полный.
+      </p>
+
+      <h2>Использование в GitHub Actions</h2>
+      <pre><code>steps:
+  - uses: actions/checkout@v4
+  - uses: ndokutovich/definitely-proved@dp-v0.5.0
+    with:
+      output: dp-report.json
+      # args: '--registry index.json --mode attested'</code></pre>
+      <p>
+        Составное action устанавливает <code>dp</code> из checkout'а action, запускает
+        <code>dp check --locked --json</code>, печатает отчёт даже при неудаче и сохраняет код
+        выхода. На runner'е нужен Rust toolchain.
+      </p>
+
+      <h2>Охват — не глубина</h2>
+      <p>
+        Обзор 30 репозиториев с публичными <code>Cargo.lock</code> нашёл хотя бы один положительный
+        результат свойства в <strong>21/30 репозиториев</strong> при <strong>0 stale</strong>. Это
+        охват репозиториев, а не широкое покрытие: только <strong>33 из 16 183</strong> экземпляров
+        зависимостей совпали с контрактом, по 2 крейтам и 8 версиям — все только Kani
+        (<code>hex</code>, <code>ipnet</code>), так что совпадений с Rattle в этой выборке было
+        <strong>0/30</strong>.
+      </p>
+      <p>
+        Чтобы увидеть больше одной цифры, <code>dp coverage [--registry index.json] [--json]</code>
+        сообщает инвентарь, покрытие верификации, совместимость с Rattle и независимые уровни
+        поддержки <code>L0</code>–<code>L6</code>. <code>dp analyze crate@version</code> сканирует
+        публичные функции крейта по эвристическим категориям препятствий до написания контрактов.
+      </p>
+
+      <h2>Что уровни утверждают, а что нет</h2>
+      <ul>
+        <li><strong>L4 — formally verified:</strong> каждое положительное объявленное свойство имеет актуальный формальный результат (Rattle accepted или Kani verified) для заявленной области.</li>
+        <li><strong>L5 — usable Rattle library:</strong> пакет — Rattle-native, устанавливаемая библиотека, принятая Rattle.</li>
+        <li><strong>L6 — equivalent to original Rust source:</strong> существует явное свидетельство идентичности исходника или сертификат трансляции; ручная адаптация сама по себе его не даёт.</li>
+      </ul>
+      <p>
+        Уровни — независимые флаги, а не одна оценка. Например, Kani-harness на неизменённом
+        закреплённом Rust-исходнике может быть прямым свидетельством об исходнике, но не иметь
+        Rattle-библиотеки; а вручную адаптированная Rattle-библиотека может быть устанавливаемой и
+        доказанной, но её эквивалентность upstream остаётся отдельным открытым утверждением.
+      </p>
+
+      <h2>Границы доверия, которые надо прочитать до трактовки совпадения как гарантии</h2>
+      <ul>
+        <li>Для положительных результатов в <code>Cargo.lock</code> нужен источник crates.io и контрольная сумма, совпадающая с закреплением контракта.</li>
+        <li>Доказательства Rattle относятся к адаптированному Rattle-исходнику и его MIR, с доверенным фронтендом, верифицированным бэкендом, моделью x86/Linux и связанным доказывателем AnTT; сам <code>build/rattle</code> не верифицирован.</li>
+        <li>Результаты Kani — ограниченная model-checking проверка в рамках названных допущений harness и границ unwinding; это не неограниченные доказательства.</li>
+        <li>Поля <code>scope</code>, <code>trust_boundaries</code> и <code>out/*.json</code> каждого контракта описывают, что покрыто, а что нет. Корректность всего крейта не подразумевается.</li>
+      </ul>
+      <p class="note">
+        Короче: <code>dp check --locked</code> сообщает, какие закреплённые контракты аттестуют или
+        проверяют какие свойства для точных версий зависимостей в вашем lock-файле. Он не говорит,
+        что непокрытый крейт плох, или что покрытый крейт корректен за пределами объявленной области.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Читать руководство</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/index.json">Смотреть index.json</a>
+        <a class="cta" href="../contract-strength/index.ru.html">Кейс силы контракта</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · проверка зависимостей без переписывания зависимостей</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Articles and experiments · Definitely Proved</title>
-  <meta name="description" content="Articles and experiments from Definitely Proved: the rounded-div case study, Rust to Rattle compatibility, contract strength, Cargo.lock verification, and Kani vs Rattle.">
+  <meta name="description" content="Articles and experiments from Definitely Proved: the rounded-div case study, Rust to Rattle compatibility, adaptation rules, contract strength, Cargo.lock verification, Rattle-native ledger, and Kani vs Rattle.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Articles and experiments · Definitely Proved">
   <meta property="og:description" content="Case studies, compatibility measurements, and proof-boundary write-ups from Definitely Proved.">
@@ -82,6 +82,14 @@
           <p>
             Exact version and checksum matching, <code>attested/local/replay</code> modes, statuses,
             GitHub Actions, and why repository reach is not dependency coverage depth.
+          </p>
+        </a>
+        <a class="card" href="./rattle-ledger/">
+          <span class="tag">Experiment 04 · Rattle-native</span>
+          <h2>Double-entry bookkeeping on Rattle: a four-account ledger with a proved trial balance</h2>
+          <p>
+            <code>rattle-ledger 0.1.0</code>: a fixed four-account chart, five bounded posting
+            transitions, and a machine-checked invariant <code>Cash + Expense = Payable + Revenue</code>.
           </p>
         </a>
         <a class="card" href="./kani-vs-rattle/">

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the curated English-only public tree in DEST (an existing checkout or
+# Builds the curated public tree (English docs plus localized .ru.html pages) in DEST (an existing checkout or
 # empty directory of the public repository). Internal docs (SPEC.md, AGENTS.md,
 # CLAUDE.md, in/ archives, internal/) are never copied. Destination .git is preserved.
 set -euo pipefail

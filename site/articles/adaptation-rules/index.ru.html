@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle · Definitely Proved</title>
+  <meta name="description" content="Снимок совместимости 0.5.0 принимает 66 крейтов в unproved-режиме: 55 без изменений и 11 через версионно-закреплённые детерминированные правила адаптации. Здесь каждое правило, его граница и то, что мы отказались адаптировать.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle">
+  <meta property="og:description" content="55 без изменений плюс 11 автоматически адаптированных крейтов, 33 proved, 10 сборок с зависимостями и граница, которую мы не перешли.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../">Главная</a>
+        <a href="../../compat/">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">ЭКСПЕРИМЕНТ 03 · АДАПТАЦИЯ</span>
+        <span class="pill">0.5.0</span>
+        <span class="pill">ТОП-300</span>
+        <span class="pill green">ЧЕСТНЫЕ КОРЗИНЫ</span>
+      </div>
+      <h1>Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle</h1>
+      <p class="lede">
+        Benchmark 0.5.0 достигает <strong>66 принятых в unproved-режиме крейтов</strong>: 55 без
+        изменений и 11 через автоматические адаптации. Эта статья перечисляет все правила адаптации,
+        какую границу сохраняет каждое, дефекты импортёра, которые пришлось исправить до адаптаций,
+        и изменения, которые мы отказались делать.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>66</b><span>unproved accepted (55 unchanged + 11 adapted)</span></div>
+        <div class="stat"><b>33</b><span>proved accepted</span></div>
+        <div class="stat"><b>10</b><span>принятых сборок с зависимостями</span></div>
+        <div class="stat"><b>0</b><span>ручных портов засчитано</span></div>
+      </div>
+
+      <h2>Три корзины, никогда один счёт</h2>
+      <p>
+        Автоматически адаптированный крейт — не тот же результат, что неизменённый. Benchmark хранит
+        три корзины отдельно; фиксированный вход — топ-300 крейтов по суммарным скачиваниям на
+        crates.io (снимок 2026-12-24):
+      </p>
+      <ul>
+        <li><strong>unchanged</strong> — исходный исходник без правок; 55/300 unproved, 33/300 proved;</li>
+        <li><strong>automatically adapted</strong> — версионно-закреплённое детерминированное правило
+          переписывает только сгенерированную копию и записывается в <code>adaptations</code>;
+          11/11 unproved, 0/11 proved;</li>
+        <li><strong>manually ported</strong> — учитывается отдельно и не засчитывается; сейчас 0.</li>
+      </ul>
+      <p>
+        Все правила следуют одному контракту: только сгенерированная копия, без удаления публичного
+        API, без эмуляции <code>build.rs</code> или proc-macro, без ослабления тестов и контрактов,
+        без правок upstream-исходника и с отдельным unit-тестом. Применение <code>--adapt</code> не
+        превращает молча упавший unchanged-результат в зелёный: адаптированные результаты
+        публикуются в отдельных файлах и учитываются своей таблицей.
+      </p>
+
+      <h2>Сначала исправленные дефекты импортёра</h2>
+      <p>
+        Некоторые «падения» вовсе не были ограничениями Rattle:
+      </p>
+      <ul>
+        <li><strong>Опциональные зависимости включались лишними.</strong> Метаданные Cargo перечисляют
+          опциональные зависимости в узле, даже когда ни одна включённая фича их не активирует.
+          Теперь импортёр фильтрует до активных нормальных зависимостей — это убрало фантомные
+          proc-macro блокеры у крейтов вроде <code>bit-vec</code> и <code>bit-set</code>.</li>
+        <li><strong>Вложенный <code>src/tests</code> пропускался.</strong> Копировщик считал любую
+          папку <code>tests</code> интеграционными тестами upstream; теперь пропускаются только
+          <code>tests</code>/<code>benches</code>/<code>examples</code> в корне пакета.</li>
+        <li><strong>Не хватало окружения Cargo.</strong> Сгенерированные правила теперь передают
+          стандартные <code>CARGO_PKG_*</code>, <code>CARGO_CRATE_NAME</code> и
+          <code>CARGO_MANIFEST_DIR</code> через <code>crate_env</code>.</li>
+        <li><strong>Корни вне <code>src/</code> были недоступны.</strong> У крейтов вроде
+          <code>fnv</code> <code>lib.rs</code> лежит в корне пакета; правило теперь подключает файлы
+          пакета через <code>srcs = glob(["**"])</code>, когда нужно.</li>
+      </ul>
+
+      <h2>10 правил, стоящих за 11 крейтами</h2>
+      <table>
+        <tr><th>Правило</th><th>Крейт(ы)</th><th>Что изменилось и почему это ограничено</th></tr>
+        <tr>
+          <td><code>itoa-slice-buffer-cast</code></td>
+          <td><code>itoa 1.0.19</code></td>
+          <td>Заменяет приведение указателя unsized-среза <code>MaybeUninit&lt;u8&gt;</code> на <code>core::slice::from_raw_parts</code> по тому же указателю буфера и длине.</td>
+        </tr>
+        <tr>
+          <td><code>percent-encoding-wide-pointer-debug-assert</code></td>
+          <td><code>percent-encoding 2.3.2</code>, <code>form_urlencoded 1.2.3</code></td>
+          <td>Переписывает debug-only проверку равенства широких указателей на сравнение тонких указателей на данные буфера.</td>
+        </tr>
+        <tr>
+          <td><code>once-cell-clone-from-default</code></td>
+          <td><code>once_cell 1.21.4</code></td>
+          <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code> и использует реализацию трейта по умолчанию; публичный impl и итоговое значение сохраняются.</td>
+        </tr>
+        <tr>
+          <td><code>anstyle-parse-unsized-params-cast</code></td>
+          <td><code>anstyle-parse 1.0.1</code></td>
+          <td>Заменяет приведение unsized-среза <code>MaybeUninit&lt;&amp;[u8]&gt;</code> на <code>from_raw_parts</code> по тому же инициализированному префиксу.</td>
+        </tr>
+        <tr>
+          <td><code>same-file-dyn-error-object</code></td>
+          <td><code>same-file 1.0.6</code></td>
+          <td>Пишет существующий тестовый тип <code>Box&lt;error::Error + Send + Sync&gt;</code> с явным <code>dyn</code>; тот же тип и поведение.</td>
+        </tr>
+        <tr>
+          <td><code>bit-vec-clone-from-default</code></td>
+          <td><code>bit-vec 0.10.2</code></td>
+          <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code>; клонирование по умолчанию даёт то же значение.</td>
+        </tr>
+        <tr>
+          <td><code>bit-set-clone-from-default</code></td>
+          <td><code>bit-set 0.11.1</code></td>
+          <td>Та же замена на реализацию трейта по умолчанию для <code>BitSet::clone_from</code>.</td>
+        </tr>
+        <tr>
+          <td><code>libloading-unsafe-extern</code></td>
+          <td><code>libloading 0.9.1</code></td>
+          <td>Помечает существующий блок <code>extern "C"</code> как <code>unsafe</code>, как требует диалект, и заменяет неизвестные диалекту директивы <code>link(...)</code> на инертную аннотацию; символы не меняются.</td>
+        </tr>
+        <tr>
+          <td><code>lazy-static-const-init-heap</code></td>
+          <td><code>lazy_static 1.5.1</code></td>
+          <td>Заменяет инициализатор generic associated-const на const fn, который аллоцирует однократно инициализированное значение; API макроса, однократность и стабильность адреса ссылки на время жизни процесса сохраняются. Граница: хранение переезжает в heap и намеренно живёт весь процесс, как и исходный static.</td>
+        </tr>
+        <tr>
+          <td><code>thread-local-explicit-null-buckets</code></td>
+          <td><code>thread_local 1.1.10</code></td>
+          <td>Явно прописывает 63 null-указателя atomic-корзин и аллоцирует/освобождает массив записей через <code>Vec</code> с тем же размером/раскладкой вместо generic associated const и сбора <code>Box&lt;[Entry]&gt;</code>. Граница: ширина указателя целевой платформы — 64 бита (закреплённая платформа benchmark).</td>
+        </tr>
+      </table>
+      <p class="note">
+        Одиннадцать крейтов приняты потому, что <code>lazy_static</code> и <code>form_urlencoded</code>
+        каждый накрывают зависимую цепочку; пять адаптированных крейтов с зависимостями —
+        <code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
+        <code>libloading</code> и <code>thread_local</code>.
+      </p>
+
+      <h2>Что мы отказались адаптировать</h2>
+      <p>
+        Граница важнее счёта. Блокеры ниже оставлены в честной матрице падений, потому что их
+        исправление удалило бы публичный API, эмулировало build script/proc-macro или переписало бы
+        семантику, которую мы не можем сертифицировать как эквивалентную:
+      </p>
+      <table>
+        <tr><th>Блокер</th><th>Почему правила нет</th></tr>
+        <tr><td><code>serde_core</code> (6 крейтов) и цепочки <code>serde_json</code></td><td>требуется раскрытие macro-module <code>crate_root!</code> и <code>include!</code>, генерируемого <code>build.rs</code>; эмуляция build scripts явно вне границ.</td></tr>
+        <tr><td><code>bytes</code>, <code>either</code>, <code>writeable</code>, <code>anstream</code></td><td>Rattle не может реализовать трейты для <code>str</code>/срезов/<code>dyn</code>; удаление или сужение публичных impl было бы ломающим изменением API.</td></tr>
+        <tr><td><code>memchr</code>, <code>linux-raw-sys</code>, <code>zerocopy</code></td><td>приватные или публичные union потребовали бы структурной переписки, а не безопасного локального фрагмента.</td></tr>
+        <tr><td><code>const-oid</code> (блокирует <code>der</code>/<code>spki</code>/<code>pkcs8</code>)</td><td>unsized DST-поле — публичная особенность раскладки типа, которую Rattle не умеет выразить.</td></tr>
+        <tr><td><code>half</code>, <code>encoding_rs</code>, <code>windows-core</code>, <code>pin-project</code></td><td>требуемые proc-macro зависимости — блокеры по правилам.</td></tr>
+        <tr><td><code>libc</code>, <code>zeroize</code>, <code>nix</code></td><td>unsafe/FFI и платформенные intrinsics вне безопасного подмножества.</td></tr>
+      </table>
+
+      <h2>Что означает таблица 0.5.0</h2>
+      <ul>
+        <li><strong>Unproved accepted:</strong> 66/300 (55 unchanged + 11 adapted), сильно выше цели 30.</li>
+        <li><strong>Proved accepted:</strong> 33/300 (все unchanged), выше цели 20; 0 адаптированных крейтов прошли proved, потому что их тестовые/доказательные обязательства всё ещё падают.</li>
+        <li><strong>Принятые сборки с зависимостями:</strong> 10 (5 unchanged + 5 adapted), цель 10 достигнута.</li>
+        <li><strong>Вызовы API:</strong> 20 вызовов из proved Rattle-приложения по <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, выше цели 10.</li>
+        <li><strong>Ручные порты:</strong> 0 засчитано; по политике учитываются отдельно.</li>
+      </ul>
+      <p>
+        Эти числа измеряют принятие сборки Rust-диалекта, а не функциональную корректность или
+        эквивалентность исходников. Адаптированные крейты — более слабое утверждение, чем unchanged,
+        и гораздо более слабое, чем контракт; Индекс совместимости показывает обе корзины отдельно,
+        чтобы разница оставалась видимой.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Открыть Индекс совместимости на 300 крейтов</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">Сырые результаты и runner</a>
+        <a class="cta" href="../rust-rattle-compatibility/index.ru.html">Статья о benchmark на 300 крейтов</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · правила адаптации и границы 0.5.0</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

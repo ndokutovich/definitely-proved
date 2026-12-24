@@ -70,7 +70,7 @@
 
       <h2>Method</h2>
       <ol>
-        <li>Take the fixed top-300 crate@version snapshot from <code>crates-300.json</code> (overlapping crates keep the earlier top-100 pinned versions).</li>
+        <li>Take the fixed top-300 crate@version snapshot from <code>crates-300.json</code> (top 300 crates by crates.io all-time downloads, snapshot 2026-12-24; overlapping crates keep the earlier top-100 pinned versions).</li>
         <li>Run <code>dp import &lt;crate&gt;@&lt;version&gt;</code>: resolve normal Cargo dependencies
           with <code>cargo metadata --filter-platform x86_64-unknown-linux-gnu</code>, copy original
           package sources unchanged, and generate a Bazel package with

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kani или Rattle? Два бэкенда доказательств, две разные границы · Definitely Proved</title>
+  <meta name="description" content="Kani делает bounded model checking неизменённого Rust; Rattle доказывает контракты AnTT поверх своего Rust-диалекта. Они отвечают на разные вопросы и несут разные границы доверия.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Kani или Rattle? Два бэкенда доказательств, две разные границы">
+  <meta property="og:description" content="Сравнение прямого Kani на неизменённом Rust с контрактами Rattle, эксперименты с фронтендом и уровни свидетельств L0–L6.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/kani-vs-rattle/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../">Главная</a>
+        <a href="../../compat/">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">БЭКЕНДЫ</span>
+        <span class="pill">KANI 0.68 / CBMC 6.11</span>
+        <span class="pill">RATTLE 3237c149</span>
+        <span class="pill green">ГРАНИЦЫ ДОВЕРИЯ</span>
+      </div>
+      <h1>Kani или Rattle? Два бэкенда доказательств, две разные границы</h1>
+      <p class="lede">
+        Реестр контрактов корректности должен честно говорить, что доказывает каждый бэкенд. Kani
+        делает model checking неизменённого Rust в ограниченных harness'ах. Rattle доказывает
+        контракты AnTT поверх своего Rust-диалекта с другой историей адаптации и доверия. Это
+        взаимодополняющие инструменты, а не взаимозаменяемые галочки.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>26</b><span>функций в корпусе фронтенда</span></div>
+        <div class="stat"><b>20/26</b><span>Kani-harness'ов проверено в бюджете</span></div>
+        <div class="stat"><b>6</b><span>таймаутов Kani на 120 с</span></div>
+        <div class="stat"><b>2/2</b><span>негативных контроля Kani упали как ожидалось</span></div>
+      </div>
+
+      <h2>Kani: прямой, ограниченный, близкий к крейту</h2>
+      <p>
+        Kani компилирует Rust-крейт и harness'ы в модель, проверяемую CBMC. В Definitely Proved
+        Kani-пакет хранит harness-крейт <code>kani/</code>, который зависит напрямую от закреплённого
+        неизменённого исходника upstream, и сопоставляет каждый именованный harness с объявленным
+        свойством. Потребительский статус — <code>MODEL_CHECKED</code>, а не <code>PROVED</code>.
+      </p>
+      <div class="panel">
+        <h3>Текущие Kani-пакеты в реестре</h3>
+        <ul>
+          <li><code>hex 0.4.3</code> — round-trip кодирования/декодирования в нижнем регистре на ограниченном 4-байтном входе.</li>
+          <li><code>ipnet</code> (7 версий, 2.9.0–2.12.3) — <code>Ipv4Net::contains</code> против принадлежности по маске префикса для всех 32-битных IPv4-адресов и длин префиксов 0..=32.</li>
+        </ul>
+      </div>
+      <p>
+        Сильные стороны Kani — низкий порог входа и конкретные контрпримеры: он умеет проверять
+        неизменённый Rust и сразу ловит ложное постусловие. Границы явны: ограниченные домены входов и
+        границы unwinding, переменное деление/циклы и большие срезы могут выйти за таймаут, а
+        успешный harness покрывает только свойство и допущения, записанные для этого harness.
+      </p>
+
+      <h2>Rattle: контракты, неограниченные доказательства, адаптированный диалект</h2>
+      <p>
+        Rattle берёт Rattle-библиотеку (Rust-диалект <code>.rt</code> или исходный корень
+        <code>.rs</code>, спецификации AnTT и доказательства) и разряжает объявленные контракты
+        через AnTT. Потребительский статус — <code>PROVED</code>. Поскольку Rattle также поддерживает
+        проекты и транзитивные Rattle-зависимости, доказанную библиотеку можно установить в
+        Rattle-приложение через <code>dp add</code>, <code>dp prove</code> и <code>dp build</code>.
+      </p>
+      <p>
+        Цена — доверительный разрыв и поверхность диалекта. Rattle доказывает адаптированный
+        Rattle-исходник и его MIR под закреплённым коммитом компилятора
+        <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>; фронтенд, верифицированный бэкенд,
+        модель x86/Linux и связанный доказыватель AnTT — границы доверия. Ручная адаптация исходника
+        не является сертификатом эквивалентности. Benchmark совместимости Rust-диалекта делает
+        границу диалекта явной: по снимку топ-300 55 неизменённых плюс 11 автоматически
+        адаптированных крейтов скомпилировались в unproved-режиме, а 33 прошли proved-сборку.
+      </p>
+
+      <h2>Чему научил эксперимент с фронтендом</h2>
+      <p>
+        До выбора общего Rust-фронтенда мы прогнали корпус из 26 функций по категориям арифметика,
+        generics/traits, Option/Result, циклы, срезы/Vec, heap и unsafe:
+      </p>
+      <table>
+        <tr><th>Подход</th><th>Наблюдаемый результат</th><th>Решение</th></tr>
+        <tr><td>Прямой Kani</td><td>20/26 проверено; 2/2 негативных контроля упали как ожидалось; 6 таймаутов на 120 с</td><td>Оставить как baseline для неизменённого Rust и оракул контрпримеров</td></tr>
+        <tr><td>Charon LLBC</td><td>Извлёк весь корпус в 1.5 МБ LLBC JSON; нет бэкенда Rattle/AnTT или отображения контрактов</td><td>Делать узкий spike по арифметике/Option/Result, только если понадобится</td></tr>
+        <tr><td>hax / Aeneas / Lean</td><td>Частичное извлечение в Lean; Aeneas упал на всём корпусе и на случае со срезом</td><td>Исследовательский вариант после определения узкого поддерживаемого подмножества</td></tr>
+        <tr><td>Ограниченный AST-адаптер + Rattle</td><td>Работает для простых адаптированных контрактов и неограниченных арифметических доказательств</td><td>Оставить для контрактов, где подходит ограниченная форма</td></tr>
+      </table>
+      <p>
+        Вывод — не строить сейчас общий компилятор Rust-to-IR. Конвейер преобразования без небольшого
+        явного отображения и заметки о доверии создаёт больший разрыв, чем закрывает.
+      </p>
+
+      <h2>Независимые уровни поддержки: L4, L5, L6</h2>
+      <p>
+        Kani и Rattle могут удовлетворять разным уровням для одной и той же объявленной области:
+      </p>
+      <ul>
+        <li><strong>L4 — formally verified:</strong> каждое положительное объявленное свойство имеет актуальный формальный результат (Rattle accepted или Kani harness verified).</li>
+        <li><strong>L5 — usable Rattle library:</strong> устанавливаемый Rattle-пакет с принятым доказательством библиотеки; его можно использовать из Rattle-проекта.</li>
+        <li><strong>L6 — equivalent to original Rust source:</strong> прямая идентичность исходника harness'а или механически проверенный сертификат трансляции; ручной адаптации недостаточно.</li>
+      </ul>
+      <p>
+        В текущем снимке индекса Kani-пакеты могут иметь прямую идентичность исходника без
+        устанавливаемой Rattle-библиотеки; вручную адаптированные Rattle-пакеты могут быть
+        устанавливаемыми и доказанными без сертификата эквивалентности. Ни один пакет сейчас не
+        удовлетворяет одновременно L5 и L6. Раздельные флаги не дают одному значку скрыть эту разницу.
+      </p>
+
+      <h2>Как выбирать</h2>
+      <ul>
+        <li><strong>Берите Kani</strong>, чтобы проверить конкретное свойство неизменённого Rust на ограниченных входах, особенно когда нужен контрпример или небольшой harness вокруг существующего кода.</li>
+        <li><strong>Берите Rattle</strong> для неограниченных арифметических доказательств, контрактов AnTT и композируемых библиотек/приложений из Rattle-пакетов.</li>
+        <li><strong>Не превращайте</strong> молча Kani-only контракт в Rattle-зависимость: <code>dp add</code> отвергнет его, потому что нет Rattle-библиотеки <code>src/lib.rt</code> для установки.</li>
+        <li><strong>Всегда читайте scope и trust boundary:</strong> свойство <code>MODEL_CHECKED</code> ограничено, а <code>PROVED</code> относится к адаптированному артефакту.</li>
+      </ul>
+
+      <div class="callout">
+        Kani отвечает: «безопасно ли это ограниченное утверждение harness на оригинальном Rust-коде?»
+        Rattle отвечает: «удовлетворяет ли эта Rattle-библиотека своему контракту AnTT под закреплённым
+        тулчейном Rattle?» Это пересекающиеся, но разные утверждения о свидетельствах — и реестр
+        записывает их отдельно.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Совместимость Rust → Rattle</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/hex-0.4.3">Kani-пакет hex</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts/ipnet-2.12.3">Kani-пакет ipnet</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · границы свидетельств Kani и Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Статьи и эксперименты · Definitely Proved</title>
+  <meta name="description" content="Статьи и эксперименты Definitely Proved: кейс rounded-div, совместимость Rust с Rattle, правила адаптации, качество контрактов, проверка Cargo.lock, Rattle-native реестр и сравнение Kani с Rattle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Статьи и эксперименты · Definitely Proved">
+  <meta property="og:description" content="Кейсы, измерения совместимости и заметки о границах доказательств от Definitely Proved.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/index.ru.html">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../">Главная</a>
+        <a href="../compat/">Совместимость</a>
+        <a href="./index.ru.html" aria-current="page">Статьи</a>
+        <a href="./rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p class="kicker">СТАТЬИ И ЭКСПЕРИМЕНТЫ</p>
+      <h1>Что мы нашли, пока строили Definitely Proved.</h1>
+      <p class="lede">
+        Кейсы, измерения совместимости и заметки о границах доказательств. Каждое утверждение
+        разделяет, что проверено машинно, что — ограниченным model checking, а что пока остаётся
+        направлением дизайна.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="./rounded-div/index.ru.html">Начать с кейса rounded-div</a>
+        <a class="cta" href="../compat/">Открыть Индекс совместимости</a>
+      </div>
+
+      <div class="cards">
+        <a class="card" href="./rounded-div/index.ru.html">
+          <span class="tag">Эксперимент 01 · Кейс</span>
+          <h2>Что если бы у Rust был DefinitelyTyped для доказательств корректности?</h2>
+          <p>
+            Предусловие контракта выявило баг округления в <code>rounded-div</code> 0.1.4.
+            Исследуйте карту ошибок <code>u8</code>, исправление в одну строку и доказательство Rattle
+            на всём диапазоне для всех шести типов беззнаковых целых.
+          </p>
+        </a>
+        <a class="card" href="./rust-rattle-compatibility/index.ru.html">
+          <span class="tag">Эксперимент 02 · Совместимость</span>
+          <h2>Какую часть экосистемы Rust Rattle может скомпилировать сегодня?</h2>
+          <p>
+            Benchmark топ-300 crates.io: <code>300/300</code> нормальных графов Cargo разрешено,
+            <code>55</code> unchanged плюс <code>11</code> автоматически адаптированных unproved-сборок
+            принято, <code>33</code> proved-сборки принято, и блокеры диалекта за остальными.
+          </p>
+        </a>
+        <a class="card" href="./adaptation-rules/index.ru.html">
+          <span class="tag">Эксперимент 03 · Адаптация</span>
+          <h2>Что считается выигрышем совместимости: 11 безопасных адаптаций для Rust на Rattle</h2>
+          <p>
+            Таблица 0.5.0 достигает <code>66</code> unproved-принятых крейтов: <code>55</code>
+            unchanged плюс <code>11</code> через версионно-закреплённые детерминированные правила.
+            Каждое правило, его граница и изменения, которые мы отказались делать.
+          </p>
+        </a>
+        <a class="card" href="./contract-strength/index.ru.html">
+          <span class="tag">Качество контракта</span>
+          <h2>Когда доказательство доказывает не то: rattle-budget и мутант return-0</h2>
+          <p>
+            Две верхние границы в ensures прошли Rattle и приняли <code>return 0</code>. Точное
+            равенство отвергло мутанта; аргумент за mutation testing спецификаций, а не только кода.
+          </p>
+        </a>
+        <a class="card" href="./check-locked/index.ru.html">
+          <span class="tag">Потребительский workflow</span>
+          <h2>От Cargo.lock к доказательствам: что проверяет dp check --locked</h2>
+          <p>
+            Точное сопоставление версий и контрольных сумм, режимы <code>attested/local/replay</code>,
+            статусы, GitHub Actions и почему охват репозиториев — не глубина покрытия зависимостей.
+          </p>
+        </a>
+        <a class="card" href="./rattle-ledger/index.ru.html">
+          <span class="tag">Эксперимент 04 · Rattle-native</span>
+          <h2>Двойная запись на Rattle: четырёхсчётный реестр с доказанным пробным балансом</h2>
+          <p>
+            <code>rattle-ledger 0.1.0</code>: фиксированный план из четырёх счетов, пять переходов
+            проводок с границами и машинно-проверенный инвариант
+            <code>Cash + Expense = Payable + Revenue</code>.
+          </p>
+        </a>
+        <a class="card" href="./kani-vs-rattle/index.ru.html">
+          <span class="tag">Бэкенды</span>
+          <h2>Kani или Rattle? Два бэкенда доказательств, две разные границы</h2>
+          <p>
+            Bounded model checking на неизменённом Rust против доказательств AnTT поверх диалекта
+            Rattle: эксперимент с фронтендом на 26 функциях, границы доверия и независимые уровни
+            L4/L5/L6.
+          </p>
+        </a>
+      </div>
+
+      <div class="panel">
+        <h3>Сопутствующие страницы</h3>
+        <ul>
+          <li><a href="../compat/">Индекс совместимости Rattle</a> — поисковая матрица совместимости топ-300.</li>
+          <li><a href="https://github.com/ndokutovich/definitely-proved/blob/main/index.json">Индекс реестра</a> — версионно-закреплённые контракты и свидетельства.</li>
+          <li><a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a> и <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/contract-schema.md">схема контрактов</a> — как использовать и писать пакеты.</li>
+          <li><a href="./index.html">English version</a></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · статьи и эксперименты</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Двойная запись на Rattle: четырёхсчётный реестр с доказанным пробным балансом · Definitely Proved</title>
+  <meta name="description" content="rattle-ledger 0.1.0 — Rattle-native ядро двойной записи: фиксированный план счетов из четырёх счетов, пять переходов проводок с явными границами и машинно-проверенный инвариант пробного баланса Cash + Expense = Payable + Revenue.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Двойная запись на Rattle: четырёхсчётный реестр с доказанным пробным балансом">
+  <meta property="og:description" content="Небольшое бухгалтерское ядро на Rattle: четыре счёта, пять переходов проводок и инвариант, который сохраняется после каждого из них.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-ledger/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../">Главная</a>
+        <a href="../../compat/">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">ЭКСПЕРИМЕНТ 04 · RATTLE-NATIVE</span>
+        <span class="pill">rattle-ledger 0.1.0</span>
+        <span class="pill">ДВОЙНАЯ ЗАПИСЬ</span>
+        <span class="pill green">THEOREM VERIFIED</span>
+      </div>
+      <h1>Двойная запись на Rattle: четырёхсчётный реестр с доказанным пробным балансом</h1>
+      <p class="lede">
+        Двойная бухгалтерия — это в основном инвариант: каждая проводка должна сохранять равенство
+        дебетов и кредитов. Поэтому бухгалтерское ядро хорошо подходит Rattle. <code>rattle-ledger 0.1.0</code> —
+        небольшая Rattle-native библиотека с фиксированным планом из четырёх счетов, пятью переходами
+        с явными границами и машинно-проверенным доказательством, что пробный баланс сохраняется
+        после каждого.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>4</b><span>счёта в фиксированном плане</span></div>
+        <div class="stat"><b>5</b><span>доказанных переходов проводок</span></div>
+        <div class="stat"><b>7</b><span>объявленных свойств контракта</span></div>
+        <div class="stat"><b>1</b><span>инвариант пробного баланса</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-ledger">Пакет rattle-ledger</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-ledger/out/verify.json">verify.json</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/index.json">Индекс реестра</a>
+      </div>
+
+      <h2>Зачем бухгалтерии Rattle?</h2>
+      <p>
+        Полноценная бухгалтерская система — не задача верификации: в ней есть хранение, отчётность,
+        сверка, пользователи, права, импорт и длинный список юрисдикционных правил. Но ядро под ней —
+        чистая арифметика над состоянием. Если состояние явное, план счетов маленький, а арифметика
+        ограничена, Rattle может доказать функции переходов против точной спецификации AnTT, а не
+        только протестировать примеры.
+      </p>
+      <p>
+        В этом и область <code>rattle-ledger</code>: не производственный general ledger, а проверенное
+        ядро, на котором могла бы строиться большая система. У него нет зависимостей, I/O и скрытого
+        изменяемого состояния. Каждый переход принимает четыре баланса и сумму и возвращает четыре
+        новых баланса.
+      </p>
+
+      <h2>Модель: четыре счёта и пробный баланс</h2>
+      <p>
+        План счетов фиксирован и мал:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Id</th><th>Счёт</th><th>Тип</th><th>Нормальный баланс</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0</code></td><td>Cash</td><td>Asset (тип <code>1</code>)</td><td>дебет</td></tr>
+          <tr><td><code>1</code></td><td>Expense</td><td>Expense (тип <code>2</code>)</td><td>дебет</td></tr>
+          <tr><td><code>2</code></td><td>Payable</td><td>Liability (тип <code>3</code>)</td><td>кредит</td></tr>
+          <tr><td><code>3</code></td><td>Revenue</td><td>Income (тип <code>4</code>)</td><td>кредит</td></tr>
+        </tbody>
+      </table>
+      <p>
+        <code>account_kind</code> отображает id <code>0..3</code> в типы <code>1..4</code>, а любой
+        неизвестный id — в <code>0</code>. Его спецификация доказывается напрямую против определения
+        AnTT в <code>specs/Lib.antt</code>.
+      </p>
+      <p>
+        Центральный инвариант — переставленное бухгалтерское уравнение:
+      </p>
+      <pre><code>trial_balance cash expense payable revenue
+  = Cash + Expense == Payable + Revenue</code></pre>
+      <p>
+        В AnTT оно записано через сравнение натуральных чисел, чтобы спецификация не зависела от
+        машинного переполнения:
+      </p>
+      <pre><code>abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → Bool
+trial_balance cash expense payable revenue =
+  leb (cash + expense) (payable + revenue) &&
+  leb (payable + revenue) (cash + expense)</code></pre>
+
+      <h2>Пять переходов проводок</h2>
+      <p>
+        Каждый переход — <code>#[total]</code> функция с явными границами: балансы остаются не выше
+        <code>1 000 000</code>, сумма не может увести счёт, с которого списывается, ниже нуля, а
+        входящее состояние уже должно удовлетворять пробному балансу. У каждого перехода два вида
+        постусловий: точные новые балансы и исходящее уравнение пробного баланса.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Переход</th><th>Проводка</th><th>Граница предусловия</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>post_payment</code></td>
+            <td>Оплатить Expense из Cash: <code>Cash -= amount</code>, <code>Expense += amount</code></td>
+            <td><code>amount ≤ cash</code>, <code>cash ≤ 1 000 000</code>, <code>expense + amount ≤ 1 000 000</code></td>
+          </tr>
+          <tr>
+            <td><code>post_revenue</code></td>
+            <td>Получить Revenue в Cash: <code>Cash += amount</code>, <code>Revenue += amount</code></td>
+            <td><code>cash + amount ≤ 1 000 000</code>, <code>revenue + amount ≤ 1 000 000</code></td>
+          </tr>
+          <tr>
+            <td><code>incur_expense</code></td>
+            <td>Начислить Expense в кредит: <code>Expense += amount</code>, <code>Payable += amount</code></td>
+            <td><code>expense + amount ≤ 1 000 000</code>, <code>payable + amount ≤ 1 000 000</code></td>
+          </tr>
+          <tr>
+            <td><code>settle_payable</code></td>
+            <td>Погасить Payable из Cash: <code>Cash -= amount</code>, <code>Payable -= amount</code></td>
+            <td><code>amount ≤ cash</code>, <code>amount ≤ payable</code></td>
+          </tr>
+          <tr>
+            <td><code>reverse_payment</code></td>
+            <td>Сторнировать часть оплаченного Expense: <code>Cash += amount</code>, <code>Expense -= amount</code></td>
+            <td><code>amount ≤ expense</code>, <code>cash + amount ≤ 1 000 000</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Например, контракт <code>post_payment</code> в <code>src/lib.rt</code> выглядит так:
+      </p>
+      <pre><code>#[total]
+pub fn post_payment(cash, expense, payable, revenue, amount: u32) -&gt; (u32, u32, u32, u32)
+    requires { amount ≤ cash × cash ≤ 1000000 × expense + amount ≤ 1000000 }
+    requires { cash + expense ≡ payable + revenue }
+    ensures { result.0 ≡ cash - amount }
+    ensures { result.1 ≡ expense + amount }
+    ensures { result.2 ≡ payable }
+    ensures { result.3 ≡ revenue }
+    ensures { result.0 + result.1 ≡ result.2 + result.3 }</code></pre>
+
+      <h2>Что доказал Rattle</h2>
+      <p>
+        Семь обязательств доказательства в <code>rattle-libs/rattle-ledger</code> разряжаются штатной
+        тактикой <code>auto</code> в <code>proofs/Lib.antt</code>; аксиомы не добавлялись. Запись
+        пакета в <code>rattle-libs/rattle-ledger/out/verify.json</code> сообщает
+        <code>build.status = accepted</code> и <code>category = theorem_verified</code>, с
+        закреплением на коммит Rattle <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code> и SHA-256
+        компилятора <code>f33002fb…</code>.
+      </p>
+      <p>
+        Запись в реестре — <code>rattle-native</code> библиотека с семью объявленными свойствами:
+        <code>account_kind</code>, <code>trial_balance</code> и пять переходов. <code>index.json</code>
+        помечает её сохранённым формальным свидетельством и достигнутыми <code>L4</code> (formally
+        verified) и <code>L5</code> (usable Rattle library); <code>L6</code> (эквивалентность
+        исходнику оригинального Rust-крейта) не достигнут, потому что это нативная Rattle-библиотека,
+        а не адаптированный сторонний крейт.
+      </p>
+
+      <h2>Как использовать</h2>
+      <p>
+        <code>rattle-ledger</code> автономен: у него нет зависимостей от других пакетов реестра.
+        Проверьте пакет напрямую:
+      </p>
+      <pre><code>dp verify --package rattle-libs/rattle-ledger --rattle-dir /path/to/rattle</code></pre>
+      <p>
+        Или установите его в Rattle-проект:
+      </p>
+      <pre><code>dp new my-app
+cd my-app
+dp add rattle-ledger@0.1.0
+dp prove
+dp build</code></pre>
+      <p>
+        Библиотека — четвёртый Rattle-native пакет в реестре, рядом с <code>rattle-money</code>,
+        <code>rattle-allocation</code> и <code>rattle-budget</code>. Сейчас в реестре 20 пакетов и
+        41 записанное свойство.
+      </p>
+
+      <h2>Что это доказывает — и что нет</h2>
+      <ul>
+        <li>Rattle доказывает адаптированные Rattle-функции и их MIR: точные выходные значения и
+          сохранённое уравнение пробного баланса для каждого входа, удовлетворяющего предусловиям.</li>
+        <li>План счетов фиксирован четырьмя счетами, а балансы — ограниченные значения <code>u32</code>
+          (<code>≤ 1 000 000</code>). Это не универсальный движок планов счетов.</li>
+        <li>В пакете нет хранения, журнала, закрытия периода, мультивалютной конвертации, налоговой
+          логики, отчётности или пользовательской валидации.</li>
+        <li>Доказательство относится к Rattle-исходнику и MIR под закреплённым тулчейном, с обычными
+          границами доверия: доверенный фронтенд, верифицированный бэкенд и модель x86/Linux,
+          связанный AnTT и неверифицированный сам <code>build/rattle</code>.</li>
+        <li>Как Rattle-native артефакт это не внешний контракт для upstream Rust-крейта; сертификат
+          эквивалентности исходников не заявляется.</li>
+      </ul>
+
+      <div class="callout">
+        Бухгалтерия — хорошее первое Rattle-native приложение, потому что сложность здесь не в
+        хранении строк, а в сохранении бухгалтерского уравнения после каждой операции. Здесь эта часть
+        — теорема, а интерфейс точно говорит, какие ограниченные переходы покрыты.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-ledger">Открыть rattle-ledger</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Читать руководство</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · ядро двойной записи, доказанное с Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -25,6 +25,7 @@ const files = [
   "articles/contract-strength/index.html",
   "articles/check-locked/index.html",
   "articles/kani-vs-rattle/index.html",
+  "articles/rattle-ledger/index.html",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -85,6 +86,7 @@ for (const target of [
   "articles/contract-strength/",
   "articles/check-locked/",
   "articles/kani-vs-rattle/",
+  "articles/rattle-ledger/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
@@ -143,6 +145,15 @@ const articleMarkers = {
     "PROVED",
     "L5",
     "L6",
+  ],
+  "articles/rattle-ledger/index.html": [
+    "rattle-ledger 0.1.0",
+    "Cash + Expense = Payable + Revenue",
+    "post_payment",
+    "settle_payable",
+    "reverse_payment",
+    "theorem_verified",
+    "20 packages and 41 recorded properties",
   ],
 };
 for (const [file, markers] of Object.entries(articleMarkers)) {

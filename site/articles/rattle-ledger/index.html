@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Double-entry bookkeeping on Rattle: a four-account ledger with a proved trial balance · Definitely Proved</title>
+  <meta name="description" content="rattle-ledger 0.1.0 is a Rattle-native double-entry ledger core: a fixed four-account chart, five bounded posting transitions, and a machine-checked trial-balance invariant Cash + Expense = Payable + Revenue.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Double-entry bookkeeping on Rattle: a four-account ledger with a proved trial balance">
+  <meta property="og:description" content="A small accounting kernel in Rattle: four accounts, five posting transitions, and the invariant that survives every one of them.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-ledger/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">EXPERIMENT 04 · RATTLE-NATIVE</span>
+        <span class="pill">rattle-ledger 0.1.0</span>
+        <span class="pill">DOUBLE-ENTRY</span>
+        <span class="pill green">THEOREM VERIFIED</span>
+      </div>
+      <h1>Double-entry bookkeeping on Rattle: a four-account ledger with a proved trial balance</h1>
+      <p class="lede">
+        Double-entry bookkeeping is mostly an invariant: every posting must keep debits and credits in
+        balance. That makes a ledger core a good fit for Rattle. <code>rattle-ledger 0.1.0</code> is a
+        small Rattle-native library with a fixed four-account chart, five bounded transitions, and a
+        machine-checked proof that the trial balance survives each one.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>4</b><span>accounts in the fixed chart</span></div>
+        <div class="stat"><b>5</b><span>proved posting transitions</span></div>
+        <div class="stat"><b>7</b><span>declared contract properties</span></div>
+        <div class="stat"><b>1</b><span>trial-balance invariant</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-ledger">rattle-ledger package</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-ledger/out/verify.json">verify.json</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/index.json">Registry index</a>
+      </div>
+
+      <h2>Why put a ledger in Rattle?</h2>
+      <p>
+        A full accounting system is not a verification problem: it has persistence, reporting,
+        reconciliation, users, permissions, imports, and a long list of jurisdiction-specific rules.
+        But the kernel underneath it is pure arithmetic over state. If the state is explicit, the
+        chart is small, and the arithmetic is bounded, Rattle can prove the transition functions
+        against an exact AnTT specification instead of only testing examples.
+      </p>
+      <p>
+        That is the scope of <code>rattle-ledger</code>: not a production general ledger, but a
+        verified core that a larger system could build on. It has no dependencies, no I/O, and no
+        hidden mutable state. Each transition takes four balances and an amount and returns four new
+        balances.
+      </p>
+
+      <h2>The model: four accounts and a trial balance</h2>
+      <p>
+        The chart of accounts is fixed and small:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Id</th><th>Account</th><th>Kind</th><th>Normal balance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>0</code></td><td>Cash</td><td>Asset (kind <code>1</code>)</td><td>debit</td></tr>
+          <tr><td><code>1</code></td><td>Expense</td><td>Expense (kind <code>2</code>)</td><td>debit</td></tr>
+          <tr><td><code>2</code></td><td>Payable</td><td>Liability (kind <code>3</code>)</td><td>credit</td></tr>
+          <tr><td><code>3</code></td><td>Revenue</td><td>Income (kind <code>4</code>)</td><td>credit</td></tr>
+        </tbody>
+      </table>
+      <p>
+        <code>account_kind</code> maps ids <code>0..3</code> to kinds <code>1..4</code> and any unknown
+        id to <code>0</code>. Its specification is proved directly against the AnTT definition in
+        <code>specs/Lib.antt</code>.
+      </p>
+      <p>
+        The central invariant is the rearranged accounting equation:
+      </p>
+      <pre><code>trial_balance cash expense payable revenue
+  = Cash + Expense == Payable + Revenue</code></pre>
+      <p>
+        In AnTT it is stated with natural-number comparison so the specification does not depend on
+        machine overflow:
+      </p>
+      <pre><code>abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → Bool
+trial_balance cash expense payable revenue =
+  leb (cash + expense) (payable + revenue) &&
+  leb (payable + revenue) (cash + expense)</code></pre>
+
+      <h2>Five posting transitions</h2>
+      <p>
+        Each transition is a <code>#[total]</code> function with explicit bounds: balances stay at or
+        below <code>1,000,000</code>, the amount must not underflow the account it is taken from, and
+        the incoming state must already satisfy the trial balance. Every transition has two kinds of
+        postcondition: the exact new balances, and the outgoing trial-balance equation.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Transition</th><th>Posting</th><th>Precondition boundary</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>post_payment</code></td>
+            <td>Pay Expense from Cash: <code>Cash -= amount</code>, <code>Expense += amount</code></td>
+            <td><code>amount ≤ cash</code>, <code>cash ≤ 1,000,000</code>, <code>expense + amount ≤ 1,000,000</code></td>
+          </tr>
+          <tr>
+            <td><code>post_revenue</code></td>
+            <td>Receive Revenue into Cash: <code>Cash += amount</code>, <code>Revenue += amount</code></td>
+            <td><code>cash + amount ≤ 1,000,000</code>, <code>revenue + amount ≤ 1,000,000</code></td>
+          </tr>
+          <tr>
+            <td><code>incur_expense</code></td>
+            <td>Incur Expense on credit: <code>Expense += amount</code>, <code>Payable += amount</code></td>
+            <td><code>expense + amount ≤ 1,000,000</code>, <code>payable + amount ≤ 1,000,000</code></td>
+          </tr>
+          <tr>
+            <td><code>settle_payable</code></td>
+            <td>Pay Payable from Cash: <code>Cash -= amount</code>, <code>Payable -= amount</code></td>
+            <td><code>amount ≤ cash</code>, <code>amount ≤ payable</code></td>
+          </tr>
+          <tr>
+            <td><code>reverse_payment</code></td>
+            <td>Reverse part of a paid Expense: <code>Cash += amount</code>, <code>Expense -= amount</code></td>
+            <td><code>amount ≤ expense</code>, <code>cash + amount ≤ 1,000,000</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        For example, the contract of <code>post_payment</code> in <code>src/lib.rt</code> reads:
+      </p>
+      <pre><code>#[total]
+pub fn post_payment(cash, expense, payable, revenue, amount: u32) -&gt; (u32, u32, u32, u32)
+    requires { amount ≤ cash × cash ≤ 1000000 × expense + amount ≤ 1000000 }
+    requires { cash + expense ≡ payable + revenue }
+    ensures { result.0 ≡ cash - amount }
+    ensures { result.1 ≡ expense + amount }
+    ensures { result.2 ≡ payable }
+    ensures { result.3 ≡ revenue }
+    ensures { result.0 + result.1 ≡ result.2 + result.3 }</code></pre>
+
+      <h2>What Rattle proved</h2>
+      <p>
+        The seven proof obligations in <code>rattle-libs/rattle-ledger</code> are discharged by the stock
+        <code>auto</code> tactic in <code>proofs/Lib.antt</code>; no axioms were added. The package
+        record in <code>rattle-libs/rattle-ledger/out/verify.json</code> reports
+        <code>build.status = accepted</code> and <code>category = theorem_verified</code>, pinned to
+        Rattle commit <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code> and compiler SHA-256
+        <code>f33002fb…</code>.
+      </p>
+      <p>
+        The registry entry is a <code>rattle-native</code> library with seven declared properties:
+        <code>account_kind</code>, <code>trial_balance</code>, and the five transitions.
+        <code>index.json</code> marks it with stored formal evidence and <code>L4</code> (formally
+        verified) and <code>L5</code> (usable Rattle library) met; <code>L6</code> (source equivalence
+        to an original Rust crate) is unmet, because this is a native Rattle library rather than an
+        adapted third-party crate.
+      </p>
+
+      <h2>How to consume it</h2>
+      <p>
+        <code>rattle-ledger</code> is standalone: it has no dependencies on other registry packages.
+        Verify the package directly:
+      </p>
+      <pre><code>dp verify --package rattle-libs/rattle-ledger --rattle-dir /path/to/rattle</code></pre>
+      <p>
+        Or install it into a Rattle project:
+      </p>
+      <pre><code>dp new my-app
+cd my-app
+dp add rattle-ledger@0.1.0
+dp prove
+dp build</code></pre>
+      <p>
+        The library is the fourth Rattle-native package in the registry, alongside
+        <code>rattle-money</code>, <code>rattle-allocation</code>, and <code>rattle-budget</code>. The
+        current registry has 20 packages and 41 recorded properties in total.
+      </p>
+
+      <h2>What this proves — and what it does not</h2>
+      <ul>
+        <li>Rattle proves the adapted Rattle functions and their MIR: exact outputs and the preserved
+          trial-balance equation for every input satisfying the stated preconditions.</li>
+        <li>The chart is fixed to four accounts and balances are bounded <code>u32</code> values
+          (<code>≤ 1,000,000</code>). This is not a general chart-of-accounts engine.</li>
+        <li>There is no persistence, journal, period close, multi-currency conversion, tax logic,
+          reporting, or user-facing validation in this package.</li>
+        <li>The proof concerns Rattle source and MIR under the pinned toolchain, with the usual trust
+          boundaries: trusted frontend, verified backend and x86/Linux model, linked AnTT, and
+          unverified <code>build/rattle</code> itself.</li>
+        <li>As a Rattle-native artifact it is not an external contract for an upstream Rust crate;
+          no source-equivalence certificate is claimed.</li>
+      </ul>
+
+      <div class="callout">
+        A ledger is a good first Rattle-native application because the hard part is not storing rows
+        — it is keeping the accounting equation true after every operation. Here that part is a
+        theorem, and the interface states exactly which bounded transitions are covered.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-ledger">Open rattle-ledger</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Read the guide</a>
+        <a class="cta" href="../../articles/">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · double-entry ledger core proved with Rattle</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>
