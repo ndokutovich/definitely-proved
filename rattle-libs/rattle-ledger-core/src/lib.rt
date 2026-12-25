@@ -1,0 +1,305 @@
+#![dialect(Rust)]
+
+// Pure core state machine for a bounded four-account, single-currency ledger.
+// Accounts 0 and 1 are debit-normal; accounts 2 and 3 are credit-normal.
+// The invariant is a0 + a1 == a2 + a3 (the rearranged accounting equation).
+// Balance bounds are 0..=1_000_000; the journal has four entries.
+
+pub const CAPACITY: u32 = 4;
+pub const REJECTED: u32 = 0;
+pub const POSTED: u32 = 1;
+pub const REVERSED: u32 = 2;
+
+#[derive(Drop, Clone, Copy)]
+pub struct Ledger {
+    pub a0: u32,
+    pub a1: u32,
+    pub a2: u32,
+    pub a3: u32,
+    pub count: u32,
+    pub id0: u32,
+    pub rev0: bool,
+    pub d0: u32,
+    pub c0: u32,
+    pub amt0: u32,
+    pub id1: u32,
+    pub rev1: bool,
+    pub d1: u32,
+    pub c1: u32,
+    pub amt1: u32,
+    pub id2: u32,
+    pub rev2: bool,
+    pub d2: u32,
+    pub c2: u32,
+    pub amt2: u32,
+    pub id3: u32,
+    pub rev3: bool,
+    pub d3: u32,
+    pub c3: u32,
+    pub amt3: u32,
+}
+
+#[total]
+pub fn empty() -> Ledger {
+    Ledger {
+        a0: 0, a1: 0, a2: 0, a3: 0, count: 0,
+        id0: 0, rev0: false, d0: 0, c0: 0, amt0: 0,
+        id1: 0, rev1: false, d1: 0, c1: 0, amt1: 0,
+        id2: 0, rev2: false, d2: 0, c2: 0, amt2: 0,
+        id3: 0, rev3: false, d3: 0, c3: 0, amt3: 0,
+    }
+}
+
+#[total]
+pub fn has_id(l: Ledger, id: u32) -> bool
+    ensures { result ≡ specs.id_present l.count l.id0 l.id1 l.id2 l.id3 id }
+{
+    (l.count > 0 && l.id0 == id)
+        || (l.count > 1 && l.id1 == id)
+        || (l.count > 2 && l.id2 == id)
+        || (l.count > 3 && l.id3 == id)
+}
+
+#[total]
+fn apply_transfer(l: Ledger, debit: u32, credit: u32, amount: u32) -> (Ledger, bool)
+    requires {
+        debit < 4 × credit < 4 × debit ≢ credit
+        × amount ≤ 1000000
+        × l.a0 ≤ 1000000 × l.a1 ≤ 1000000
+        × l.a2 ≤ 1000000 × l.a3 ≤ 1000000
+        × l.a0 + l.a1 ≡ l.a2 + l.a3
+    }
+    ensures { result.0.count ≡ l.count }
+    ensures { result.1 ≡ false → result.0 ≡ l }
+    ensures { result.1 ≡ true → result.0.a0 + result.0.a1 ≡ result.0.a2 + result.0.a3 }
+{
+    let mut b0 = l.a0;
+    let mut b1 = l.a1;
+    let mut b2 = l.a2;
+    let mut b3 = l.a3;
+    let mut ok = true;
+
+    if debit == 0 {
+        if b0 > 1000000 - amount {
+            ok = false;
+        } else {
+            b0 = b0 + amount;
+        }
+    } else if debit == 1 {
+        if b1 > 1000000 - amount {
+            ok = false;
+        } else {
+            b1 = b1 + amount;
+        }
+    } else if debit == 2 {
+        if b2 < amount {
+            ok = false;
+        } else {
+            b2 = b2 - amount;
+        }
+    } else if debit == 3 {
+        if b3 < amount {
+            ok = false;
+        } else {
+            b3 = b3 - amount;
+        }
+    }
+
+    if credit == 0 {
+        if b0 < amount {
+            ok = false;
+        } else {
+            b0 = b0 - amount;
+        }
+    } else if credit == 1 {
+        if b1 < amount {
+            ok = false;
+        } else {
+            b1 = b1 - amount;
+        }
+    } else if credit == 2 {
+        if b2 > 1000000 - amount {
+            ok = false;
+        } else {
+            b2 = b2 + amount;
+        }
+    } else if credit == 3 {
+        if b3 > 1000000 - amount {
+            ok = false;
+        } else {
+            b3 = b3 + amount;
+        }
+    }
+
+    if ok {
+        let mut next = l;
+        next.a0 = b0;
+        next.a1 = b1;
+        next.a2 = b2;
+        next.a3 = b3;
+        (next, true)
+    } else {
+        (l, false)
+    }
+}
+
+#[total]
+fn append_entry(l: Ledger, id: u32, debit: u32, credit: u32, amount: u32) -> Ledger
+    requires { l.count < 4 × id ≢ 0 }
+    ensures { result.count ≡ l.count + 1 }
+    ensures { result.a0 ≡ l.a0 × result.a1 ≡ l.a1 × result.a2 ≡ l.a2 × result.a3 ≡ l.a3 }
+{
+    let mut next = l;
+    if l.count == 0 {
+        next.id0 = id;
+        next.rev0 = false;
+        next.d0 = debit;
+        next.c0 = credit;
+        next.amt0 = amount;
+    } else if l.count == 1 {
+        next.id1 = id;
+        next.rev1 = false;
+        next.d1 = debit;
+        next.c1 = credit;
+        next.amt1 = amount;
+    } else if l.count == 2 {
+        next.id2 = id;
+        next.rev2 = false;
+        next.d2 = debit;
+        next.c2 = credit;
+        next.amt2 = amount;
+    } else {
+        next.id3 = id;
+        next.rev3 = false;
+        next.d3 = debit;
+        next.c3 = credit;
+        next.amt3 = amount;
+    }
+    next.count = l.count + 1;
+    next
+}
+
+#[total]
+fn mark_reversed(l: Ledger, slot: u32) -> Ledger
+    requires { slot < 4 × l.count > slot }
+    ensures { result.count ≡ l.count }
+    ensures { result.a0 ≡ l.a0 × result.a1 ≡ l.a1 × result.a2 ≡ l.a2 × result.a3 ≡ l.a3 }
+{
+    let mut next = l;
+    if slot == 0 {
+        next.rev0 = true;
+    } else if slot == 1 {
+        next.rev1 = true;
+    } else if slot == 2 {
+        next.rev2 = true;
+    } else {
+        next.rev3 = true;
+    }
+    next
+}
+
+#[total]
+pub fn post(l: Ledger, id: u32, debit: u32, credit: u32, amount: u32) -> (Ledger, u32)
+    requires {
+        l.a0 ≤ 1000000 × l.a1 ≤ 1000000
+        × l.a2 ≤ 1000000 × l.a3 ≤ 1000000
+        × l.count ≤ 4
+        × l.a0 + l.a1 ≡ l.a2 + l.a3
+    }
+    ensures { result.0.a0 + result.0.a1 ≡ result.0.a2 + result.0.a3 }
+    ensures { result.1 ≡ 0 → result.0 ≡ l }
+    ensures { result.1 ≡ 1 → result.0.count ≡ l.count + 1 }
+    ensures { specs.id_present l.count l.id0 l.id1 l.id2 l.id3 id ≡ true → result.1 ≡ 0 }
+{
+    if l.count >= CAPACITY || id == 0 || debit >= 4 || credit >= 4 || debit == credit {
+        return (l, 0);
+    }
+    if amount == 0 || amount > 1000000 {
+        return (l, 0);
+    }
+    if has_id(l, id) {
+        return (l, 0);
+    }
+    let (updated, ok) = apply_transfer(l, debit, credit, amount);
+    if !ok {
+        return (l, 0);
+    }
+    (append_entry(updated, id, debit, credit, amount), 1)
+}
+
+#[total]
+pub fn reverse(l: Ledger, id: u32) -> (Ledger, u32)
+    requires {
+        l.a0 ≤ 1000000 × l.a1 ≤ 1000000
+        × l.a2 ≤ 1000000 × l.a3 ≤ 1000000
+        × l.count ≤ 4
+        × l.a0 + l.a1 ≡ l.a2 + l.a3
+    }
+    ensures { result.0.a0 + result.0.a1 ≡ result.0.a2 + result.0.a3 }
+    ensures { result.1 ≡ 0 → result.0 ≡ l }
+{
+    if id == 0 || l.count == 0 {
+        return (l, 0);
+    }
+    if l.count > 0 && l.id0 == id {
+        if l.rev0 || l.d0 >= 4 || l.c0 >= 4 || l.d0 == l.c0 || l.amt0 == 0 || l.amt0 > 1000000 {
+            return (l, 0);
+        }
+        let (updated, ok) = apply_transfer(l, l.c0, l.d0, l.amt0);
+        if !ok {
+            return (l, 0);
+        }
+        return (mark_reversed(updated, 0), 2);
+    }
+    if l.count > 1 && l.id1 == id {
+        if l.rev1 || l.d1 >= 4 || l.c1 >= 4 || l.d1 == l.c1 || l.amt1 == 0 || l.amt1 > 1000000 {
+            return (l, 0);
+        }
+        let (updated, ok) = apply_transfer(l, l.c1, l.d1, l.amt1);
+        if !ok {
+            return (l, 0);
+        }
+        return (mark_reversed(updated, 1), 2);
+    }
+    if l.count > 2 && l.id2 == id {
+        if l.rev2 || l.d2 >= 4 || l.c2 >= 4 || l.d2 == l.c2 || l.amt2 == 0 || l.amt2 > 1000000 {
+            return (l, 0);
+        }
+        let (updated, ok) = apply_transfer(l, l.c2, l.d2, l.amt2);
+        if !ok {
+            return (l, 0);
+        }
+        return (mark_reversed(updated, 2), 2);
+    }
+    if l.count > 3 && l.id3 == id {
+        if l.rev3 || l.d3 >= 4 || l.c3 >= 4 || l.d3 == l.c3 || l.amt3 == 0 || l.amt3 > 1000000 {
+            return (l, 0);
+        }
+        let (updated, ok) = apply_transfer(l, l.c3, l.d3, l.amt3);
+        if !ok {
+            return (l, 0);
+        }
+        return (mark_reversed(updated, 3), 2);
+    }
+    (l, 0)
+}
+
+#[total]
+pub fn step(l: Ledger, kind: u32, id: u32, debit: u32, credit: u32, amount: u32) -> (Ledger, u32)
+    requires {
+        l.a0 ≤ 1000000 × l.a1 ≤ 1000000
+        × l.a2 ≤ 1000000 × l.a3 ≤ 1000000
+        × l.count ≤ 4
+        × l.a0 + l.a1 ≡ l.a2 + l.a3
+    }
+    ensures { result.0.a0 + result.0.a1 ≡ result.0.a2 + result.0.a3 }
+    ensures { result.1 ≡ 0 → result.0 ≡ l }
+{
+    if kind == 1 {
+        post(l, id, debit, credit, amount)
+    } else if kind == 2 {
+        reverse(l, id)
+    } else {
+        (l, 0)
+    }
+}

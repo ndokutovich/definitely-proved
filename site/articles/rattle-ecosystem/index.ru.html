@@ -89,7 +89,7 @@
         <tr><th>Уровень</th><th>Что означает</th><th>Наш измеренный снимок</th></tr>
         <tr><td>Сборка без изменений</td><td>Оригинальный Rust-крейт собирается в Rattle в unproved-режиме</td><td>71/300 топ-крейтов (55 unchanged + 16 adapted); 34/300 также проходят proved-сборку</td></tr>
         <tr><td>Портированная реализация</td><td>Существует переписанный Rattle-крейт под тем же именем</td><td>79/300 крейтов имеют хотя бы один публичный Rattle-порт (80 репозиториев)</td></tr>
-        <tr><td>Закреплённый контракт / evidence</td><td>Узкое свойство сформулировано на закреплённом upstream-крейте и проверено бэкендом</td><td>28 пакетов реестра / 71 записанное свойство (23 внешних + 5 Rattle-native)</td></tr>
+        <tr><td>Закреплённый контракт / evidence</td><td>Узкое свойство сформулировано на закреплённом upstream-крейте и проверено бэкендом</td><td>29 пакетов реестра / 76 записанных свойств (23 внешних + 6 Rattle-native)</td></tr>
         <tr><td>Production 3-tier стек</td><td>Стабильные HTTP/REST, Postgres, auth, миграции, наблюдаемость, LTS, поддержка</td><td>Отсутствует; только разрозненные прототипы и исследовательские демо</td></tr>
       </table>
       <p>
@@ -168,7 +168,7 @@
         <tr><td>Порты — переписанные крейты с самозаявленными свойствами</td><td>Port crosswalk, изолированная пересборка/проверка 9 репо, явное разделение proved / tested / measured</td></tr>
         <tr><td>Доказательства узкие и их легко ослабить</td><td>Закреплённые Kani/Rattle контракты с записанной областью и evidence; <code>check-contribution --diff-base</code> отклоняет удалённые свойства/proofs, изменённые <code>requires</code>/<code>ensures</code>, новые <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code> и новые Kani assumptions</td></tr>
         <tr><td>Нет воспроизводимого пути для вклада</td><td>Static gate + Rattle/Kani replay в PR CI, read-only permissions, уникальность index, human-review checklist и skill контрибьютора</td></tr>
-        <tr><td>Числа покрытия означают разное</td><td>Раздельные уровни: unchanged/adapted/proved сборки, порты, закреплённые контракты (28 пакетов / 71 свойство) и production readiness — никогда не сводим в один зелёный значок</td></tr>
+        <tr><td>Числа покрытия означают разное</td><td>Раздельные уровни: unchanged/adapted/proved сборки, порты, закреплённые контракты (29 пакетов / 76 свойств) и production readiness — никогда не сводим в один зелёный значок</td></tr>
       </table>
       <p>
         Чего инфраструктура не закрывает: пробелы диалекта Rattle (union'ы, unsized-типы,

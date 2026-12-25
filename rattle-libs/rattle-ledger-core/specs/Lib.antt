@@ -1,0 +1,20 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from native.Bool use leb, eqb
+from std.Bool use Bool, cond, true, false, ◌&&◌
+
+abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → Bool
+trial_balance a0 a1 a2 a3 =
+  leb (a0 + a1) (a2 + a3) && leb (a2 + a3) (a0 + a1)
+
+abbrev pub id_present : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+id_present count i0 i1 i2 i3 id =
+  cond (leb 1 count)
+    (cond (eqb i0 id) true
+      (cond (leb 2 count)
+        (cond (eqb i1 id) true
+          (cond (leb 3 count)
+            (cond (eqb i2 id) true
+              (cond (leb 4 count) (eqb i3 id) false))
+            false))
+        false))
+    false

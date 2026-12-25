@@ -99,7 +99,7 @@ for (const target of [
   check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
-check(article.includes("28") && article.includes("71"), "rounded-div article missing updated registry count");
+check(article.includes("29") && article.includes("76"), "rounded-div article missing updated registry count");
 check(article.includes("What comes next?"), "rounded-div article missing next section");
 
 const articleMarkers = {
@@ -161,8 +161,8 @@ const articleMarkers = {
     "settle_payable",
     "reverse_payment",
     "theorem_verified",
-    "28",
-    "71 recorded properties",
+    "29",
+    "76 recorded properties",
   ],
   "articles/contributing/index.html": [
     "How to contribute a contract",

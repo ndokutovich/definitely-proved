@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "rattle_ledger_core",
+    deps = [
+        "//library/std",
+    ],
+)

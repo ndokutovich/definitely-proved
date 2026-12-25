@@ -114,8 +114,8 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. On `main` after `dp 0.7.0` it contains **28 registry
-packages** — 23 external contract packages plus 5 Rattle-native libraries — and **71 recorded
+The registry is intentionally narrow and version-pinned. On `main` after `dp 0.7.0` it contains **29 registry
+packages** — 23 external contract packages plus 6 Rattle-native libraries — and **76 recorded
 properties**:
 
 | Crate | Version(s) | Method | Property |
@@ -140,6 +140,7 @@ properties**:
 | `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
 | `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 | `rattle-ledger` | 0.1.0 | Rattle-native | fixed chart of accounts and double-entry transitions preserving `Cash + Expense = Payable + Revenue` |
+| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, atomic rejection and trial-balance preservation |
 | `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides, 8 posting templates, balance projections, opening balances, and a proven journal scenario preserving the trial balance |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in
@@ -237,14 +238,16 @@ build in a fresh cache proves Rattle's `core` and `std` crates and can take seve
 dependency scopes/properties, scanned app functions, assumptions, and trust boundaries; the human
 message is derived from that structured report.
 
-The registry also includes five Rattle-native libraries under `rattle-libs/`:
+The registry also includes six Rattle-native libraries under `rattle-libs/`:
 `rattle-money` (checked money add/sub and rounded average, depending on `rounded-div` and
 `checked_ops`), `rattle-allocation` (floor/remainder and rounded share, depending on
 `rattle-money`), `rattle-budget` (capped rounded share, depending on `rattle-allocation` and
 `rattle-money`), `rattle-ledger` (standalone double-entry ledger core: a fixed four-account
 chart of accounts and five bounded posting transitions that preserve the trial balance equation),
 and `rattle-ledger-enterprise` (generated from `rattle-libs/rattle-ledger/config/enterprise.json`
-by `config/generate.py`: eight accounts, debit/credit sides, and eight bounded posting templates).
+by `config/generate.py`: eight accounts, debit/credit sides, and eight bounded posting templates),
+and `rattle-ledger-core` (pure bounded `step` state machine with journal, duplicate-id, reversal and
+atomic rejection proofs).
 `dp add rattle-budget@0.1.0` resolves the whole graph to five locked packages with transitive
 dependency edges, and Rattle proves the composed application through the library contracts.
 

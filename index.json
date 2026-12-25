@@ -3887,6 +3887,156 @@
     {
       "contract": {
         "ensures": "",
+        "meaning": "Pure ledger step keeps a0 + a1 = a2 + a3 for bounded u32 balances; posting rejects duplicates and bound violations atomically; reversal applies opposite postings and rejects missing/already-reversed entries.",
+        "requires": ""
+      },
+      "crate": "rattle-ledger-core",
+      "evidence": {
+        "bounded_enumeration": null,
+        "compiler": {
+          "bazel": "bazel 9.3.1",
+          "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        },
+        "mutants": [],
+        "native_tests": null,
+        "rattle": {
+          "negative_category": null,
+          "negative_status": null,
+          "original_category": "theorem_verified",
+          "original_status": "accepted",
+          "summary": null
+        },
+        "report": "rattle-libs/rattle-ledger-core/out/verify.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "kind": "rattle-library",
+      "license": "Apache-2.0",
+      "package": "rattle-libs/rattle-ledger-core",
+      "properties": [
+        {
+          "id": "step_preserves_trial_balance",
+          "meaning": "Every call to step returns a ledger whose debit-normal balance sum equals its credit-normal balance sum"
+        },
+        {
+          "id": "step_rejection_is_atomic",
+          "meaning": "When step returns status 0 (rejected), the returned ledger is identical to the input ledger"
+        },
+        {
+          "id": "post_duplicate_id_rejected",
+          "meaning": "post rejects an id already present in the journal and leaves the ledger unchanged"
+        },
+        {
+          "id": "post_appends_entry",
+          "meaning": "A successful post increments the journal count by one and returns status 1"
+        },
+        {
+          "id": "reverse_rejection_is_atomic",
+          "meaning": "A failed reverse (missing id, already reversed, invalid entry, or bound violation) returns the input ledger unchanged"
+        }
+      ],
+      "rattle": {
+        "dependencies": [],
+        "files": [
+          "README.md",
+          "proofs/Lib.antt",
+          "specs/Lib.antt",
+          "src/lib.rt"
+        ],
+        "kind": "rattle-native",
+        "package": "rattle-libs/rattle-ledger-core",
+        "target": "rattle_ledger_core"
+      },
+      "rattle_compatible": true,
+      "readme": "rattle-libs/rattle-ledger-core/README.md",
+      "repository": "https://github.com/ndokutovich/definitely-proved",
+      "scope": {
+        "instantiation": {},
+        "kind": "crate",
+        "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, and trial-balance preservation.",
+        "symbol": "rattle-ledger-core",
+        "whole_crate": true
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [
+            "rattle.files",
+            "src/lib.rt"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "installable Rattle library present",
+          "status": "met"
+        },
+        "L6": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "equivalence certificate"
+          ],
+          "reason": "no source-equivalence certificate",
+          "status": "unmet"
+        }
+      },
+      "symbol": "rattle-ledger-core",
+      "version": "0.1.0"
+    },
+    {
+      "contract": {
+        "ensures": "",
         "meaning": "Configurable double-entry ledger core: posting templates preserve sum(debit-normal balances) = sum(credit-normal balances).",
         "requires": ""
       },

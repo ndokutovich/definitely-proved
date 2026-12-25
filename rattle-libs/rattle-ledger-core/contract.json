@@ -1,0 +1,46 @@
+{
+  "schema": "definitely-proved.rattle-library.v1",
+  "crate": "rattle-ledger-core",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/ndokutovich/definitely-proved",
+  "symbol": "rattle-ledger-core",
+  "scope": {
+    "kind": "crate",
+    "symbol": "rattle-ledger-core",
+    "instantiation": {},
+    "whole_crate": true,
+    "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, and trial-balance preservation."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "",
+    "meaning": "Pure ledger step keeps a0 + a1 = a2 + a3 for bounded u32 balances; posting rejects duplicates and bound violations atomically; reversal applies opposite postings and rejects missing/already-reversed entries."
+  },
+  "properties": [
+    {
+      "id": "step_preserves_trial_balance",
+      "meaning": "Every call to step returns a ledger whose debit-normal balance sum equals its credit-normal balance sum"
+    },
+    {
+      "id": "step_rejection_is_atomic",
+      "meaning": "When step returns status 0 (rejected), the returned ledger is identical to the input ledger"
+    },
+    {
+      "id": "post_duplicate_id_rejected",
+      "meaning": "post rejects an id already present in the journal and leaves the ledger unchanged"
+    },
+    {
+      "id": "post_appends_entry",
+      "meaning": "A successful post increments the journal count by one and returns status 1"
+    },
+    {
+      "id": "reverse_rejection_is_atomic",
+      "meaning": "A failed reverse (missing id, already reversed, invalid entry, or bound violation) returns the input ledger unchanged"
+    }
+  ],
+  "rattle": {
+    "target": "rattle_ledger_core",
+    "dependencies": []
+  }
+}

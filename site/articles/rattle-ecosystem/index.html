@@ -89,7 +89,7 @@
         <tr><th>Layer</th><th>What it means</th><th>Our measured snapshot</th></tr>
         <tr><td>Unchanged build acceptance</td><td>Original Rust crate compiles unproved under Rattle</td><td>71/300 top crates (55 unchanged + 16 adapted); 34/300 also pass the proved build</td></tr>
         <tr><td>Ported implementation</td><td>A rewritten Rattle crate exists for the same crate name</td><td>79/300 crates have at least one public Rattle port (80 repositories)</td></tr>
-        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>28 registry packages / 71 recorded properties (23 external + 5 Rattle-native)</td></tr>
+        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>29 registry packages / 76 recorded properties (23 external + 6 Rattle-native)</td></tr>
         <tr><td>Production 3-tier stack</td><td>Stable HTTP/REST, Postgres, auth, migrations, observability, LTS, support</td><td>Not present; only scattered prototypes and research demos</td></tr>
       </table>
       <p>
@@ -166,7 +166,7 @@
         <tr><td>Ports are rewritten crates with self-reported claims</td><td>Port crosswalk, 9-repo isolated rebuild/proof probe, explicit separation of proved vs tested vs measured claims</td></tr>
         <tr><td>Proofs are narrow and easy to weaken</td><td>Pinned Kani/Rattle contracts with recorded scope and evidence; <code>check-contribution --diff-base</code> rejects deleted properties/proofs, changed <code>requires</code>/<code>ensures</code>, new <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code>, and new Kani assumptions</td></tr>
         <tr><td>No reproducible contribution path</td><td>Static gate + Rattle/Kani replay in PR CI, read-only permissions, registry index uniqueness, human-review checklist and contributor skill</td></tr>
-        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (28 packages / 71 properties), and production readiness — never collapsed into one green badge</td></tr>
+        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (29 packages / 76 properties), and production readiness — never collapsed into one green badge</td></tr>
       </table>
       <p>
         What it does not close: Rattle's dialect gaps (unions, unsized types, proc-macro/macro-module

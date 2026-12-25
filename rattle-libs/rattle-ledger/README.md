@@ -1,5 +1,8 @@
 # rattle-ledger 0.1.0
 
+A pure bounded step state machine with a four-entry journal, duplicate-id rejection and reversal
+lives in [`rattle-ledger-core`](../rattle-ledger-core/README.md).
+
 Rattle-native double-entry ledger core over a fixed four-account chart of accounts.
 
 ## Model
