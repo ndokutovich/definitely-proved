@@ -81,13 +81,17 @@
         are copies of the compiler/AnTT tree, not 397k unique first-party proofs.
       </p>
 
-      <h2>Four different meanings of “coverage”</h2>
+      <h2>Distinct coverage layers — do not collapse them</h2>
       <p>
-        The main source of confusion in Rattle discussions is collapsing four claims into one:
+        The main source of confusion in Rattle discussions is collapsing five claims into one.
+        In particular, “71 accepted” is a combined number: 55 unchanged plus 16 automatically adapted,
+        not 71 source-compatible crates:
       </p>
       <table>
         <tr><th>Layer</th><th>What it means</th><th>Our measured snapshot</th></tr>
-        <tr><td>Unchanged build acceptance</td><td>Original Rust crate compiles unproved under Rattle</td><td>71/300 top crates (55 unchanged + 16 adapted); 34/300 also pass the proved build</td></tr>
+        <tr><td>Unchanged build acceptance</td><td>Original Rust crate compiles unproved with no source edits</td><td>55/300 top crates</td></tr>
+        <tr><td>Automatically adapted build</td><td>A version-pinned deterministic rule changes only the generated copy; upstream source stays untouched</td><td>16/16 benchmark-adapted crates unproved, 1 also proved</td></tr>
+        <tr><td>Total unproved accepted</td><td>Combined unchanged + automatically adapted builds</td><td>71/300 unproved; 34/300 proved (33 unchanged + 1 adapted)</td></tr>
         <tr><td>Ported implementation</td><td>A rewritten Rattle crate exists for the same crate name</td><td>79/300 crates have at least one public Rattle port (80 repositories)</td></tr>
         <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>29 registry packages / 76 recorded properties (23 external + 6 Rattle-native)</td></tr>
         <tr><td>Production 3-tier stack</td><td>Stable HTTP/REST, Postgres, auth, migrations, observability, LTS, support</td><td>Not present; only scattered prototypes and research demos</td></tr>
@@ -112,7 +116,11 @@
         We rebuilt nine port repositories locally with the pinned Rattle commit
         <code>3237c1496</code>, Bazel 9.3.1 and a shared Bazel disk cache. All nine built successfully
         with <code>bazel build //...</code>, with no <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>
-        markers and no emitted <code>*.axioms</code> files:
+        markers and no emitted <code>*.axioms</code> files. This is a <strong>purposeful relevance sample,
+        not a random or maturity-ranked sample</strong>: all eight unique crates that have both a registry
+        contract and a matching port (adler2, byteorder, fnv, hex, ipnet, rustc-hash, strsim, utf8parse)
+        plus one adapted crate with a port (foldhash), spanning hashing, encoding, text and networking.
+        Nine of 79 is not an estimate of the whole port population:
       </p>
       <table>
         <tr><th>Port</th><th>Build time</th><th>Scope claimed by its README</th></tr>
@@ -132,6 +140,42 @@
         vectors against the Rust crate; the Rattle frontend/backend and machine model remain trust
         boundaries. The port repositories are GPL-3.0, so we did not copy their code or specs into
         our Apache-2.0 registry; the nine rebuilds were only a reproducibility and scope probe.
+      </p>
+
+      <h2>What one week can and cannot tell us</h2>
+      <p>
+        A successful rebuild proves that a repository builds and its proof targets pass in a pinned
+        environment at this commit. It does not prove that its specifications are complete,
+        non-vacuous, or able to reject semantic mutants. Reproducibility and specification quality
+        are separate axes; our gate already adds <code>--diff-base</code> weakening checks, replay and
+        mutation/negative tests, but a formal contract-quality rubric (property completeness,
+        precondition consistency, mutation detection) is still a next step.
+      </p>
+      <p>
+        Likewise, stars and repository counts one week after launch measure an attention spike, not
+        maturity: 596 zero-star repositories are expected at this age. A useful longitudinal
+        <em>State of Rattle Ecosystem</em> should re-sample after a month and track independent
+        contributors, repeat author activity, downstream dependents, abandoned-repository share,
+        reproducibility after compiler updates, and projects with working CI. Without a time series
+        it is impossible to separate the launch wave from a durable ecosystem.
+      </p>
+
+      <h2>From a snapshot to “State of Rattle Ecosystem”</h2>
+      <p>
+        The next edition should be a repeatable weekly snapshot with the same schema and an immutable
+        history. Five dimensions:
+      </p>
+      <table>
+        <tr><th>Dimension</th><th>What we measure</th><th>First-week baseline</th></tr>
+        <tr><td><strong>Adoption</strong></td><td>Unique owners/repos, independent contributors, repeat author activity, external dependents</td><td>900 repos / 428 owners; 596 zero-star — an attention spike, not maturity</td></tr>
+        <tr><td><strong>Compatibility</strong></td><td>Unchanged, automatically adapted and proved build acceptance against a pinned compiler</td><td>55 unchanged / 16 adapted → 71 unproved accepted; 34 proved (33 + 1)</td></tr>
+        <tr><td><strong>Verification</strong></td><td>Port rebuilds, axioms/unproved markers, contract-quality rubric (property completeness, precondition consistency, semantic mutation detection)</td><td>9 port rebuilds, 0 axioms; contract-quality rubric not yet formalized</td></tr>
+        <tr><td><strong>Reproducibility</strong></td><td>Same commit rebuilds after compiler updates in a pinned toolchain</td><td>Pinned Rattle <code>3237c1496</code>, Bazel 9.3.1; one observation only</td></tr>
+        <tr><td><strong>Maintenance</strong></td><td>Abandoned share, working CI, push cadence, issue/PR response</td><td>815/835 pushed within 7 days at snapshot; too early to score abandonment</td></tr>
+      </table>
+      <p>
+        Run weekly under one schema, this becomes an empirical software-engineering time series
+        rather than a launch-day article.
       </p>
 
       <h2>Where the ecosystem is moving</h2>
@@ -166,6 +210,7 @@
         <tr><td>Ports are rewritten crates with self-reported claims</td><td>Port crosswalk, 9-repo isolated rebuild/proof probe, explicit separation of proved vs tested vs measured claims</td></tr>
         <tr><td>Proofs are narrow and easy to weaken</td><td>Pinned Kani/Rattle contracts with recorded scope and evidence; <code>check-contribution --diff-base</code> rejects deleted properties/proofs, changed <code>requires</code>/<code>ensures</code>, new <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code>, and new Kani assumptions</td></tr>
         <tr><td>No reproducible contribution path</td><td>Static gate + Rattle/Kani replay in PR CI, read-only permissions, registry index uniqueness, human-review checklist and contributor skill</td></tr>
+        <tr><td>Passing rebuild ≠ meaningful specification</td><td>Semantic diff gate rejects weakened contracts, proofs, unproved markers and axioms; replay + mutation/negative tests; contract-quality rubric still needs formalization</td></tr>
         <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (29 packages / 76 properties), and production readiness — never collapsed into one green badge</td></tr>
       </table>
       <p>
