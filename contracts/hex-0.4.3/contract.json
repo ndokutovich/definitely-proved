@@ -24,12 +24,12 @@
     "symbol": "hex::encode_to_slice",
     "instantiation": {},
     "whole_crate": false,
-    "note": "Checked with Kani: for every 4-byte input array, lowercase hex encode_to_slice followed by decode_to_slice round-trips to the original bytes. Other lengths, uppercase encoding, streaming/serde traits, and error-message variants are not verified."
+    "note": "Checked with Kani: lowercase encode/decode round-trip and exact lowercase encode output for every 4-byte input. Other lengths, uppercase encoding, streaming/serde traits, and error variants are outside this contract."
   },
   "contract": {
     "requires": "",
-    "ensures": "hex encode_to_slice followed by decode_to_slice returns the original 4 bytes",
-    "meaning": "Hex encoding round-trip: encode_to_slice then decode_to_slice preserves every byte of a 4-byte input array"
+    "ensures": "Lowercase encode_to_slice writes the exact hex digits for every 4-byte input and decode_to_slice preserves every byte",
+    "meaning": "Lowercase hex encode_to_slice writes exactly the independent hex digits for every 4-byte input, and encode_to_slice followed by decode_to_slice round-trips every 4-byte input"
   },
   "adaptation": {
     "kind": "direct Kani harness on the pinned Rust crate",
@@ -42,13 +42,21 @@
   },
   "kani": {
     "manifest_path": "kani/Cargo.toml",
-    "harnesses": ["hex_encode_decode_roundtrip_4"]
+    "harnesses": [
+      "hex_encode_decode_roundtrip_4",
+      "hex_encode_4_matches_lowercase"
+    ]
   },
   "properties": [
     {
       "id": "hex_encode_decode_roundtrip_4",
       "meaning": "Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array",
       "harness": "hex_encode_decode_roundtrip_4"
+    },
+    {
+      "id": "hex_encode_4_matches_lowercase",
+      "meaning": "hex::encode_to_slice over every 4-byte input writes exactly the lowercase hexadecimal digits from an independent nibble table",
+      "harness": "hex_encode_4_matches_lowercase"
     }
   ]
 }

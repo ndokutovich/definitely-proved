@@ -14,8 +14,9 @@ Repository: https://github.com/oyvindln/adler2.
 ## Properties
 
 - `adler32_4_matches_definition` — adler32_slice over every 4-byte slice equals the independent byte-wise Adler-32 definition.
+- `adler32_streaming_resume_matches_single_pass` — Adler32::write_slice over a 2-byte chunk followed by from_checksum resume over a second 2-byte chunk equals the single-pass checksum of the 4 bytes.
 
 ## Boundaries
 
 Direct Kani harness on the unmodified pinned source. Results depend on the bounded harness inputs,
-unwinding bounds, and Kani/CBMC trust; other functions and lengths are not covered.
+unwinding bounds, and Kani/CBMC trust; other lengths, reader-based adler32, and other functions are not covered.

@@ -24,12 +24,12 @@
     "symbol": "adler2::adler32_slice",
     "instantiation": {},
     "whole_crate": false,
-    "note": "Checked with Kani: Adler-32 over a 4-byte slice equals the byte-wise definition over the bounded harness inputs; all other APIs and lengths are outside this contract."
+    "note": "Checked with Kani: adler32_slice over every 4-byte slice, and Adler32::write_slice + from_checksum resume across two 2-byte chunks. Other lengths, reader-based adler32, and other APIs are outside this contract."
   },
   "contract": {
     "requires": "",
-    "ensures": "Adler-32 over a 4-byte slice equals the byte-wise definition",
-    "meaning": "Adler-32 over a 4-byte slice equals the byte-wise definition"
+    "ensures": "adler32_slice matches the byte-wise Adler-32 definition over 4 bytes and Adler32 streaming resume matches a single pass over two 2-byte chunks",
+    "meaning": "adler32_slice matches the byte-wise Adler-32 definition over 4 bytes, and Adler32 write_slice/from_checksum resume matches a single pass over two 2-byte chunks"
   },
   "adaptation": {
     "kind": "direct Kani harness on the pinned Rust crate",
@@ -41,7 +41,8 @@
   "kani": {
     "manifest_path": "kani/Cargo.toml",
     "harnesses": [
-      "adler32_4_matches_definition"
+      "adler32_4_matches_definition",
+      "adler32_streaming_resume_matches_single_pass"
     ]
   },
   "properties": [
@@ -49,6 +50,11 @@
       "id": "adler32_4_matches_definition",
       "meaning": "adler32_slice over every 4-byte slice equals the independent byte-wise Adler-32 definition",
       "harness": "adler32_4_matches_definition"
+    },
+    {
+      "id": "adler32_streaming_resume_matches_single_pass",
+      "meaning": "Adler32 write_slice over a 2-byte chunk followed by from_checksum resume over a second 2-byte chunk equals the single-pass checksum of the 4 bytes",
+      "harness": "adler32_streaming_resume_matches_single_pass"
     }
   ]
 }

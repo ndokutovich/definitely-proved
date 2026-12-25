@@ -16,7 +16,7 @@ Repository: <https://github.com/krisprice/ipnet>.
 
 ## Properties checked
 
-Two Kani harnesses in `kani/src/lib.rs` check the implementation directly against independent
+Three Kani harnesses in `kani/src/lib.rs` check the implementation directly against independent
 prefix-mask formulas:
 
 1. `ipv4_contains_addr_matches_mask`: for all 32-bit `addr`, prefix lengths `0..=32` and 32-bit
@@ -25,19 +25,23 @@ prefix-mask formulas:
 2. `ipv4_contains_net_matches_mask`: for two IPv4 networks A and B, `A.contains(&B)` equals
    `B.prefix_len >= A.prefix_len` and `(B.addr & mask(A.prefix_len)) ==
    (A.addr & mask(A.prefix_len))`.
+3. `ipv4_network_broadcast_netmask_match_prefix`: for every address and prefix length `0..=32`,
+   `Ipv4Net::netmask`, `hostmask`, `network`, and `broadcast` equal `mask(prefix)`, `!mask(prefix)`,
+   `addr & mask(prefix)`, and `addr | !mask(prefix)`.
 
 ## Evidence
 
 `out/kani.json` records Kani `0.68.0` / CBMC `6.11.0` in WSL Ubuntu 24.04:
 
 - `ipv4_contains_addr_matches_mask` — `verified / model_checked`;
-- `ipv4_contains_net_matches_mask` — `verified / model_checked`.
+- `ipv4_contains_net_matches_mask` — `verified / model_checked`;
+- `ipv4_network_broadcast_netmask_match_prefix` — `verified / model_checked`.
 
-`dp verify --package contracts/ipnet-2.12.3 --backend kani` runs both harnesses.
+`dp verify --package contracts/ipnet-2.12.3 --backend kani` runs all three harnesses.
 
 ## Boundaries
 
-IPv6 operations, parsing, aggregation, and all other `ipnet` methods are not covered. Kani is a
+IPv6 operations, parsing, aggregation, and other `ipnet` methods are not covered. Kani is a
 bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and
 Kani/CBMC tool trust. Evidence concerns the pinned Rust crate directly, not an adapted Rattle
 source. `dp validate` verifies the pinned upstream archive and files; `dp generate` is a no-op for

@@ -2,8 +2,8 @@
   "contracts": [
     {
       "contract": {
-        "ensures": "Adler-32 over a 4-byte slice equals the byte-wise definition",
-        "meaning": "Adler-32 over a 4-byte slice equals the byte-wise definition",
+        "ensures": "adler32_slice matches the byte-wise Adler-32 definition over 4 bytes and Adler32 streaming resume matches a single pass over two 2-byte chunks",
+        "meaning": "adler32_slice matches the byte-wise Adler-32 definition over 4 bytes, and Adler32 write_slice/from_checksum resume matches a single pass over two 2-byte chunks",
         "requires": ""
       },
       "crate": "adler2",
@@ -19,6 +19,10 @@
             {
               "name": "adler32_4_matches_definition",
               "status": "verified"
+            },
+            {
+              "name": "adler32_streaming_resume_matches_single_pass",
+              "status": "verified"
             }
           ],
           "status": "verified",
@@ -29,7 +33,7 @@
           "trust_boundaries": [
             "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
             "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
-            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
           ]
         },
         "report": "contracts/adler2-2.0.1/out/kani.json",
@@ -48,6 +52,11 @@
           "harness": "adler32_4_matches_definition",
           "id": "adler32_4_matches_definition",
           "meaning": "adler32_slice over every 4-byte slice equals the independent byte-wise Adler-32 definition"
+        },
+        {
+          "harness": "adler32_streaming_resume_matches_single_pass",
+          "id": "adler32_streaming_resume_matches_single_pass",
+          "meaning": "Adler32 write_slice over a 2-byte chunk followed by from_checksum resume over a second 2-byte chunk equals the single-pass checksum of the 4 bytes"
         }
       ],
       "rattle_compatible": false,
@@ -56,7 +65,7 @@
       "scope": {
         "instantiation": {},
         "kind": "function",
-        "note": "Checked with Kani: Adler-32 over a 4-byte slice equals the byte-wise definition over the bounded harness inputs; all other APIs and lengths are outside this contract.",
+        "note": "Checked with Kani: adler32_slice over every 4-byte slice, and Adler32::write_slice + from_checksum resume across two 2-byte chunks. Other lengths, reader-based adler32, and other APIs are outside this contract.",
         "symbol": "adler2::adler32_slice",
         "whole_crate": false
       },
@@ -137,8 +146,8 @@
     },
     {
       "contract": {
-        "ensures": "BigEndian u32 read/write match standard byte conversions",
-        "meaning": "BigEndian u32 read/write match standard byte conversions",
+        "ensures": "BigEndian and LittleEndian u32 read/write match standard byte conversions",
+        "meaning": "BigEndian and LittleEndian read_u32/write_u32 match u32::from_*_bytes and value.to_*_bytes for every input",
         "requires": ""
       },
       "crate": "byteorder",
@@ -158,6 +167,14 @@
             {
               "name": "write_u32_matches_to_be_bytes",
               "status": "verified"
+            },
+            {
+              "name": "read_u32_matches_from_le_bytes",
+              "status": "verified"
+            },
+            {
+              "name": "write_u32_matches_to_le_bytes",
+              "status": "verified"
             }
           ],
           "status": "verified",
@@ -168,7 +185,7 @@
           "trust_boundaries": [
             "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
             "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
-            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
           ]
         },
         "report": "contracts/byteorder-1.5.1/out/kani.json",
@@ -192,6 +209,16 @@
           "harness": "write_u32_matches_to_be_bytes",
           "id": "write_u32_matches_to_be_bytes",
           "meaning": "BigEndian::write_u32 writes value.to_be_bytes for every u32"
+        },
+        {
+          "harness": "read_u32_matches_from_le_bytes",
+          "id": "read_u32_matches_from_le_bytes",
+          "meaning": "LittleEndian::read_u32 over a 4-byte array equals u32::from_le_bytes"
+        },
+        {
+          "harness": "write_u32_matches_to_le_bytes",
+          "id": "write_u32_matches_to_le_bytes",
+          "meaning": "LittleEndian::write_u32 writes value.to_le_bytes for every u32"
         }
       ],
       "rattle_compatible": false,
@@ -200,7 +227,7 @@
       "scope": {
         "instantiation": {},
         "kind": "function",
-        "note": "Checked with Kani: BigEndian u32 read/write match standard byte conversions over the bounded harness inputs; all other APIs and lengths are outside this contract.",
+        "note": "Checked with Kani: BigEndian and LittleEndian u32 read/write match standard byte conversions over all 4-byte arrays and u32 values. Other widths, other endian helpers, and IO traits are outside this contract.",
         "symbol": "BigEndian::read_u32",
         "whole_crate": false
       },
@@ -1646,8 +1673,8 @@
     },
     {
       "contract": {
-        "ensures": "hex encode_to_slice followed by decode_to_slice returns the original 4 bytes",
-        "meaning": "Hex encoding round-trip: encode_to_slice then decode_to_slice preserves every byte of a 4-byte input array",
+        "ensures": "Lowercase encode_to_slice writes the exact hex digits for every 4-byte input and decode_to_slice preserves every byte",
+        "meaning": "Lowercase hex encode_to_slice writes exactly the independent hex digits for every 4-byte input, and encode_to_slice followed by decode_to_slice round-trips every 4-byte input",
         "requires": ""
       },
       "crate": "hex",
@@ -1663,6 +1690,10 @@
             {
               "name": "hex_encode_decode_roundtrip_4",
               "status": "verified"
+            },
+            {
+              "name": "hex_encode_4_matches_lowercase",
+              "status": "verified"
             }
           ],
           "status": "verified",
@@ -1673,7 +1704,7 @@
           "trust_boundaries": [
             "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
             "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
-            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
           ]
         },
         "report": "contracts/hex-0.4.3/out/kani.json",
@@ -1692,6 +1723,11 @@
           "harness": "hex_encode_decode_roundtrip_4",
           "id": "hex_encode_decode_roundtrip_4",
           "meaning": "Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array"
+        },
+        {
+          "harness": "hex_encode_4_matches_lowercase",
+          "id": "hex_encode_4_matches_lowercase",
+          "meaning": "hex::encode_to_slice over every 4-byte input writes exactly the lowercase hexadecimal digits from an independent nibble table"
         }
       ],
       "rattle_compatible": false,
@@ -1700,7 +1736,7 @@
       "scope": {
         "instantiation": {},
         "kind": "function",
-        "note": "Checked with Kani: for every 4-byte input array, lowercase hex encode_to_slice followed by decode_to_slice round-trips to the original bytes. Other lengths, uppercase encoding, streaming/serde traits, and error-message variants are not verified.",
+        "note": "Checked with Kani: lowercase encode/decode round-trip and exact lowercase encode output for every 4-byte input. Other lengths, uppercase encoding, streaming/serde traits, and error variants are outside this contract.",
         "symbol": "hex::encode_to_slice",
         "whole_crate": false
       },
@@ -2764,8 +2800,8 @@
     },
     {
       "contract": {
-        "ensures": "Ipv4Net::contains matches prefix-mask membership",
-        "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes",
+        "ensures": "Ipv4Net containment and prefix projections match standard prefix-mask formulas over all IPv4 addresses and prefix lengths 0..=32",
+        "meaning": "For every IPv4 address and prefix length 0..=32, Ipv4Net contains and netmask/hostmask/network/broadcast agree with independent bit-mask formulas",
         "requires": ""
       },
       "crate": "ipnet",
@@ -2785,17 +2821,21 @@
             {
               "name": "ipv4_contains_net_matches_mask",
               "status": "verified"
+            },
+            {
+              "name": "ipv4_network_broadcast_netmask_match_prefix",
+              "status": "verified"
             }
           ],
           "status": "verified",
           "tool": {
-            "command": "cargo kani --harness <name> (cwd contracts/ipnet-2.12.3/kani)",
+            "command": "cargo kani --harness <name> (cwd kani)",
             "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
           },
           "trust_boundaries": [
             "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
             "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
-            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
           ]
         },
         "report": "contracts/ipnet-2.12.3/out/kani.json",
@@ -2819,6 +2859,11 @@
           "harness": "ipv4_contains_net_matches_mask",
           "id": "ipv4_contains_net",
           "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks"
+        },
+        {
+          "harness": "ipv4_network_broadcast_netmask_match_prefix",
+          "id": "ipv4_network_broadcast_netmask_match_prefix",
+          "meaning": "Ipv4Net netmask, hostmask, network and broadcast match prefix-mask formulas for all 32-bit addresses and prefix lengths 0..=32"
         }
       ],
       "rattle_compatible": false,
@@ -2827,7 +2872,7 @@
       "scope": {
         "instantiation": {},
         "kind": "function",
-        "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified.",
+        "note": "Checked with Kani for all IPv4 addresses and prefix lengths 0..=32: Ipv4Net::contains(&Ipv4Addr), contains(&Ipv4Net), and netmask/hostmask/network/broadcast against independent prefix-mask formulas. IPv6, parsing, aggregation, and other methods are outside this contract.",
         "symbol": "Ipv4Net::contains",
         "whole_crate": false
       },
@@ -5442,8 +5487,8 @@
     },
     {
       "contract": {
-        "ensures": "Advancing a fresh Parser over four ASCII bytes emits each byte as its char with no invalid sequence and returns to the ground state",
-        "meaning": "For every 4-byte ASCII input (all bytes below 0x80), a new Parser emits exactly those four characters in order, never reports an invalid sequence, and ends equal to Parser::new()",
+        "ensures": "4-byte ASCII sequences emit identically, and every valid 2-byte UTF-8 sequence emits its codepoint and returns the parser to ground state",
+        "meaning": "For every 4-byte ASCII input and every valid 2-byte UTF-8 input, Parser::advance emits the expected characters in order, reports no invalid sequence, and returns a fresh parser to Parser::new() in the two-byte case",
         "requires": ""
       },
       "crate": "utf8parse",
@@ -5458,6 +5503,10 @@
           "harnesses": [
             {
               "name": "ascii_four_bytes_emit_identically_and_return_to_ground",
+              "status": "verified"
+            },
+            {
+              "name": "valid_two_byte_sequences_emit_codepoint_and_return_to_ground",
               "status": "verified"
             }
           ],
@@ -5488,6 +5537,11 @@
           "harness": "ascii_four_bytes_emit_identically_and_return_to_ground",
           "id": "ascii_four_bytes_emit_identically_and_return_to_ground",
           "meaning": "Every 4-byte ASCII sequence emits its bytes in order with no invalid sequence and leaves a fresh parser in the ground state"
+        },
+        {
+          "harness": "valid_two_byte_sequences_emit_codepoint_and_return_to_ground",
+          "id": "valid_two_byte_sequences_emit_codepoint_and_return_to_ground",
+          "meaning": "Every valid 2-byte UTF-8 sequence emits exactly its expected codepoint with no invalid sequence and leaves a fresh parser in the ground state"
         }
       ],
       "rattle_compatible": false,
@@ -5496,7 +5550,7 @@
       "scope": {
         "instantiation": {},
         "kind": "function",
-        "note": "Checked with Kani for every 4-byte ASCII sequence starting from Parser::new(). Multibyte UTF-8, malformed sequences, other lengths, and non-initial parser states are outside this contract.",
+        "note": "Checked with Kani for every 4-byte ASCII sequence and every valid 2-byte UTF-8 sequence (C2..DF 80..BF) starting from Parser::new(). Other multibyte lengths, malformed sequences, and non-initial parser states are outside this contract.",
         "symbol": "utf8parse::Parser::advance",
         "whole_crate": false
       },

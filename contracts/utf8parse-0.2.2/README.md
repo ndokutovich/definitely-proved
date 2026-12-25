@@ -14,8 +14,9 @@ Repository: https://github.com/alacritty/vte.
 ## Properties
 
 - `ascii_four_bytes_emit_identically_and_return_to_ground` — Every 4-byte ASCII sequence emits its bytes in order with no invalid sequence and leaves a fresh parser in the ground state.
+- `valid_two_byte_sequences_emit_codepoint_and_return_to_ground` — Every valid 2-byte UTF-8 sequence (lead C2..DF, trail 80..BF) emits its expected codepoint once with no invalid sequence and returns a fresh parser to the ground state.
 
 ## Boundaries
 
 Direct Kani harness on the unmodified pinned source. Results depend on the bounded harness inputs,
-unwinding bounds, and Kani/CBMC trust; other functions and inputs are not covered. Scope: Checked with Kani for every 4-byte ASCII sequence starting from Parser::new(). Multibyte UTF-8, malformed sequences, other lengths, and non-initial parser states are outside this contract.
+unwinding bounds, and Kani/CBMC trust; other functions and inputs are not covered. Scope: Checked with Kani for every 4-byte ASCII sequence and every valid 2-byte UTF-8 sequence starting from Parser::new(). Other multibyte lengths, malformed sequences, and non-initial parser states are outside this contract.

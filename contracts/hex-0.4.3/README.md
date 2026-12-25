@@ -12,16 +12,18 @@ Repository: <https://github.com/KokaKiwi/rust-hex>.
 | `src/lib.rs` SHA-256 | `bc16c851822629225d2d2653ea080f131b0f2c4704d3ff27fed955c9b8b42f71` |
 | Adapter | `kani` — direct harness on the vendored Rust crate; no Rattle source port |
 
-## Property checked
+## Properties checked
 
-`hex_encode_decode_roundtrip_4`: for every symbolic 4-byte input array,
-`hex::encode_to_slice(input, &mut encoded)` followed by
-`hex::decode_to_slice(encoded, &mut decoded)` returns the original bytes.
+- `hex_encode_decode_roundtrip_4`: for every symbolic 4-byte input array,
+  `hex::encode_to_slice(input, &mut encoded)` followed by
+  `hex::decode_to_slice(encoded, &mut decoded)` returns the original bytes.
+- `hex_encode_4_matches_lowercase`: for every symbolic 4-byte input, `hex::encode_to_slice`
+  writes exactly the lowercase hexadecimal digits from an independent nibble table.
 
 Kani `0.68.0` / CBMC `6.11.0` reports `verified / model_checked` in `out/kani.json`.
 
 ## Boundaries
 
-Only the lowercase slice encode/decode round-trip for 4-byte inputs is covered. Other lengths,
-uppercase encoding, streaming/serde traits, and error variants are not verified. Kani is a bounded
+Only lowercase slice encoding/decoding for 4-byte inputs is covered. Other lengths, uppercase
+encoding, streaming/serde traits, and error variants are not verified. Kani is a bounded
 model checker; results depend on harness assumptions, unwinding bounds and Kani/CBMC trust.

@@ -4,19 +4,35 @@
   "evidence_status": "model_checked",
   "harnesses": [
     {
-      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.24167818s",
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.386469s",
       "evidence_status": "model_checked",
       "exit_code": 0,
       "name": "read_u32_matches_from_be_bytes",
-      "seconds": 5.207383499,
+      "seconds": 4.249993691,
       "status": "verified"
     },
     {
-      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.20985168s",
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.24624936s",
       "evidence_status": "model_checked",
       "exit_code": 0,
       "name": "write_u32_matches_to_be_bytes",
-      "seconds": 2.8562927,
+      "seconds": 3.811333273,
+      "status": "verified"
+    },
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.291299s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "read_u32_matches_from_le_bytes",
+      "seconds": 3.365703703,
+      "status": "verified"
+    },
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.29481012s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "write_u32_matches_to_le_bytes",
+      "seconds": 4.28093293,
       "status": "verified"
     }
   ],
@@ -32,7 +48,7 @@
   "trust_boundaries": [
     "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
     "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
-    "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+    "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
   ],
   "version": "1.5.1"
 }

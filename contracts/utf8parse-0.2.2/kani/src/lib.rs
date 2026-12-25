@@ -39,4 +39,24 @@ mod harness {
         }
         assert_eq!(parser, Parser::new());
     }
+
+    #[kani::proof]
+    #[kani::unwind(12)]
+    fn valid_two_byte_sequences_emit_codepoint_and_return_to_ground() {
+        let lead: u8 = kani::any();
+        let trail: u8 = kani::any();
+        kani::assume(lead >= 0xc2 && lead <= 0xdf);
+        kani::assume(trail >= 0x80 && trail <= 0xbf);
+        let mut parser = Parser::new();
+        let mut collector = Collector::default();
+        parser.advance(&mut collector, lead);
+        assert_eq!(collector.emitted, 0);
+        assert_eq!(collector.invalid, 0);
+        parser.advance(&mut collector, trail);
+        let expected = ((u32::from(lead & 0x1f)) << 6) | u32::from(trail & 0x3f);
+        assert_eq!(collector.last, expected);
+        assert_eq!(collector.emitted, 1);
+        assert_eq!(collector.invalid, 0);
+        assert_eq!(parser, Parser::new());
+    }
 }

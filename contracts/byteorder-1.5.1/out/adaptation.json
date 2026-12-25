@@ -7,7 +7,7 @@
   "checks": [
     "Pinned source SHA-256 matches contract.json",
     "Kani harness depends directly on the vendored upstream crate; no Rattle port",
-    "Harnesses: read_u32_matches_from_be_bytes, write_u32_matches_to_be_bytes"
+    "Harnesses: read_u32_matches_from_be_bytes, write_u32_matches_to_be_bytes, read_u32_matches_from_le_bytes, write_u32_matches_to_le_bytes"
   ],
   "generated_rattle_sha256": null,
   "kind": "kani-direct-harness",

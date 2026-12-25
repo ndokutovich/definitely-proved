@@ -4,11 +4,19 @@
   "evidence_status": "model_checked",
   "harnesses": [
     {
-      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.5899157s",
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 1.2469206s",
       "evidence_status": "model_checked",
       "exit_code": 0,
       "name": "ascii_four_bytes_emit_identically_and_return_to_ground",
-      "seconds": 1.959375536,
+      "seconds": 3.952235973,
+      "status": "verified"
+    },
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.33999842s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "valid_two_byte_sequences_emit_codepoint_and_return_to_ground",
+      "seconds": 1.683090424,
       "status": "verified"
     }
   ],

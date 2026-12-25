@@ -26,12 +26,12 @@
     "symbol": "Ipv4Net::contains",
     "instantiation": {},
     "whole_crate": false,
-    "note": "Checked with Kani: Ipv4Net::contains(&Ipv4Addr) and Ipv4Net::contains(&Ipv4Net) for all 32-bit IPv4 addresses and all prefix lengths 0..=32, against independent prefix-mask formulas. IPv6, parsing, aggregation, and all other methods are not verified."
+    "note": "Checked with Kani for all IPv4 addresses and prefix lengths 0..=32: Ipv4Net::contains(&Ipv4Addr), contains(&Ipv4Net), and netmask/hostmask/network/broadcast against independent prefix-mask formulas. IPv6, parsing, aggregation, and other methods are outside this contract."
   },
   "contract": {
     "requires": "",
-    "ensures": "Ipv4Net::contains matches prefix-mask membership",
-    "meaning": "IPv4 network containment: address membership equals equality of masked prefixes; network containment equals prefix length order plus equality of masked prefixes"
+    "ensures": "Ipv4Net containment and prefix projections match standard prefix-mask formulas over all IPv4 addresses and prefix lengths 0..=32",
+    "meaning": "For every IPv4 address and prefix length 0..=32, Ipv4Net contains and netmask/hostmask/network/broadcast agree with independent bit-mask formulas"
   },
   "adaptation": {
     "kind": "direct Kani harness on the pinned Rust crate",
@@ -46,7 +46,8 @@
     "manifest_path": "kani/Cargo.toml",
     "harnesses": [
       "ipv4_contains_addr_matches_mask",
-      "ipv4_contains_net_matches_mask"
+      "ipv4_contains_net_matches_mask",
+      "ipv4_network_broadcast_netmask_match_prefix"
     ]
   },
   "properties": [
@@ -59,6 +60,11 @@
       "id": "ipv4_contains_net",
       "meaning": "Ipv4Net::contains(&Ipv4Net) matches prefix-length order and prefix-mask membership over all IPv4 networks",
       "harness": "ipv4_contains_net_matches_mask"
+    },
+    {
+      "id": "ipv4_network_broadcast_netmask_match_prefix",
+      "meaning": "Ipv4Net netmask, hostmask, network and broadcast match prefix-mask formulas for all 32-bit addresses and prefix lengths 0..=32",
+      "harness": "ipv4_network_broadcast_netmask_match_prefix"
     }
   ]
 }

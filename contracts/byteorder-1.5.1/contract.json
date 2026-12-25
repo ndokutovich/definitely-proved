@@ -22,12 +22,12 @@
     "symbol": "BigEndian::read_u32",
     "instantiation": {},
     "whole_crate": false,
-    "note": "Checked with Kani: BigEndian u32 read/write match standard byte conversions over the bounded harness inputs; all other APIs and lengths are outside this contract."
+    "note": "Checked with Kani: BigEndian and LittleEndian u32 read/write match standard byte conversions over all 4-byte arrays and u32 values. Other widths, other endian helpers, and IO traits are outside this contract."
   },
   "contract": {
     "requires": "",
-    "ensures": "BigEndian u32 read/write match standard byte conversions",
-    "meaning": "BigEndian u32 read/write match standard byte conversions"
+    "ensures": "BigEndian and LittleEndian u32 read/write match standard byte conversions",
+    "meaning": "BigEndian and LittleEndian read_u32/write_u32 match u32::from_*_bytes and value.to_*_bytes for every input"
   },
   "adaptation": {
     "kind": "direct Kani harness on the pinned Rust crate",
@@ -40,7 +40,9 @@
     "manifest_path": "kani/Cargo.toml",
     "harnesses": [
       "read_u32_matches_from_be_bytes",
-      "write_u32_matches_to_be_bytes"
+      "write_u32_matches_to_be_bytes",
+      "read_u32_matches_from_le_bytes",
+      "write_u32_matches_to_le_bytes"
     ]
   },
   "properties": [
@@ -53,6 +55,16 @@
       "id": "write_u32_matches_to_be_bytes",
       "meaning": "BigEndian::write_u32 writes value.to_be_bytes for every u32",
       "harness": "write_u32_matches_to_be_bytes"
+    },
+    {
+      "id": "read_u32_matches_from_le_bytes",
+      "meaning": "LittleEndian::read_u32 over a 4-byte array equals u32::from_le_bytes",
+      "harness": "read_u32_matches_from_le_bytes"
+    },
+    {
+      "id": "write_u32_matches_to_le_bytes",
+      "meaning": "LittleEndian::write_u32 writes value.to_le_bytes for every u32",
+      "harness": "write_u32_matches_to_le_bytes"
     }
   ]
 }

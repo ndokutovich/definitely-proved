@@ -4,6 +4,13 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Expanded Kani contracts for five benchmark crates, raising the registry to **71 recorded
+  properties**: `adler2` streaming/resume checksum, exact lowercase `hex` encode output,
+  `byteorder` little-endian `u32` read/write, `ipnet` IPv4 netmask/hostmask/network/broadcast,
+  and `utf8parse` valid two-byte UTF-8 sequences.
+
 ## [0.7.0] - 2026-12-25
 
 - Added `--diff-base <git-ref>` to `dp check-contribution`: a semantic diff against the package at

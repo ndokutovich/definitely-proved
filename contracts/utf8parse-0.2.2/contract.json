@@ -27,12 +27,12 @@
     "symbol": "utf8parse::Parser::advance",
     "instantiation": {},
     "whole_crate": false,
-    "note": "Checked with Kani for every 4-byte ASCII sequence starting from Parser::new(). Multibyte UTF-8, malformed sequences, other lengths, and non-initial parser states are outside this contract."
+    "note": "Checked with Kani for every 4-byte ASCII sequence and every valid 2-byte UTF-8 sequence (C2..DF 80..BF) starting from Parser::new(). Other multibyte lengths, malformed sequences, and non-initial parser states are outside this contract."
   },
   "contract": {
     "requires": "",
-    "ensures": "Advancing a fresh Parser over four ASCII bytes emits each byte as its char with no invalid sequence and returns to the ground state",
-    "meaning": "For every 4-byte ASCII input (all bytes below 0x80), a new Parser emits exactly those four characters in order, never reports an invalid sequence, and ends equal to Parser::new()"
+    "ensures": "4-byte ASCII sequences emit identically, and every valid 2-byte UTF-8 sequence emits its codepoint and returns the parser to ground state",
+    "meaning": "For every 4-byte ASCII input and every valid 2-byte UTF-8 input, Parser::advance emits the expected characters in order, reports no invalid sequence, and returns a fresh parser to Parser::new() in the two-byte case"
   },
   "adaptation": {
     "kind": "direct Kani harness on the pinned Rust crate",
@@ -44,7 +44,8 @@
   "kani": {
     "manifest_path": "kani/Cargo.toml",
     "harnesses": [
-      "ascii_four_bytes_emit_identically_and_return_to_ground"
+      "ascii_four_bytes_emit_identically_and_return_to_ground",
+      "valid_two_byte_sequences_emit_codepoint_and_return_to_ground"
     ]
   },
   "properties": [
@@ -52,6 +53,11 @@
       "id": "ascii_four_bytes_emit_identically_and_return_to_ground",
       "meaning": "Every 4-byte ASCII sequence emits its bytes in order with no invalid sequence and leaves a fresh parser in the ground state",
       "harness": "ascii_four_bytes_emit_identically_and_return_to_ground"
+    },
+    {
+      "id": "valid_two_byte_sequences_emit_codepoint_and_return_to_ground",
+      "meaning": "Every valid 2-byte UTF-8 sequence emits exactly its expected codepoint with no invalid sequence and leaves a fresh parser in the ground state",
+      "harness": "valid_two_byte_sequences_emit_codepoint_and_return_to_ground"
     }
   ]
 }

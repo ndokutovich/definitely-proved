@@ -15,8 +15,10 @@ Repository: https://github.com/BurntSushi/byteorder.
 
 - `read_u32_matches_from_be_bytes` — BigEndian::read_u32 over a 4-byte array equals u32::from_be_bytes.
 - `write_u32_matches_to_be_bytes` — BigEndian::write_u32 writes value.to_be_bytes for every u32.
+- `read_u32_matches_from_le_bytes` — LittleEndian::read_u32 over a 4-byte array equals u32::from_le_bytes.
+- `write_u32_matches_to_le_bytes` — LittleEndian::write_u32 writes value.to_le_bytes for every u32.
 
 ## Boundaries
 
 Direct Kani harness on the unmodified pinned source. Results depend on the bounded harness inputs,
-unwinding bounds, and Kani/CBMC trust; other functions and lengths are not covered.
+unwinding bounds, and Kani/CBMC trust; other widths, other endian helpers, and IO traits are not covered.

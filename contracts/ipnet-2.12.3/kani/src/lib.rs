@@ -37,4 +37,17 @@ mod harness {
             && (b_addr & mask(a_prefix)) == (a_addr & mask(a_prefix));
         assert_eq!(a.contains(&b), expected);
     }
+
+    #[kani::proof]
+    fn ipv4_network_broadcast_netmask_match_prefix() {
+        let addr: u32 = kani::any();
+        let prefix_len: u8 = kani::any();
+        kani::assume(prefix_len <= 32);
+        let net = Ipv4Net::new(Ipv4Addr::from(addr), prefix_len).unwrap();
+        let m = mask(prefix_len);
+        assert_eq!(u32::from(net.netmask()), m);
+        assert_eq!(u32::from(net.hostmask()), !m);
+        assert_eq!(u32::from(net.network()), addr & m);
+        assert_eq!(u32::from(net.broadcast()), addr | !m);
+    }
 }
