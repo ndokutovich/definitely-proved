@@ -1,0 +1,30 @@
+{
+  "adapter": "kani",
+  "crate": "colorchoice",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.14694138s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "global_choice_roundtrips_all_variants",
+      "seconds": 2.084863127,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/colorchoice-1.0.6",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "9777ea67e426637377c2cb035ff41d2a4dd2a5bd6796d86e2afbfe70a8ba342d",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+  ],
+  "version": "1.0.6"
+}

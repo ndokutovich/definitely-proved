@@ -1376,6 +1376,141 @@
     },
     {
       "contract": {
+        "ensures": "write_global followed by global returns the same ColorChoice variant, starting from the default Auto state",
+        "meaning": "For each of the four public ColorChoice variants, write_global() followed by global() returns that variant, and the initial global() value is ColorChoice::Auto",
+        "requires": ""
+      },
+      "crate": "colorchoice",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/colorchoice-1.0.6/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "global_choice_roundtrips_all_variants",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+          ]
+        },
+        "report": "contracts/colorchoice-1.0.6/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT OR Apache-2.0",
+      "package": "contracts/colorchoice-1.0.6",
+      "pin": {
+        "crate_sha256": "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e",
+        "source": "upstream/colorchoice-1.0.6/src/lib.rs",
+        "source_sha256": "9777ea67e426637377c2cb035ff41d2a4dd2a5bd6796d86e2afbfe70a8ba342d"
+      },
+      "properties": [
+        {
+          "harness": "global_choice_roundtrips_all_variants",
+          "id": "global_choice_roundtrips_all_variants",
+          "meaning": "The initial global choice is Auto and write_global followed by global returns each of the four ColorChoice variants"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/colorchoice-1.0.6/README.md",
+      "repository": "https://github.com/rust-cli/anstyle.git",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani for all four public ColorChoice variants in sequential single-threaded execution starting from the initial Auto state. Concurrent reads or writes and cross-process behavior are outside this contract.",
+        "symbol": "colorchoice::ColorChoice::write_global",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "colorchoice::ColorChoice::write_global",
+      "version": "1.0.6"
+    },
+    {
+      "contract": {
         "ensures": "FNV-1a 64-bit hashing of 4 bytes matches the standard definition",
         "meaning": "FNV-1a 64-bit hashing of 4 bytes matches the standard definition",
         "requires": ""
@@ -3744,6 +3879,18 @@
           "meaning": "sum of debit-normal balances equals sum of credit-normal balances"
         },
         {
+          "id": "total_debit_balances",
+          "meaning": "projection returns the sum of debit-normal balances"
+        },
+        {
+          "id": "total_credit_balances",
+          "meaning": "projection returns the sum of credit-normal balances"
+        },
+        {
+          "id": "opening_balances",
+          "meaning": "opening balance projection matches the configured opening balances and satisfies the trial balance"
+        },
+        {
           "id": "record_sale",
           "meaning": "debit Cash and credit Revenue by amount, preserving the trial balance"
         },
@@ -3774,6 +3921,10 @@
         {
           "id": "remit_tax",
           "meaning": "debit TaxPayable and credit Cash by amount, preserving the trial balance"
+        },
+        {
+          "id": "run_journal",
+          "meaning": "configured journal entries applied from opening balances produce the configured final balances and preserve the trial balance"
         }
       ],
       "rattle": {
@@ -4516,6 +4667,294 @@
     },
     {
       "contract": {
+        "ensures": "FxHasher::with_seed(seed) finishes at rotate_left(seed, 26) and FxHasher::default finishes at zero on 64-bit targets",
+        "meaning": "On 64-bit targets, FxHasher::with_seed(seed).finish() equals seed.rotate_left(26) and FxHasher::default().finish() equals 0",
+        "requires": ""
+      },
+      "crate": "rustc-hash",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/rustc-hash-2.1.5/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "with_seed_finish_rotates_seed",
+              "status": "verified"
+            },
+            {
+              "name": "default_finish_is_zero",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+          ]
+        },
+        "report": "contracts/rustc-hash-2.1.5/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "Apache-2.0 OR MIT",
+      "package": "contracts/rustc-hash-2.1.5",
+      "pin": {
+        "crate_sha256": "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf",
+        "source": "upstream/rustc-hash-2.1.5/src/lib.rs",
+        "source_sha256": "cbe9acc21d7a3e1a5e1fd3d356ac6117239f9e1ba61777e31067ab37042c94d3"
+      },
+      "properties": [
+        {
+          "harness": "with_seed_finish_rotates_seed",
+          "id": "with_seed_finish_rotates_seed",
+          "meaning": "For every 64-bit usize seed, FxHasher::with_seed(seed).finish() equals seed.rotate_left(26)"
+        },
+        {
+          "harness": "default_finish_is_zero",
+          "id": "default_finish_is_zero",
+          "meaning": "FxHasher::default().finish() equals zero"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/rustc-hash-2.1.5/README.md",
+      "repository": "https://github.com/rust-lang/rustc-hash",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani for FxHasher::with_seed and FxHasher::default finish behavior on 64-bit targets. Write methods, non-zero hash states, 32-bit targets, and hash-map integration are outside this contract.",
+        "symbol": "rustc_hash::FxHasher::write_u32",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "rustc_hash::FxHasher::write_u32",
+      "version": "2.1.5"
+    },
+    {
+      "contract": {
+        "ensures": "Hamming distance over ASCII strings counts differing character positions and rejects unequal lengths",
+        "meaning": "hamming(a, b) for ASCII strings returns Ok(number of positions where characters differ) when lengths match and Err(DifferentLengthArgs) otherwise",
+        "requires": ""
+      },
+      "crate": "strsim",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/strsim-0.11.1/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "hamming_ascii_equal_length_matches_mismatches",
+              "status": "verified"
+            },
+            {
+              "name": "hamming_ascii_different_length_is_error",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+          ]
+        },
+        "report": "contracts/strsim-0.11.1/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "MIT",
+      "package": "contracts/strsim-0.11.1",
+      "pin": {
+        "crate_sha256": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
+        "source": "upstream/strsim-0.11.1/src/lib.rs",
+        "source_sha256": "6f0b31f95526ccc0a88ed788b6be9b929bd8ee32fd0c3f38b0399cb7e63954e3"
+      },
+      "properties": [
+        {
+          "harness": "hamming_ascii_equal_length_matches_mismatches",
+          "id": "hamming_ascii_equal_length_matches_mismatches",
+          "meaning": "For every pair of 4-byte ASCII strings, hamming returns Ok(count of differing byte positions)"
+        },
+        {
+          "harness": "hamming_ascii_different_length_is_error",
+          "id": "hamming_ascii_different_length_is_error",
+          "meaning": "For every 4-byte ASCII string and 3-byte ASCII string, hamming returns Err(DifferentLengthArgs)"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/strsim-0.11.1/README.md",
+      "repository": "https://github.com/rapidfuzz/strsim-rs",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani for every pair of 4-byte ASCII strings (equal length) and every pair of 4-byte and 3-byte ASCII strings (unequal length). Non-ASCII Unicode, other lengths, and generic_hamming are outside this contract.",
+        "symbol": "strsim::hamming",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "strsim::hamming",
+      "version": "0.11.1"
+    },
+    {
+      "contract": {
         "ensures": "result ≡ specs.checked_is_divisible_by value divisor",
         "meaning": "Some(true) when divisor is non-zero and divides value; Some(false) when divisor is non-zero and does not divide value; None when divisor is zero",
         "requires": ""
@@ -5000,6 +5439,141 @@
       },
       "symbol": "checked_is_divisible_by",
       "version": "0.0.6"
+    },
+    {
+      "contract": {
+        "ensures": "Advancing a fresh Parser over four ASCII bytes emits each byte as its char with no invalid sequence and returns to the ground state",
+        "meaning": "For every 4-byte ASCII input (all bytes below 0x80), a new Parser emits exactly those four characters in order, never reports an invalid sequence, and ends equal to Parser::new()",
+        "requires": ""
+      },
+      "crate": "utf8parse",
+      "evidence": {
+        "adaptation": {
+          "report": "contracts/utf8parse-0.2.2/out/adaptation.json",
+          "semantic_status": "direct_harness",
+          "syntactic_match": null
+        },
+        "kani": {
+          "evidence_status": "model_checked",
+          "harnesses": [
+            {
+              "name": "ascii_four_bytes_emit_identically_and_return_to_ground",
+              "status": "verified"
+            }
+          ],
+          "status": "verified",
+          "tool": {
+            "command": "cargo kani --harness <name> (cwd kani)",
+            "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+          },
+          "trust_boundaries": [
+            "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+            "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+          ]
+        },
+        "report": "contracts/utf8parse-0.2.2/out/kani.json",
+        "stale": false,
+        "stale_reason": null
+      },
+      "license": "Apache-2.0 OR MIT",
+      "package": "contracts/utf8parse-0.2.2",
+      "pin": {
+        "crate_sha256": "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821",
+        "source": "upstream/utf8parse-0.2.2/src/lib.rs",
+        "source_sha256": "161f74913ee618b6b059360122c5ca500c8f5d8521014ad06b558693e3a4f7d3"
+      },
+      "properties": [
+        {
+          "harness": "ascii_four_bytes_emit_identically_and_return_to_ground",
+          "id": "ascii_four_bytes_emit_identically_and_return_to_ground",
+          "meaning": "Every 4-byte ASCII sequence emits its bytes in order with no invalid sequence and leaves a fresh parser in the ground state"
+        }
+      ],
+      "rattle_compatible": false,
+      "readme": "contracts/utf8parse-0.2.2/README.md",
+      "repository": "https://github.com/alacritty/vte",
+      "scope": {
+        "instantiation": {},
+        "kind": "function",
+        "note": "Checked with Kani for every 4-byte ASCII sequence starting from Parser::new(). Multibyte UTF-8, malformed sequences, other lengths, and non-initial parser states are outside this contract.",
+        "symbol": "utf8parse::Parser::advance",
+        "whole_crate": false
+      },
+      "support_levels": {
+        "L0": {
+          "evidence": [
+            "crate",
+            "version",
+            "license",
+            "package",
+            "scope"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "indexed contract package",
+          "status": "met"
+        },
+        "L1": {
+          "evidence": [
+            "contract.json",
+            "scope",
+            "license",
+            "pin"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "scoped contract with license and valid pins",
+          "status": "met"
+        },
+        "L2": {
+          "evidence": [
+            "rattle.files or kani harnesses"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "Rattle library files or Kani harness artifact present",
+          "status": "met"
+        },
+        "L3": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "current bounded/differential/native report"
+          ],
+          "reason": "no current empirical check",
+          "status": "unmet"
+        },
+        "L4": {
+          "evidence": [
+            "Rattle accepted or Kani verified"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "declared properties formally verified",
+          "status": "met"
+        },
+        "L5": {
+          "evidence": [],
+          "met": false,
+          "missing": [
+            "rattle-compatible package"
+          ],
+          "reason": "not a usable Rattle library",
+          "status": "unmet"
+        },
+        "L6": {
+          "evidence": [
+            "adaptation.semantic_status=direct_harness"
+          ],
+          "met": true,
+          "missing": [],
+          "reason": "direct-source verification identity",
+          "status": "met"
+        }
+      },
+      "symbol": "utf8parse::Parser::advance",
+      "version": "0.2.2"
     }
   ],
   "schema": "definitely-proved.index.v1"

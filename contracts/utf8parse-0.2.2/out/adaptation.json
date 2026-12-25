@@ -1,0 +1,22 @@
+{
+  "adaptation_rules": [
+    "Direct Kani harness on the pinned, unmodified upstream crate.",
+    "Only 4-byte ASCII sequences from a fresh Parser::new() are covered; multibyte UTF-8, malformed sequences, other lengths, and non-initial states are outside this contract."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: ascii_four_bytes_emit_identically_and_return_to_ground"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/utf8parse-0.2.2",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/utf8parse-0.2.2/src/lib.rs",
+  "source_sha256": "161f74913ee618b6b059360122c5ca500c8f5d8521014ad06b558693e3a4f7d3",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

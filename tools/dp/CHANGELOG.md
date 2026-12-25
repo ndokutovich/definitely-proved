@@ -4,6 +4,13 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
+## [Unreleased]
+
+- Added a version-pinned adaptation rule for `foldhash 0.2.0`
+  (`foldhash-cell-and-function-entropy`: qualify `Cell` inside the `thread_local!` expansion and
+  drop the unsupported function-item address mix; the seed still mixes stack, static, time, and
+  allocator addresses). `foldhash 0.2.0` imports and builds unproved under Rattle.
+
 ## [0.6.1] - 2026-12-25
 
 - Added version-pinned adaptation rules for `fixedbitset 0.5.9`, `slab 0.4.12`, `ident_case 1.0.1`,

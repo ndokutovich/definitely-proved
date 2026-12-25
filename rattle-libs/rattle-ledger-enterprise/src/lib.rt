@@ -26,6 +26,37 @@ pub fn trial_balance(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u
 }
 
 #[total]
+pub fn total_debit_balances(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32) -> u32
+    requires { c0 + c1 + c2 + c3 ≤ 8000000 }
+    ensures { result ≡ c0 + c1 + c2 + c3 }
+{
+    c0 + c1 + c2 + c3
+}
+
+#[total]
+pub fn total_credit_balances(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32) -> u32
+    requires { c4 + c5 + c6 + c7 ≤ 8000000 }
+    ensures { result ≡ c4 + c5 + c6 + c7 }
+{
+    c4 + c5 + c6 + c7
+}
+
+#[total]
+pub fn opening_balances() -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    ensures { result.0 ≡ 250000 }
+    ensures { result.1 ≡ 40000 }
+    ensures { result.2 ≡ 60000 }
+    ensures { result.3 ≡ 0 }
+    ensures { result.4 ≡ 50000 }
+    ensures { result.5 ≡ 10000 }
+    ensures { result.6 ≡ 200000 }
+    ensures { result.7 ≡ 90000 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    (250000, 40000, 60000, 0, 50000, 10000, 200000, 90000)
+}
+
+#[total]
 pub fn record_sale(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, c7: u32, amount: u32) -> (u32, u32, u32, u32, u32, u32, u32, u32)
     requires { (c0 + c1 + c2 + c3) ≡ (c4 + c5 + c6 + c7) × c0 ≤ 1000000 × c1 ≤ 1000000 × c2 ≤ 1000000 × c3 ≤ 1000000 × c4 ≤ 1000000 × c5 ≤ 1000000 × c6 ≤ 1000000 × c7 ≤ 1000000 × c0 + amount ≤ 1000000 × c7 + amount ≤ 1000000 }
     ensures { result.0 ≡ c0 + amount }
@@ -151,4 +182,24 @@ pub fn remit_tax(c0: u32, c1: u32, c2: u32, c3: u32, c4: u32, c5: u32, c6: u32, 
     ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
 {
     (c0 - amount, c1, c2, c3, c4, c5 - amount, c6, c7)
+}
+
+#[total]
+pub fn run_journal() -> (u32, u32, u32, u32, u32, u32, u32, u32)
+    ensures { result.0 ≡ 239000 }
+    ensures { result.1 ≡ 40000 }
+    ensures { result.2 ≡ 75000 }
+    ensures { result.3 ≡ 3000 }
+    ensures { result.4 ≡ 45000 }
+    ensures { result.5 ≡ 10000 }
+    ensures { result.6 ≡ 200000 }
+    ensures { result.7 ≡ 102000 }
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ result.4 + result.5 + result.6 + result.7 }
+{
+    let s0 = opening_balances();
+    let s1 = record_sale(s0.0, s0.1, s0.2, s0.3, s0.4, s0.5, s0.6, s0.7, 12000);
+    let s2 = pay_expense_cash(s1.0, s1.1, s1.2, s1.3, s1.4, s1.5, s1.6, s1.7, 3000);
+    let s3 = purchase_inventory_cash(s2.0, s2.1, s2.2, s2.3, s2.4, s2.5, s2.6, s2.7, 15000);
+    let s4 = settle_payable(s3.0, s3.1, s3.2, s3.3, s3.4, s3.5, s3.6, s3.7, 5000);
+    s4
 }

@@ -1,0 +1,22 @@
+{
+  "adaptation_rules": [
+    "Direct Kani harness on the pinned, unmodified upstream crate.",
+    "Only FxHasher::with_seed and FxHasher::default initial finish behavior on a 64-bit target are covered; write methods, 32-bit targets, and hash-map integration are outside this contract."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: with_seed_finish_rotates_seed, default_finish_is_zero"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/rustc-hash-2.1.5",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/rustc-hash-2.1.5/src/lib.rs",
+  "source_sha256": "cbe9acc21d7a3e1a5e1fd3d356ac6117239f9e1ba61777e31067ab37042c94d3",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

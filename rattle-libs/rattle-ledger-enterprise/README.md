@@ -28,6 +28,15 @@ Opening balances satisfy the trial balance: debit 350000 = credit 350000.
 - `capital_injection` — debit `Cash`, credit `Equity`.
 - `remit_tax` — debit `TaxPayable`, credit `Cash`.
 
+## Journal scenario
+
+- `sale-001` — `record_sale` for 12000.
+- `expense-001` — `pay_expense_cash` for 3000.
+- `inventory-001` — `purchase_inventory_cash` for 15000.
+- `payable-001` — `settle_payable` for 5000.
+
+Final balances: Cash 239000, Receivable 40000, Inventory 75000, Expense 3000, Payable 45000, TaxPayable 10000, Equity 200000, Revenue 102000.
+
 ## Invariant
 
 `trial_balance` checks the sum of debit-normal balances equals the sum of credit-normal balances.

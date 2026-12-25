@@ -49,14 +49,18 @@ in `index.json` (Rattle-native, L4/L5 met; L6 source equivalence is not claimed)
 
 `config/generate.py` compiles a JSON chart configuration into a new Rattle-native ledger package:
 accounts with contiguous ids, kinds, debit/credit sides and opening balances; posting templates
-naming a debit and a credit account. It validates that opening balances satisfy the trial balance,
-then emits `src/lib.rt`, `specs/Lib.antt`, `proofs/Lib.antt`, `contract.json`, `BUILD.bazel`, and a
-README. The generated functions require the incoming invariant and prove exact balances plus the
-outgoing invariant under Rattle.
+naming a debit and a credit account; and an optional `journal` list of `{id, posting, amount}`
+entries. It validates that opening balances satisfy the trial balance, simulates the journal against
+those balances (rejecting negative, out-of-bounds, or unbalanced states), then emits `src/lib.rt`,
+`specs/Lib.antt`, `proofs/Lib.antt`, `contract.json`, `BUILD.bazel`, and a README. Generated
+functions include `account_kind`, `trial_balance`, balance projections (`total_debit_balances`,
+`total_credit_balances`), `opening_balances`, each posting template, and `run_journal` when a journal
+is configured. The generated functions require the incoming invariant and prove exact balances plus
+the outgoing invariant under Rattle.
 
 `config/enterprise.json` is the reference eight-account configuration (Cash, Receivable, Inventory,
-Expense, Payable, TaxPayable, Equity, Revenue) with eight posting templates. It generates the
-registered `rattle-ledger-enterprise@0.1.0` package:
+Expense, Payable, TaxPayable, Equity, Revenue) with eight posting templates and a four-entry journal
+scenario. It generates the registered `rattle-ledger-enterprise@0.1.0` package:
 
 ```sh
 python3 rattle-libs/rattle-ledger/config/generate.py \
@@ -65,5 +69,6 @@ python3 rattle-libs/rattle-ledger/config/generate.py \
 dp verify --package rattle-libs/rattle-ledger-enterprise --rattle-dir /path/to/rattle
 ```
 
-Configuration is compiled into the verified code: changing the chart or templates means
-regenerating and re-proving a package. Balances remain bounded `u32 <= 1,000,000`.
+Configuration is compiled into the verified code: changing the chart, templates, or journal means
+regenerating and re-proving a package. Balances remain bounded `u32 <= 1,000,000`; the journal is a
+compile-time finite scenario, not a runtime persistence layer.

@@ -191,8 +191,8 @@ dp build</code></pre>
       <p>
         The library is one of five Rattle-native packages in the registry, alongside
         <code>rattle-ledger-enterprise</code>, <code>rattle-money</code>,
-        <code>rattle-allocation</code>, and <code>rattle-budget</code>. The current registry has 24
-        packages and 55 recorded properties in total.
+        <code>rattle-allocation</code>, and <code>rattle-budget</code>. The current registry has 28
+        packages and 65 recorded properties in total.
       </p>
       <p>
         To configure another chart, edit a JSON config with account ids, kinds, debit/credit sides,
@@ -200,7 +200,10 @@ dp build</code></pre>
         <code>python3 rattle-libs/rattle-ledger/config/generate.py &lt;config&gt; &lt;out-dir&gt; --force</code>.
         <code>rattle-ledger-enterprise</code> is generated from
         <code>rattle-libs/rattle-ledger/config/enterprise.json</code>; generation rejects unbalanced
-        opening balances and emits a package ready for <code>dp verify</code>.
+        opening balances and emits a package ready for <code>dp verify</code>. Generated code includes
+        balance projections (<code>total_debit_balances</code>, <code>total_credit_balances</code>),
+        <code>opening_balances</code>, and a proven <code>run_journal</code> scenario for configured
+        journal entries.
       </p>
 
       <h2>What this proves — and what it does not</h2>
@@ -209,8 +212,9 @@ dp build</code></pre>
           trial-balance equation for every input satisfying the stated preconditions.</li>
         <li>The chart is fixed to four accounts and balances are bounded <code>u32</code> values
           (<code>≤ 1,000,000</code>). This is not a general chart-of-accounts engine.</li>
-        <li>There is no persistence, journal, period close, multi-currency conversion, tax logic,
-          reporting, or user-facing validation in this package.</li>
+        <li>There is no persistence, period close, multi-currency conversion, tax logic, general
+          reporting, or user-facing validation in this package. The configured journal is a
+          compile-time finite scenario, not a runtime journal store.</li>
         <li>The proof concerns Rattle source and MIR under the pinned toolchain, with the usual trust
           boundaries: trusted frontend, verified backend and x86/Linux model, linked AnTT, and
           unverified <code>build/rattle</code> itself.</li>

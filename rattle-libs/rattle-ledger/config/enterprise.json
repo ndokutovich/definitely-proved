@@ -23,5 +23,11 @@
     {"function": "purchase_inventory_cash", "debit": "Inventory", "credit": "Cash"},
     {"function": "capital_injection", "debit": "Cash", "credit": "Equity"},
     {"function": "remit_tax", "debit": "TaxPayable", "credit": "Cash"}
+  ],
+  "journal": [
+    {"id": "sale-001", "posting": "record_sale", "amount": 12000},
+    {"id": "expense-001", "posting": "pay_expense_cash", "amount": 3000},
+    {"id": "inventory-001", "posting": "purchase_inventory_cash", "amount": 15000},
+    {"id": "payable-001", "posting": "settle_payable", "amount": 5000}
   ]
 }

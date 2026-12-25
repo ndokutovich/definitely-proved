@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как внести контракт · Definitely Proved</title>
+  <meta name="description" content="Как внести версионно-закреплённый Kani- или Rattle-контракт в Definitely Proved: выбрать публичную функцию, закрепить upstream-крейт, сгенерировать и доказать, пройти contribution gate и открыть проверяемый pull request.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как внести контракт · Definitely Proved">
+  <meta property="og:description" content="От выбора честного публичного свойства до воспроизводимого пакета и read-only воспроизведения бэкендов в pull-request CI.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/contributing/index.ru.html">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.ru.html">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../index.ru.html">Главная</a>
+        <a href="../../compat/index.ru.html">Совместимость</a>
+        <a href="../../articles/index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">КОНТРИБУЦИЯ</span>
+        <span class="pill">КОНТРАКТЫ</span>
+        <span class="pill">ЗАКРЕПЛЁННЫЕ ИСХОДНИКИ</span>
+        <span class="pill green">РЕВЬЮ ЧЕЛОВЕКОМ</span>
+      </div>
+      <h1>Как внести контракт</h1>
+      <p class="lede">
+        Вклад — это воспроизводимый пакет для точной версии <code>crate@version</code>: закреплённый
+        upstream-исходник, узкое публичное свойство, записанное свидетельство Rattle или Kani и
+        достаточно информации об области, чтобы ревьюер видел, чего результат <em>не</em>
+        утверждает. Зелёная сборка необходима, но недостаточна.
+      </p>
+
+      <h2>Что попадает в реестр</h2>
+      <ul>
+        <li><strong>Публичная</strong> функция или метод из небольшого крейта, который чисто
+          импортируется; избегай приватных хелперов, proc-macro крейтов, платформенных привязок,
+          FFI и заявлений на весь крейт, если мейнтейнер явно не ограничил их.</li>
+        <li>Свойство, которое стоит формулировать: точное равенство, round-trip, инвариант или
+          ограниченное model-checked утверждение. Тавтологии, пустые предусловия и свойства,
+          принимающие очевидный мутант <code>return 0</code> или ошибку на единицу, отклоняются
+          на ревью.</li>
+        <li><strong>Версионный пин</strong>: точный upstream <code>.crate</code>, версия, SHA-256
+          исходника, лицензия и манифест. Upstream-исходники никогда не редактируются. Любое
+          изменение сгенерированной копии должно быть версионно-закреплённым правилом из
+          <code>contract.json.adaptation.rules</code>.</li>
+        <li>Никаких symlink'ов, <code>build.rs</code> вне <code>upstream/</code>, бинарников, выхода
+          за пределы пакета и ручного редактирования сгенерированных <code>out/*</code> или
+          <code>index.json</code>.</li>
+      </ul>
+
+      <h2>Форма пакета</h2>
+      <p>
+        Внешние пакеты живут в <code>contracts/&lt;crate&gt;-&lt;version&gt;/</code>; Rattle-native
+        библиотеки — в <code>rattle-libs/&lt;name&gt;/</code>. Kani-пакет хранит распакованный крейт
+        в <code>upstream/</code>, небольшой harness-крейт в <code>kani/</code> и сгенерированный
+        отчёт проверки в <code>out/kani.json</code>. Rattle-пакет хранит тот же закреплённый
+        исходник, <code>specs/Lib.antt</code>, <code>proofs/Lib.antt</code>, сгенерированный
+        <code>src/lib.rt</code> и <code>out/verify.json</code>.
+      </p>
+      <p>
+        Сгенерированные файлы обновляются запуском генератора, а не копированием устаревших
+        отчётов: <code>dp generate</code> для Rattle-контрактов и <code>dp index</code> для реестра.
+      </p>
+
+      <h2>Авторство и проверка</h2>
+      <pre><code># 1. изучить и закрепить крейт
+dp import crate@version --out /tmp/crate-probe
+dp analyze crate@version --archive /path/to/crate-version.crate
+
+# 2. создать Rattle-контракт (по умолчанию contracts/&lt;crate&gt;-&lt;version&gt;/)
+dp contract add crate@version --symbol fn_name --ensures "exact property" \
+  [--requires "..."] [--instantiation T=u32] [--specs path/to/Lib.antt]
+dp generate contracts/&lt;crate&gt;-&lt;version&gt;
+dp validate contracts/&lt;crate&gt;-&lt;version&gt;
+
+# 3. проверить подходящим бэкендом
+dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --rattle-dir /path/to/rattle
+dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --backend kani
+
+# 4. обновить индекс и пройти contribution gate
+dp index
+dp index --check
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --json
+
+# 5. необязательные финальные replay-проверки
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-rattle --rattle-dir /path/to/rattle --json
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --json
+</code></pre>
+      <p>
+        Kani-пакеты используют прямой harness против неизменённого вендоренного крейта. Harness
+        должен объявлять предположения и границы, а <code>contract.json</code> — формулировать
+        область в тех же терминах: длины, домены входов, однопоточное или последовательное
+        исполнение и функции, которые в контракт не входят.
+      </p>
+
+      <h2>Что проверяет contribution gate</h2>
+      <p>
+        <code>dp check-contribution</code> выдаёт схему
+        <code>definitely-proved.contribution-check.v1</code> и проверяет layout, безопасность
+        путей, форму манифеста, allowlist лицензий, пины исходника и архива, свежесть сгенерированных
+        файлов в изолированной копии, статус и набор harness'ов и уникальность в реестре. Он всегда
+        сообщает <code>human_review.required: true</code>. Прохождение gate значит, что пакет можно
+        ревьюить, а не что он смержен.
+      </p>
+
+      <h2>Pull-request workflow</h2>
+      <p>
+        Открой pull request по шаблону репозитория. Contribution workflow запускает три read-only
+        job'а по изменённым пакетам: статические проверки gate, replay Rattle и replay Kani. Он
+        использует <code>contents: read</code>, без секретов репозитория и write-токена, валидирует
+        пути изменённых пакетов перед передачей в shell-команды и кеширует Bazel и Kani-тулчейны.
+        Человек-ревьюер всё ещё оценивает смысл свойства, область и границы доверия.
+      </p>
+
+      <h2>Использование skill'а контрибьютора</h2>
+      <p>
+        Кодирующие агенты могут загрузить зеркальный skill
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/.claude/skills/definitely-proved-contributor/SKILL.md"><code>definitely-proved-contributor</code></a>
+        (также в <code>.agents/skills/</code>). Он следует
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>
+        и <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">docs/guide.md</a>:
+        выбрать честную публичную цель, закрепить и создать каркас, сгенерировать и проверить,
+        доказать, обновить индекс, пройти gate и сообщить, что проверено, а что осталось за рамками.
+      </p>
+
+      <div class="callout">
+        Не сужай домен входов и не ослабляй контракт ради зелёной сборки. Честно сообщённый блокер —
+        proc-macro крейты, union'ы, unsized-типы, FFI или обязательство доказательства, которое
+        бэкенд не закрывает, — полезный результат и для реестра, и для дорожной карты Rattle.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/CONTRIBUTING.md">Читать CONTRIBUTING.md</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Читать руководство</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/.github/PULL_REQUEST_TEMPLATE.md">Шаблон PR</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · воспроизводимые контракты с явными границами</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

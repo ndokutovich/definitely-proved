@@ -1,0 +1,69 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "adapter": "kani",
+  "crate": "rustc-hash",
+  "version": "2.1.5",
+  "license": "Apache-2.0 OR MIT",
+  "repository": "https://github.com/rust-lang/rustc-hash",
+  "crate_sha256": "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf",
+  "archive": "upstream/rustc-hash-2.1.5.crate",
+  "manifest": "upstream/rustc-hash-2.1.5/Cargo.toml",
+  "source": "upstream/rustc-hash-2.1.5/src/lib.rs",
+  "source_sha256": "cbe9acc21d7a3e1a5e1fd3d356ac6117239f9e1ba61777e31067ab37042c94d3",
+  "files": {
+    ".cargo_vcs_info.json": "dad7e2ad8afcbb7791485bb07117def18ac4244444ecd570b60afe2c7ee01aa9",
+    ".github/workflows/publish.yml": "c9bbe63d856bc42acb7ff3a403eaaa78c6c232f842c88470d8931d4440af649b",
+    ".github/workflows/rust.yml": "79104b3bab5400eea86d15dc72af1a2261d0e2ca70bc360bded8fc2e342f7c1a",
+    ".gitignore": "59bcdcff558f4f15177734ef9bf5dc3cbe0c7701c0de3d302056b92888daeb8d",
+    "Cargo.lock": "75b007d49fdbaa506c7a6d025bf2cc90559cbafde49d0e755f30790f5f167dd9",
+    "Cargo.toml": "feb50252520f6148fabb5b442e78a47342d346c2e15fc70eaf5180d1cfa2fb93",
+    "Cargo.toml.orig": "3502f70eaa3888464e1b1150ab3225196c8f94bdc54adcd015644ca848a8b907",
+    "CHANGELOG.md": "011d1133bb71362fdea95965171ed4ad1cbd148da8f3d723874c8f793dfbc090",
+    "CODE_OF_CONDUCT.md": "3e77f5476805b69467641b2c682aa2355344395056939089182cd901c56dce63",
+    "LICENSE-APACHE": "95bd3988beee069fa2848f648dab43cc6e0b2add2ad6bcb17360caf749802bcc",
+    "LICENSE-MIT": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652",
+    "README.md": "ccd7a15a2e2021dbbfd5b7f99a10666a64ac50f8d5d6926a858efdde724fb424",
+    "src/lib.rs": "cbe9acc21d7a3e1a5e1fd3d356ac6117239f9e1ba61777e31067ab37042c94d3",
+    "src/random_state.rs": "a8c918c4b8534740720749097b889322ef87c53c1dd216afd92cc5f551781c22",
+    "src/seeded_state.rs": "530ba6e25d766231cc7540f968d3e41c5af5a38d936542b407010b9d35746fd8"
+  },
+  "symbol": "rustc_hash::FxHasher::write_u32",
+  "scope": {
+    "kind": "function",
+    "symbol": "rustc_hash::FxHasher::write_u32",
+    "instantiation": {},
+    "whole_crate": false,
+    "note": "Checked with Kani for FxHasher::with_seed and FxHasher::default finish behavior on 64-bit targets. Write methods, non-zero hash states, 32-bit targets, and hash-map integration are outside this contract."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "FxHasher::with_seed(seed) finishes at rotate_left(seed, 26) and FxHasher::default finishes at zero on 64-bit targets",
+    "meaning": "On 64-bit targets, FxHasher::with_seed(seed).finish() equals seed.rotate_left(26) and FxHasher::default().finish() equals 0"
+  },
+  "adaptation": {
+    "kind": "direct Kani harness on the pinned Rust crate",
+    "rules": [
+      "Direct Kani harness on the pinned, unmodified upstream crate.",
+      "Only FxHasher::with_seed and FxHasher::default initial finish behavior on a 64-bit target are covered; write methods, 32-bit targets, and hash-map integration are outside this contract."
+    ]
+  },
+  "kani": {
+    "manifest_path": "kani/Cargo.toml",
+    "harnesses": [
+      "with_seed_finish_rotates_seed",
+      "default_finish_is_zero"
+    ]
+  },
+  "properties": [
+    {
+      "id": "with_seed_finish_rotates_seed",
+      "meaning": "For every 64-bit usize seed, FxHasher::with_seed(seed).finish() equals seed.rotate_left(26)",
+      "harness": "with_seed_finish_rotates_seed"
+    },
+    {
+      "id": "default_finish_is_zero",
+      "meaning": "FxHasher::default().finish() equals zero",
+      "harness": "default_finish_is_zero"
+    }
+  ]
+}

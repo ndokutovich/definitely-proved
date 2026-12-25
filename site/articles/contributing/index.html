@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to contribute a contract · Definitely Proved</title>
+  <meta name="description" content="How to contribute a version-pinned Kani or Rattle contract to Definitely Proved: choose a public function, pin the upstream crate, generate and prove, run the contribution gate, and open a reviewable pull request.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to contribute a contract · Definitely Proved">
+  <meta property="og:description" content="From choosing an honest public property to a reproducible package and a read-only backend replay in pull-request CI.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/contributing/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">CONTRIBUTING</span>
+        <span class="pill">CONTRACTS</span>
+        <span class="pill">PINNED SOURCES</span>
+        <span class="pill green">HUMAN REVIEW</span>
+      </div>
+      <h1>How to contribute a contract</h1>
+      <p class="lede">
+        A contribution is a reproducible package for one exact <code>crate@version</code>: a pinned
+        upstream source, a narrow public property, recorded evidence from Rattle or Kani, and enough
+        scope information for a reviewer to see what the result does <em>not</em> claim. A green build
+        is necessary; it is not sufficient.
+      </p>
+
+      <h2>What belongs in the registry</h2>
+      <ul>
+        <li>A <strong>public</strong> function or method from a small crate that imports cleanly;
+          avoid private helpers, proc-macro crates, platform bindings, FFI, and whole-crate claims
+          unless a maintainer explicitly scopes them.</li>
+        <li>A property worth stating: exact equality, round-trip, invariant, or a bounded
+          model-checked statement. Tautologies, vacuous preconditions, and properties that accept an
+          obvious <code>return 0</code> or off-by-one mutant are rejected in review.</li>
+        <li>A <strong>version pin</strong>: the exact upstream <code>.crate</code>, version, source
+          SHA-256, license, and manifest. Upstream sources are never edited. Any generated-copy change
+          must be a version-pinned rule listed in <code>contract.json.adaptation.rules</code>.</li>
+        <li>No symlinks, no <code>build.rs</code> outside <code>upstream/</code>, no binaries, no
+          path escapes, and no hand-edited generated <code>out/*</code> reports or <code>index.json</code>.</li>
+      </ul>
+
+      <h2>The package shape</h2>
+      <p>
+        External packages live at <code>contracts/&lt;crate&gt;-&lt;version&gt;/</code>; Rattle-native
+        libraries live at <code>rattle-libs/&lt;name&gt;/</code>. A Kani package keeps the extracted
+        crate under <code>upstream/</code>, a small harness crate under <code>kani/</code>, and the
+        generated verification report at <code>out/kani.json</code>. A Rattle package keeps the same
+        pinned source, <code>specs/Lib.antt</code>, <code>proofs/Lib.antt</code>, generated
+        <code>src/lib.rt</code>, and <code>out/verify.json</code>.
+      </p>
+      <p>
+        Generated files are refreshed by running the generator, never by copying stale reports:
+        <code>dp generate</code> for Rattle contracts and <code>dp index</code> for the registry.
+      </p>
+
+      <h2>Authoring and verifying</h2>
+      <pre><code># 1. inspect and pin a crate
+dp import crate@version --out /tmp/crate-probe
+dp analyze crate@version --archive /path/to/crate-version.crate
+
+# 2. scaffold a Rattle contract (defaults to contracts/&lt;crate&gt;-&lt;version&gt;/)
+dp contract add crate@version --symbol fn_name --ensures "exact property" \
+  [--requires "..."] [--instantiation T=u32] [--specs path/to/Lib.antt]
+dp generate contracts/&lt;crate&gt;-&lt;version&gt;
+dp validate contracts/&lt;crate&gt;-&lt;version&gt;
+
+# 3. verify with the matching backend
+dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --rattle-dir /path/to/rattle
+dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --backend kani
+
+# 4. refresh the index and run the contribution gate
+dp index
+dp index --check
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --json
+
+# 5. optional final replay checks
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-rattle --rattle-dir /path/to/rattle --json
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --json
+</code></pre>
+      <p>
+        Kani packages use a direct harness against the unmodified vendored crate. The harness must
+        declare its assumptions and bounds, and <code>contract.json</code> must state the scope in
+        the same terms: lengths, input domains, single-threaded or sequential execution, and the
+        functions that are outside the contract.
+      </p>
+
+      <h2>What the contribution gate checks</h2>
+      <p>
+        <code>dp check-contribution</code> emits schema
+        <code>definitely-proved.contribution-check.v1</code> and checks layout, path safety,
+        manifest shape, license allowlist, source and archive pins, generated-file freshness in an
+        isolated copy, evidence status and harness set, and registry uniqueness. It always reports
+        <code>human_review.required: true</code>. Passing the gate means the package is reviewable,
+        not merged.
+      </p>
+
+      <h2>Pull-request workflow</h2>
+      <p>
+        Open a pull request using the repository template. The contribution workflow runs three
+        read-only jobs on changed packages: static gate checks, Rattle replay, and Kani replay. It
+        uses <code>contents: read</code>, no repository secrets or write token, validates changed
+        package paths before passing them to shell commands, and caches Bazel and Kani toolchains.
+        A human reviewer still judges the property's meaning, scope, and trust boundaries.
+      </p>
+
+      <h2>Using the contributor skill</h2>
+      <p>
+        Coding agents can load the mirrored
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/.claude/skills/definitely-proved-contributor/SKILL.md"><code>definitely-proved-contributor</code></a>
+        skill (also under <code>.agents/skills/</code>). It follows
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>
+        and <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">docs/guide.md</a>:
+        pick an honest public target, pin and scaffold, generate and inspect, prove, refresh the
+        index, run the gate, then report what was verified and what was left out.
+      </p>
+
+      <div class="callout">
+        Do not narrow the input domain or weaken a contract just to make a build green. A blocker
+        reported honestly — proc-macro crates, unions, unsized types, FFI, or a proof obligation a
+        backend cannot discharge — is a useful result for the registry and for Rattle's roadmap.
+      </div>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/CONTRIBUTING.md">Read CONTRIBUTING.md</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Read the guide</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/.github/PULL_REQUEST_TEMPLATE.md">PR template</a>
+        <a class="cta" href="../">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · reproducible contracts with explicit boundaries</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

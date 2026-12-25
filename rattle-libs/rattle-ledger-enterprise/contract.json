@@ -27,6 +27,18 @@
       "meaning": "sum of debit-normal balances equals sum of credit-normal balances"
     },
     {
+      "id": "total_debit_balances",
+      "meaning": "projection returns the sum of debit-normal balances"
+    },
+    {
+      "id": "total_credit_balances",
+      "meaning": "projection returns the sum of credit-normal balances"
+    },
+    {
+      "id": "opening_balances",
+      "meaning": "opening balance projection matches the configured opening balances and satisfies the trial balance"
+    },
+    {
       "id": "record_sale",
       "meaning": "debit Cash and credit Revenue by amount, preserving the trial balance"
     },
@@ -57,6 +69,10 @@
     {
       "id": "remit_tax",
       "meaning": "debit TaxPayable and credit Cash by amount, preserving the trial balance"
+    },
+    {
+      "id": "run_journal",
+      "meaning": "configured journal entries applied from opening balances produce the configured final balances and preserve the trial balance"
     }
   ],
   "rattle": {
