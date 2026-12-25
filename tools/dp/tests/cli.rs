@@ -357,6 +357,61 @@ fn check_contribution_reports_json_for_known_packages() {
 }
 
 #[test]
+fn check_contribution_diff_base_rejects_weakened_kani_harness() {
+    let tmp = temp_dir("dp-contrib-diff");
+    let root = repo_root();
+    copy_dir(&root.join("contracts").join("hex-0.4.3"), &tmp.join("contracts").join("hex-0.4.3"));
+    fs::copy(root.join("index.json"), tmp.join("index.json")).unwrap();
+    fs::write(tmp.join("Cargo.toml"), "[workspace]\nresolver = \"2\"\nmembers = []\n").unwrap();
+    for args in [
+        vec!["init", "-q"],
+        vec!["config", "user.email", "dp-test@example.com"],
+        vec!["config", "user.name", "dp test"],
+        vec!["add", "contracts", "index.json", "Cargo.toml"],
+        vec!["commit", "-q", "-m", "baseline"],
+    ] {
+        let status = Command::new("git")
+            .args(&args)
+            .current_dir(&tmp)
+            .status()
+            .expect("run git");
+        assert!(status.success(), "git {args:?} failed");
+    }
+    let harness = tmp.join("contracts/hex-0.4.3/kani/src/lib.rs");
+    let mut source = fs::read_to_string(&harness).unwrap();
+    source.push_str("\n#[cfg(kani)]\nfn weakened_assume() { kani::assume(true); }\n");
+    fs::write(&harness, source).unwrap();
+
+    let output = Command::new(binary())
+        .args([
+            "check-contribution",
+            "contracts/hex-0.4.3",
+            "--diff-base",
+            "HEAD",
+            "--json",
+        ])
+        .current_dir(&tmp)
+        .output()
+        .expect("run dp in temp repo");
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    assert!(!output.status.success(), "weakened harness should be rejected: {stdout}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    let checks = report["packages"][0]["checks"].as_array().unwrap();
+    let semantic = checks
+        .iter()
+        .find(|check| check["id"] == "semantic")
+        .expect("semantic check present");
+    assert_eq!(semantic["status"], "fail", "{stderr}");
+    assert!(
+        semantic["detail"].as_str().unwrap_or("").contains("kani::assume"),
+        "semantic detail was {}",
+        semantic["detail"]
+    );
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
 fn check_locked_reports_proved_and_stale() {
     let tmp = temp_dir("dp-consumer");
     let lock = tmp.join("Cargo.lock");

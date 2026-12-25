@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const RATTLE_COMMIT: &str = "3237c1496bb7566637d2bacf51c67d8c984d4e56";
@@ -68,6 +69,10 @@ impl CheckList {
 
     fn skip(&mut self, id: &str, detail: impl Into<String>) {
         self.push(id, "skip", detail.into());
+    }
+
+    fn warn(&mut self, id: &str, detail: impl Into<String>) {
+        self.push(id, "warn", detail.into());
     }
 
     fn push(&mut self, id: &str, status: &str, detail: String) {
@@ -710,9 +715,435 @@ fn append_check(items: &mut CheckList, id: &str, result: Result<String, String>)
     }
 }
 
+#[derive(Default)]
+struct SemanticDiff {
+    failures: Vec<String>,
+    warnings: Vec<String>,
+    checked_files: usize,
+}
+
+impl SemanticDiff {
+    fn fail(&mut self, message: impl Into<String>) {
+        self.failures.push(message.into());
+    }
+
+    fn warn(&mut self, message: impl Into<String>) {
+        self.warnings.push(message.into());
+    }
+}
+
+struct SemanticOutcome {
+    detail: String,
+    warnings: Vec<String>,
+}
+
+fn normalized_ws(value: &str) -> String {
+    value.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn normalized_newlines(value: &str) -> String {
+    value.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+fn contract_text(contract: &Value, pointer: &str) -> String {
+    contract
+        .pointer(pointer)
+        .and_then(|value| value.as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+fn string_set(contract: &Value, pointer: &str) -> BTreeSet<String> {
+    contract
+        .pointer(pointer)
+        .and_then(|value| value.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn property_meanings(contract: &Value) -> BTreeMap<String, String> {
+    contract
+        .get("properties")
+        .and_then(|value| value.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| {
+                    let id = item.get("id").and_then(|value| value.as_str())?;
+                    let meaning = item
+                        .get("meaning")
+                        .and_then(|value| value.as_str())
+                        .unwrap_or("");
+                    Some((id.to_string(), meaning.to_string()))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn semantic_contract_diff(base: &Value, current: &Value, diff: &mut SemanticDiff) {
+    for key in ["crate", "version"] {
+        let pointer = format!("/{key}");
+        if contract_text(base, &pointer) != contract_text(current, &pointer) {
+            diff.fail(format!("contract identity field {key} changed"));
+        }
+    }
+
+    let base_properties = property_meanings(base);
+    let current_properties = property_meanings(current);
+    for (id, meaning) in &base_properties {
+        match current_properties.get(id) {
+            None => diff.fail(format!("contract property removed: {id}")),
+            Some(current_meaning) if normalized_ws(meaning) != normalized_ws(current_meaning) => {
+                diff.warn(format!("property {id} meaning changed; semantic review required"));
+            }
+            _ => {}
+        }
+    }
+
+    let base_harnesses = string_set(base, "/kani/harnesses");
+    let current_harnesses = string_set(current, "/kani/harnesses");
+    for harness in base_harnesses.difference(&current_harnesses) {
+        diff.fail(format!("Kani harness removed: {harness}"));
+    }
+
+    for field in ["requires", "ensures"] {
+        let pointer = format!("/contract/{field}");
+        let base_value = normalized_ws(&contract_text(base, &pointer));
+        let current_value = normalized_ws(&contract_text(current, &pointer));
+        if base_value != current_value {
+            if field == "ensures" && !base_value.is_empty() && current_value.is_empty() {
+                diff.fail("contract.ensures was removed");
+            } else {
+                diff.fail(format!(
+                    "contract.{field} changed; semantic review required before merging"
+                ));
+            }
+        }
+    }
+    if normalized_ws(&contract_text(base, "/contract/meaning"))
+        != normalized_ws(&contract_text(current, "/contract/meaning"))
+    {
+        diff.warn("contract.meaning changed; semantic review required");
+    }
+
+    for field in ["kind", "symbol", "whole_crate", "instantiation"] {
+        let pointer = format!("/scope/{field}");
+        if base.pointer(&pointer) != current.pointer(&pointer) {
+            let narrowed = field == "whole_crate"
+                && base.pointer(&pointer).and_then(Value::as_bool) == Some(true)
+                && current.pointer(&pointer).and_then(Value::as_bool) == Some(false);
+            if narrowed {
+                diff.fail("scope.whole_crate narrowed from true to false");
+            } else if field == "whole_crate" || field == "instantiation" {
+                diff.warn(format!("scope.{field} changed; semantic review required"));
+            } else {
+                diff.fail(format!("scope.{field} changed"));
+            }
+        }
+    }
+    if normalized_ws(&contract_text(base, "/scope/note"))
+        != normalized_ws(&contract_text(current, "/scope/note"))
+    {
+        diff.warn("scope.note changed; semantic review required");
+    }
+
+    let base_rules = string_set(base, "/adaptation/rules");
+    let current_rules = string_set(current, "/adaptation/rules");
+    if base_rules != current_rules {
+        if !base_rules.is_empty() && current_rules.is_empty() {
+            diff.fail("adaptation.rules removed");
+        }
+        for rule in base_rules.difference(&current_rules) {
+            diff.warn(format!("adaptation rule removed: {rule}"));
+        }
+        for rule in current_rules.difference(&base_rules) {
+            diff.warn(format!("adaptation rule added: {rule}"));
+        }
+    }
+    if base.get("native_tests").is_some() && current.get("native_tests").is_none() {
+        diff.fail("native_tests configuration removed");
+    }
+    if contract_text(base, "/license") != contract_text(current, "/license") {
+        diff.warn("license changed; semantic review required");
+    }
+}
+
+fn relevant_semantic_file(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    name == "BUILD.bazel"
+        || name == "BUILD"
+        || path.ends_with(".bzl")
+        || path.ends_with(".rt")
+        || path.ends_with(".antt")
+        || (path.starts_with("kani/") && path.ends_with(".rs"))
+}
+
+fn protected_semantic_file(path: &str) -> bool {
+    path.starts_with("proofs/")
+        || path.starts_with("specs/")
+        || path.starts_with("lemmas/")
+        || path.ends_with(".rt")
+        || path.ends_with(".antt")
+        || (path.starts_with("kani/") && path.ends_with(".rs"))
+}
+
+fn code_part<'a>(path: &str, line: &'a str) -> &'a str {
+    let marker = if path.ends_with(".bazel") || path.ends_with(".bzl") || path.ends_with("BUILD") {
+        "#"
+    } else if path.ends_with(".antt") {
+        "--"
+    } else {
+        "//"
+    };
+    line.split(marker).next().unwrap_or("")
+}
+
+fn added_lines(base: &str, current: &str) -> Vec<String> {
+    let mut remaining: BTreeMap<String, usize> = BTreeMap::new();
+    for line in base.lines() {
+        *remaining.entry(line.to_string()).or_insert(0) += 1;
+    }
+    let mut added = Vec::new();
+    for line in current.lines() {
+        let count = remaining.entry(line.to_string()).or_insert(0);
+        if *count > 0 {
+            *count -= 1;
+        } else {
+            added.push(line.to_string());
+        }
+    }
+    added
+}
+
+fn count_assertions(text: &str) -> usize {
+    text.matches("assert!").count() + text.matches("assert_eq!").count() + text.matches("assert_ne!").count()
+}
+
+fn semantic_files_diff(
+    base_files: &BTreeMap<String, String>,
+    current_files: &BTreeMap<String, String>,
+    diff: &mut SemanticDiff,
+) {
+    diff.checked_files = current_files.len();
+    for path in base_files.keys() {
+        if protected_semantic_file(path) && !current_files.contains_key(path) {
+            diff.fail(format!("proof/spec/source file deleted: {path}"));
+        }
+    }
+    for (path, text) in current_files {
+        let base_text = base_files.get(path).map(String::as_str).unwrap_or("");
+        if path.ends_with(".rt") {
+            let base_total = base_text.matches("#[total]").count();
+            let current_total = text.matches("#[total]").count();
+            if current_total < base_total {
+                diff.fail(format!(
+                    "{path}: removed {} #[total] attribute(s)",
+                    base_total - current_total
+                ));
+            }
+        }
+        if path.starts_with("kani/") && path.ends_with(".rs") {
+            let base_assertions = count_assertions(base_text);
+            let current_assertions = count_assertions(text);
+            if current_assertions < base_assertions {
+                diff.fail(format!(
+                    "{path}: removed {} assertion(s) from Kani harness",
+                    base_assertions - current_assertions
+                ));
+            }
+        }
+        for line in added_lines(base_text, text) {
+            let trimmed = code_part(path, &line).trim();
+            if trimmed.is_empty() || trimmed.starts_with("/*") || trimmed.starts_with('*') {
+                continue;
+            }
+            let compact = trimmed
+                .chars()
+                .filter(|character| !character.is_whitespace())
+                .collect::<String>();
+            if path.ends_with(".bazel") || path.ends_with(".bzl") || path.ends_with("BUILD") {
+                let lower = compact.to_lowercase();
+                if lower.contains("proved=false") {
+                    diff.fail(format!("{path}: added proved = False"));
+                }
+                if lower.contains("unproved=") || lower.contains("unproved_tests=") {
+                    diff.fail(format!("{path}: added unproved module/test declaration"));
+                }
+                if lower.contains("axioms=") || lower.contains("rattle_logic=") {
+                    diff.fail(format!("{path}: added axiom/logic configuration"));
+                }
+            } else if path.ends_with(".rt") {
+                let lower = compact.to_lowercase();
+                if lower.contains("unproved") || lower.contains("axiom") {
+                    diff.fail(format!("{path}: added unproved/axiom marker"));
+                }
+            } else if path.ends_with(".antt") {
+                let mut words = trimmed.split_whitespace();
+                let first = words.next().unwrap_or("");
+                let second = words.next().unwrap_or("");
+                if first == "axiom" || (first == "pub" && second == "axiom") {
+                    diff.fail(format!("{path}: added axiom declaration"));
+                }
+            } else if path.starts_with("kani/") && path.ends_with(".rs") && compact.contains("kani::assume") {
+                diff.fail(format!("{path}: added kani::assume narrowing harness inputs"));
+            }
+        }
+    }
+}
+
+fn semantic_diff_snapshot(
+    base_contract: &Value,
+    current_contract: &Value,
+    base_files: &BTreeMap<String, String>,
+    current_files: &BTreeMap<String, String>,
+) -> SemanticDiff {
+    let mut diff = SemanticDiff::default();
+    semantic_contract_diff(base_contract, current_contract, &mut diff);
+    semantic_files_diff(base_files, current_files, &mut diff);
+    diff
+}
+
+fn git_output(root: &Path, args: &[&str]) -> Result<std::process::Output, String> {
+    Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .map_err(|error| format!("git {}: {error}", args.join(" ")))
+}
+
+fn resolve_git_commit(root: &Path, reference: &str) -> Result<String, String> {
+    let output = git_output(root, &["rev-parse", "--verify", &format!("{reference}^{{commit}}")])?;
+    if !output.status.success() {
+        return Err(format!(
+            "cannot resolve --diff-base {reference:?}: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn git_show_optional(root: &Path, commit: &str, path: &str) -> Result<Option<String>, String> {
+    let output = git_output(root, &["show", &format!("{commit}:{path}")])?;
+    if output.status.success() {
+        Ok(Some(normalized_newlines(&String::from_utf8_lossy(&output.stdout))))
+    } else {
+        Ok(None)
+    }
+}
+
+fn collect_current_semantic_files(dir: &Path) -> Result<BTreeMap<String, String>, String> {
+    fn walk(
+        root: &Path,
+        path: &Path,
+        files: &mut BTreeMap<String, String>,
+    ) -> Result<(), String> {
+        let entries = fs::read_dir(path).map_err(|error| format!("read {}: {error}", path.display()))?;
+        for entry in entries.flatten() {
+            let item = entry.path();
+            let name = entry.file_name().to_string_lossy().to_string();
+            let Ok(meta) = fs::symlink_metadata(&item) else { continue };
+            if meta.is_dir() {
+                if matches!(name.as_str(), "upstream" | "out" | "target" | ".git") {
+                    continue;
+                }
+                walk(root, &item, files)?;
+            } else if meta.is_file() {
+                let relative = item
+                    .strip_prefix(root)
+                    .unwrap_or(&item)
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                if relevant_semantic_file(&relative) {
+                    let bytes = fs::read(&item).map_err(|error| format!("read {relative}: {error}"))?;
+                    files.insert(
+                        relative,
+                        normalized_newlines(&String::from_utf8_lossy(&bytes)),
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+    let mut files = BTreeMap::new();
+    walk(dir, dir, &mut files)?;
+    Ok(files)
+}
+
+fn collect_base_semantic_files(
+    root: &Path,
+    commit: &str,
+    relative: &str,
+) -> Result<BTreeMap<String, String>, String> {
+    let output = git_output(root, &["ls-tree", "-r", "-z", "--name-only", commit, "--", relative])?;
+    if !output.status.success() {
+        return Err(format!(
+            "git ls-tree {commit} -- {relative}: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let prefix = format!("{relative}/");
+    let mut files = BTreeMap::new();
+    for raw in String::from_utf8_lossy(&output.stdout).split('\0') {
+        let Some(path) = raw.strip_prefix(&prefix) else { continue };
+        if path.starts_with("upstream/") || path.starts_with("out/") || path.starts_with("target/") {
+            continue;
+        }
+        if !relevant_semantic_file(path) {
+            continue;
+        }
+        let contents = git_show_optional(root, commit, raw)?
+            .ok_or_else(|| format!("git show {commit}:{raw} failed"))?;
+        files.insert(path.to_string(), contents);
+    }
+    Ok(files)
+}
+
+fn check_semantic_diff(
+    dir: &Path,
+    root: &Path,
+    relative: &str,
+    current_contract: &Value,
+    base_ref: &str,
+) -> Result<SemanticOutcome, String> {
+    let commit = resolve_git_commit(root, base_ref)?;
+    let contract_path = format!("{relative}/contract.json");
+    let Some(base_raw) = git_show_optional(root, &commit, &contract_path)? else {
+        return Ok(SemanticOutcome {
+            detail: format!("new package relative to {base_ref}; no semantic baseline"),
+            warnings: Vec::new(),
+        });
+    };
+    let base_contract: Value = serde_json::from_str(&base_raw)
+        .map_err(|error| format!("base contract.json at {base_ref}: {error}"))?;
+    let base_files = collect_base_semantic_files(root, &commit, relative)?;
+    let current_files = collect_current_semantic_files(dir)?;
+    let diff = semantic_diff_snapshot(&base_contract, current_contract, &base_files, &current_files);
+    if !diff.failures.is_empty() {
+        return Err(format!(
+            "semantic diff against {base_ref}: {}",
+            diff.failures.join("; ")
+        ));
+    }
+    Ok(SemanticOutcome {
+        detail: format!(
+            "semantic diff against {base_ref}: checked {} file(s), no weakening markers",
+            diff.checked_files
+        ),
+        warnings: diff.warnings,
+    })
+}
+
 fn package_report(
     dir: &Path,
     root: &Path,
+    diff_base: Option<&str>,
     replay_rattle: Option<&Path>,
     replay_kani: bool,
 ) -> Value {
@@ -763,6 +1194,27 @@ fn package_report(
     append_check(&mut checks, "license", check_license(&contract));
     append_check(&mut checks, "pins", check_pins(&canonical_dir, kind, &contract));
     append_check(&mut checks, "generated", check_generated(&canonical_dir, kind, &contract));
+    match diff_base {
+        None => checks.skip("semantic", "semantic diff not requested; pass --diff-base <git-ref>"),
+        Some(base_ref) => match check_semantic_diff(
+            &canonical_dir,
+            &canonical_root,
+            &relative,
+            &contract,
+            base_ref,
+        ) {
+            Ok(outcome) if outcome.warnings.is_empty() => checks.pass("semantic", outcome.detail),
+            Ok(outcome) => checks.warn(
+                "semantic",
+                format!(
+                    "{}; review: {}",
+                    outcome.detail,
+                    outcome.warnings.join("; ")
+                ),
+            ),
+            Err(error) => checks.fail("semantic", error),
+        },
+    }
 
     let mut replay_requested = false;
     match kind {
@@ -826,10 +1278,11 @@ fn package_report(
 pub fn check_package(
     dir: &Path,
     root: &Path,
+    diff_base: Option<&str>,
     replay_rattle: Option<&Path>,
     replay_kani: bool,
 ) -> Value {
-    package_report(dir, root, replay_rattle, replay_kani)
+    package_report(dir, root, diff_base, replay_rattle, replay_kani)
 }
 
 fn all_package_dirs(root: &Path) -> Result<Vec<PathBuf>, String> {
@@ -860,7 +1313,7 @@ pub fn cmd_check_contribution(args: &[String]) -> Result<(), String> {
         all_package_dirs(&root)?
     } else if positional.is_empty() {
         return Err(
-            "check-contribution needs <package-dir>... or --all [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]".into(),
+            "check-contribution needs <package-dir>... or --all [--diff-base <git-ref>] [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]".into(),
         );
     } else {
         positional.iter().map(PathBuf::from).collect()
@@ -868,6 +1321,13 @@ pub fn cmd_check_contribution(args: &[String]) -> Result<(), String> {
     let json_output = switches.iter().any(|s| s == "--json");
     let replay_kani = switches.iter().any(|s| s == "--replay-kani");
     let replay_rattle = switches.iter().any(|s| s == "--replay-rattle");
+    if switches.iter().any(|s| s == "--diff-base") {
+        return Err("--diff-base needs a git reference, e.g. --diff-base origin/main".into());
+    }
+    let diff_base = flags.get("diff-base").map(String::as_str);
+    if let Some(base_ref) = diff_base {
+        resolve_git_commit(&root, base_ref)?;
+    }
     let rattle_dir = flags.get("rattle-dir").map(PathBuf::from);
     if replay_rattle && rattle_dir.is_none() {
         return Err("--replay-rattle needs --rattle-dir <dir>".into());
@@ -879,6 +1339,7 @@ pub fn cmd_check_contribution(args: &[String]) -> Result<(), String> {
         let report = check_package(
             dir,
             &root,
+            diff_base,
             if replay_rattle { rattle_dir.as_deref() } else { None },
             replay_kani,
         );
@@ -895,7 +1356,7 @@ pub fn cmd_check_contribution(args: &[String]) -> Result<(), String> {
                 let id = check["id"].as_str().unwrap_or("");
                 let state = check["status"].as_str().unwrap_or("");
                 let detail = check["detail"].as_str().unwrap_or("");
-                if state == "fail" {
+                if state == "fail" || state == "warn" {
                     println!("  {id}: {state}: {detail}");
                 }
             }
@@ -964,5 +1425,149 @@ mod tests {
         let mut bad = contract.clone();
         bad["properties"] = json!([]);
         assert!(validate_rattle_library(&bad).is_err());
+    }
+
+    fn demo_contract() -> Value {
+        json!({
+            "schema": "definitely-proved.contract.v1",
+            "adapter": "kani",
+            "crate": "demo", "version": "0.1.0", "license": "Apache-2.0", "symbol": "demo::f",
+            "scope": {
+                "kind": "function",
+                "symbol": "demo::f",
+                "instantiation": {},
+                "whole_crate": false,
+                "note": "demo scope"
+            },
+            "contract": {
+                "requires": "x < 10",
+                "ensures": "result ≡ x + 1",
+                "meaning": "demo contract"
+            },
+            "adaptation": {
+                "kind": "direct Kani harness",
+                "rules": ["rule one"]
+            },
+            "properties": [
+                {"id": "p1", "meaning": "first property"},
+                {"id": "p2", "meaning": "second property"}
+            ],
+            "kani": {
+                "manifest_path": "kani/Cargo.toml",
+                "harnesses": ["h1", "h2"]
+            }
+        })
+    }
+
+    #[test]
+    fn semantic_diff_blocks_removed_properties_and_changed_contract() {
+        let base = demo_contract();
+        let files = BTreeMap::new();
+
+        let mut removed_property = base.clone();
+        removed_property["properties"] = json!([{"id": "p1", "meaning": "first property"}]);
+        let diff = semantic_diff_snapshot(&base, &removed_property, &files, &files);
+        assert!(
+            diff.failures.iter().any(|item| item.contains("contract property removed: p2")),
+            "{:?}",
+            diff.failures
+        );
+
+        let mut removed_harness = base.clone();
+        removed_harness["kani"]["harnesses"] = json!(["h1"]);
+        let diff = semantic_diff_snapshot(&base, &removed_harness, &files, &files);
+        assert!(
+            diff.failures.iter().any(|item| item.contains("Kani harness removed: h2")),
+            "{:?}",
+            diff.failures
+        );
+
+        let mut weakened_ensures = base.clone();
+        weakened_ensures["contract"]["ensures"] = json!("result ≡ 0");
+        let diff = semantic_diff_snapshot(&base, &weakened_ensures, &files, &files);
+        assert!(
+            diff.failures.iter().any(|item| item.contains("contract.ensures changed")),
+            "{:?}",
+            diff.failures
+        );
+
+        let mut narrowed_scope = base.clone();
+        narrowed_scope["scope"]["whole_crate"] = json!(true);
+        narrowed_scope["scope"]["whole_crate"] = json!(false);
+        narrowed_scope["scope"]["symbol"] = json!("demo::other");
+        let diff = semantic_diff_snapshot(&base, &narrowed_scope, &files, &files);
+        assert!(
+            diff.failures.iter().any(|item| item.contains("scope.symbol changed")),
+            "{:?}",
+            diff.failures
+        );
+    }
+
+    #[test]
+    fn semantic_diff_flags_unproved_axioms_proof_deletion_and_kani_assume() {
+        let base = demo_contract();
+        let mut base_files = BTreeMap::new();
+        base_files.insert("BUILD.bazel".into(), "rattle_library(name = \"demo\")\n".into());
+        base_files.insert(
+            "src/lib.rt".into(),
+            "#[total]\npub fn one() -> u32 { 1 }\n".into(),
+        );
+        base_files.insert("proofs/Lib.antt".into(), "-- proof\n".into());
+        base_files.insert("specs/Lib.antt".into(), "-- spec\n".into());
+        base_files.insert(
+            "kani/src/lib.rs".into(),
+            "#[kani::proof]\nfn h() { assert_eq!(one(), 1); }\n".into(),
+        );
+
+        let mut current_files = BTreeMap::new();
+        current_files.insert(
+            "BUILD.bazel".into(),
+            "rattle_library(name = \"demo\", proved = False, unproved = [\"foo\"], axioms = [\"Prim.Axiom.lem\"])\n".into(),
+        );
+        current_files.insert("src/lib.rt".into(), "pub fn one() -> u32 { 1 }\n".into());
+        current_files.insert(
+            "proofs/Lib.antt".into(),
+            "-- proof\naxiom fake : Type\n".into(),
+        );
+        current_files.insert(
+            "kani/src/lib.rs".into(),
+            "fn h() { kani::assume(true); }\n".into(),
+        );
+
+        let diff = semantic_diff_snapshot(&base, &base, &base_files, &current_files);
+        let joined = diff.failures.join("; ");
+        for expected in [
+            "proof/spec/source file deleted: specs/Lib.antt",
+            "removed 1 #[total] attribute(s)",
+            "added proved = False",
+            "added unproved module/test declaration",
+            "added axiom/logic configuration",
+            "added axiom declaration",
+            "removed 1 assertion(s) from Kani harness",
+            "added kani::assume",
+        ] {
+            assert!(joined.contains(expected), "missing {expected:?} in {joined}");
+        }
+    }
+
+    #[test]
+    fn semantic_diff_marks_review_warnings_without_failing() {
+        let base = demo_contract();
+        let mut current = base.clone();
+        current["contract"]["meaning"] = json!("clarified contract meaning");
+        current["adaptation"]["rules"] = json!(["rule one", "rule two"]);
+        let files = BTreeMap::new();
+        let diff = semantic_diff_snapshot(&base, &current, &files, &files);
+        assert!(diff.failures.is_empty(), "{:?}", diff.failures);
+        assert!(
+            diff.warnings.iter().any(|item| item.contains("contract.meaning changed")),
+            "{:?}",
+            diff.warnings
+        );
+        assert!(
+            diff.warnings.iter().any(|item| item.contains("adaptation rule added: rule two")),
+            "{:?}",
+            diff.warnings
+        );
     }
 }

@@ -6,6 +6,12 @@ GitHub Release notes.
 
 ## [Unreleased]
 
+- Added `--diff-base <git-ref>` to `dp check-contribution`: a semantic diff against the package at
+  a base revision rejects removed properties/Kani harnesses, changed `requires`/`ensures`,
+  deleted proof/spec/source files, removed `#[total]` attributes, new `proved = False` /
+  `unproved` / `axioms` / `rattle_logic` / `axiom` declarations, and new Kani `kani::assume` or
+  removed assertions; meaning/scope/adaptation/license changes are review warnings. The PR static
+  workflow passes the pull-request base commit.
 - Added a version-pinned adaptation rule for `foldhash 0.2.0`
   (`foldhash-cell-and-function-entropy`: qualify `Cell` inside the `thread_local!` expansion and
   drop the unsupported function-item address mix; the seed still mixes stack, static, time, and

@@ -93,6 +93,8 @@ dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --backend kani
 dp index
 dp index --check
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --json
+# semantic diff относительно базы pull request
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --diff-base origin/main --json
 
 # 5. необязательные финальные replay-проверки
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-rattle --rattle-dir /path/to/rattle --json
@@ -110,8 +112,13 @@ dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --js
         <code>dp check-contribution</code> выдаёт схему
         <code>definitely-proved.contribution-check.v1</code> и проверяет layout, безопасность
         путей, форму манифеста, allowlist лицензий, пины исходника и архива, свежесть сгенерированных
-        файлов в изолированной копии, статус и набор harness'ов и уникальность в реестре. Он всегда
-        сообщает <code>human_review.required: true</code>. Прохождение gate значит, что пакет можно
+        файлов в изолированной копии, статус и набор harness'ов и уникальность в реестре. С
+        <code>--diff-base &lt;base-ref&gt;</code> он отклоняет удалённые свойства или harness'ы,
+        удалённые proof/spec/source-файлы, изменённые <code>requires</code>/<code>ensures</code>,
+        удалённые <code>#[total]</code>, новые <code>proved = False</code> / <code>unproved</code> /
+        <code>axioms</code> / <code>axiom</code> и Kani <code>kani::assume</code> или удалённые assert'ы;
+        остальные смысловые изменения становятся предупреждениями для ревью. Он всегда сообщает
+        <code>human_review.required: true</code>. Прохождение gate значит, что пакет можно
         ревьюить, а не что он смержен.
       </p>
 

@@ -90,6 +90,8 @@ dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --backend kani
 dp index
 dp index --check
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --json
+# with the pull-request base for semantic diff checks
+dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --diff-base origin/main --json
 
 # 5. optional final replay checks
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-rattle --rattle-dir /path/to/rattle --json
@@ -107,7 +109,12 @@ dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --js
         <code>dp check-contribution</code> emits schema
         <code>definitely-proved.contribution-check.v1</code> and checks layout, path safety,
         manifest shape, license allowlist, source and archive pins, generated-file freshness in an
-        isolated copy, evidence status and harness set, and registry uniqueness. It always reports
+        isolated copy, evidence status and harness set, and registry uniqueness. With
+        <code>--diff-base &lt;base-ref&gt;</code>, it rejects removed properties or harnesses, deleted
+        proof/spec/source files, changed <code>requires</code>/<code>ensures</code>, removed
+        <code>#[total]</code> attributes, new <code>proved = False</code> / <code>unproved</code> /
+        <code>axioms</code> / <code>axiom</code> declarations, and Kani <code>kani::assume</code> or
+        removed assertions; other semantic changes are review warnings. It always reports
         <code>human_review.required: true</code>. Passing the gate means the package is reviewable,
         not merged.
       </p>

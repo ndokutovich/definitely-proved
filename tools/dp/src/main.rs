@@ -57,7 +57,7 @@ fn usage() -> &'static str {
        import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--adapt] [--json]\n\
        import --diagnose-log FILE [--json]\n\
        native-tests <package>\n\
-       check-contribution <package-dir>... | --all [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]\n\
+       check-contribution <package-dir>... | --all [--diff-base <git-ref>] [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]\n\
        build-demo\n\
        check-public <dir>"
 }

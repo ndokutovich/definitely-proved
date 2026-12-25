@@ -181,7 +181,7 @@ dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
 dp check <package> --rattle-dir <dir>
-dp check-contribution <package-dir>... | --all [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]
+dp check-contribution <package-dir>... | --all [--diff-base <git-ref>] [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]
 dp index [--check]
 dp native-tests <package>
 ```
@@ -205,6 +205,13 @@ dp native-tests <package>
   `--replay-rattle --rattle-dir <dir>` or `--replay-kani` to rerun the backend before evaluating
   evidence; `--json` emits `definitely-proved.contribution-check.v1`. It keeps semantic contract
   review explicitly human (`human_review` in the report).
+- `--diff-base <git-ref>` adds a semantic diff against the package at that git revision. It
+  rejects removed properties or Kani harnesses, changed `requires`/`ensures`, removed
+  proof/spec/source files, removed `#[total]` attributes, newly added `proved = False`,
+  `unproved`/`unproved_tests`, `axioms`/`rattle_logic`, `axiom` declarations, and Kani
+  `kani::assume` or removed assertions. Changes to meaning, scope notes, adaptation rules, or
+  license are reported as review warnings. New packages have no baseline and pass the diff check;
+  CI supplies the pull-request base commit.
 - `index` builds the static `index.json`; `--check` fails if it is stale.
 - `native-tests` runs auxiliary upstream tests with a pinned `Cargo.lock`.
 
