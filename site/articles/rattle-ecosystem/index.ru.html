@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Неделя Rattle: 900 репозиториев, 79 портов и что из этого действительно доказано · Definitely Proved</title>
+  <meta name="description" content="Измеренный снимок первой недели экосистемы Rattle: 900 уникальных репозиториев, шум каталогов, порты Rust→Rattle, верифицированные ядра и то, как текущая инфраструктура разделяет сборку, доказательства, контракты и готовность к production.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Неделя Rattle: 900 репозиториев, 79 портов и что из этого действительно доказано">
+  <meta property="og:description" content="Что реально содержит первая неделя open-source вокруг Rattle и какие пробелы покрытия уже закрывают реестр, импортер, benchmark и contribution gate.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-ecosystem/index.ru.html">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.ru.html">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../index.ru.html">Главная</a>
+        <a href="../../compat/index.ru.html">Совместимость</a>
+        <a href="../../articles/index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">ПЕРЕПИСЬ ЭКОСИСТЕМЫ</span>
+        <span class="pill">RATTLE</span>
+        <span class="pill">ПОКРЫТИЕ</span>
+        <span class="pill green">ИЗМЕРЕННЫЙ СНИМОК</span>
+      </div>
+      <h1>Неделя Rattle: 900 репозиториев, 79 портов и что из этого действительно доказано</h1>
+      <p class="lede">
+        Rattle стал публичным 2026-12-17. Через семь дней мы собрали публичные каталоги и проекты,
+        склонировали 856 репозиториев и посмотрели, что означают числа — не как рейтинг популярности,
+        а как карту того, что компилируется, что имеет порт, что имеет доказательство, что имеет
+        закреплённый контракт и чего ещё не хватает для production-софта.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>900</b><span>уникальных репозиториев после слияния алиасов</span></div>
+        <div class="stat"><b>835</b><span>проектов, релевантных Rattle / AnTT</span></div>
+        <div class="stat"><b>596</b><span>zero-star репозиториев в этом наборе</span></div>
+        <div class="stat"><b>79/300</b><span>крейтов топ-300 с Rattle-портом</span></div>
+      </div>
+
+      <h2>Что реально дала неделя</h2>
+      <p>
+        Поиск по GitHub нашёл <strong>23 awesome/гайд-каталога</strong> и <strong>2 991 строку
+        упоминаний</strong>, ссылающихся на <strong>831 уникальный репозиторий</strong>. Списки шумные:
+        <code>rattle-tutorial</code> даёт 716 упоминаний, но всего 3 уникальных репозитория, а
+        некоторые «awesome»-списки подмешивают общий finance, Lean и Rust. Три крупнейших каталога
+        покрывают 738 из 831 ссылки, так что присутствие в каталоге — это лид, а не сигнал качества.
+      </p>
+      <p>
+        После слияния 12 алиасов переименованных репозиториев ссылки каталогов плюс поиск по топикам
+        дают <strong>900 уникальных репозиториев</strong>: 887 не-каталожных проектов, из которых 835
+        релевантны Rattle/AnTT, а 52 — посторонний шум. Экосистема очень молодая и неравномерная:
+        <strong>596 из 835 имеют ноль звёзд</strong>, 815 обновлялись 18 декабря или позже, а 428
+        владельцев делят репозитории. Один владелец, <code>jiayaoqijia</code>, ведёт 211 репозиториев
+        (38 звёзд суммарно). GitHub вообще не распознаёт Rattle как язык: 147 репозиториев помечены
+        как <code>Agda</code>.
+      </p>
+      <table>
+        <tr><th>Факт снимка</th><th>Значение</th></tr>
+        <tr><td>Каталогов склонировано / разобрано</td><td>23 / 23</td></tr>
+        <tr><td>Shallow-клонов проектов</td><td>856 (3 гигантских не-Rattle репо пропущены)</td></tr>
+        <tr><td>Клоны с исходниками Rattle</td><td>699 с <code>.rt</code>, 655 с <code>.antt</code></td></tr>
+        <tr><td>Сырые счётчики исходников</td><td>94 020 файлов <code>.rt</code>; 397 083 файла <code>.antt</code></td></tr>
+        <tr><td>Проекты без <code>.rt</code></td><td>157 (инструменты, биндинги, документация, finance/общий шум)</td></tr>
+        <tr><td>Активность экосистемы</td><td>815/835 обновлялись за последние 7 дней</td></tr>
+      </table>
+      <p class="note">
+        Сырые счётчики файлов раздуты полными форками компилятора Rattle/AnTT: девять деревьев
+        тулчейна/портов несут по ~1,3–1,4 млн строк <code>.rt</code> и ~41k файлов <code>.antt</code>.
+        Это копии дерева компилятора/AnTT, а не 397 тысяч уникальных доказательств.
+      </p>
+
+      <h2>Четыре разных смысла «покрытия»</h2>
+      <p>
+        Главный источник путаницы в разговорах о Rattle — смешивание четырёх утверждений:
+      </p>
+      <table>
+        <tr><th>Уровень</th><th>Что означает</th><th>Наш измеренный снимок</th></tr>
+        <tr><td>Сборка без изменений</td><td>Оригинальный Rust-крейт собирается в Rattle в unproved-режиме</td><td>71/300 топ-крейтов (55 unchanged + 16 adapted); 34/300 также проходят proved-сборку</td></tr>
+        <tr><td>Портированная реализация</td><td>Существует переписанный Rattle-крейт под тем же именем</td><td>79/300 крейтов имеют хотя бы один публичный Rattle-порт (80 репозиториев)</td></tr>
+        <tr><td>Закреплённый контракт / evidence</td><td>Узкое свойство сформулировано на закреплённом upstream-крейте и проверено бэкендом</td><td>28 пакетов реестра / 71 записанное свойство (23 внешних + 5 Rattle-native)</td></tr>
+        <tr><td>Production 3-tier стек</td><td>Стабильные HTTP/REST, Postgres, auth, миграции, наблюдаемость, LTS, поддержка</td><td>Отсутствует; только разрозненные прототипы и исследовательские демо</td></tr>
+      </table>
+      <p>
+        Эти уровни пересекаются, но не следуют друг из друга. Порт не даёт контракт на оригинальный
+        Rust-крейт. Пройденная Kani-проверка не означает готовность к production. Доказательство
+        переписанного ядра не доказывает окружающий I/O и код работы с БД.
+      </p>
+
+      <h2>Что на самом деле доказывают независимые порты</h2>
+      <p>
+        Крупнейшая волна — портирование Rust→Rattle: <strong>79/300</strong> крейтов benchmark имеют
+        порт, почти все под <code>jiayaoqijia</code>. Полный список совпадений —
+        в <a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port crosswalk</a>.
+        Из наших 71 unproved-accepted крейтов порт есть у 24; из 34 proved-accepted — у 6. Но
+        <strong>55 портированных крейтов всё ещё заблокированы</strong> нашей матрицей
+        unchanged/adapted импорта: наличие порта не значит, что Rattle компилирует оригинальный
+        Rust-крейт.
+      </p>
+      <p>
+        Мы локально пересобрали девять репозиториев портов с закреплённым Rattle commit
+        <code>3237c1496</code>, Bazel 9.3.1 и общим Bazel disk cache. Все девять успешно собрались
+        через <code>bazel build //...</code>, без маркеров
+        <code>proved = False</code>/<code>unproved</code>/<code>axioms</code> и без файлов
+        <code>*.axioms</code>:
+      </p>
+      <table>
+        <tr><th>Порт</th><th>Время сборки</th><th>Заявленный README объём</th></tr>
+        <tr><td><code>adler2-rattle</code></td><td>28s</td><td>Adler-32 по RFC 1950 для срезов, частей и reader'ов; проверено на 44 680 случаях</td></tr>
+        <tr><td><code>fnv-rattle</code></td><td>62s</td><td>FNV-1a для любых входов и разбиений; 46 080 тестовых случаев</td></tr>
+        <tr><td><code>hex-rattle</code></td><td>59s</td><td>encode/decode и ошибки для всех длин; 1 proved <code>unsafe</code>-вызов; 72 901 случай</td></tr>
+        <tr><td><code>rustc-hash-rattle</code></td><td>64s</td><td>Весь Fx-интерфейс и отсутствие коллизий для разных ≤64-битных чисел; 26 930 случаев</td></tr>
+        <tr><td><code>strsim-rattle</code></td><td>69s</td><td><code>hamming</code>, Levenshtein, Damerau для всех текстов; 72 884 случая</td></tr>
+        <tr><td><code>byteorder-rattle</code></td><td>83s</td><td>Оба порядка байт, ширины 1–16, паники и round-trip законы; 42 900 случаев</td></tr>
+        <tr><td><code>ipnet-rattle</code></td><td>81s</td><td>IPv4/IPv6 сети, итераторы, <code>aggregate</code>, тексты, <code>contains</code>; 802 594 случая</td></tr>
+        <tr><td><code>utf8parse-rattle</code></td><td>89s</td><td>Вызовы receiver'а по таблице Unicode для каждого состояния/байта; 2 proved <code>unsafe</code>; 5 847 696 случаев</td></tr>
+        <tr><td><code>foldhash-rattle</code></td><td>73s</td><td><code>fast</code>/<code>quality</code> хешеры равны определениям; 32 435 случаев; random self-seeding исключён</td></tr>
+      </table>
+      <p>
+        Это действительно полезная работа. Но это другой артефакт, чем upstream-контракт: порт —
+        переписанный Rattle-крейт, доказанный относительно написанного определения и проверенный
+        конечными векторами против Rust-крейта; фронтенд/бэкенд Rattle и модель машины остаются
+        границами доверия. Репозитории портов под GPL-3.0, поэтому мы не копировали их код и спеки
+        в наш Apache-2.0 реестр; девять пересборок были только проверкой воспроизводимости и объёма.
+      </p>
+
+      <h2>Куда движется экосистема</h2>
+      <ul>
+        <li><strong>Порты:</strong> <code>jiayaoqijia/*-rattle</code>, <code>rattle-anything</code>,
+          <code>rattle-port</code>, <code>unrattle</code>, <code>cargo-rattle</code>,
+          <code>cargo-antt</code>, <code>provably</code>.</li>
+        <li><strong>Пакетные менеджеры / реестры:</strong> <code>rtly</code> (lockfile, cache, Bazel,
+          audit), <code>rat</code> (контракты определяют версии, proof проверяется по
+          <code>rat.lock</code>, <code>rat add --rox</code> для Rust-крейтов),
+          <code>rattle-stack/tools</code>, <code>rattle-pm</code>, <code>maraca</code>,
+          <code>rattle-registry</code>, <code>rattle-index</code>, <code>rattle-package</code>,
+          <code>crotalus</code>.</li>
+        <li><strong>Контроль качества доказательств:</strong> <code>rattle-guard</code>
+          (vacuous/слабые контракты), <code>rattle-assure</code> (удалённые ensures/аксиомы/unproved),
+          <code>rattle-warden</code> (ослабление контрактов/тестов/CI в diff), <code>rattle-specguard</code>,
+          proof viewer'ы, debugger'ы и setup actions.</li>
+        <li><strong>Finance / ledger:</strong> <code>relationalproof/rattle-ledger</code> (доказанное
+          in-memory ядро двойной записи с duplicate-id/reversal/overflow инвариантами),
+          <code>apenugon/rattle-fin</code> (money, allocation, ledger, lots, settlement + порты
+          Beancount/Spliit/Dinero) и несколько меньших ledger/budget ядер.</li>
+        <li><strong>Приложения:</strong> 3D/видео-движки, трейдинговые терминалы, эмуляторы, сетевые
+          стеки, крипта, веб-фреймворки — в основном одноразовые zero-star проекты с
+          самозаявленными свойствами. Production 3-tier REST + Postgres стека пока нет; ближайшее —
+          небольшие демо вроде PostgreSQL-backed URL shortener и WIP HTTP/Postgres клиенты.</li>
+      </ul>
+
+      <h2>Что уже закрывает текущая инфраструктура</h2>
+      <table>
+        <tr><th>Проблема в сырой экосистеме</th><th>Существующая инфраструктура</th></tr>
+        <tr><td>Каталоги дублируются, шумят и автогенерируются</td><td>Дедуплицированная перепись: алиасы слиты, владельцы посчитаны, 52 не-Rattle ссылки классифицированы; сырые данные и clone scan хранятся отдельно</td></tr>
+        <tr><td>«Rattle не умеет собирать реальные крейты» — расплывчато</td><td><code>dp import</code> + версионно-закреплённые adaptation rules + benchmark 300 крейтов: 71/300 unproved, 34/300 proved, классифицированные блокеры</td></tr>
+        <tr><td>Порты — переписанные крейты с самозаявленными свойствами</td><td>Port crosswalk, изолированная пересборка/проверка 9 репо, явное разделение proved / tested / measured</td></tr>
+        <tr><td>Доказательства узкие и их легко ослабить</td><td>Закреплённые Kani/Rattle контракты с записанной областью и evidence; <code>check-contribution --diff-base</code> отклоняет удалённые свойства/proofs, изменённые <code>requires</code>/<code>ensures</code>, новые <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code> и новые Kani assumptions</td></tr>
+        <tr><td>Нет воспроизводимого пути для вклада</td><td>Static gate + Rattle/Kani replay в PR CI, read-only permissions, уникальность index, human-review checklist и skill контрибьютора</td></tr>
+        <tr><td>Числа покрытия означают разное</td><td>Раздельные уровни: unchanged/adapted/proved сборки, порты, закреплённые контракты (28 пакетов / 71 свойство) и production readiness — никогда не сводим в один зелёный значок</td></tr>
+      </table>
+      <p>
+        Чего инфраструктура не закрывает: пробелы диалекта Rattle (union'ы, unsized-типы,
+        proc-macro/macro-module, libc/FFI, generic const), отсутствие зрелых async/HTTP/TLS/Postgres/
+        observability слоёв, фрагментацию пакетных менеджеров и статус research preview без LTS,
+        гарантий совместимости и production security-аудита.
+      </p>
+
+      <h2>Что это значит</h2>
+      <ul>
+        <li><strong>Для Rattle:</strong> неделя дала реальную proof-работу, а не только хайп, но
+          количество — не adoption. 79 портов и девять воспроизводимых proof-сборок впечатляют за
+          семь дней; 596 zero-star репозиториев и границы GPL/переписывания не менее реальны.</li>
+        <li><strong>Для Definitely Proved:</strong> сильнейшая позиция — не ещё одна порт-фабрика и
+          не пакетный менеджер, а слой evidence: закреплённые контракты на оригинальные крейты,
+          воспроизводимые измерения совместимости, семантическое ревью вклада и чистая кросс-линковка
+          наших результатов с независимыми портами.</li>
+        <li><strong>Для enterprise 3-tier приложений:</strong> по-прежнему нет. Rattle стоит
+          использовать для верифицированных ядер внутри обычного стека, а реестр и gate — чтобы эти
+          ядра были обозримы, версионированы и сравнимы.</li>
+      </ul>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/index.ru.html">Открыть Индекс совместимости</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">Port crosswalk</a>
+        <a class="cta" href="../rust-rattle-compatibility/index.ru.html">Benchmark 300 крейтов</a>
+        <a class="cta" href="../contributing/index.ru.html">Как внести контракт</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · измеренное покрытие с явными границами</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

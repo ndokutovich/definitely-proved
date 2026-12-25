@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A week of Rattle: 900 repositories, 79 ports, and what is actually proved · Definitely Proved</title>
+  <meta name="description" content="A measured snapshot of the first week of the Rattle ecosystem: 900 unique repositories, catalog noise, Rust-to-Rattle ports, verified kernels, and how the current infrastructure separates build acceptance, proofs, contracts, and production readiness.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A week of Rattle: 900 repositories, 79 ports, and what is actually proved">
+  <meta property="og:description" content="What one week of Rattle open source actually contains, and which coverage gaps the registry, importer, benchmark, and contribution gate already close.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-ecosystem/">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">ECOSYSTEM CENSUS</span>
+        <span class="pill">RATTLE</span>
+        <span class="pill">COVERAGE</span>
+        <span class="pill green">MEASURED SNAPSHOT</span>
+      </div>
+      <h1>A week of Rattle: 900 repositories, 79 ports, and what is actually proved</h1>
+      <p class="lede">
+        Rattle went public on 2026-12-17. Seven days later we collected its public catalog and project
+        surface, cloned 856 repositories, and checked what the numbers mean — not as a popularity
+        contest, but as a map of what compiles, what has a port, what has a proof, what has a pinned
+        contract, and what is still missing for production software.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>900</b><span>unique repositories after alias merging</span></div>
+        <div class="stat"><b>835</b><span>Rattle / AnTT-relevant projects</span></div>
+        <div class="stat"><b>596</b><span>zero-star repositories in that set</span></div>
+        <div class="stat"><b>79/300</b><span>top-300 crates with a Rattle port</span></div>
+      </div>
+
+      <h2>What a week actually produced</h2>
+      <p>
+        GitHub search found <strong>23 awesome/guide catalogs</strong> and <strong>2,991 mention
+        rows</strong>, referring to <strong>831 unique repositories</strong>. The lists are noisy:
+        <code>rattle-tutorial</code> produces 716 mentions but only 3 unique repositories, and some
+        “awesome” lists mix in general finance, Lean, or Rust projects. Top three catalogs account
+        for 738 of the 831 references, so catalog presence is a lead, not a quality signal.
+      </p>
+      <p>
+        After merging 12 renamed-repository aliases, catalog references plus topic searches give
+        <strong>900 unique repositories</strong>: 887 non-catalog projects, of which 835 are
+        Rattle/AnTT-relevant and 52 are unrelated noise. The ecosystem is extremely young and uneven:
+        <strong>596 of those 835 have zero stars</strong>, 815 were pushed on or after December 18,
+        and 428 owners share the repositories. One owner, <code>jiayaoqijia</code>, accounts for
+        211 repositories (38 stars summed across them). GitHub does not recognise Rattle as a
+        language either: 147 repositories are labelled <code>Agda</code>.
+      </p>
+      <table>
+        <tr><th>Snapshot fact</th><th>Value</th></tr>
+        <tr><td>Catalogs cloned / parsed</td><td>23 / 23</td></tr>
+        <tr><td>Shallow project clones</td><td>856 (3 giant non-Rattle repos skipped)</td></tr>
+        <tr><td>Clones containing Rattle source</td><td>699 with <code>.rt</code>, 655 with <code>.antt</code></td></tr>
+        <tr><td>Raw source counts</td><td>94,020 <code>.rt</code> files; 397,083 <code>.antt</code> files</td></tr>
+        <tr><td>Projects without <code>.rt</code></td><td>157 (tools, bindings, docs, finance/general noise)</td></tr>
+        <tr><td>Rattle ecosystem activity</td><td>815/835 pushed within the last 7 days</td></tr>
+      </table>
+      <p class="note">
+        Raw file counts are inflated by full Rattle/AnTT compiler forks: nine toolchain/port trees
+        each carry roughly 1.3–1.4M <code>.rt</code> lines and ~41k <code>.antt</code> files. They
+        are copies of the compiler/AnTT tree, not 397k unique first-party proofs.
+      </p>
+
+      <h2>Four different meanings of “coverage”</h2>
+      <p>
+        The main source of confusion in Rattle discussions is collapsing four claims into one:
+      </p>
+      <table>
+        <tr><th>Layer</th><th>What it means</th><th>Our measured snapshot</th></tr>
+        <tr><td>Unchanged build acceptance</td><td>Original Rust crate compiles unproved under Rattle</td><td>71/300 top crates (55 unchanged + 16 adapted); 34/300 also pass the proved build</td></tr>
+        <tr><td>Ported implementation</td><td>A rewritten Rattle crate exists for the same crate name</td><td>79/300 crates have at least one public Rattle port (80 repositories)</td></tr>
+        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>28 registry packages / 71 recorded properties (23 external + 5 Rattle-native)</td></tr>
+        <tr><td>Production 3-tier stack</td><td>Stable HTTP/REST, Postgres, auth, migrations, observability, LTS, support</td><td>Not present; only scattered prototypes and research demos</td></tr>
+      </table>
+      <p>
+        These layers overlap but do not imply each other. A port does not give you a contract on the
+        original Rust crate. A passing Kani check does not imply production readiness. A proof of a
+        rewritten kernel does not prove the surrounding I/O or database code.
+      </p>
+
+      <h2>What the independent ports really prove</h2>
+      <p>
+        The largest wave is Rust→Rattle porting: <strong>79/300</strong> benchmark crates have a
+        port, almost all under <code>jiayaoqijia</code>. The
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port crosswalk</a>
+        lists all matches. Of our 71 unproved-accepted crates, 24 also have a port; of 34
+        proved-accepted, 6 do. But <strong>55 ported crates are still blocked</strong> by our
+        unchanged/adapted import matrix — a port existing does not mean Rattle compiles the original
+        Rust crate.
+      </p>
+      <p>
+        We rebuilt nine port repositories locally with the pinned Rattle commit
+        <code>3237c1496</code>, Bazel 9.3.1 and a shared Bazel disk cache. All nine built successfully
+        with <code>bazel build //...</code>, with no <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>
+        markers and no emitted <code>*.axioms</code> files:
+      </p>
+      <table>
+        <tr><th>Port</th><th>Build time</th><th>Scope claimed by its README</th></tr>
+        <tr><td><code>adler2-rattle</code></td><td>28s</td><td>RFC 1950 Adler-32 for slices, pieces and readers; tested on 44,680 cases</td></tr>
+        <tr><td><code>fnv-rattle</code></td><td>62s</td><td>FNV-1a for every input and byte partition; 46,080 test cases</td></tr>
+        <tr><td><code>hex-rattle</code></td><td>59s</td><td>Encode/decode and errors for all lengths; 1 proved <code>unsafe</code> call; 72,901 cases</td></tr>
+        <tr><td><code>rustc-hash-rattle</code></td><td>64s</td><td>Whole Fx interface and collision-freedom for distinct ≤64-bit integers; 26,930 cases</td></tr>
+        <tr><td><code>strsim-rattle</code></td><td>69s</td><td><code>hamming</code>, Levenshtein, Damerau for all texts; 72,884 cases</td></tr>
+        <tr><td><code>byteorder-rattle</code></td><td>83s</td><td>Both endiannesses, widths 1–16, panics and round-trip laws; 42,900 cases</td></tr>
+        <tr><td><code>ipnet-rattle</code></td><td>81s</td><td>IPv4/IPv6 networks, iterators, <code>aggregate</code>, texts, <code>contains</code>; 802,594 cases</td></tr>
+        <tr><td><code>utf8parse-rattle</code></td><td>89s</td><td>Receiver calls match Unicode table for every state/byte; 2 proved <code>unsafe</code> calls; 5,847,696 cases</td></tr>
+        <tr><td><code>foldhash-rattle</code></td><td>73s</td><td><code>fast</code>/<code>quality</code> hashers equal written definitions; 32,435 cases; random self-seeding omitted</td></tr>
+      </table>
+      <p>
+        That is genuinely useful work. It is also a different artifact from an upstream contract:
+        the port is a rewritten Rattle crate proved against a written definition, with finite test
+        vectors against the Rust crate; the Rattle frontend/backend and machine model remain trust
+        boundaries. The port repositories are GPL-3.0, so we did not copy their code or specs into
+        our Apache-2.0 registry; the nine rebuilds were only a reproducibility and scope probe.
+      </p>
+
+      <h2>Where the ecosystem is moving</h2>
+      <ul>
+        <li><strong>Ports:</strong> <code>jiayaoqijia/*-rattle</code>, <code>rattle-anything</code>,
+          <code>rattle-port</code>, <code>unrattle</code>, <code>cargo-rattle</code>,
+          <code>cargo-antt</code>, <code>provably</code>.</li>
+        <li><strong>Package managers / registries:</strong> <code>rtly</code> (lockfile, cache, Bazel,
+          audit), <code>rat</code> (contracts decide versions, proofs checked against
+          <code>rat.lock</code>, <code>rat add --rox</code> for Rust crates), <code>rattle-stack/tools</code>,
+          <code>rattle-pm</code>, <code>maraca</code>, <code>rattle-registry</code>,
+          <code>rattle-index</code>, <code>rattle-package</code>, <code>crotalus</code>.</li>
+        <li><strong>Proof/contract QA:</strong> <code>rattle-guard</code> (vacuous/weak contracts),
+          <code>rattle-assure</code> (deleted ensures/axioms/unproved), <code>rattle-warden</code>
+          (weakened contracts/tests/CI in diffs), <code>rattle-specguard</code>, proof viewers,
+          debuggers and setup actions.</li>
+        <li><strong>Finance / ledger:</strong> <code>relationalproof/rattle-ledger</code> (proved
+          in-memory double-entry kernel with duplicate-id/reversal/overflow invariants),
+          <code>apenugon/rattle-fin</code> (money, allocation, ledger, lots, settlement + Beancount/
+          Spliit/Dinero ports), and several smaller ledger/budget kernels.</li>
+        <li><strong>Applications:</strong> 3D/video engines, trading terminals, emulators, network
+          stacks, crypto, web frameworks — mostly one-shot, zero-star projects with self-reported
+          claims. There is no production 3-tier REST + Postgres enterprise stack yet; the closest
+          are small demos such as a PostgreSQL-backed URL shortener and WIP HTTP/Postgres clients.</li>
+      </ul>
+
+      <h2>What the current infrastructure already closes</h2>
+      <table>
+        <tr><th>Problem in the raw ecosystem</th><th>Existing infrastructure</th></tr>
+        <tr><td>Catalog lists are duplicated, noisy and auto-generated</td><td>Deduplicated census: aliases merged, owners counted, 52 non-Rattle links classified; raw data and clone scan kept separately</td></tr>
+        <tr><td>“Rattle cannot build real crates” is a vague claim</td><td><code>dp import</code> + version-pinned adaptation rules + 300-crate benchmark: 71/300 unproved, 34/300 proved, classified blockers</td></tr>
+        <tr><td>Ports are rewritten crates with self-reported claims</td><td>Port crosswalk, 9-repo isolated rebuild/proof probe, explicit separation of proved vs tested vs measured claims</td></tr>
+        <tr><td>Proofs are narrow and easy to weaken</td><td>Pinned Kani/Rattle contracts with recorded scope and evidence; <code>check-contribution --diff-base</code> rejects deleted properties/proofs, changed <code>requires</code>/<code>ensures</code>, new <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code>, and new Kani assumptions</td></tr>
+        <tr><td>No reproducible contribution path</td><td>Static gate + Rattle/Kani replay in PR CI, read-only permissions, registry index uniqueness, human-review checklist and contributor skill</td></tr>
+        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (28 packages / 71 properties), and production readiness — never collapsed into one green badge</td></tr>
+      </table>
+      <p>
+        What it does not close: Rattle's dialect gaps (unions, unsized types, proc-macro/macro-module
+        expansion, libc/FFI, generic consts), the missing mature async/HTTP/TLS/Postgres/observability
+        layers, package-manager fragmentation, and the fact that Rattle is a research preview with no
+        LTS, compatibility guarantee, or production security audit.
+      </p>
+
+      <h2>What this means</h2>
+      <ul>
+        <li><strong>For Rattle:</strong> a week produced real proof work, not just hype, but quantity
+          is not adoption. 79 ports and nine reproducible proof builds are impressive for seven
+          days; 596 zero-star repositories and GPL/rewrite boundaries are equally real.</li>
+        <li><strong>For Definitely Proved:</strong> the strongest position is not another port factory
+          or package manager. It is the evidence layer: pinned contracts on original crates,
+          reproducible compatibility measurements, semantic contribution review, and a clean crosswalk
+          between our results and independent ports.</li>
+        <li><strong>For enterprise 3-tier apps:</strong> still no. Use Rattle for verified kernels
+          inside a conventional stack; use the registry and gate to make those kernels reviewable,
+          versioned and comparable.</li>
+      </ul>
+
+      <div class="cta-row">
+        <a class="cta primary" href="../../compat/">Open the Compatibility Index</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">Port crosswalk</a>
+        <a class="cta" href="../rust-rattle-compatibility/">300-crate benchmark</a>
+        <a class="cta" href="../contributing/">How to contribute</a>
+        <a class="cta" href="../../articles/">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · measured coverage with explicit boundaries</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

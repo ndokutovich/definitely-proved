@@ -28,6 +28,8 @@ const files = [
   "articles/rattle-ledger/index.html",
   "articles/contributing/index.html",
   "articles/contributing/index.ru.html",
+  "articles/rattle-ecosystem/index.html",
+  "articles/rattle-ecosystem/index.ru.html",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -78,7 +80,7 @@ check(index.includes('id="articles"'), "landing page missing articles section");
 check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
 
 const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
-for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/"]) {
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/"]) {
   check(catalog.includes(marker), "articles catalog missing marker: " + marker);
 }
 for (const target of [
@@ -170,6 +172,15 @@ const articleMarkers = {
     "human_review.required",
     "definitely-proved-contributor",
     "CONTRIBUTING.md",
+  ],
+  "articles/rattle-ecosystem/index.html": [
+    "A week of Rattle: 900 repositories, 79 ports, and what is actually proved",
+    "Four different meanings",
+    "79/300",
+    "596",
+    "port-crosswalk.md",
+    "Production 3-tier stack",
+    "check-contribution --diff-base",
   ],
 };
 for (const [file, markers] of Object.entries(articleMarkers)) {
