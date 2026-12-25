@@ -17,6 +17,9 @@ fixed input list, raw results, adapted follow-up, and scripts used to produce th
 - `aggregate.py` — summary aggregation and Markdown renderer shared by the runner.
 - `run_benchmark.py` — reproducible Linux/WSL runner (`--adapt` switches to the adapted bucket).
 - `render_site.py` — regenerates `site/compat/compat-data.js` from `results.json`.
+- `port-crosswalk.json` / `port-crosswalk.md` — crosswalk between benchmark/registry crates and
+  independent public Rattle port repositories (`build_port_crosswalk.py`); a port is a rewrite
+  project, not an upstream contract.
 - `resolved-dependencies.json` — resolved normal dependency versions for all 300 roots
   (`capture_dependencies.py`).
 - `capture_dependencies.py` — regenerates `resolved-dependencies.json` from `crates-300.json` using
@@ -66,6 +69,11 @@ Adapted crates: `anstyle-parse 1.0.1`, `bit-set 0.11.1`, `bit-vec 0.10.2`, `form
 `fixedbitset 0.5.9`, `foldhash 0.2.0`, `ident_case 1.0.1`, `itoa 1.0.19`, `lazy_static 1.5.1`, `libloading 0.9.1`,
 `once_cell 1.21.4`, `percent-encoding 2.3.2`, `pin-project-lite 0.2.19`, `same-file 1.0.6`,
 `slab 0.4.12`, `thread_local 1.1.10`.
+
+Port crosswalk: **79/300** benchmark crates have a public Rattle port (80 repositories, 79 of
+them under `jiayaoqijia`); **24** of our 71 unproved-accepted crates and **6** of 34 proved-accepted
+crates also have a port; **55** ported crates are still blocked in our import matrix; **14**
+registry packages across **8** crates have a matching port. See `port-crosswalk.md`.
 
 Dependency-build blocklist for the combined scoreboard: unchanged — `crc32fast`, `utf8_iter`,
 `want`, `wasm-bindgen-shared`, `windows-targets`; adapted — `anstyle-parse`, `bit-set`,

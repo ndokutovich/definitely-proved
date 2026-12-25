@@ -1,0 +1,1957 @@
+{
+  "schema": "definitely-proved.rattle-port-crosswalk.v1",
+  "generated_at": "2026-12-25T07:13:17+00:00",
+  "method": {
+    "projects_snapshot": "internal/research/rattle-ecosystem/projects.json",
+    "matching": "repository name <crate>-rattle or description naming the Rust crate",
+    "caveat": "A port is an independent rewrite/proof project, not an upstream contract or source-equivalence claim."
+  },
+  "summary": {
+    "benchmark_crates": 300,
+    "unproved_accepted_total": 71,
+    "proved_accepted_total": 34,
+    "ported_crates": 79,
+    "port_repositories": 80,
+    "port_owners": {
+      "jiayaoqijia": 79,
+      "sei40kr": 1
+    },
+    "registry_packages_with_ports": 14,
+    "registry_crates_with_ports": 8,
+    "unproved_accepted_with_ports": 24,
+    "unchanged_unproved_with_ports": 16,
+    "adapted_unproved_with_ports": 8,
+    "proved_accepted_with_ports": 6,
+    "ported_but_blocked_in_import": 55
+  },
+  "registry_packages_with_ports": [
+    {
+      "package": "contracts/adler2-2.0.1",
+      "crate": "adler2"
+    },
+    {
+      "package": "contracts/byteorder-1.5.1",
+      "crate": "byteorder"
+    },
+    {
+      "package": "contracts/fnv-1.0.7",
+      "crate": "fnv"
+    },
+    {
+      "package": "contracts/hex-0.4.3",
+      "crate": "hex"
+    },
+    {
+      "package": "contracts/ipnet-2.10.1",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/ipnet-2.11.0",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/ipnet-2.12.0",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/ipnet-2.12.1",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/ipnet-2.12.2",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/ipnet-2.12.3",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/ipnet-2.9.0",
+      "crate": "ipnet"
+    },
+    {
+      "package": "contracts/rustc-hash-2.1.5",
+      "crate": "rustc-hash"
+    },
+    {
+      "package": "contracts/strsim-0.11.1",
+      "crate": "strsim"
+    },
+    {
+      "package": "contracts/utf8parse-0.2.2",
+      "crate": "utf8parse"
+    }
+  ],
+  "crates": [
+    {
+      "crate": "adler2",
+      "version": "2.0.1",
+      "rank": 213,
+      "downloads": 831825858,
+      "registry_packages": [
+        "contracts/adler2-2.0.1"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "unchanged",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "accepted"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/adler2-rattle",
+          "url": "https://github.com/jiayaoqijia/adler2-rattle",
+          "stars": 0,
+          "description": "Rust's adler2 in Rattle: the Adler-32 checksum of RFC 1950, with proofs that each function computes it",
+          "pushed_at": "2026-12-19T17:20:45Z"
+        }
+      ]
+    },
+    {
+      "crate": "ahash",
+      "version": "0.8.17",
+      "rank": 140,
+      "downloads": 1035896713,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/ahash-rattle",
+          "url": "https://github.com/jiayaoqijia/ahash-rattle",
+          "stars": 0,
+          "description": "The fallback hasher of the Rust crate ahash in Rattle, proved equal to its definition for every key and input. RandomState with random or fixed keys",
+          "pushed_at": "2026-12-23T04:00:59Z"
+        }
+      ]
+    },
+    {
+      "crate": "aho-corasick",
+      "version": "1.1.5",
+      "rank": 37,
+      "downloads": 1612787121,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/aho-corasick-rattle",
+          "url": "https://github.com/jiayaoqijia/aho-corasick-rattle",
+          "stars": 0,
+          "description": "Search for many words at once in Rattle, proved to find exactly the right matches, with the interface of the Rust crate aho-corasick",
+          "pushed_at": "2026-12-20T08:00:30Z"
+        }
+      ]
+    },
+    {
+      "crate": "arrayvec",
+      "version": "0.7.9",
+      "rank": 217,
+      "downloads": 820838580,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/arrayvec-rattle",
+          "url": "https://github.com/jiayaoqijia/arrayvec-rattle",
+          "stars": 0,
+          "description": "A vector and a string with a fixed capacity in Rattle, proved correct: the interface of the Rust crate arrayvec",
+          "pushed_at": "2026-12-19T18:09:53Z"
+        }
+      ]
+    },
+    {
+      "crate": "base64",
+      "version": "0.23.1",
+      "rank": 7,
+      "downloads": 2346764159,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/base64-rattle",
+          "url": "https://github.com/jiayaoqijia/base64-rattle",
+          "stars": 0,
+          "description": "Base64 in Rattle, proved to be what RFC 4648 defines, with SIMD code for both directions",
+          "pushed_at": "2026-12-20T03:07:41Z"
+        }
+      ]
+    },
+    {
+      "crate": "base64ct",
+      "version": "1.8.3",
+      "rank": 297,
+      "downloads": 604732542,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/base64ct-rattle",
+          "url": "https://github.com/jiayaoqijia/base64ct-rattle",
+          "stars": 0,
+          "description": "Base64 in eight alphabets without branches or tables on the data, proved against its definition, in Rattle",
+          "pushed_at": "2026-12-23T10:18:48Z"
+        }
+      ]
+    },
+    {
+      "crate": "bit-vec",
+      "version": "0.10.2",
+      "rank": 256,
+      "downloads": 729416339,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/bit-vec-rattle",
+          "url": "https://github.com/jiayaoqijia/bit-vec-rattle",
+          "stars": 0,
+          "description": "A growable vector of bits in Rattle, with proofs that every method leaves exactly the right bits, for every length. The interface of the Rust crate bit-vec",
+          "pushed_at": "2026-12-21T10:50:51Z"
+        },
+        {
+          "full_name": "jiayaoqijia/bitvec-rattle",
+          "url": "https://github.com/jiayaoqijia/bitvec-rattle",
+          "stars": 0,
+          "description": "Bit vectors, and any memory viewed as bits in either order, in Rattle with proofs. The interface of the Rust crate bitvec",
+          "pushed_at": "2026-12-23T04:01:36Z"
+        }
+      ]
+    },
+    {
+      "crate": "byteorder",
+      "version": "1.5.1",
+      "rank": 118,
+      "downloads": 1096354078,
+      "registry_packages": [
+        "contracts/byteorder-1.5.1"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/byteorder-rattle",
+          "url": "https://github.com/jiayaoqijia/byteorder-rattle",
+          "stars": 0,
+          "description": "byteorder in Rattle: big-endian and little-endian numbers, proved against their definition, with the interface of the Rust crate byteorder",
+          "pushed_at": "2026-12-20T11:07:40Z"
+        }
+      ]
+    },
+    {
+      "crate": "bytes",
+      "version": "1.12.2",
+      "rank": 44,
+      "downloads": 1502387087,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/bytes-rattle",
+          "url": "https://github.com/jiayaoqijia/bytes-rattle",
+          "stars": 0,
+          "description": "bytes in Rattle: Bytes, BytesMut, Buf and BufMut with shared memory, proved, with the interface of the Rust crate bytes",
+          "pushed_at": "2026-12-20T11:46:48Z"
+        }
+      ]
+    },
+    {
+      "crate": "chrono",
+      "version": "0.4.46",
+      "rank": 108,
+      "downloads": 1135320919,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/chrono-rattle",
+          "url": "https://github.com/jiayaoqijia/chrono-rattle",
+          "stars": 0,
+          "description": "Dates, times, time spans, UTC offsets, strftime formats and RFC 3339 after the Rust crate chrono, proved by one definition of the calendar, in Rattle",
+          "pushed_at": "2026-12-23T11:02:05Z"
+        }
+      ]
+    },
+    {
+      "crate": "crc32fast",
+      "version": "1.5.6",
+      "rank": 139,
+      "downloads": 1043438379,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/crc32fast-rattle",
+          "url": "https://github.com/jiayaoqijia/crc32fast-rattle",
+          "stars": 0,
+          "description": "Rust's crc32fast in Rattle: the CRC-32 checksum of gzip and zlib, proved equal to its bit-by-bit definition",
+          "pushed_at": "2026-12-19T17:21:55Z"
+        }
+      ]
+    },
+    {
+      "crate": "data-encoding",
+      "version": "2.11.1",
+      "rank": 294,
+      "downloads": 637327413,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/data-encoding-rattle",
+          "url": "https://github.com/jiayaoqijia/data-encoding-rattle",
+          "stars": 0,
+          "description": "Hexadecimal, base 32, base 64 and alphabets of your own in Rattle, with one proof of the text, the bytes, the errors and the round trip. After the Rust crate data-encoding",
+          "pushed_at": "2026-12-23T13:17:44Z"
+        }
+      ]
+    },
+    {
+      "crate": "der",
+      "version": "0.8.3",
+      "rank": 270,
+      "downloads": 701909744,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/der-rattle",
+          "url": "https://github.com/jiayaoqijia/der-rattle",
+          "stars": 0,
+          "description": "Strict DER in Rattle: each value has exactly one encoding, and everything else is refused, proved. The interface of the Rust crate der",
+          "pushed_at": "2026-12-23T09:40:58Z"
+        }
+      ]
+    },
+    {
+      "crate": "either",
+      "version": "1.19.0",
+      "rank": 54,
+      "downloads": 1432279038,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/either-rattle",
+          "url": "https://github.com/jiayaoqijia/either-rattle",
+          "stars": 0,
+          "description": "either in Rattle: the Either type with two cases, each method proved to do what its contract says, with the interface of the Rust crate either",
+          "pushed_at": "2026-12-20T10:06:29Z"
+        }
+      ]
+    },
+    {
+      "crate": "encoding_rs",
+      "version": "0.8.44",
+      "rank": 250,
+      "downloads": 747449024,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/encoding_rs-rattle",
+          "url": "https://github.com/jiayaoqijia/encoding_rs-rattle",
+          "stars": 1,
+          "description": "The encodings of the web in Rattle, all 40, proved against the WHATWG Encoding Standard as a definition. The interface of the Rust crate encoding_rs",
+          "pushed_at": "2026-12-23T00:46:59Z"
+        }
+      ]
+    },
+    {
+      "crate": "fastrand",
+      "version": "2.5.0",
+      "rank": 79,
+      "downloads": 1321818577,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "unchanged",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "accepted"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/fastrand-rattle",
+          "url": "https://github.com/jiayaoqijia/fastrand-rattle",
+          "stars": 0,
+          "description": "A fast random number generator in Rattle: ranges, shuffles and choices proved for every seed. The interface of the Rust crate fastrand. Not for secrets",
+          "pushed_at": "2026-12-23T07:28:17Z"
+        }
+      ]
+    },
+    {
+      "crate": "fixedbitset",
+      "version": "0.5.9",
+      "rank": 267,
+      "downloads": 703838960,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/fixedbitset-rattle",
+          "url": "https://github.com/jiayaoqijia/fixedbitset-rattle",
+          "stars": 0,
+          "description": "Sets of small numbers kept as bits, proved number by number: the Rust crate fixedbitset in Rattle",
+          "pushed_at": "2026-12-20T04:52:54Z"
+        }
+      ]
+    },
+    {
+      "crate": "fnv",
+      "version": "1.0.7",
+      "rank": 114,
+      "downloads": 1120138164,
+      "registry_packages": [
+        "contracts/fnv-1.0.7"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "unchanged",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "accepted"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/fnv-rattle",
+          "url": "https://github.com/jiayaoqijia/fnv-rattle",
+          "stars": 0,
+          "description": "The hash function FNV-1a in Rattle, proved equal to its definition: the interface of the Rust crate fnv, with hasher, maps and sets",
+          "pushed_at": "2026-12-19T17:54:00Z"
+        }
+      ]
+    },
+    {
+      "crate": "foldhash",
+      "version": "0.2.0",
+      "rank": 126,
+      "downloads": 1075831848,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/foldhash-rattle",
+          "url": "https://github.com/jiayaoqijia/foldhash-rattle",
+          "stars": 0,
+          "description": "foldhash in Rattle: a fast hash for maps, proved equal to a written definition for every input and seed, with the interface of the Rust crate foldhash",
+          "pushed_at": "2026-12-20T16:23:02Z"
+        }
+      ]
+    },
+    {
+      "crate": "form_urlencoded",
+      "version": "1.2.3",
+      "rank": 100,
+      "downloads": 1171558882,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/form_urlencoded-rattle",
+          "url": "https://github.com/jiayaoqijia/form_urlencoded-rattle",
+          "stars": 0,
+          "description": "form_urlencoded in Rattle: web form data, proved against the parser and serializer of the URL standard, with the interface of the Rust crate form_urlencoded",
+          "pushed_at": "2026-12-20T10:50:28Z"
+        }
+      ]
+    },
+    {
+      "crate": "getrandom",
+      "version": "0.4.4",
+      "rank": 3,
+      "downloads": 3164526662,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/getrandom-rattle",
+          "url": "https://github.com/jiayaoqijia/getrandom-rattle",
+          "stars": 0,
+          "description": "getrandom in Rattle: random bytes from the Linux kernel. Which system calls are made and that the buffer is what they answered is proved; that the bytes are random is the kernel's promise. With the interface of the Rust crate getrandom",
+          "pushed_at": "2026-12-20T18:42:00Z"
+        }
+      ]
+    },
+    {
+      "crate": "gimli",
+      "version": "0.34.1",
+      "rank": 260,
+      "downloads": 712897070,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/gimli-rattle",
+          "url": "https://github.com/jiayaoqijia/gimli-rattle",
+          "stars": 0,
+          "description": "Read and write DWARF units, attributes and source lines. Selected record operations proved. Rust assembly tested. Unaudited research preview.",
+          "pushed_at": "2026-12-22T12:59:38Z"
+        }
+      ]
+    },
+    {
+      "crate": "half",
+      "version": "2.7.1",
+      "rank": 281,
+      "downloads": 672492448,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/half-rattle",
+          "url": "https://github.com/jiayaoqijia/half-rattle",
+          "stars": 0,
+          "description": "16-bit floats f16 and bf16 in Rattle, with a proof that every conversion rounds correctly. The interface of the Rust crate half",
+          "pushed_at": "2026-12-22T16:57:41Z"
+        }
+      ]
+    },
+    {
+      "crate": "hashbrown",
+      "version": "0.17.2",
+      "rank": 1,
+      "downloads": 3692819266,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/hashbrown-rattle",
+          "url": "https://github.com/jiayaoqijia/hashbrown-rattle",
+          "stars": 0,
+          "description": "The hash map and set behind Rust’s HashMap in Rattle, proved to act as a mathematical map for every hash function. The interface of the Rust crate hashbrown",
+          "pushed_at": "2026-12-22T17:36:56Z"
+        }
+      ]
+    },
+    {
+      "crate": "heck",
+      "version": "0.5.0",
+      "rank": 26,
+      "downloads": 1802273823,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/heck-rattle",
+          "url": "https://github.com/jiayaoqijia/heck-rattle",
+          "stars": 0,
+          "description": "snake_case, CamelCase and six more conversions in Rattle, proved for all of Unicode, with the names of the Rust crate heck",
+          "pushed_at": "2026-12-20T08:43:00Z"
+        }
+      ]
+    },
+    {
+      "crate": "hex",
+      "version": "0.4.3",
+      "rank": 169,
+      "downloads": 945746879,
+      "registry_packages": [
+        "contracts/hex-0.4.3"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/hex-rattle",
+          "url": "https://github.com/jiayaoqijia/hex-rattle",
+          "stars": 0,
+          "description": "Hexadecimal text in Rattle, proved correct with its errors and SIMD code: the functions of the Rust crate hex",
+          "pushed_at": "2026-12-19T18:07:14Z"
+        }
+      ]
+    },
+    {
+      "crate": "hmac",
+      "version": "0.13.0",
+      "rank": 185,
+      "downloads": 920957501,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/hmac-rattle",
+          "url": "https://github.com/jiayaoqijia/hmac-rattle",
+          "stars": 0,
+          "description": "HMAC and PBKDF2 in Rattle over SHA-2, proved equal to RFC 2104 and RFC 8018 for every key. The interfaces of the Rust crates hmac and pbkdf2",
+          "pushed_at": "2026-12-23T05:58:53Z"
+        }
+      ]
+    },
+    {
+      "crate": "httpdate",
+      "version": "1.0.4",
+      "rank": 202,
+      "downloads": 861675719,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "unchanged",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "accepted"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/httpdate-rattle",
+          "url": "https://github.com/jiayaoqijia/httpdate-rattle",
+          "stars": 0,
+          "description": "httpdate in Rattle: the dates of HTTP headers, proved against the rules of the calendar, with the interface of the Rust crate httpdate",
+          "pushed_at": "2026-12-20T10:49:43Z"
+        }
+      ]
+    },
+    {
+      "crate": "idna",
+      "version": "1.1.0",
+      "rank": 77,
+      "downloads": 1335304948,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/idna-rattle",
+          "url": "https://github.com/jiayaoqijia/idna-rattle",
+          "stars": 0,
+          "description": "Punycode in Rattle, proved against RFC 3492 with every overflow, with the interface of idna::punycode of the Rust crate idna. A part of idna: whole-domain processing is missing",
+          "pushed_at": "2026-12-23T16:25:31Z"
+        }
+      ]
+    },
+    {
+      "crate": "indexmap",
+      "version": "2.15.0",
+      "rank": 14,
+      "downloads": 2204743394,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/indexmap-rattle",
+          "url": "https://github.com/jiayaoqijia/indexmap-rattle",
+          "stars": 0,
+          "description": "A hash map and a hash set that keep the order of insertion, proved correct: the Rust crate indexmap in Rattle",
+          "pushed_at": "2026-12-20T04:50:52Z"
+        }
+      ]
+    },
+    {
+      "crate": "ipnet",
+      "version": "2.12.3",
+      "rank": 199,
+      "downloads": 879247670,
+      "registry_packages": [
+        "contracts/ipnet-2.10.1",
+        "contracts/ipnet-2.11.0",
+        "contracts/ipnet-2.12.0",
+        "contracts/ipnet-2.12.1",
+        "contracts/ipnet-2.12.2",
+        "contracts/ipnet-2.12.3",
+        "contracts/ipnet-2.9.0"
+      ],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/ipnet-rattle",
+          "url": "https://github.com/jiayaoqijia/ipnet-rattle",
+          "stars": 0,
+          "description": "IPv4 and IPv6 networks in Rattle, proved: which addresses a network has, hosts, subnets, and merging lists of networks. The interface of the Rust crate ipnet",
+          "pushed_at": "2026-12-21T12:33:06Z"
+        }
+      ]
+    },
+    {
+      "crate": "itertools",
+      "version": "0.16.0",
+      "rank": 15,
+      "downloads": 2131647994,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/itertools-rattle",
+          "url": "https://github.com/jiayaoqijia/itertools-rattle",
+          "stars": 0,
+          "description": "Iterator adaptors in Rattle: unique, merge, join, chunk_by and nineteen more, each proved for every source. The interface of the Rust crate itertools",
+          "pushed_at": "2026-12-23T05:42:06Z"
+        }
+      ]
+    },
+    {
+      "crate": "itoa",
+      "version": "1.0.19",
+      "rank": 21,
+      "downloads": 1942592517,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/itoa-rattle",
+          "url": "https://github.com/jiayaoqijia/itoa-rattle",
+          "stars": 0,
+          "description": "Rust's itoa in Rattle: integers to decimal text, proved to write the one right text of each",
+          "pushed_at": "2026-12-19T17:26:26Z"
+        }
+      ]
+    },
+    {
+      "crate": "libm",
+      "version": "0.2.16",
+      "rank": 259,
+      "downloads": 713950923,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/libm-rattle",
+          "url": "https://github.com/jiayaoqijia/libm-rattle",
+          "stars": 0,
+          "description": "The C math library in Rattle: sqrt, floor and other exact functions proved, sin, exp, log and pow tested. The interface of the Rust crate libm",
+          "pushed_at": "2026-12-23T06:05:14Z"
+        }
+      ]
+    },
+    {
+      "crate": "matchit",
+      "version": "0.9.2",
+      "rank": 280,
+      "downloads": 675471652,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/matchit-rattle",
+          "url": "https://github.com/jiayaoqijia/matchit-rattle",
+          "stars": 0,
+          "description": "A URL router in Rattle, after the Rust crate matchit: proved to pick the route that its definition picks, for every set of routes and every path",
+          "pushed_at": "2026-12-23T13:56:32Z"
+        }
+      ]
+    },
+    {
+      "crate": "memchr",
+      "version": "2.8.4",
+      "rank": 17,
+      "downloads": 2051820302,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/memchr-rattle",
+          "url": "https://github.com/jiayaoqijia/memchr-rattle",
+          "stars": 0,
+          "description": "Rust's memchr in Rattle: AVX2 search for bytes and substrings, proved to find the first or the last place",
+          "pushed_at": "2026-12-19T17:27:38Z"
+        }
+      ]
+    },
+    {
+      "crate": "mime",
+      "version": "0.3.18",
+      "rank": 191,
+      "downloads": 897117499,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/mime-rattle",
+          "url": "https://github.com/jiayaoqijia/mime-rattle",
+          "stars": 0,
+          "description": "Parameter-free media types in Rattle with checked ASCII normalization and readback.",
+          "pushed_at": "2026-12-22T04:03:38Z"
+        }
+      ]
+    },
+    {
+      "crate": "miniz_oxide",
+      "version": "0.9.1",
+      "rank": 76,
+      "downloads": 1336045300,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/miniz_oxide-rattle",
+          "url": "https://github.com/jiayaoqijia/miniz_oxide-rattle",
+          "stars": 0,
+          "description": "Stream raw DEFLATE and zlib with caller buffers. Huffman trees and history updates proved. Rust driver tested. Fixed-code encoder only. Unaudited research preview.",
+          "pushed_at": "2026-12-22T14:27:42Z"
+        }
+      ]
+    },
+    {
+      "crate": "nix",
+      "version": "0.31.4",
+      "rank": 107,
+      "downloads": 1143042208,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "sei40kr/nix-rattle",
+          "url": "https://github.com/sei40kr/nix-rattle",
+          "stars": 2,
+          "description": "Nix flake that builds Rattle and AnTT from source, with the upstream agent skills",
+          "pushed_at": "2026-12-20T05:41:14Z"
+        }
+      ]
+    },
+    {
+      "crate": "num-bigint",
+      "version": "0.4.8",
+      "rank": 189,
+      "downloads": 906413716,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/num-bigint-rattle",
+          "url": "https://github.com/jiayaoqijia/num-bigint-rattle",
+          "stars": 0,
+          "description": "num-bigint in Rattle: integers of any size, proved to compute what the mathematics says, with the interface of the Rust crate num-bigint",
+          "pushed_at": "2026-12-20T09:25:56Z"
+        }
+      ]
+    },
+    {
+      "crate": "num-integer",
+      "version": "0.1.47",
+      "rank": 145,
+      "downloads": 998395005,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/num-integer-rattle",
+          "url": "https://github.com/jiayaoqijia/num-integer-rattle",
+          "stars": 0,
+          "description": "Floor division, gcd, lcm, multiples, averages and whole roots for all integer types in Rattle, with proofs. The interface of the Rust crate num-integer",
+          "pushed_at": "2026-12-22T20:33:26Z"
+        }
+      ]
+    },
+    {
+      "crate": "num-traits",
+      "version": "0.2.19",
+      "rank": 51,
+      "downloads": 1453127432,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/num-traits-rattle",
+          "url": "https://github.com/jiayaoqijia/num-traits-rattle",
+          "stars": 0,
+          "description": "num-traits in Rattle: the numeric traits of Rust with a contract over the integers on each, proved for the twelve primitive integer types and Wrapping<T>. Floats are missing. With the interface of the Rust crate num-traits",
+          "pushed_at": "2026-12-20T21:07:55Z"
+        }
+      ]
+    },
+    {
+      "crate": "object",
+      "version": "0.41.1",
+      "rank": 218,
+      "downloads": 817689595,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/object-rattle",
+          "url": "https://github.com/jiayaoqijia/object-rattle",
+          "stars": 0,
+          "description": "ELF, thin Mach-O, COFF and PE metadata with x86 ELF and COFF data writers. Selected record operations proved. Rust traversal and layout tested. Unaudited research preview.",
+          "pushed_at": "2026-12-22T12:33:00Z"
+        }
+      ]
+    },
+    {
+      "crate": "once_cell",
+      "version": "1.21.4",
+      "rank": 28,
+      "downloads": 1791132467,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/once_cell-rattle",
+          "url": "https://github.com/jiayaoqijia/once_cell-rattle",
+          "stars": 0,
+          "description": "once_cell in Rattle: cells that are written once and lazy values. What the owner knows of a cell and a law on its values are proved; that a later get finds what set stored is tested, not proved",
+          "pushed_at": "2026-12-20T17:06:57Z"
+        }
+      ]
+    },
+    {
+      "crate": "ordered-float",
+      "version": "5.5.1",
+      "rank": 295,
+      "downloads": 631962520,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/ordered-float-rattle",
+          "url": "https://github.com/jiayaoqijia/ordered-float-rattle",
+          "stars": 0,
+          "description": "Floats with a total order in Rattle, with proofs of the order, the hashing and the arithmetic. OrderedFloat and NotNan of the Rust crate ordered-float",
+          "pushed_at": "2026-12-23T04:02:37Z"
+        }
+      ]
+    },
+    {
+      "crate": "percent-encoding",
+      "version": "2.3.2",
+      "rank": 82,
+      "downloads": 1300783002,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/percent-encoding-rattle",
+          "url": "https://github.com/jiayaoqijia/percent-encoding-rattle",
+          "stars": 0,
+          "description": "Percent-encoding for URLs, proved from its definition for every input and every set: the Rust crate percent-encoding in Rattle",
+          "pushed_at": "2026-12-20T04:06:51Z"
+        }
+      ]
+    },
+    {
+      "crate": "petgraph",
+      "version": "0.8.3",
+      "rank": 266,
+      "downloads": 705972219,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/petgraph-rattle",
+          "url": "https://github.com/jiayaoqijia/petgraph-rattle",
+          "stars": 0,
+          "description": "Directed graphs in Rattle: reachability, topological order and shortest paths, with proofs. The interface of the Rust crate petgraph",
+          "pushed_at": "2026-12-23T04:02:49Z"
+        }
+      ]
+    },
+    {
+      "crate": "phf",
+      "version": "0.14.0",
+      "rank": 197,
+      "downloads": 882385586,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/phf-rattle",
+          "url": "https://github.com/jiayaoqijia/phf-rattle",
+          "stars": 0,
+          "description": "Perfect hash maps and sets for keys known in advance, with proved lookups and a checked generator, in Rattle",
+          "pushed_at": "2026-12-23T09:20:14Z"
+        }
+      ]
+    },
+    {
+      "crate": "quick-xml",
+      "version": "0.43.0",
+      "rank": 282,
+      "downloads": 666912413,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/quick-xml-rattle",
+          "url": "https://github.com/jiayaoqijia/quick-xml-rattle",
+          "stars": 0,
+          "description": "UTF-8 XML pull reader and writer with namespace lookup and bounded escaping. No full XML validation. Controlled inputs only. Unaudited research preview.",
+          "pushed_at": "2026-12-22T11:53:18Z"
+        }
+      ]
+    },
+    {
+      "crate": "rand_chacha",
+      "version": "0.10.1",
+      "rank": 22,
+      "downloads": 1922613903,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/rand_chacha-rattle",
+          "url": "https://github.com/jiayaoqijia/rand_chacha-rattle",
+          "stars": 1,
+          "description": "ChaCha8, ChaCha12 and ChaCha20 random generators in Rattle, with every number proved. The interface of the Rust crate rand_chacha",
+          "pushed_at": "2026-12-23T05:41:26Z"
+        }
+      ]
+    },
+    {
+      "crate": "rand_core",
+      "version": "0.1.1",
+      "rank": 5,
+      "downloads": 2623993192,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/rand_core-rattle",
+          "url": "https://github.com/jiayaoqijia/rand_core-rattle",
+          "stars": 0,
+          "description": "rand_core in Rattle: the traits of random number generators, with the block buffer, the helpers and seed_from_u64 proved for every generator and every order of calls. With the interface of the Rust crate rand_core 0.10",
+          "pushed_at": "2026-12-20T19:56:58Z"
+        }
+      ]
+    },
+    {
+      "crate": "regex-automata",
+      "version": "0.4.19",
+      "rank": 30,
+      "downloads": 1745633533,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/regex-automata-rattle",
+          "url": "https://github.com/jiayaoqijia/regex-automata-rattle",
+          "stars": 0,
+          "description": "Regular expressions in Rattle: a match is found exactly when there is one, and none starts earlier, proved, in bounded steps. After the Rust crate regex-automata",
+          "pushed_at": "2026-12-23T15:33:18Z"
+        }
+      ]
+    },
+    {
+      "crate": "regex-syntax",
+      "version": "0.8.12",
+      "rank": 20,
+      "downloads": 1954020376,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/regex-syntax-rattle",
+          "url": "https://github.com/jiayaoqijia/regex-syntax-rattle",
+          "stars": 0,
+          "description": "A regex parser in Rattle, after the Rust crate regex-syntax: no pattern can make it panic, and the set operations of character classes are proved",
+          "pushed_at": "2026-12-23T15:00:05Z"
+        }
+      ]
+    },
+    {
+      "crate": "rustc-hash",
+      "version": "2.1.5",
+      "rank": 96,
+      "downloads": 1229106063,
+      "registry_packages": [
+        "contracts/rustc-hash-2.1.5"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "unchanged",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "accepted"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/rustc-hash-rattle",
+          "url": "https://github.com/jiayaoqijia/rustc-hash-rattle",
+          "stars": 0,
+          "description": "Fx, the fast hash of the Rust compiler, proved from a short definition: the Rust crate rustc-hash in Rattle",
+          "pushed_at": "2026-12-20T04:46:26Z"
+        }
+      ]
+    },
+    {
+      "crate": "rustls-webpki",
+      "version": "0.104.0-alpha.9",
+      "rank": 103,
+      "downloads": 1160620067,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/rustls-webpki-rattle",
+          "url": "https://github.com/jiayaoqijia/rustls-webpki-rattle",
+          "stars": 0,
+          "description": "ASCII certificate DNS name matching from rustls-webpki in Rattle with proved acceptance and rejection. No chain validation.",
+          "pushed_at": "2026-12-21T14:41:31Z"
+        }
+      ]
+    },
+    {
+      "crate": "semver",
+      "version": "1.0.28",
+      "rank": 60,
+      "downloads": 1396759551,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/semver-rattle",
+          "url": "https://github.com/jiayaoqijia/semver-rattle",
+          "stars": 0,
+          "description": "Semantic versions and the requirements of Cargo, proved against Semantic Versioning 2.0.0: the Rust crate semver in Rattle",
+          "pushed_at": "2026-12-20T04:45:23Z"
+        }
+      ]
+    },
+    {
+      "crate": "serde_json",
+      "version": "1.0.157",
+      "rank": 23,
+      "downloads": 1907794882,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/serde_json-rattle",
+          "url": "https://github.com/jiayaoqijia/serde_json-rattle",
+          "stars": 0,
+          "description": "Owned JSON reader and writer with a proved value round trip in Rattle. Exact number spellings, tested navigation and borrowed raw validation. No typed Serde or streaming.",
+          "pushed_at": "2026-12-23T15:37:13Z"
+        }
+      ]
+    },
+    {
+      "crate": "sha1",
+      "version": "0.10.7",
+      "rank": 207,
+      "downloads": 843607724,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/sha1-rattle",
+          "url": "https://github.com/jiayaoqijia/sha1-rattle",
+          "stars": 0,
+          "description": "SHA-1 in Rattle, proved equal to FIPS 180-4, with the interface of the Rust crate sha1. SHA-1 is broken: for old formats only",
+          "pushed_at": "2026-12-20T06:08:50Z"
+        }
+      ]
+    },
+    {
+      "crate": "sha2",
+      "version": "0.11.3",
+      "rank": 42,
+      "downloads": 1507717387,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/sha2-rattle",
+          "url": "https://github.com/jiayaoqijia/sha2-rattle",
+          "stars": 0,
+          "description": "SHA-2 in Rattle: all six hashes proved equal to FIPS 180-4 for a message cut into any pieces. The interface of the Rust crate sha2",
+          "pushed_at": "2026-12-23T05:13:34Z"
+        }
+      ]
+    },
+    {
+      "crate": "shlex",
+      "version": "2.0.1",
+      "rank": 68,
+      "downloads": 1348146508,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/shlex-rattle",
+          "url": "https://github.com/jiayaoqijia/shlex-rattle",
+          "stars": 0,
+          "description": "Shell words in Rattle: split a command line as a POSIX shell does, and quote words, with proofs that no special character is left unquoted and that splitting gives the words back. The interface of the Rust crate shlex",
+          "pushed_at": "2026-12-21T10:38:46Z"
+        }
+      ]
+    },
+    {
+      "crate": "siphasher",
+      "version": "1.0.5",
+      "rank": 212,
+      "downloads": 833997685,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/siphasher-rattle",
+          "url": "https://github.com/jiayaoqijia/siphasher-rattle",
+          "stars": 0,
+          "description": "SipHash-1-3 and 2-4 in Rattle, proved against the paper: the interface of the Rust crate siphasher",
+          "pushed_at": "2026-12-20T03:06:38Z"
+        }
+      ]
+    },
+    {
+      "crate": "slab",
+      "version": "0.4.12",
+      "rank": 74,
+      "downloads": 1338389478,
+      "registry_packages": [],
+      "unproved_bucket": "adapted",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/slab-rattle",
+          "url": "https://github.com/jiayaoqijia/slab-rattle",
+          "stars": 0,
+          "description": "Rust's slab in Rattle: values under keys that stay the same, with proofs of memory safety and of what each function does",
+          "pushed_at": "2026-12-19T17:25:50Z"
+        }
+      ]
+    },
+    {
+      "crate": "smallvec",
+      "version": "1.16.7",
+      "rank": 32,
+      "downloads": 1720708883,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/smallvec-rattle",
+          "url": "https://github.com/jiayaoqijia/smallvec-rattle",
+          "stars": 0,
+          "description": "Rust's smallvec in Rattle: short vectors without an allocation, with proofs of memory safety and of what each method does",
+          "pushed_at": "2026-12-19T17:27:02Z"
+        }
+      ]
+    },
+    {
+      "crate": "strsim",
+      "version": "0.11.1",
+      "rank": 52,
+      "downloads": 1450818291,
+      "registry_packages": [
+        "contracts/strsim-0.11.1"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "unchanged",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "accepted"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/strsim-rattle",
+          "url": "https://github.com/jiayaoqijia/strsim-rattle",
+          "stars": 0,
+          "description": "Edit distances in Rattle, proved to be the least number of changes: Levenshtein and Damerau-Levenshtein, as in the Rust crate strsim",
+          "pushed_at": "2026-12-19T18:09:09Z"
+        }
+      ]
+    },
+    {
+      "crate": "subtle",
+      "version": "2.6.1",
+      "rank": 138,
+      "downloads": 1046112285,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/subtle-rattle",
+          "url": "https://github.com/jiayaoqijia/subtle-rattle",
+          "stars": 0,
+          "description": "Comparing and choosing by masks, without branches on secrets, in Rattle, with every value proved. The interface of the Rust crate subtle",
+          "pushed_at": "2026-12-23T04:03:37Z"
+        }
+      ]
+    },
+    {
+      "crate": "time",
+      "version": "0.3.55",
+      "rank": 94,
+      "downloads": 1237402364,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/time-rattle",
+          "url": "https://github.com/jiayaoqijia/time-rattle",
+          "stars": 0,
+          "description": "Dates, times, offsets and durations in Rattle, with the calendar, the arithmetic and the written text proved. The interface of the Rust crate time",
+          "pushed_at": "2026-12-22T23:00:55Z"
+        }
+      ]
+    },
+    {
+      "crate": "tinyvec",
+      "version": "1.13.3",
+      "rank": 129,
+      "downloads": 1070602783,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/tinyvec-rattle",
+          "url": "https://github.com/jiayaoqijia/tinyvec-rattle",
+          "stars": 0,
+          "description": "The Rust crate tinyvec in Rattle: vectors in an array, a borrowed slice, or the heap once they grow, without unsafe code and with proofs of what every slot holds",
+          "pushed_at": "2026-12-21T10:06:38Z"
+        }
+      ]
+    },
+    {
+      "crate": "toml",
+      "version": "1.2.3+spec-1.1.0",
+      "rank": 69,
+      "downloads": 1344171246,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/toml-rattle",
+          "url": "https://github.com/jiayaoqijia/toml-rattle",
+          "stars": 0,
+          "description": "TOML 1.0 document reader in Rattle. Token and table operations proved, whole documents tested. Depth 256, float lexemes, no Serde or writer.",
+          "pushed_at": "2026-12-23T16:28:11Z"
+        }
+      ]
+    },
+    {
+      "crate": "unicode-bidi",
+      "version": "0.3.18",
+      "rank": 285,
+      "downloads": 662083754,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/unicode-bidi-rattle",
+          "url": "https://github.com/jiayaoqijia/unicode-bidi-rattle",
+          "stars": 0,
+          "description": "Unicode 16 bidirectional text in Rattle, with machine-checked contracts for UTF-8 paragraph analysis and line reordering.",
+          "pushed_at": "2026-12-21T13:23:57Z"
+        }
+      ]
+    },
+    {
+      "crate": "unicode-ident",
+      "version": "1.0.27",
+      "rank": 18,
+      "downloads": 2023509391,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/unicode-ident-rattle",
+          "url": "https://github.com/jiayaoqijia/unicode-ident-rattle",
+          "stars": 0,
+          "description": "Which characters may stand in a name, proved for every one of them: the Rust crate unicode-ident in Rattle",
+          "pushed_at": "2026-12-20T03:45:31Z"
+        }
+      ]
+    },
+    {
+      "crate": "unicode-normalization",
+      "version": "0.1.26",
+      "rank": 230,
+      "downloads": 790567633,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/unicode-normalization-rattle",
+          "url": "https://github.com/jiayaoqijia/unicode-normalization-rattle",
+          "stars": 0,
+          "description": "unicode-normalization in Rattle: NFC, NFD, NFKC and NFKD, proved against the definitions of the Unicode standard, with the interface of the Rust crate unicode-normalization",
+          "pushed_at": "2026-12-20T11:39:15Z"
+        }
+      ]
+    },
+    {
+      "crate": "unicode-segmentation",
+      "version": "1.14.0",
+      "rank": 225,
+      "downloads": 806142655,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/unicode-segmentation-rattle",
+          "url": "https://github.com/jiayaoqijia/unicode-segmentation-rattle",
+          "stars": 0,
+          "description": "Grapheme clusters, words and sentences of Unicode 18 in Rattle, proved to cut every text exactly where UAX 29 says. The interface of the Rust crate unicode-segmentation",
+          "pushed_at": "2026-12-21T12:11:14Z"
+        }
+      ]
+    },
+    {
+      "crate": "unicode-width",
+      "version": "0.2.3",
+      "rank": 113,
+      "downloads": 1121259231,
+      "registry_packages": [],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/unicode-width-rattle",
+          "url": "https://github.com/jiayaoqijia/unicode-width-rattle",
+          "stars": 0,
+          "description": "The width of every character and text in terminal columns, in Rattle with proofs. The interface of the Rust crate unicode-width",
+          "pushed_at": "2026-12-22T17:05:22Z"
+        }
+      ]
+    },
+    {
+      "crate": "url",
+      "version": "2.5.9",
+      "rank": 91,
+      "downloads": 1251678271,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/url-rattle",
+          "url": "https://github.com/jiayaoqijia/url-rattle",
+          "stars": 0,
+          "description": "An ASCII HTTP and HTTPS subset of url in Rattle with machine-checked parsing, component extraction and stable serialization.",
+          "pushed_at": "2026-12-21T14:36:27Z"
+        }
+      ]
+    },
+    {
+      "crate": "utf8parse",
+      "version": "0.2.2",
+      "rank": 192,
+      "downloads": 895646586,
+      "registry_packages": [
+        "contracts/utf8parse-0.2.2"
+      ],
+      "unproved_bucket": "unchanged",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "accepted",
+        "proved": "failed"
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/utf8parse-rattle",
+          "url": "https://github.com/jiayaoqijia/utf8parse-rattle",
+          "stars": 0,
+          "description": "A UTF-8 parser in Rattle that takes one byte at a time, proved from the table of the Unicode standard: the interface of the Rust crate utf8parse",
+          "pushed_at": "2026-12-20T06:20:05Z"
+        }
+      ]
+    },
+    {
+      "crate": "uuid",
+      "version": "1.30.0",
+      "rank": 102,
+      "downloads": 1163032082,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/uuid-rattle",
+          "url": "https://github.com/jiayaoqijia/uuid-rattle",
+          "stars": 0,
+          "description": "UUIDs, proved against RFC 9562: the Rust crate uuid in Rattle",
+          "pushed_at": "2026-12-20T05:05:09Z"
+        }
+      ]
+    },
+    {
+      "crate": "winnow",
+      "version": "1.0.5",
+      "rank": 55,
+      "downloads": 1422377721,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/winnow-rattle",
+          "url": "https://github.com/jiayaoqijia/winnow-rattle",
+          "stars": 0,
+          "description": "Parser combinators in Rattle, after the Rust crate winnow, each proved to give what one relation says, for any parts",
+          "pushed_at": "2026-12-23T09:13:02Z"
+        }
+      ]
+    },
+    {
+      "crate": "zeroize",
+      "version": "1.9.2",
+      "rank": 127,
+      "downloads": 1071766588,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/zeroize-rattle",
+          "url": "https://github.com/jiayaoqijia/zeroize-rattle",
+          "stars": 0,
+          "description": "zeroize in Rattle: values set to zero in place. What is left is proved; that the compiler keeps the writes is tested, not proved. With the interface of the Rust crate zeroize",
+          "pushed_at": "2026-12-20T16:34:03Z"
+        }
+      ]
+    },
+    {
+      "crate": "zmij",
+      "version": "1.0.23",
+      "rank": 178,
+      "downloads": 933996002,
+      "registry_packages": [],
+      "unproved_bucket": "blocked",
+      "proved_bucket": "failed",
+      "unchanged": {
+        "unproved": "failed",
+        "proved": null
+      },
+      "adapted": null,
+      "ports": [
+        {
+          "full_name": "jiayaoqijia/zmij-rattle",
+          "url": "https://github.com/jiayaoqijia/zmij-rattle",
+          "stars": 0,
+          "description": "Floats to their shortest text in Rattle, proved to be the shortest, the closest and to read back, with the interface of the Rust crate zmij",
+          "pushed_at": "2026-12-20T06:42:22Z"
+        }
+      ]
+    }
+  ]
+}

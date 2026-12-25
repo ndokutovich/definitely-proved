@@ -167,7 +167,10 @@ generator live in [`benchmarks/rust-rattle-compatibility/`](benchmarks/rust-ratt
 The dependency breakdown is stark: unchanged dependency-free crates achieved 50/130 unproved and
 32/130 proved, while crates with dependencies achieved 5/170 and 1/170; excluding 12 `windows*`
 crates, 45/288 were unproved and 23/288 proved. Adapted crates are kept in a separate bucket with
-recorded, generated-copy-only rules; manually ported crates are not counted.
+recorded, generated-copy-only rules; manually ported crates are not counted. A separate
+[port crosswalk](benchmarks/rust-rattle-compatibility/port-crosswalk.md) maps **79/300** benchmark
+crates to independent Rattle rewrite ports (24 of our 71 unproved-accepted and 6 of 34 proved
+crates also have a port); a port is not an upstream contract or source-equivalence certificate.
 
 ## Statuses and trust boundaries
 

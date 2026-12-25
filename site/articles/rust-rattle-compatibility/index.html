@@ -236,6 +236,19 @@
         slice/str trait impls even after adapting <code>itoa</code>.
       </p>
 
+      <h2 id="rattle-ports">Independent Rattle ports</h2>
+      <p>
+        A separate snapshot crosswalk maps this benchmark and the registry to independent public
+        Rattle port repositories
+        (<a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port-crosswalk.md</a>).
+        <strong>79/300</strong> benchmark crates have at least one Rattle port (80 repositories, 79
+        under <code>jiayaoqijia</code>); <strong>24</strong> of our 71 unproved-accepted crates and
+        <strong>6</strong> of the 34 proved-accepted crates also have ports, while <strong>55</strong>
+        ported crates remain blocked in our import matrix. Eight crates in the registry (14 packages)
+        have a matching port. A port is an independent rewrite and proof project, not an upstream
+        contract or a source-equivalence certificate.
+      </p>
+
       <h2>Open the index</h2>
       <p>
         The searchable snapshot is at
