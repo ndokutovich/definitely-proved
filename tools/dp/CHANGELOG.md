@@ -4,7 +4,7 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-25
 
 - Added `--diff-base <git-ref>` to `dp check-contribution`: a semantic diff against the package at
   a base revision rejects removed properties/Kani harnesses, changed `requires`/`ensures`,
@@ -15,7 +15,16 @@ GitHub Release notes.
 - Added a version-pinned adaptation rule for `foldhash 0.2.0`
   (`foldhash-cell-and-function-entropy`: qualify `Cell` inside the `thread_local!` expansion and
   drop the unsupported function-item address mix; the seed still mixes stack, static, time, and
-  allocator addresses). `foldhash 0.2.0` imports and builds unproved under Rattle.
+  allocator addresses). `foldhash 0.2.0` imports and builds unproved under Rattle; the compatibility
+  snapshot is now 71 unproved-accepted crates (55 unchanged + 16 adapted) and 34 proved.
+- Expanded the registry to 28 packages / 65 properties (23 external + 5 Rattle-native): added Kani
+  contracts for `strsim 0.11.1`, `rustc-hash 2.1.5`, `colorchoice 1.0.6`, and `utf8parse 0.2.2`.
+- Extended the ledger config generator with balance projections (`total_debit_balances`,
+  `total_credit_balances`), `opening_balances`, and a configured `run_journal` scenario;
+  regenerated `rattle-ledger-enterprise` (14 properties, Rattle `theorem_verified`).
+- Added the English/Russian "How to contribute" site article and refreshed registry counts;
+  guarded automatic workflows to the public repository and added self-hosted runner routing for
+  internal jobs.
 
 ## [0.6.1] - 2026-12-25
 

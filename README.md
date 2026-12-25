@@ -57,7 +57,7 @@ Example output:
 ```text
 Dependency verification report
 lockfile: /path/to/Cargo.lock
-registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.6.1/index.json
+registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.7.0/index.json
 
 hex 0.4.3
   MODEL_CHECKED Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array [kani; attested]
@@ -95,7 +95,7 @@ commands (`dp native-tests`, `dp check <package>`).
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.6.1
+  - uses: ndokutovich/definitely-proved@dp-v0.7.0
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'
@@ -114,7 +114,7 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. On `main` after `dp 0.6.1` it contains **28 registry
+The registry is intentionally narrow and version-pinned. At `dp 0.7.0` it contains **28 registry
 packages** — 23 external contract packages plus 5 Rattle-native libraries — and **65 recorded
 properties**:
 
@@ -158,8 +158,8 @@ crate's normal Cargo dependency graph, generates an experimental Rattle Bazel wo
 unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
 (`dp import --diagnose-log FILE` classifies saved logs offline). The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows the
-current top-300 snapshot: 300/300 crates imported, **55/300 unchanged** plus **15/15 automatically
-adapted** unproved builds accepted (70 total), **34/300 proved** builds accepted (33 unchanged +
+current top-300 snapshot: 300/300 crates imported, **55/300 unchanged** plus **16/16 automatically
+adapted** unproved builds accepted (71 total), **34/300 proved** builds accepted (33 unchanged +
 1 adapted), and **10**
 unproved-accepted builds with dependencies. The fixed crate lists (`crates-300.json`,
 `adapted-crates.json`), runner, raw/adapted results, resolved dependency snapshot, and site

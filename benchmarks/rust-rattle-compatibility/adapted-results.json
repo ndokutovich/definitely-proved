@@ -1,6 +1,6 @@
 {
   "schema": "definitely-proved.compat-benchmark.v1",
-  "generated_at": "2026-12-24T23:12:59.504216+00:00",
+  "generated_at": "2026-12-25T05:52:00.913865+00:00",
   "platform": "x86_64-unknown-linux-gnu",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "variant": "automatically_adapted",
@@ -11,20 +11,20 @@
     "classification": "dp import --diagnose-log"
   },
   "summary": {
-    "total": 15,
-    "import_ok": 15,
+    "total": 16,
+    "import_ok": 16,
     "import_errors": 0,
-    "unproved_accepted": 15,
+    "unproved_accepted": 16,
     "unproved_failed": 0,
     "unproved_blocked": 0,
     "unproved_timeout": 0,
     "proved_accepted": 1,
-    "proved_failed": 14,
+    "proved_failed": 15,
     "proved_timeout": 0,
     "proved_not_accepted": 0,
     "blocker_categories": {},
     "proved_blocker_categories": {
-      "proof-failure": 8,
+      "proof-failure": 9,
       "other": 3,
       "unsupported-macro": 2,
       "auto-trait-unsupported": 1,
@@ -40,11 +40,12 @@
     },
     "breakdown": {
       "dependency_free": {
-        "total": 10,
-        "unproved_accepted": 10,
+        "total": 11,
+        "unproved_accepted": 11,
         "unproved_accepted_crates": [
           "bit-vec",
           "fixedbitset",
+          "foldhash",
           "ident_case",
           "itoa",
           "lazy_static",
@@ -80,13 +81,14 @@
         "proved_accepted_crates": []
       },
       "non_platform_crates": {
-        "total": 15,
-        "unproved_accepted": 15,
+        "total": 16,
+        "unproved_accepted": 16,
         "unproved_accepted_crates": [
           "anstyle-parse",
           "bit-set",
           "bit-vec",
           "fixedbitset",
+          "foldhash",
           "form_urlencoded",
           "ident_case",
           "itoa",
@@ -119,13 +121,14 @@
         "proved_accepted_crates": []
       },
       "automatically_adapted": {
-        "total": 15,
-        "unproved_accepted": 15,
+        "total": 16,
+        "unproved_accepted": 16,
         "unproved_accepted_crates": [
           "anstyle-parse",
           "bit-set",
           "bit-vec",
           "fixedbitset",
+          "foldhash",
           "form_urlencoded",
           "ident_case",
           "itoa",
@@ -499,6 +502,115 @@
           }
         ],
         "log": "_tmp/compat-benchmark-adapted/workspaces/fixedbitset-0.5.9-proved/build.log"
+      }
+    },
+    {
+      "crate": "foldhash",
+      "version": "0.2.0",
+      "import": {
+        "status": "ok",
+        "seconds": 1.1,
+        "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "foldhash",
+            "version": "0.2.0"
+          }
+        ],
+        "adapted": true,
+        "adaptations": [
+          {
+            "description": "qualify Cell inside the thread_local! expansion and replace the unsupported function-item address mix with zero; the seed still mixes stack, static, time and allocator addresses",
+            "file": "src/seed.rs",
+            "package": "foldhash",
+            "rule": "foldhash-cell-and-function-entropy",
+            "version": "0.2.0"
+          }
+        ],
+        "root_blockers": [],
+        "root_warnings": [],
+        "package_blockers": {}
+      },
+      "unproved": {
+        "status": "accepted",
+        "exit_code": 0,
+        "seconds": 19.4,
+        "categories": [],
+        "packages": [],
+        "root_blocked": false,
+        "diagnostics": [],
+        "log": "_tmp/compat-foldhash/workspaces/foldhash-0.2.0/build.log"
+      },
+      "proved": {
+        "status": "failed",
+        "exit_code": 1,
+        "seconds": 6.6,
+        "categories": [
+          "proof-failure"
+        ],
+        "packages": [
+          "foldhash-0.2.0"
+        ],
+        "root_blocked": true,
+        "diagnostics": [
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/lib.rs",
+            "line": 266,
+            "message": "`load` has goals that proofs/ doesn't answer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 235,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 222,
+            "message": "`seed-global-impl-GlobalSeed-init_slow` has goals that proofs/ doesn't answer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 27,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 22,
+            "message": "`seed-gen_per_hasher_seed` has goals that proofs/ doesn't answer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 255,
+            "message": "no rule proves this statement: this makes or follows a raw pointer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 252,
+            "message": "`seed-global-impl-GlobalSeed-get` has goals that proofs/ doesn't answer",
+            "package": "foldhash-0.2.0"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/foldhash-0.2.0/src/seed.rs",
+            "line": 194,
+            "message": "no proof can be generated yet for this static's first value, which is too large or holds a pointer to data, another crate's hidden type that isn't at its `first_value`, or a type with an `impl Owns` and no `first_values`; describe it as `seed-global-GLOBAL_SEED_STORAGE` in Invariants.antt",
+            "package": "foldhash-0.2.0"
+          }
+        ],
+        "log": "_tmp/compat-foldhash/workspaces/foldhash-0.2.0-proved/build.log"
       }
     },
     {

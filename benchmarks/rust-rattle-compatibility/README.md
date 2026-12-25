@@ -51,9 +51,9 @@ fixed input list, raw results, adapted follow-up, and scripts used to produce th
 
 - Imported with dependencies resolved: **300/300** (no import errors/timeouts in the final run)
 - **Unchanged** bucket: **55/300** unproved accepted, **33/300** proved accepted
-- **Automatically adapted** bucket: **15/15** unproved accepted, **1/15** proved accepted
+- **Automatically adapted** bucket: **16/16** unproved accepted, **1/16** proved accepted
   (`ident_case`)
-- **Combined scoreboard**: **70/300** unproved accepted (55 unchanged + 15 adapted), **34** proved
+- **Combined scoreboard**: **71/300** unproved accepted (55 unchanged + 16 adapted), **34** proved
   accepted (33 unchanged + 1 adapted), **10** unproved accepted builds with dependencies, **20**
   verified API calls
 - Manually ported: **0** counted (kept separate by policy)
@@ -63,7 +63,7 @@ fixed input list, raw results, adapted follow-up, and scripts used to produce th
   root-package blocker
 
 Adapted crates: `anstyle-parse 1.0.1`, `bit-set 0.11.1`, `bit-vec 0.10.2`, `form_urlencoded 1.2.3`,
-`fixedbitset 0.5.9`, `ident_case 1.0.1`, `itoa 1.0.19`, `lazy_static 1.5.1`, `libloading 0.9.1`,
+`fixedbitset 0.5.9`, `foldhash 0.2.0`, `ident_case 1.0.1`, `itoa 1.0.19`, `lazy_static 1.5.1`, `libloading 0.9.1`,
 `once_cell 1.21.4`, `percent-encoding 2.3.2`, `pin-project-lite 0.2.19`, `same-file 1.0.6`,
 `slab 0.4.12`, `thread_local 1.1.10`.
 

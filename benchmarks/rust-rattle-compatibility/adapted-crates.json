@@ -2,7 +2,7 @@
   "schema": "definitely-proved.compat-benchmark-crates.v1",
   "source": "subset of crates-300.json exercised with dp import --adapt",
   "selection": "crates whose generated copy uses a recorded deterministic adaptation rule",
-  "count": 15,
+  "count": 16,
   "crates": [
     {
       "crate": "itoa",
@@ -45,6 +45,12 @@
       "version": "1.2.3",
       "rank": 100,
       "downloads": 1171558882
+    },
+    {
+      "crate": "foldhash",
+      "version": "0.2.0",
+      "rank": 126,
+      "downloads": 1075831848
     },
     {
       "crate": "thread_local",

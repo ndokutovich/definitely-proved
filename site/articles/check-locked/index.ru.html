@@ -66,7 +66,7 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
       <p>
         Реестр — статический <code>index.json</code>; без <code>--registry</code> CLI использует
         локальный <code>index.json</code>, если он есть, или скачивает индекс, закреплённый за тегом
-        релиза CLI (<code>dp-v0.6.1/index.json</code>). Таким образом, конкретная версия
+        релиза CLI (<code>dp-v0.7.0/index.json</code>). Таким образом, конкретная версия
         <code>dp</code> использует тот реестр, с которым была выпущена.
       </p>
 
@@ -113,7 +113,7 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
       <h2>Использование в GitHub Actions</h2>
       <pre><code>steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.6.1
+  - uses: ndokutovich/definitely-proved@dp-v0.7.0
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'</code></pre>

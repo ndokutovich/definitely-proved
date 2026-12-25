@@ -1,6 +1,6 @@
 window.RATTLE_COMPAT_DATA = {
   "schema": "definitely-proved.compat-benchmark.v1",
-  "generated_at": "2026-12-24T23:13:43.564900+00:00",
+  "generated_at": "2026-12-25T05:52:00.919766+00:00",
   "platform": "x86_64-unknown-linux-gnu",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "variant": "unchanged",
@@ -1450,13 +1450,14 @@ window.RATTLE_COMPAT_DATA = {
         ]
       },
       "automatically_adapted": {
-        "total": 15,
-        "unproved_accepted": 15,
+        "total": 16,
+        "unproved_accepted": 16,
         "unproved_accepted_crates": [
           "anstyle-parse",
           "bit-set",
           "bit-vec",
           "fixedbitset",
+          "foldhash",
           "form_urlencoded",
           "ident_case",
           "itoa",
@@ -1484,9 +1485,9 @@ window.RATTLE_COMPAT_DATA = {
     },
     "scoreboard": {
       "benchmark_size": 300,
-      "unproved_accepted_total": 70,
+      "unproved_accepted_total": 71,
       "unchanged_unproved_accepted": 55,
-      "automatically_adapted_unproved_accepted": 15,
+      "automatically_adapted_unproved_accepted": 16,
       "manually_ported_unproved_accepted": 0,
       "proved_accepted_total": 34,
       "unchanged_proved_accepted": 33,

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Какую часть экосистемы Rust Rattle может скомпилировать сегодня? · Definitely Proved</title>
-  <meta name="description" content="Benchmark совместимости топ-300 крейтов crates.io: 300 крейтов импортированы из неизменённых .rs, 55 unchanged плюс 15 автоматически адаптированных приняты в unproved-режиме, 34 proved-сборки приняты, а также блокеры диалекта Rattle за остальными.">
+  <meta name="description" content="Benchmark совместимости топ-300 крейтов crates.io: 300 крейтов импортированы из неизменённых .rs, 55 unchanged плюс 16 автоматически адаптированных приняты в unproved-режиме, 34 proved-сборки приняты, а также блокеры диалекта Rattle за остальными.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Какую часть экосистемы Rust Rattle может скомпилировать сегодня?">
   <meta property="og:description" content="Benchmark совместимости топ-300 crates.io для Rust-диалекта Rattle с корзинами unchanged/adapted, категориями блокеров и публичным поисковым индексом.">
@@ -46,7 +46,7 @@
       <div class="hero-stats">
         <div class="stat"><b>300</b><span>крейтов исследовано с crates.io</span></div>
         <div class="stat"><b>300/300</b><span>нормальных графов Cargo разрешено</span></div>
-        <div class="stat"><b>70</b><span>unproved accepted: 55 unchanged + 15 adapted</span></div>
+        <div class="stat"><b>71</b><span>unproved accepted: 55 unchanged + 16 adapted</span></div>
         <div class="stat"><b>33</b><span>proved-сборок принято</span></div>
       </div>
 
@@ -90,7 +90,7 @@
         что их корневой пакет — proc-macro крейт. Оставшиеся 280 дошли до сборки Bazel/Rattle:
         <strong>55 скомпилировались в unproved-режиме</strong> и <strong>33 также прошли proved-сборку</strong>.
         Отдельный проход с автоматической адаптацией добавил <strong>ещё 15 unproved-принятых крейтов</strong>
-        (1 из них, <code>ident_case</code>, также проходит proved-сборку): 70 принято в unproved-режиме и 34 в proved по двум корзинам.
+        (1 из них, <code>ident_case</code>, также проходит proved-сборку): 71 принято в unproved-режиме и 34 в proved по двум корзинам.
       </p>
       <p>
         Принятое множество достаточно широкое, чтобы показать реальность диалекта, но не настолько,
@@ -215,11 +215,11 @@
       <h2 id="automatically-adapted">Что считается выигрышем совместимости</h2>
       <p>
         Мы держим три корзины отдельно: <strong>unchanged</strong> (55/300 unproved, 33/300 proved,
-        без правок исходников), <strong>automatically adapted</strong> (15 целевых крейтов, все 15
+        без правок исходников), <strong>automatically adapted</strong> (16 целевых крейтов, все 16
         unproved-accepted, 1 proved — <code>ident_case</code>; версионно-закреплённые детерминированные
         переписывания только сгенерированной копии) и <strong>manually ported</strong> (0 засчитано).
-        15 адаптированных крейтов — <code>anstyle-parse</code>, <code>bit-set</code>,
-        <code>bit-vec</code>, <code>fixedbitset</code>, <code>form_urlencoded</code>,
+        16 адаптированных крейтов — <code>anstyle-parse</code>, <code>bit-set</code>,
+        <code>bit-vec</code>, <code>fixedbitset</code>, <code>foldhash</code>, <code>form_urlencoded</code>,
         <code>ident_case</code>, <code>itoa</code>, <code>lazy_static</code>, <code>libloading</code>,
         <code>once_cell</code>, <code>percent-encoding</code>, <code>pin-project-lite</code>,
         <code>same-file</code>, <code>slab</code> и <code>thread_local</code>. У пяти из них есть

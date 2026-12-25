@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What counts as a compatibility win: 15 safe adaptations for Rust on Rattle · Definitely Proved</title>
-  <meta name="description" content="The current compatibility snapshot accepts 70 crates unproved: 55 unchanged and 15 through version-pinned deterministic adaptation rules. Here is every rule, its boundary, and what we refused to adapt.">
+  <title>What counts as a compatibility win: 16 safe adaptations for Rust on Rattle · Definitely Proved</title>
+  <meta name="description" content="The current compatibility snapshot accepts 71 crates unproved: 55 unchanged and 16 through version-pinned deterministic adaptation rules. Here is every rule, its boundary, and what we refused to adapt.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What counts as a compatibility win: 15 safe adaptations for Rust on Rattle">
-  <meta property="og:description" content="55 unchanged plus 15 automatically adapted crates, 34 proved, 10 dependency builds, and the line we did not cross.">
+  <meta property="og:title" content="What counts as a compatibility win: 16 safe adaptations for Rust on Rattle">
+  <meta property="og:description" content="55 unchanged plus 16 automatically adapted crates, 34 proved, 10 dependency builds, and the line we did not cross.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
   <link rel="stylesheet" href="../../assets/site.css">
 </head>
@@ -34,16 +34,16 @@
         <span class="pill">TOP 300</span>
         <span class="pill green">HONEST BUCKETS</span>
       </div>
-      <h1>What counts as a compatibility win: 15 safe adaptations for Rust on Rattle</h1>
+      <h1>What counts as a compatibility win: 16 safe adaptations for Rust on Rattle</h1>
       <p class="lede">
-        The current benchmark reaches <strong>70 unproved-accepted crates</strong>: 55 unchanged and
-        15 through automatic adaptations. This article lists every adaptation rule, what boundary
+        The current benchmark reaches <strong>71 unproved-accepted crates</strong>: 55 unchanged and
+        16 through automatic adaptations. This article lists every adaptation rule, what boundary
         each one preserves, the importer defects that had to be fixed before adapting anything, and
         the changes we refused to make.
       </p>
 
       <div class="hero-stats">
-        <div class="stat"><b>70</b><span>unproved accepted (55 unchanged + 15 adapted)</span></div>
+        <div class="stat"><b>71</b><span>unproved accepted (55 unchanged + 16 adapted)</span></div>
         <div class="stat"><b>34</b><span>proved accepted (33 unchanged + 1 adapted)</span></div>
         <div class="stat"><b>10</b><span>accepted builds with dependencies</span></div>
         <div class="stat"><b>0</b><span>manually ported crates counted</span></div>
@@ -58,7 +58,7 @@
       <ul>
         <li><strong>unchanged</strong> — original source, no edits; 55/300 unproved, 33/300 proved;</li>
         <li><strong>automatically adapted</strong> — a version-pinned deterministic rule rewrites
-          only the generated copy and is recorded under <code>adaptations</code>; 15/15 unproved, 1/15 proved;</li>
+          only the generated copy and is recorded under <code>adaptations</code>; 16/16 unproved, 1/16 proved;</li>
         <li><strong>manually ported</strong> — kept separate and not counted; currently 0.</li>
       </ul>
       <p>
@@ -89,7 +89,7 @@
           package files through <code>srcs = glob(["**"])</code> when needed.</li>
       </ul>
 
-      <h2>The 14 rules behind 15 crates</h2>
+      <h2>The 15 rules behind 16 crates</h2>
       <table>
         <tr><th>Rule</th><th>Crate(s)</th><th>What changed and why it is bounded</th></tr>
         <tr>
@@ -162,9 +162,14 @@
           <td><code>pin-project-lite 0.2.19</code></td>
           <td>Omits the <code>Drop</code> bound on the private <code>DetectDrop</code> impl because every dialect type is <code>Drop</code>, and replaces the private generic associated const <code>NEW</code> with an equivalent <code>new()</code> constructor at its macro use site.</td>
         </tr>
+        <tr>
+          <td><code>foldhash-cell-and-function-entropy</code></td>
+          <td><code>foldhash 0.2.0</code></td>
+          <td>Qualifies <code>Cell</code> inside the <code>thread_local!</code> expansion and removes the unsupported function-item address mix from the seed; stack, static, time, and allocator address mixing remain. Boundary: seed entropy loses one function-address contribution.</td>
+        </tr>
       </table>
       <p class="note">
-        Fifteen crates are accepted; <code>lazy_static</code> and <code>form_urlencoded</code>
+        Sixteen crates are accepted; <code>lazy_static</code> and <code>form_urlencoded</code>
         each cover a dependent chain. The five dependency-bearing adapted crates are
         <code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
         <code>libloading</code>, and <code>thread_local</code>.
@@ -188,7 +193,7 @@
 
       <h2>What the current scoreboard means</h2>
       <ul>
-        <li><strong>Unproved accepted:</strong> 70/300 (55 unchanged + 15 adapted), well above the 30 target.</li>
+        <li><strong>Unproved accepted:</strong> 71/300 (55 unchanged + 16 adapted), well above the 30 target.</li>
         <li><strong>Proved accepted:</strong> 34/300 (33 unchanged + 1 adapted), above the 20 target; <code>ident_case</code> is the adapted crate that also passes the proved build.</li>
         <li><strong>Accepted builds with dependencies:</strong> 10 (5 unchanged + 5 adapted), meeting the 10 target.</li>
         <li><strong>Callable API probe:</strong> 20 calls from a proved Rattle app over <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>, above the 10 target.</li>

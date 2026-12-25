@@ -1,6 +1,6 @@
 # Rust → Rattle compatibility benchmark
 
-Generated: 2026-12-24T23:13:43.564900+00:00. Method: `dp import` on the top 300 crates.io
+Generated: 2026-12-25T05:52:00.919766+00:00. Method: `dp import` on the top 300 crates.io
 crates (fixed list in `benchmarks/rust-rattle-compatibility/crates-300.json`), generated Bazel packages from original `.rs`
 sources, unproved Rattle build in WSL with pinned Rattle, then proved build for crates whose
 unproved build was accepted; failures classified by `dp import --diagnose-log`.
@@ -29,7 +29,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | Bucket | Total | Unproved accepted | Proved accepted |
 |---|---:|---:|---:|
 | unchanged | 300 | 55 | 33 |
-| automatically adapted | 15 | 15 | 1 |
+| automatically adapted | 16 | 16 | 1 |
 | manually ported | 0 | 0 | 0 |
 
 ### Unproved blocker categories (crates affected)
