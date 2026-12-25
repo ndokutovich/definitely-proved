@@ -26,6 +26,8 @@ const files = [
   "articles/check-locked/index.html",
   "articles/kani-vs-rattle/index.html",
   "articles/rattle-ledger/index.html",
+  "articles/contributing/index.html",
+  "articles/contributing/index.ru.html",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -76,7 +78,7 @@ check(index.includes('id="articles"'), "landing page missing articles section");
 check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
 
 const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
-for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility"]) {
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/"]) {
   check(catalog.includes(marker), "articles catalog missing marker: " + marker);
 }
 for (const target of [
@@ -95,7 +97,7 @@ for (const target of [
   check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
-check(article.includes("24") && article.includes("55"), "rounded-div article missing updated registry count");
+check(article.includes("28") && article.includes("65"), "rounded-div article missing updated registry count");
 check(article.includes("What comes next?"), "rounded-div article missing next section");
 
 const articleMarkers = {
@@ -154,8 +156,17 @@ const articleMarkers = {
     "settle_payable",
     "reverse_payment",
     "theorem_verified",
-    "24",
-    "55 recorded properties",
+    "28",
+    "65 recorded properties",
+  ],
+  "articles/contributing/index.html": [
+    "How to contribute a contract",
+    "dp check-contribution",
+    "--replay-rattle",
+    "--replay-kani",
+    "human_review.required",
+    "definitely-proved-contributor",
+    "CONTRIBUTING.md",
   ],
 };
 for (const [file, markers] of Object.entries(articleMarkers)) {

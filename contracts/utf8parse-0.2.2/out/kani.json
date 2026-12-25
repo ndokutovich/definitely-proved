@@ -1,0 +1,30 @@
+{
+  "adapter": "kani",
+  "crate": "utf8parse",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.5899157s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "ascii_four_bytes_emit_identically_and_return_to_ground",
+      "seconds": 1.959375536,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/utf8parse-0.2.2",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "161f74913ee618b6b059360122c5ca500c8f5d8521014ad06b558693e3a4f7d3",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+  ],
+  "version": "0.2.2"
+}

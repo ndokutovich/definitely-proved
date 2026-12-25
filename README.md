@@ -114,8 +114,8 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. At `dp 0.6.1` it contains **24 registry
-packages** — 19 external contract packages plus 5 Rattle-native libraries — and **55 recorded
+The registry is intentionally narrow and version-pinned. On `main` after `dp 0.6.1` it contains **28 registry
+packages** — 23 external contract packages plus 5 Rattle-native libraries — and **65 recorded
 properties**:
 
 | Crate | Version(s) | Method | Property |
@@ -131,12 +131,16 @@ properties**:
 | `byteorder` | 1.5.1 | Kani | `BigEndian::read_u32` / `write_u32` match standard byte conversions |
 | `adler2` | 2.0.1 | Kani | `adler32_slice` over 4-byte slices equals the byte-wise Adler-32 definition |
 | `fnv` | 1.0.7 | Kani | FNV-1a 64-bit hash of 4 bytes matches the standard definition |
+| `strsim` | 0.11.1 | Kani | `hamming` over 4-byte ASCII strings counts mismatches and rejects unequal lengths |
+| `rustc-hash` | 2.1.5 | Kani | `FxHasher::with_seed` finish rotates the seed; default finishes at zero |
+| `colorchoice` | 1.0.6 | Kani | global color choice round-trips all four variants from the default `Auto` state |
+| `utf8parse` | 0.2.2 | Kani | four ASCII bytes emit identically and return a fresh parser to the ground state |
 | `ipnet` | 2.9.0, 2.10.1, 2.11.0, 2.12.0, 2.12.1, 2.12.2, 2.12.3 | Kani | `Ipv4Net::contains(&Ipv4Addr)` and `Ipv4Net::contains(&Ipv4Net)` against prefix-mask formulas |
 | `rattle-money` | 0.1.0 | Rattle-native | checked add/sub and rounded average, depending on `rounded-div` + `checked_ops` |
 | `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
 | `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 | `rattle-ledger` | 0.1.0 | Rattle-native | fixed chart of accounts and double-entry transitions preserving `Cash + Expense = Payable + Revenue` |
-| `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides and 8 posting templates preserving the trial balance |
+| `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides, 8 posting templates, balance projections, opening balances, and a proven journal scenario preserving the trial balance |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in
 **21/30 repositories** with **0 stale**. That is repository reach, not broad depth: only **33 of

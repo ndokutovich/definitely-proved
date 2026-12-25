@@ -1,0 +1,38 @@
+{
+  "adapter": "kani",
+  "crate": "rustc-hash",
+  "evidence_status": "model_checked",
+  "harnesses": [
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.05440694s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "with_seed_finish_rotates_seed",
+      "seconds": 1.010594636,
+      "status": "verified"
+    },
+    {
+      "diagnostics": "SUMMARY:\nVERIFICATION:- SUCCESSFUL\nVerification Time: 0.041551232s",
+      "evidence_status": "model_checked",
+      "exit_code": 0,
+      "name": "default_finish_is_zero",
+      "seconds": 0.939328532,
+      "status": "verified"
+    }
+  ],
+  "package": "contracts/rustc-hash-2.1.5",
+  "schema": "definitely-proved.kani.v1",
+  "source_sha256": "cbe9acc21d7a3e1a5e1fd3d356ac6117239f9e1ba61777e31067ab37042c94d3",
+  "stale": false,
+  "status": "verified",
+  "tool": {
+    "command": "cargo kani --harness <name> (cwd kani)",
+    "kani": "Kani Rust Verifier 0.68.0 (cargo plugin)"
+  },
+  "trust_boundaries": [
+    "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
+    "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
+    "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
+  ],
+  "version": "2.1.5"
+}

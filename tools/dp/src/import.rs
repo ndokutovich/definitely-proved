@@ -1210,6 +1210,32 @@ fn apply_known_adaptations(plan: &PackagePlan, pkg_out: &Path) -> Result<Vec<Val
             }));
         }
     }
+    if plan.name == "foldhash" && plan.version == "0.2.0" {
+        let path = pkg_out.join("src").join("seed.rs");
+        if path.is_file() {
+            let source = read_text(&path)?;
+            let updated = source
+                .replace(
+                    "static PER_HASHER_NONDETERMINISM: Cell<u64> = const { Cell::new(0) };",
+                    "static PER_HASHER_NONDETERMINISM: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };",
+                )
+                .replace(
+                    "        let static_ptr = &GLOBAL_SEED_STORAGE as *const _;\n        seed = mix(seed, stack_ptr as usize as u64);\n        seed = mix(seed, func_ptr as usize as u64);",
+                    "        let static_ptr = &GLOBAL_SEED_STORAGE as *const _;\n        seed = mix(seed, stack_ptr as usize as u64);\n        seed = mix(seed, 0_u64);",
+                )
+                .replace("        let func_ptr = generate_global_seed;\n", "");
+            if updated != source {
+                write_text(&path, &updated)?;
+                applied.push(json!({
+                    "package": plan.name,
+                    "version": plan.version,
+                    "file": "src/seed.rs",
+                    "rule": "foldhash-cell-and-function-entropy",
+                    "description": "qualify Cell inside the thread_local! expansion and replace the unsupported function-item address mix with zero; the seed still mixes stack, static, time and allocator addresses"
+                }));
+            }
+        }
+    }
     if plan.name == "bumpalo" && plan.version == "3.20.4" {
         let mut changed = false;
         for rel in ["src/alloc.rs", "src/collections/mod.rs"] {
@@ -2236,6 +2262,18 @@ error: unexpected failure
             apply_known_adaptations(&ident.0, &ident.1).unwrap()[0]["rule"],
             "ident-case-legacy-ascii-ext-import"
         );
+        let foldhash = make(
+            "foldhash", "0.2.0", "foldhash-0.2.0", "foldhash", "src/seed.rs",
+            "static PER_HASHER_NONDETERMINISM: Cell<u64> = const { Cell::new(0) };\nfn generate_global_seed() {\n        let static_ptr = &GLOBAL_SEED_STORAGE as *const _;\n        seed = mix(seed, stack_ptr as usize as u64);\n        seed = mix(seed, func_ptr as usize as u64);\n        let func_ptr = generate_global_seed;\n}\n",
+        );
+        assert_eq!(
+            apply_known_adaptations(&foldhash.0, &foldhash.1).unwrap()[0]["rule"],
+            "foldhash-cell-and-function-entropy"
+        );
+        let foldhash_src = fs::read_to_string(foldhash.1.join("src").join("seed.rs")).unwrap();
+        assert!(foldhash_src.contains("std::cell::Cell<u64>"));
+        assert!(foldhash_src.contains("seed = mix(seed, 0_u64);"));
+        assert!(!foldhash_src.contains("let func_ptr"));
         let bump = make(
             "bumpalo", "3.20.4", "bumpalo-3.20.4", "bumpalo", "src/alloc.rs",
             "pub use core::alloc::{Layout, LayoutErr};\nfn f() -> LayoutErr { todo!() }\n",

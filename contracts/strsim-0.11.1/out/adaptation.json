@@ -1,0 +1,22 @@
+{
+  "adaptation_rules": [
+    "Direct Kani harness on the pinned, unmodified upstream crate.",
+    "Only ASCII strings of length 4 versus 4 (equal) and length 4 versus 3 (unequal) are covered; non-ASCII Unicode, other lengths, and generic_hamming are outside this contract."
+  ],
+  "adapter": "kani",
+  "checks": [
+    "Pinned source SHA-256 matches contract.json",
+    "Kani harness depends directly on the vendored upstream crate; no Rattle port",
+    "Harnesses: hamming_ascii_equal_length_matches_mismatches, hamming_ascii_different_length_is_error"
+  ],
+  "generated_rattle_sha256": null,
+  "kind": "kani-direct-harness",
+  "note": "Direct Kani harness on the pinned Rust crate; no source adaptation to Rattle.",
+  "package": "contracts/strsim-0.11.1",
+  "schema": "definitely-proved.adaptation.v1",
+  "semantic_status": "direct_harness",
+  "source": "upstream/strsim-0.11.1/src/lib.rs",
+  "source_sha256": "6f0b31f95526ccc0a88ed788b6be9b929bd8ee32fd0c3f38b0399cb7e63954e3",
+  "src_lib_sha256": null,
+  "syntactic_match": null
+}

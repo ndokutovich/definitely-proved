@@ -1,0 +1,10 @@
+[package]
+name = "strsim-kani-check"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+strsim = { path = "../upstream/strsim-0.11.1" }
+
+[workspace]

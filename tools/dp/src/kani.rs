@@ -170,7 +170,7 @@ pub fn verify_package_at(dir: &Path, relative: &str) -> Result<Value, String> {
         "trust_boundaries": [
             "Kani is a bounded model checker: results depend on harness assertions/assumptions, unwinding bounds and Kani/CBMC tool trust.",
             "Evidence concerns the pinned upstream Rust crate directly, not an adapted Rattle source.",
-            "Only the listed harness properties are covered; IPv6 and other methods are outside this contract."
+            "Only the listed harness properties and input bounds are covered; all other functions, inputs, and execution modes are outside this contract."
         ],
         "harnesses": results,
         "stale": false

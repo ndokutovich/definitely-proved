@@ -1,0 +1,56 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "adapter": "kani",
+  "crate": "colorchoice",
+  "version": "1.0.6",
+  "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/rust-cli/anstyle.git",
+  "crate_sha256": "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e",
+  "archive": "upstream/colorchoice-1.0.6.crate",
+  "manifest": "upstream/colorchoice-1.0.6/Cargo.toml",
+  "source": "upstream/colorchoice-1.0.6/src/lib.rs",
+  "source_sha256": "9777ea67e426637377c2cb035ff41d2a4dd2a5bd6796d86e2afbfe70a8ba342d",
+  "files": {
+    ".cargo_vcs_info.json": "8818d567f1140c3afb58f7b52a5b1c9ec2972c845372b9a6905943a3e738f527",
+    "Cargo.lock": "7a58224473bab13c44c2c52ff1fd0d59d42aee2dce5cf4a099faada25bcd8a0e",
+    "Cargo.toml": "54104b75e5954cb8952766983d6a2fc2b6265d1459acdca10ad9f66a5a2a4da7",
+    "Cargo.toml.orig": "2155f3934685010e27195d742b95212d580039babe404b954dd86a71526b7353",
+    "LICENSE-APACHE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "LICENSE-MIT": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6",
+    "README.md": "34861f1e12240ff8f5e98f123517652890d29184501bef00f5b278b2804a38f7",
+    "src/lib.rs": "9777ea67e426637377c2cb035ff41d2a4dd2a5bd6796d86e2afbfe70a8ba342d"
+  },
+  "symbol": "colorchoice::ColorChoice::write_global",
+  "scope": {
+    "kind": "function",
+    "symbol": "colorchoice::ColorChoice::write_global",
+    "instantiation": {},
+    "whole_crate": false,
+    "note": "Checked with Kani for all four public ColorChoice variants in sequential single-threaded execution starting from the initial Auto state. Concurrent reads or writes and cross-process behavior are outside this contract."
+  },
+  "contract": {
+    "requires": "",
+    "ensures": "write_global followed by global returns the same ColorChoice variant, starting from the default Auto state",
+    "meaning": "For each of the four public ColorChoice variants, write_global() followed by global() returns that variant, and the initial global() value is ColorChoice::Auto"
+  },
+  "adaptation": {
+    "kind": "direct Kani harness on the pinned Rust crate",
+    "rules": [
+      "Direct Kani harness on the pinned, unmodified upstream crate.",
+      "Only the four public ColorChoice variants in sequential single-threaded execution are covered; concurrent access and cross-process behavior are outside this contract."
+    ]
+  },
+  "kani": {
+    "manifest_path": "kani/Cargo.toml",
+    "harnesses": [
+      "global_choice_roundtrips_all_variants"
+    ]
+  },
+  "properties": [
+    {
+      "id": "global_choice_roundtrips_all_variants",
+      "meaning": "The initial global choice is Auto and write_global followed by global returns each of the four ColorChoice variants",
+      "harness": "global_choice_roundtrips_all_variants"
+    }
+  ]
+}

@@ -68,8 +68,51 @@ def load_config(path: Path) -> dict:
         if posting["function"] in functions:
             fail(f"duplicate posting function {posting['function']}")
         functions.add(posting["function"])
+    journal = data.get("journal", [])
+    if not isinstance(journal, list):
+        fail("journal must be an array when present")
+    postings_by_function = {p["function"]: p for p in postings}
+    balances = {a["id"]: a["opening"] for a in accounts}
+    side_by_id = {a["id"]: a["side"] for a in accounts}
+    resolved_journal = []
+    seen_entry_ids: set[str] = set()
+    for entry in journal:
+        if not isinstance(entry, dict):
+            fail(f"journal entry must be an object: {entry!r}")
+        for key in ("id", "posting", "amount"):
+            if key not in entry:
+                fail(f"journal entry missing {key}: {entry}")
+        entry_id = entry["id"]
+        if not isinstance(entry_id, str) or not entry_id or entry_id in seen_entry_ids:
+            fail(f"invalid or duplicate journal entry id: {entry_id!r}")
+        seen_entry_ids.add(entry_id)
+        if entry["posting"] not in postings_by_function:
+            fail(f"journal entry {entry_id} references unknown posting {entry['posting']!r}")
+        amount = entry["amount"]
+        if not isinstance(amount, int) or amount < 0 or amount > BOUND:
+            fail(f"journal entry {entry_id} amount must be 0..{BOUND}")
+        posting = postings_by_function[entry["posting"]]
+        debit = names[posting["debit"]]
+        credit = names[posting["credit"]]
+        balances[debit["id"]] += amount if side_by_id[debit["id"]] == "debit" else -amount
+        balances[credit["id"]] += amount if side_by_id[credit["id"]] == "credit" else -amount
+        for account in accounts:
+            value = balances[account["id"]]
+            if value < 0 or value > BOUND:
+                fail(f"journal entry {entry_id} leaves {account['name']} out of bounds: {value}")
+        debit_total = sum(balances[a["id"]] for a in accounts if a["side"] == "debit")
+        credit_total = sum(balances[a["id"]] for a in accounts if a["side"] == "credit")
+        if debit_total != credit_total:
+            fail(f"journal entry {entry_id} breaks trial balance: debit {debit_total} != credit {credit_total}")
+        resolved_journal.append({
+            "id": entry_id,
+            "posting": entry["posting"],
+            "amount": amount,
+            "balances": dict(balances),
+        })
     data["_accounts"] = [account_by_id for account_by_id in sorted(accounts, key=lambda a: a["id"])]
     data["_names"] = names
+    data["_journal"] = resolved_journal
     return data
 
 
@@ -146,10 +189,39 @@ pub fn trial_balance({sig(n)}) -> bool
 {{
     ({debit_expr}) == ({credit_expr})
 }}
+
+#[total]
+pub fn total_debit_balances({sig(n)}) -> u32
+    requires {{ {debit_expr} ≤ {max_sum} }}
+    ensures {{ result ≡ {debit_expr} }}
+{{
+    {debit_expr}
+}}
+
+#[total]
+pub fn total_credit_balances({sig(n)}) -> u32
+    requires {{ {credit_expr} ≤ {max_sum} }}
+    ensures {{ result ≡ {credit_expr} }}
+{{
+    {credit_expr}
+}}
+
+#[total]
+pub fn opening_balances() -> {tuple_type(n)}
+""" + "\n".join(
+        f"    ensures {{ result.{a['id']} ≡ {a['opening']} }}" for a in accounts
+    ) + f"""
+    ensures {{ {debit_result} ≡ {credit_result} }}
+{{
+    ({", ".join(str(a['opening']) for a in accounts)})
+}}
 """
     properties = [
         {"id": "account_kind", "meaning": "configured account ids map to their declared kinds"},
         {"id": "trial_balance", "meaning": "sum of debit-normal balances equals sum of credit-normal balances"},
+        {"id": "total_debit_balances", "meaning": "projection returns the sum of debit-normal balances"},
+        {"id": "total_credit_balances", "meaning": "projection returns the sum of credit-normal balances"},
+        {"id": "opening_balances", "meaning": "opening balance projection matches the configured opening balances and satisfies the trial balance"},
     ]
     for posting in config["postings"]:
         fn = posting["function"]
@@ -202,6 +274,33 @@ pub fn {fn}({sig(n)}, amount: u32) -> {tuple_type(n)}
             "id": fn,
             "meaning": f"debit {posting['debit']} and credit {posting['credit']} by amount, preserving the trial balance",
         })
+    journal = config["_journal"]
+    if journal:
+        final_balances = journal[-1]["balances"]
+        body_lines = ["    let s0 = opening_balances();"]
+        previous = "s0"
+        for index, entry in enumerate(journal, start=1):
+            arguments = ", ".join(f"{previous}.{a['id']}" for a in accounts)
+            body_lines.append(
+                f"    let s{index} = {entry['posting']}({arguments}, {entry['amount']});"
+            )
+            previous = f"s{index}"
+        body_lines.append(f"    {previous}")
+        ensures = [f"result.{a['id']} ≡ {final_balances[a['id']]}" for a in accounts]
+        ensures.append(f"{debit_result} ≡ {credit_result}")
+        ensures_block = "\n".join(f"    ensures {{ {clause} }}" for clause in ensures)
+        lib += f"""
+#[total]
+pub fn run_journal() -> {tuple_type(n)}
+{ensures_block}
+{{
+{chr(10).join(body_lines)}
+}}
+"""
+        properties.append({
+            "id": "run_journal",
+            "meaning": "configured journal entries applied from opening balances produce the configured final balances and preserve the trial balance",
+        })
     contract = {
         "schema": "definitely-proved.rattle-library.v1",
         "crate": package,
@@ -243,6 +342,14 @@ Opening balances satisfy the trial balance: debit {sum(a['opening'] for a in acc
 """
     for posting in config["postings"]:
         readme += f"- `{posting['function']}` — debit `{posting['debit']}`, credit `{posting['credit']}`.\n"
+    if config["_journal"]:
+        readme += "\n## Journal scenario\n\n"
+        for entry in config["_journal"]:
+            readme += f"- `{entry['id']}` — `{entry['posting']}` for {entry['amount']}.\n"
+        final_balances = config["_journal"][-1]["balances"]
+        readme += "\nFinal balances: " + ", ".join(
+            f"{a['name']} {final_balances[a['id']]}" for a in accounts
+        ) + ".\n"
     readme += f"""
 ## Invariant
 
