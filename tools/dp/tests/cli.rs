@@ -930,11 +930,11 @@ fn coverage_reports_independent_metrics_and_levels() {
     assert!(ok, "coverage failed: {stderr}");
     let report: Value = serde_json::from_str(&stdout).unwrap();
     assert_eq!(report["schema"], "definitely-proved.coverage.v1");
-    assert_eq!(report["inventory"]["packages"], 28);
-    assert_eq!(report["rattle_compatibility"]["compatible_packages"], 13);
+    assert_eq!(report["inventory"]["packages"], 29);
+    assert_eq!(report["rattle_compatibility"]["compatible_packages"], 14);
     assert_eq!(report["rattle_compatibility"]["kani_only_packages"], 15);
-    assert_eq!(report["support_levels"]["L0"]["met"], 28);
-    assert_eq!(report["support_levels"]["L5"]["met"], 13);
+    assert_eq!(report["support_levels"]["L0"]["met"], 29);
+    assert_eq!(report["support_levels"]["L5"]["met"], 14);
     assert!(report["verification_coverage"]["formal_packages"].as_u64().unwrap() >= 8);
 }
 
