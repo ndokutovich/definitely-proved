@@ -25,7 +25,8 @@ on:
       - '.github/workflows/rattle.yml'
 jobs:
   rattle:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.repository == 'ndokutovich/definitely-proved-internal' && 'self-hosted' || 'ubuntu-latest' }}
+    if: github.repository == 'ndokutovich/definitely-proved' || github.repository == 'ndokutovich/definitely-proved-internal' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 360
     env:
       RUSTUP_TOOLCHAIN: nightly-2026-08-15

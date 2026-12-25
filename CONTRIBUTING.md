@@ -77,21 +77,29 @@ dp index --check
 
 # contribution gate (static checks are fast and read-only)
 dp check-contribution contracts/<package> --json
+# semantic diff against the pull-request base
+dp check-contribution contracts/<package> --diff-base origin/main --json
 
 # backend replay gates (write fresh evidence, normally run in CI)
 dp check-contribution contracts/<package> --replay-rattle --rattle-dir /path/to/rattle --json
 dp check-contribution contracts/<package> --replay-kani --json
 ```
 
-`dp check-contribution --all --json` checks the whole registry and is part of CI. `--replay-rattle`
-and `--replay-kani` rerun the respective backend before evaluating evidence; they require the
-corresponding toolchain and write reports into the package's `out/` directory.
+`dp check-contribution --all --json` checks the whole registry and is part of CI.
+`--diff-base <git-ref>` compares changed packages with the base revision and rejects removed
+properties/harnesses, changed `requires`/`ensures`, deleted proof/spec/source files, removed
+`#[total]` attributes, newly added `proved = False`, `unproved`, `axioms`, `axiom` declarations,
+and Kani `kani::assume` or removed assertions; semantic meaning/scope/adaptation changes are
+reported as review warnings. `--replay-rattle` and `--replay-kani` rerun the respective backend
+before evaluating evidence; they require the corresponding toolchain and write reports into the
+package's `out/` directory.
 
 ## Automated gates and human review
 
 The contribution workflow (`.github/workflows/contribution.yml`) runs on pull requests:
 
-1. `static`: `dp check-contribution --all --json`, `dp validate --all`, and `dp index --check`.
+1. `static`: `dp check-contribution --all --diff-base <pull-request-base> --json`,
+   `dp validate --all`, and `dp index --check`.
 2. `rattle-replay`: changed packages with a Rattle backend are rebuilt with the pinned Rattle
    compiler; `adapter: "ast"` packages also rerun their mutation check.
 3. `kani-replay`: changed Kani packages rerun every declared harness with the pinned Kani version.

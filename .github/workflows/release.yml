@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    if: github.repository == 'ndokutovich/definitely-proved'
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +33,7 @@ jobs:
 
   publish:
     needs: build
+    if: github.repository == 'ndokutovich/definitely-proved'
     runs-on: ubuntu-latest
     permissions:
       contents: write

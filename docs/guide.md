@@ -310,10 +310,14 @@ Checklist:
 
 External contributors follow [CONTRIBUTING.md](../CONTRIBUTING.md). Before opening a PR, run
 `dp check-contribution <package> --json` from the repository root; CI reruns it with
-`--replay-rattle` or `--replay-kani` for changed packages. The gate checks layout, pins, license,
-generated files, current evidence, and registry uniqueness; it cannot judge whether the contract
-states the intended behavior, so every contract still needs human semantic review. Automated jobs
-run on `pull_request` with read-only permissions, no secrets, and no write token.
+`--diff-base <pull-request-base>` and with `--replay-rattle` or `--replay-kani` for changed
+packages. The gate checks layout, pins, license, generated files, current evidence, and registry
+uniqueness; the diff check rejects removed properties/harnesses or proof files, changed
+`requires`/`ensures`, removed `#[total]` attributes, newly added `proved = False`/`unproved`/
+`axioms`/`axiom` declarations, and Kani `kani::assume` or removed assertions, while reporting
+other semantic changes as review warnings. It still cannot judge whether the contract states the
+intended behavior, so every contract needs human semantic review. Automated jobs run on
+`pull_request` with read-only permissions, no secrets, and no write token.
 
 ### Version updates and staleness
 

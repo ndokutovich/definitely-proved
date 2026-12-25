@@ -23,25 +23,39 @@ concurrency:
 jobs:
   static:
     runs-on: ubuntu-latest
+    if: github.repository == 'ndokutovich/definitely-proved'
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Ensure pinned Rust
         run: rustup toolchain install 1.93.1 --profile minimal --no-self-update && rustup default 1.93.1
       - name: Build dp
         run: cargo build --release -p definitely-proved --locked
       - name: Static contribution gate
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
+          set -euo pipefail
+          base="$BASE_SHA"
+          git fetch --no-tags --depth=1 origin "$base" >/dev/null 2>&1 || true
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            base="origin/$BASE_REF"
+          fi
           ./target/release/dp validate --all
-          ./target/release/dp check-contribution --all --json
+          ./target/release/dp check-contribution --all --diff-base "$base" --json
           ./target/release/dp index --check
       - name: Rust tests
         run: cargo test --workspace --locked
 
   rattle-replay:
     runs-on: ubuntu-latest
+    if: github.repository == 'ndokutovich/definitely-proved'
     timeout-minutes: 360
     env:
       RUSTUP_TOOLCHAIN: nightly-2026-08-15
@@ -130,6 +144,7 @@ jobs:
 
   kani-replay:
     runs-on: ubuntu-latest
+    if: github.repository == 'ndokutovich/definitely-proved'
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
