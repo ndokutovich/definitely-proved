@@ -70,10 +70,14 @@ Adapted crates: `anstyle-parse 1.0.1`, `bit-set 0.11.1`, `bit-vec 0.10.2`, `form
 `once_cell 1.21.4`, `percent-encoding 2.3.2`, `pin-project-lite 0.2.19`, `same-file 1.0.6`,
 `slab 0.4.12`, `thread_local 1.1.10`.
 
-Port crosswalk: **79/300** benchmark crates have a public Rattle port (80 repositories, 79 of
-them under `jiayaoqijia`); **24** of our 71 unproved-accepted crates and **6** of 34 proved-accepted
-crates also have a port; **55** ported crates are still blocked in our import matrix; **14**
-registry packages across **8** crates have a matching port. See `port-crosswalk.md`.
+Port crosswalk: **78/300** benchmark crates have a public Rattle port (78 repositories, all under
+`jiayaoqijia`); **24** of our 71 unproved-accepted crates and **6** of 34 proved-accepted crates
+also have a port. Proved build status across those 78 crates: **6** accepted, **18** tested and
+failed, **54** not run; **54** ported crates are still blocked in our unproved import matrix;
+**14** registry packages across **8** crates have a matching port. Matching preserves exact crate
+spellings (hyphen/underscore) and excludes infrastructure flakes such as `sei40kr/nix-rattle`;
+the earlier `nix` and `bit-vec` crosswalk entries were false matches removed here. See
+`port-crosswalk.md`.
 
 Dependency-build blocklist for the combined scoreboard: unchanged — `crc32fast`, `utf8_iter`,
 `want`, `wasm-bindgen-shared`, `windows-targets`; adapted — `anstyle-parse`, `bit-set`,

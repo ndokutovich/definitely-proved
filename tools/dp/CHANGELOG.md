@@ -6,10 +6,13 @@ GitHub Release notes.
 
 ## [Unreleased]
 
-- Expanded Kani contracts for five benchmark crates, raising the registry to **71 recorded
-  properties**: `adler2` streaming/resume checksum, exact lowercase `hex` encode output,
-  `byteorder` little-endian `u32` read/write, `ipnet` IPv4 netmask/hostmask/network/broadcast,
-  and `utf8parse` valid two-byte UTF-8 sequences.
+- Expanded Kani contracts for five benchmark crates: `adler2` streaming/resume checksum, exact
+  lowercase `hex` encode output, `byteorder` little-endian `u32` read/write, `ipnet` IPv4
+  netmask/hostmask/network/broadcast, and `utf8parse` valid two-byte UTF-8 sequences.
+- Added the Rattle-native `rattle-ledger-core` package and strengthened its `post`/`reverse`
+  contracts with valid-input acceptance and exact balance effects; a 7-mutant semantic probe
+  rejected all seven mutants. The registry now holds **29 packages / 80 recorded properties**
+  (23 external + 6 Rattle-native).
 
 ## [0.7.0] - 2026-12-25
 

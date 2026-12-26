@@ -1,20 +1,19 @@
 {
   "schema": "definitely-proved.rattle-port-crosswalk.v1",
-  "generated_at": "2026-12-25T07:13:17+00:00",
+  "generated_at": "2026-12-26T07:08:19+00:00",
   "method": {
     "projects_snapshot": "internal/research/rattle-ecosystem/projects.json",
-    "matching": "repository name <crate>-rattle or description naming the Rust crate",
+    "matching": "exact repository name <crate>-rattle (case-insensitive, hyphen/underscore preserved) or description naming the exact Rust crate; Nix build flakes excluded",
     "caveat": "A port is an independent rewrite/proof project, not an upstream contract or source-equivalence claim."
   },
   "summary": {
     "benchmark_crates": 300,
     "unproved_accepted_total": 71,
     "proved_accepted_total": 34,
-    "ported_crates": 79,
-    "port_repositories": 80,
+    "ported_crates": 78,
+    "port_repositories": 78,
     "port_owners": {
-      "jiayaoqijia": 79,
-      "sei40kr": 1
+      "jiayaoqijia": 78
     },
     "registry_packages_with_ports": 14,
     "registry_crates_with_ports": 8,
@@ -22,7 +21,9 @@
     "unchanged_unproved_with_ports": 16,
     "adapted_unproved_with_ports": 8,
     "proved_accepted_with_ports": 6,
-    "ported_but_blocked_in_import": 55
+    "proved_failed_with_ports": 18,
+    "proved_not_run_with_ports": 54,
+    "ported_but_blocked_in_import": 54
   },
   "registry_packages_with_ports": [
     {
@@ -115,7 +116,7 @@
       "downloads": 1035896713,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -138,7 +139,7 @@
       "downloads": 1612787121,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -161,7 +162,7 @@
       "downloads": 820838580,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -184,7 +185,7 @@
       "downloads": 2346764159,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -246,13 +247,6 @@
           "stars": 0,
           "description": "A growable vector of bits in Rattle, with proofs that every method leaves exactly the right bits, for every length. The interface of the Rust crate bit-vec",
           "pushed_at": "2026-12-21T10:50:51Z"
-        },
-        {
-          "full_name": "jiayaoqijia/bitvec-rattle",
-          "url": "https://github.com/jiayaoqijia/bitvec-rattle",
-          "stars": 0,
-          "description": "Bit vectors, and any memory viewed as bits in either order, in Rattle with proofs. The interface of the Rust crate bitvec",
-          "pushed_at": "2026-12-23T04:01:36Z"
         }
       ]
     },
@@ -288,7 +282,7 @@
       "downloads": 1502387087,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -311,7 +305,7 @@
       "downloads": 1135320919,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -380,7 +374,7 @@
       "downloads": 701909744,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -403,7 +397,7 @@
       "downloads": 1432279038,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -426,7 +420,7 @@
       "downloads": 747449024,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -575,7 +569,7 @@
       "downloads": 3164526662,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -598,7 +592,7 @@
       "downloads": 712897070,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -621,7 +615,7 @@
       "downloads": 672492448,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -644,7 +638,7 @@
       "downloads": 3692819266,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -667,7 +661,7 @@
       "downloads": 1802273823,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -715,7 +709,7 @@
       "downloads": 920957501,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -761,7 +755,7 @@
       "downloads": 1335304948,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -784,7 +778,7 @@
       "downloads": 2204743394,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -815,7 +809,7 @@
         "contracts/ipnet-2.9.0"
       ],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -838,7 +832,7 @@
       "downloads": 2131647994,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -887,7 +881,7 @@
       "downloads": 713950923,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -933,7 +927,7 @@
       "downloads": 2051820302,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -956,7 +950,7 @@
       "downloads": 897117499,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -979,7 +973,7 @@
       "downloads": 1336045300,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -996,36 +990,13 @@
       ]
     },
     {
-      "crate": "nix",
-      "version": "0.31.4",
-      "rank": 107,
-      "downloads": 1143042208,
-      "registry_packages": [],
-      "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
-      "unchanged": {
-        "unproved": "failed",
-        "proved": null
-      },
-      "adapted": null,
-      "ports": [
-        {
-          "full_name": "sei40kr/nix-rattle",
-          "url": "https://github.com/sei40kr/nix-rattle",
-          "stars": 2,
-          "description": "Nix flake that builds Rattle and AnTT from source, with the upstream agent skills",
-          "pushed_at": "2026-12-20T05:41:14Z"
-        }
-      ]
-    },
-    {
       "crate": "num-bigint",
       "version": "0.4.8",
       "rank": 189,
       "downloads": 906413716,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1048,7 +1019,7 @@
       "downloads": 998395005,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1071,7 +1042,7 @@
       "downloads": 1453127432,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1094,7 +1065,7 @@
       "downloads": 817689595,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1143,7 +1114,7 @@
       "downloads": 631962520,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1192,7 +1163,7 @@
       "downloads": 705972219,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1215,7 +1186,7 @@
       "downloads": 882385586,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1238,7 +1209,7 @@
       "downloads": 666912413,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1261,7 +1232,7 @@
       "downloads": 1922613903,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1284,7 +1255,7 @@
       "downloads": 2623993192,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1307,7 +1278,7 @@
       "downloads": 1745633533,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1330,7 +1301,7 @@
       "downloads": 1954020376,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1378,7 +1349,7 @@
       "downloads": 1160620067,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1424,7 +1395,7 @@
       "downloads": 1907794882,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1447,7 +1418,7 @@
       "downloads": 843607724,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1470,7 +1441,7 @@
       "downloads": 1507717387,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1493,7 +1464,7 @@
       "downloads": 1348146508,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1516,7 +1487,7 @@
       "downloads": 833997685,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1565,7 +1536,7 @@
       "downloads": 1720708883,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1613,7 +1584,7 @@
       "downloads": 1046112285,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1636,7 +1607,7 @@
       "downloads": 1237402364,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1659,7 +1630,7 @@
       "downloads": 1070602783,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1682,7 +1653,7 @@
       "downloads": 1344171246,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1705,7 +1676,7 @@
       "downloads": 662083754,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1751,7 +1722,7 @@
       "downloads": 790567633,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1774,7 +1745,7 @@
       "downloads": 806142655,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1820,7 +1791,7 @@
       "downloads": 1251678271,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1868,7 +1839,7 @@
       "downloads": 1163032082,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1891,7 +1862,7 @@
       "downloads": 1422377721,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1914,7 +1885,7 @@
       "downloads": 1071766588,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null
@@ -1937,7 +1908,7 @@
       "downloads": 933996002,
       "registry_packages": [],
       "unproved_bucket": "blocked",
-      "proved_bucket": "failed",
+      "proved_bucket": "not_run",
       "unchanged": {
         "unproved": "failed",
         "proved": null

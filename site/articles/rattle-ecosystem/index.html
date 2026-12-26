@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A week of Rattle: 900 repositories, 79 ports, and what is actually proved · Definitely Proved</title>
+  <title>A week of Rattle: 900 repositories, 78 ports, and what is actually proved · Definitely Proved</title>
   <meta name="description" content="A measured snapshot of the first week of the Rattle ecosystem: 900 unique repositories, catalog noise, Rust-to-Rattle ports, verified kernels, and how the current infrastructure separates build acceptance, proofs, contracts, and production readiness.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="A week of Rattle: 900 repositories, 79 ports, and what is actually proved">
+  <meta property="og:title" content="A week of Rattle: 900 repositories, 78 ports, and what is actually proved">
   <meta property="og:description" content="What one week of Rattle open source actually contains, and which coverage gaps the registry, importer, benchmark, and contribution gate already close.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-ecosystem/">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -34,7 +34,7 @@
         <span class="pill">COVERAGE</span>
         <span class="pill green">MEASURED SNAPSHOT</span>
       </div>
-      <h1>A week of Rattle: 900 repositories, 79 ports, and what is actually proved</h1>
+      <h1>A week of Rattle: 900 repositories, 78 ports, and what is actually proved</h1>
       <p class="lede">
         Rattle went public on 2026-12-17. Seven days later we collected its public catalog and project
         surface, cloned 856 repositories, and checked what the numbers mean — not as a popularity
@@ -46,7 +46,7 @@
         <div class="stat"><b>900</b><span>unique repositories after alias merging</span></div>
         <div class="stat"><b>835</b><span>Rattle / AnTT-relevant projects</span></div>
         <div class="stat"><b>596</b><span>zero-star repositories in that set</span></div>
-        <div class="stat"><b>79/300</b><span>top-300 crates with a Rattle port</span></div>
+        <div class="stat"><b>78/300</b><span>top-300 crates with a Rattle port</span></div>
       </div>
 
       <h2>What a week actually produced</h2>
@@ -66,6 +66,15 @@
         211 repositories (38 stars summed across them). GitHub does not recognise Rattle as a
         language either: 147 repositories are labelled <code>Agda</code>.
       </p>
+      <pre class="diagram"><code>23 catalogs discovered and parsed (13 also appear in the 900-repository set; 10 are catalog-only)
+900 unique repositories after 12 alias merges
+└─ 887 non-catalog projects
+   ├─ 52 unrelated noise: 40 cloned, 9 missing, 3 giant non-Rattle repos skipped
+   └─ 835 Rattle / AnTT-relevant
+      ├─ 816 cloned: 807 full + 9 partial (Windows NTFS-reserved names)
+      ├─ 10 missing (deleted or private)
+      └─ 9 forks (skipped)
+856 shallow project clones = 816 relevant + 40 noise</code></pre>
       <table>
         <tr><th>Snapshot fact</th><th>Value</th></tr>
         <tr><td>Catalogs cloned / parsed</td><td>23 / 23</td></tr>
@@ -92,8 +101,8 @@
         <tr><td>Unchanged build acceptance</td><td>Original Rust crate compiles unproved with no source edits</td><td>55/300 top crates</td></tr>
         <tr><td>Automatically adapted build</td><td>A version-pinned deterministic rule changes only the generated copy; upstream source stays untouched</td><td>16/16 benchmark-adapted crates unproved, 1 also proved</td></tr>
         <tr><td>Total unproved accepted</td><td>Combined unchanged + automatically adapted builds</td><td>71/300 unproved; 34/300 proved (33 unchanged + 1 adapted)</td></tr>
-        <tr><td>Ported implementation</td><td>A rewritten Rattle crate exists for the same crate name</td><td>79/300 crates have at least one public Rattle port (80 repositories)</td></tr>
-        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>29 registry packages / 76 recorded properties (23 external + 6 Rattle-native)</td></tr>
+        <tr><td>Ported implementation</td><td>A rewritten Rattle crate exists for the same crate name</td><td>78/300 crates have a public Rattle port (78 repositories)</td></tr>
+        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>29 registry packages / 80 recorded properties (23 external + 6 Rattle-native)</td></tr>
         <tr><td>Production 3-tier stack</td><td>Stable HTTP/REST, Postgres, auth, migrations, observability, LTS, support</td><td>Not present; only scattered prototypes and research demos</td></tr>
       </table>
       <p>
@@ -104,23 +113,36 @@
 
       <h2>What the independent ports really prove</h2>
       <p>
-        The largest wave is Rust→Rattle porting: <strong>79/300</strong> benchmark crates have a
-        port, almost all under <code>jiayaoqijia</code>. The
+        The largest wave is Rust→Rattle porting: <strong>78/300</strong> benchmark crates have a
+        port, in <strong>78 repositories</strong> all owned by a single developer,
+        <code>jiayaoqijia</code>. The
         <a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port crosswalk</a>
-        lists all matches. Of our 71 unproved-accepted crates, 24 also have a port; of 34
-        proved-accepted, 6 do. But <strong>55 ported crates are still blocked</strong> by our
-        unchanged/adapted import matrix — a port existing does not mean Rattle compiles the original
-        Rust crate.
+        matches exact crate spellings with hyphen/underscore preserved and rejects infrastructure-only
+        repositories: a Nix flake named <code>nix-rattle</code> is not a port of crate <code>nix</code>,
+        and a port of <code>bitvec</code> is not <code>bit-vec</code>. Of our 71 unproved-accepted
+        crates, 24 also have a port; of 34 proved-accepted, 6 do. Proved runs on the 78 ported crates
+        are separated: <strong>6 accepted, 18 tested and failed, 54 not run</strong>. But
+        <strong>54 ported crates are still blocked</strong> in our unproved import matrix — a port
+        existing does not mean Rattle compiles the original Rust crate.
       </p>
+      <pre class="diagram"><code>300 benchmark crates
+├─ 78 with a public Rattle port (all 78 repositories owned by jiayaoqijia)
+│  ├─ 24 unproved accepted: 16 unchanged + 8 adapted
+│  │  ├─ 6 proved accepted
+│  │  └─ 18 proved tested → failed (10 unchanged + 8 adapted)
+│  └─ 54 unproved blocked in dp; proved not run (54)
+└─ 222 without a port: 47 of the 71 unproved accepted, 28 of the 34 proved accepted</code></pre>
       <p>
         We rebuilt nine port repositories locally with the pinned Rattle commit
         <code>3237c1496</code>, Bazel 9.3.1 and a shared Bazel disk cache. All nine built successfully
-        with <code>bazel build //...</code>, with no <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>
-        markers and no emitted <code>*.axioms</code> files. This is a <strong>purposeful relevance sample,
-        not a random or maturity-ranked sample</strong>: all eight unique crates that have both a registry
+        with <code>bazel build //...</code>. A static scan found <strong>0 detected axiom markers</strong>
+        (no <code>proved = False</code>/<code>unproved</code>/<code>axioms</code> markers and no emitted
+        <code>*.axioms</code> files); this is a bounded textual search, not a proof of absence. This is
+        a <strong>purposeful relevance sample, not a random or maturity-ranked sample</strong>: all eight
+        unique crates that have both a registry
         contract and a matching port (adler2, byteorder, fnv, hex, ipnet, rustc-hash, strsim, utf8parse)
         plus one adapted crate with a port (foldhash), spanning hashing, encoding, text and networking.
-        Nine of 79 is not an estimate of the whole port population:
+        Nine of 78 is not an estimate of the whole port population:
       </p>
       <table>
         <tr><th>Port</th><th>Build time</th><th>Scope claimed by its README</th></tr>
@@ -148,8 +170,9 @@
         environment at this commit. It does not prove that its specifications are complete,
         non-vacuous, or able to reject semantic mutants. Reproducibility and specification quality
         are separate axes; our gate already adds <code>--diff-base</code> weakening checks, replay and
-        mutation/negative tests, but a formal contract-quality rubric (property completeness,
-        precondition consistency, mutation detection) is still a next step.
+        mutation/negative tests, and our own ledger core now records a 7-mutant probe; a registry-wide
+        contract-quality rubric (property completeness, precondition consistency, mutation detection)
+        remains the next step.
       </p>
       <p>
         Likewise, stars and repository counts one week after launch measure an attention spike, not
@@ -169,7 +192,7 @@
         <tr><th>Dimension</th><th>What we measure</th><th>First-week baseline</th></tr>
         <tr><td><strong>Adoption</strong></td><td>Unique owners/repos, independent contributors, repeat author activity, external dependents</td><td>900 repos / 428 owners; 596 zero-star — an attention spike, not maturity</td></tr>
         <tr><td><strong>Compatibility</strong></td><td>Unchanged, automatically adapted and proved build acceptance against a pinned compiler</td><td>55 unchanged / 16 adapted → 71 unproved accepted; 34 proved (33 + 1)</td></tr>
-        <tr><td><strong>Verification</strong></td><td>Port rebuilds, axioms/unproved markers, contract-quality rubric (property completeness, precondition consistency, semantic mutation detection)</td><td>9 port rebuilds, 0 axioms; contract-quality rubric not yet formalized</td></tr>
+        <tr><td><strong>Verification</strong></td><td>Port rebuilds, axioms/unproved markers, contract-quality rubric (property completeness, precondition consistency, semantic mutation detection)</td><td>9 port rebuilds, 0 detected axiom markers (static scan); contract-quality rubric not yet formalized</td></tr>
         <tr><td><strong>Reproducibility</strong></td><td>Same commit rebuilds after compiler updates in a pinned toolchain</td><td>Pinned Rattle <code>3237c1496</code>, Bazel 9.3.1; one observation only</td></tr>
         <tr><td><strong>Maintenance</strong></td><td>Abandoned share, working CI, push cadence, issue/PR response</td><td>815/835 pushed within 7 days at snapshot; too early to score abandonment</td></tr>
       </table>
@@ -210,8 +233,8 @@
         <tr><td>Ports are rewritten crates with self-reported claims</td><td>Port crosswalk, 9-repo isolated rebuild/proof probe, explicit separation of proved vs tested vs measured claims</td></tr>
         <tr><td>Proofs are narrow and easy to weaken</td><td>Pinned Kani/Rattle contracts with recorded scope and evidence; <code>check-contribution --diff-base</code> rejects deleted properties/proofs, changed <code>requires</code>/<code>ensures</code>, new <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code>, and new Kani assumptions</td></tr>
         <tr><td>No reproducible contribution path</td><td>Static gate + Rattle/Kani replay in PR CI, read-only permissions, registry index uniqueness, human-review checklist and contributor skill</td></tr>
-        <tr><td>Passing rebuild ≠ meaningful specification</td><td>Semantic diff gate rejects weakened contracts, proofs, unproved markers and axioms; replay + mutation/negative tests; contract-quality rubric still needs formalization</td></tr>
-        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (29 packages / 76 properties), and production readiness — never collapsed into one green badge</td></tr>
+        <tr><td>Passing rebuild ≠ meaningful specification</td><td>Semantic diff gate rejects weakened contracts, proofs, unproved markers and axioms; replay + mutation/negative tests; ledger core strengthened and 7/7 semantic mutants rejected; registry-wide rubric still needs formalization</td></tr>
+        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (29 packages / 80 properties), and production readiness — never collapsed into one green badge</td></tr>
       </table>
       <p>
         What it does not close: Rattle's dialect gaps (unions, unsized types, proc-macro/macro-module
@@ -223,7 +246,7 @@
       <h2>What this means</h2>
       <ul>
         <li><strong>For Rattle:</strong> a week produced real proof work, not just hype, but quantity
-          is not adoption. 79 ports and nine reproducible proof builds are impressive for seven
+          is not adoption. 78 ports and nine reproducible proof builds are impressive for seven
           days; 596 zero-star repositories and GPL/rewrite boundaries are equally real.</li>
         <li><strong>For Definitely Proved:</strong> the strongest position is not another port factory
           or package manager. It is the evidence layer: pinned contracts on original crates,

@@ -241,12 +241,15 @@
         A separate snapshot crosswalk maps this benchmark and the registry to independent public
         Rattle port repositories
         (<a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port-crosswalk.md</a>).
-        <strong>79/300</strong> benchmark crates have at least one Rattle port (80 repositories, 79
-        under <code>jiayaoqijia</code>); <strong>24</strong> of our 71 unproved-accepted crates and
-        <strong>6</strong> of the 34 proved-accepted crates also have ports, while <strong>55</strong>
-        ported crates remain blocked in our import matrix. Eight crates in the registry (14 packages)
-        have a matching port. A port is an independent rewrite and proof project, not an upstream
-        contract or a source-equivalence certificate.
+        <strong>78/300</strong> benchmark crates have a Rattle port, in <strong>78</strong> repositories
+        all owned by <code>jiayaoqijia</code> (exact crate-name matching; infrastructure flakes and
+        different-crate matches excluded). <strong>24</strong> of our 71 unproved-accepted crates and
+        <strong>6</strong> of the 34 proved-accepted crates also have ports. Proved runs on the 78
+        ported crates were: <strong>6</strong> accepted, <strong>18</strong> tested and failed, and
+        <strong>54</strong> not run. <strong>54</strong> ported crates remain blocked in our unproved
+        import matrix. Eight crates in the registry (14 packages) have a matching port. A port is an
+        independent rewrite and proof project, not an upstream contract or a source-equivalence
+        certificate.
       </p>
 
       <h2>Open the index</h2>

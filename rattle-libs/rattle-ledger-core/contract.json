@@ -10,12 +10,12 @@
     "symbol": "rattle-ledger-core",
     "instantiation": {},
     "whole_crate": true,
-    "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, and trial-balance preservation."
+    "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, trial-balance preservation, acceptance and exact balance effects for valid post/reverse inputs."
   },
   "contract": {
     "requires": "",
     "ensures": "",
-    "meaning": "Pure ledger step keeps a0 + a1 = a2 + a3 for bounded u32 balances; posting rejects duplicates and bound violations atomically; reversal applies opposite postings and rejects missing/already-reversed entries."
+    "meaning": "Pure ledger step keeps a0 + a1 = a2 + a3 for bounded u32 balances; valid posts and reversals are accepted with exact account changes and journal updates; duplicate, invalid, already-reversed and bound-violating operations are rejected atomically."
   },
   "properties": [
     {
@@ -37,6 +37,22 @@
     {
       "id": "reverse_rejection_is_atomic",
       "meaning": "A failed reverse (missing id, already reversed, invalid entry, or bound violation) returns the input ledger unchanged"
+    },
+    {
+      "id": "post_accepts_valid_transfer",
+      "meaning": "A post with a nonzero fresh id, valid distinct accounts, amount in 1..=1,000,000 and sufficient account bounds returns status 1 and increments the journal count"
+    },
+    {
+      "id": "post_updates_exact_balances",
+      "meaning": "A successful post changes exactly the debit and credit accounts by the requested amount according to their normal side and leaves the other accounts unchanged"
+    },
+    {
+      "id": "reverse_accepts_valid_entry",
+      "meaning": "A reverse of a present unreversed valid entry with sufficient updated bounds returns status 2, preserves count and marks that entry reversed"
+    },
+    {
+      "id": "reverse_applies_opposite_posting",
+      "meaning": "A successful reverse applies the exact opposite transfer to the two accounts of the reversed entry and leaves the other accounts unchanged"
     }
   ],
   "rattle": {

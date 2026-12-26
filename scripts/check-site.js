@@ -99,7 +99,7 @@ for (const target of [
   check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
-check(article.includes("29") && article.includes("76"), "rounded-div article missing updated registry count");
+check(article.includes("29") && article.includes("80"), "rounded-div article missing updated registry count");
 check(article.includes("What comes next?"), "rounded-div article missing next section");
 
 const articleMarkers = {
@@ -162,7 +162,7 @@ const articleMarkers = {
     "reverse_payment",
     "theorem_verified",
     "29",
-    "76 recorded properties",
+    "80 recorded properties",
   ],
   "articles/contributing/index.html": [
     "How to contribute a contract",
@@ -174,7 +174,7 @@ const articleMarkers = {
     "CONTRIBUTING.md",
   ],
   "articles/rattle-ecosystem/index.html": [
-    "A week of Rattle: 900 repositories, 79 ports, and what is actually proved",
+    "A week of Rattle: 900 repositories, 78 ports, and what is actually proved",
     "Distinct coverage layers",
     "Unchanged build acceptance",
     "Automatically adapted build",
@@ -182,7 +182,10 @@ const articleMarkers = {
     "purposeful relevance sample",
     "State of Rattle Ecosystem",
     "contract-quality rubric",
-    "79/300",
+    "78/300",
+    "23 catalogs discovered and parsed",
+    "0 detected axiom markers",
+    "6 accepted, 18 tested and failed, 54 not run",
     "596",
     "port-crosswalk.md",
     "Production 3-tier stack",

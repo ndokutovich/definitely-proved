@@ -1,6 +1,6 @@
 # Rattle port crosswalk
 
-Generated: 2026-12-25T07:13:17+00:00. Source snapshot: `internal/research/rattle-ecosystem/projects.json`.
+Generated: 2026-12-26T07:08:19+00:00. Source snapshot: `internal/research/rattle-ecosystem/projects.json`.
 
 This maps crates in our 300-crate benchmark and registry to independent public Rattle port
 repositories. A port is a rewrite/proof project, not an upstream contract; presence of a port
@@ -8,12 +8,13 @@ does not imply source equivalence or replace a pinned contract.
 
 ## Summary
 
-- Benchmark crates with at least one Rattle port: **79/300**
-- Distinct port repositories: **80** (owners: `jiayaoqijia` 79, `sei40kr` 1)
+- Benchmark crates with at least one Rattle port: **78/300**
+- Distinct port repositories: **78** (owners: `jiayaoqijia` 78)
 - Of our 71 unproved-accepted crates: **24** have a Rattle port (16 unchanged + 8 adapted)
 - Of our 34 proved-accepted crates: **6** have a Rattle port
+- Proved build status across the 78 ported crates: **6** accepted, **18** tested and failed, **54** not run
 - Registry packages with a matching port: **14** packages / 8 crates
-- Ported crates still blocked in our import matrix: **55**
+- Ported crates still blocked in our import matrix: **54**
 
 ## Registry contracts ↔ Rattle ports
 
@@ -40,7 +41,7 @@ does not imply source equivalence or replace a pinned contract.
 |---|---|---|
 | `adler2` | proved | `jiayaoqijia/adler2-rattle` (0★) |
 | `base64ct` | unproved (unchanged) | `jiayaoqijia/base64ct-rattle` (0★) |
-| `bit-vec` | unproved (adapted) | `jiayaoqijia/bit-vec-rattle` (0★), `jiayaoqijia/bitvec-rattle` (0★) |
+| `bit-vec` | unproved (adapted) | `jiayaoqijia/bit-vec-rattle` (0★) |
 | `byteorder` | unproved (unchanged) | `jiayaoqijia/byteorder-rattle` (0★) |
 | `crc32fast` | unproved (unchanged) | `jiayaoqijia/crc32fast-rattle` (0★) |
 | `data-encoding` | unproved (unchanged) | `jiayaoqijia/data-encoding-rattle` (0★) |
@@ -65,4 +66,4 @@ does not imply source equivalence or replace a pinned contract.
 
 ## Ported crates that our unchanged/adapted import still rejects
 
-`ahash`, `aho-corasick`, `arrayvec`, `base64`, `bytes`, `chrono`, `der`, `either`, `encoding_rs`, `getrandom`, `gimli`, `half`, `hashbrown`, `heck`, `hmac`, `idna`, `indexmap`, `ipnet`, `itertools`, `libm`, `memchr`, `mime`, `miniz_oxide`, `nix`, `num-bigint`, `num-integer`, `num-traits`, `object`, `ordered-float`, `petgraph`, `phf`, `quick-xml`, `rand_chacha`, `rand_core`, `regex-automata`, `regex-syntax`, `rustls-webpki`, `serde_json`, `sha1`, `sha2`, `shlex`, `siphasher`, `smallvec`, `subtle`, `time`, `tinyvec`, `toml`, `unicode-bidi`, `unicode-normalization`, `unicode-segmentation`, `url`, `uuid`, `winnow`, `zeroize`, `zmij`
+`ahash`, `aho-corasick`, `arrayvec`, `base64`, `bytes`, `chrono`, `der`, `either`, `encoding_rs`, `getrandom`, `gimli`, `half`, `hashbrown`, `heck`, `hmac`, `idna`, `indexmap`, `ipnet`, `itertools`, `libm`, `memchr`, `mime`, `miniz_oxide`, `num-bigint`, `num-integer`, `num-traits`, `object`, `ordered-float`, `petgraph`, `phf`, `quick-xml`, `rand_chacha`, `rand_core`, `regex-automata`, `regex-syntax`, `rustls-webpki`, `serde_json`, `sha1`, `sha2`, `shlex`, `siphasher`, `smallvec`, `subtle`, `time`, `tinyvec`, `toml`, `unicode-bidi`, `unicode-normalization`, `unicode-segmentation`, `url`, `uuid`, `winnow`, `zeroize`, `zmij`

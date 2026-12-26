@@ -13,10 +13,17 @@ violations and already-reversed entries are rejected atomically.
 - `post_duplicate_id_rejected` — an id already in the journal is rejected.
 - `post_appends_entry` — a successful post increments `count` by one.
 - `reverse_rejection_is_atomic` — a failed reverse leaves the ledger unchanged.
+- `post_accepts_valid_transfer` — a valid fresh post returns status 1 and increments `count`.
+- `post_updates_exact_balances` — a successful post changes exactly the debit and credit accounts by `amount` and leaves the others unchanged.
+- `reverse_accepts_valid_entry` — a valid unreversed entry with sufficient bounds returns status 2, keeps `count`, and marks the entry reversed.
+- `reverse_applies_opposite_posting` — a successful reverse applies the exact opposite transfer and leaves the other accounts unchanged.
 
 ## Boundaries
 
 Single currency, fixed four-account chart, bounded journal capacity four and bounded `u32`
 balances. No persistence, concurrency, multi-currency exchange, lots, or reporting; `step` is
 pure and has no IO. Proofs are over Rattle source/MIR with the pinned toolchain; build and
-proof trust boundaries are those in `out/verify.json`.
+proof trust boundaries are those in `out/verify.json`. Semantic mutation probe:
+`internal/experiments/rattle-ledger-contract/` — 7/7 mutants rejected (`always reject`, `ignore
+amount`, `allow duplicate`, `break balance`, wrong reversal direction, double reversal, and
+always-reject reverse).

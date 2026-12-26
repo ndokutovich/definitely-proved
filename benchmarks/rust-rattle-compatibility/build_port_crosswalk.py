@@ -22,25 +22,31 @@ OUT_JSON = HERE / "port-crosswalk.json"
 OUT_MD = HERE / "port-crosswalk.md"
 
 
-def norm(value: str) -> str:
-    return re.sub(r"[-_]", "", value.lower())
-
-
 def port_matches(crate: str, projects: list[dict]) -> list[dict]:
-    key = norm(crate)
+    """Match a crate to a port without collapsing hyphen/underscore spellings.
+
+    Repo names compare as exact lowercase ``<crate>-rattle``; descriptions only match an exact
+    crate token inside a "Rust crate <name>" phrase. Infrastructure repositories whose
+    description/topics frame them as a Nix build flake are excluded even when their name collides
+    with a crate name (for example ``sei40kr/nix-rattle`` for crate ``nix``).
+    """
+    key = crate.lower()
     result = []
     for project in projects:
         if project.get("is_catalog"):
             continue
-        repo_name = norm(project["full_name"].split("/")[-1])
-        hit = repo_name == key + "rattle"
+        description = (project.get("description") or "").lower()
+        topics = {str(topic).lower() for topic in (project.get("topics") or [])}
+        if "nix-flake" in topics or "nix flake" in description or "builds rattle" in description:
+            continue
+        repo_name = project["full_name"].split("/")[-1].lower()
+        hit = repo_name == key + "-rattle"
         if not hit:
-            description = (project.get("description") or "").lower()
             for match in re.finditer(
                 r"(?:rust (?:crate )?['’]?s?|rust crate|crate)\s+`?([a-z0-9_\-]+)`?",
                 description,
             ):
-                if norm(match.group(1)) == key:
+                if match.group(1).lower() == key:
                     hit = True
                     break
         if hit:
@@ -102,8 +108,10 @@ def main() -> int:
             proved_bucket = "adapted"
         elif unchanged_proved == "accepted":
             proved_bucket = "unchanged"
-        else:
+        elif adapted_proved == "failed" or unchanged_proved == "failed":
             proved_bucket = "failed"
+        else:
+            proved_bucket = "not_run"
         matched.append(
             {
                 "crate": crate,
@@ -165,6 +173,8 @@ def main() -> int:
         "unchanged_unproved_with_ports": sum(1 for item in matched if item["unproved_bucket"] == "unchanged"),
         "adapted_unproved_with_ports": sum(1 for item in matched if item["unproved_bucket"] == "adapted"),
         "proved_accepted_with_ports": sum(1 for item in matched if item["proved_bucket"] in ("unchanged", "adapted")),
+        "proved_failed_with_ports": sum(1 for item in matched if item["proved_bucket"] == "failed"),
+        "proved_not_run_with_ports": sum(1 for item in matched if item["proved_bucket"] == "not_run"),
         "ported_but_blocked_in_import": sum(1 for item in matched if item["unproved_bucket"] == "blocked"),
     }
     payload = {
@@ -172,7 +182,7 @@ def main() -> int:
         "generated_at": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
         "method": {
             "projects_snapshot": "internal/research/rattle-ecosystem/projects.json",
-            "matching": "repository name <crate>-rattle or description naming the Rust crate",
+            "matching": "exact repository name <crate>-rattle (case-insensitive, hyphen/underscore preserved) or description naming the exact Rust crate; Nix build flakes excluded",
             "caveat": "A port is an independent rewrite/proof project, not an upstream contract or source-equivalence claim.",
         },
         "summary": summary,
@@ -196,6 +206,8 @@ def main() -> int:
         f"- Of our {summary['unproved_accepted_total']} unproved-accepted crates: **{summary['unproved_accepted_with_ports']}** have a Rattle port "
         f"({summary['unchanged_unproved_with_ports']} unchanged + {summary['adapted_unproved_with_ports']} adapted)",
         f"- Of our {summary['proved_accepted_total']} proved-accepted crates: **{summary['proved_accepted_with_ports']}** have a Rattle port",
+        f"- Proved build status across the {summary['ported_crates']} ported crates: **{summary['proved_accepted_with_ports']}** accepted, "
+        f"**{summary['proved_failed_with_ports']}** tested and failed, **{summary['proved_not_run_with_ports']}** not run",
         f"- Registry packages with a matching port: **{summary['registry_packages_with_ports']}** "
         f"packages / {summary['registry_crates_with_ports']} crates",
         f"- Ported crates still blocked in our import matrix: **{summary['ported_but_blocked_in_import']}**",

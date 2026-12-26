@@ -1,4 +1,4 @@
-from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
 from native.Bool use leb, eqb
 from std.Bool use Bool, cond, true, false, ◌&&◌
 
@@ -18,3 +18,31 @@ id_present count i0 i1 i2 i3 id =
             false))
         false))
     false
+
+
+abbrev pub balance_of : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+balance_of a0 a1 a2 a3 account =
+  cond (eqb account 0) a0
+    (cond (eqb account 1) a1
+      (cond (eqb account 2) a2 a3))
+
+abbrev pub debit_possible : ℕ → ℕ → ℕ → Bool
+debit_possible balance account amount =
+  cond (leb account 1)
+    (leb (balance + amount) 1000000)
+    (leb amount balance)
+
+abbrev pub credit_possible : ℕ → ℕ → ℕ → Bool
+credit_possible balance account amount =
+  cond (leb account 1)
+    (leb amount balance)
+    (leb (balance + amount) 1000000)
+
+abbrev pub post_balance : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+post_balance old account debit credit amount =
+  cond (eqb account debit)
+    (cond (leb debit 1) (old + amount) (old - amount))
+    (cond (eqb account credit)
+      (cond (leb credit 1) (old - amount) (old + amount))
+      old)
+

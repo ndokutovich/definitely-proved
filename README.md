@@ -115,7 +115,7 @@ without weakening contracts.
 ## What is in the registry today
 
 The registry is intentionally narrow and version-pinned. On `main` after `dp 0.7.0` it contains **29 registry
-packages** — 23 external contract packages plus 6 Rattle-native libraries — and **76 recorded
+packages** — 23 external contract packages plus 6 Rattle-native libraries — and **80 recorded
 properties**:
 
 | Crate | Version(s) | Method | Property |
@@ -140,7 +140,7 @@ properties**:
 | `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
 | `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 | `rattle-ledger` | 0.1.0 | Rattle-native | fixed chart of accounts and double-entry transitions preserving `Cash + Expense = Payable + Revenue` |
-| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, atomic rejection and trial-balance preservation |
+| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, exact valid post/reverse balance effects, atomic rejection and trial-balance preservation |
 | `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides, 8 posting templates, balance projections, opening balances, and a proven journal scenario preserving the trial balance |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in
@@ -169,9 +169,11 @@ The dependency breakdown is stark: unchanged dependency-free crates achieved 50/
 32/130 proved, while crates with dependencies achieved 5/170 and 1/170; excluding 12 `windows*`
 crates, 45/288 were unproved and 23/288 proved. Adapted crates are kept in a separate bucket with
 recorded, generated-copy-only rules; manually ported crates are not counted. A separate
-[port crosswalk](benchmarks/rust-rattle-compatibility/port-crosswalk.md) maps **79/300** benchmark
-crates to independent Rattle rewrite ports (24 of our 71 unproved-accepted and 6 of 34 proved
-crates also have a port); a port is not an upstream contract or source-equivalence certificate.
+[port crosswalk](benchmarks/rust-rattle-compatibility/port-crosswalk.md) maps **78/300** benchmark
+crates to independent Rattle rewrite ports (78 repositories, all under `jiayaoqijia`; 24 of our 71
+unproved-accepted and 6 of 34 proved crates also have a port; proved runs on ported crates: 6
+accepted, 18 tested and failed, 54 not run); a port is not an upstream contract or
+source-equivalence certificate.
 
 ## Statuses and trust boundaries
 

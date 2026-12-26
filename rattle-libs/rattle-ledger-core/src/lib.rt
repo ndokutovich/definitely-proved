@@ -72,6 +72,20 @@ fn apply_transfer(l: Ledger, debit: u32, credit: u32, amount: u32) -> (Ledger, b
     ensures { result.0.count ≡ l.count }
     ensures { result.1 ≡ false → result.0 ≡ l }
     ensures { result.1 ≡ true → result.0.a0 + result.0.a1 ≡ result.0.a2 + result.0.a3 }
+    ensures {
+        (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 debit) debit amount ≡ true)
+        × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 credit) credit amount ≡ true)
+        → result.1 ≡ true
+    }
+    ensures {
+        result.1 ≡ true
+        → (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 debit) debit amount ≡ true)
+          × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 credit) credit amount ≡ true)
+    }
+    ensures { result.1 ≡ true → result.0.a0 ≡ specs.post_balance l.a0 0 debit credit amount }
+    ensures { result.1 ≡ true → result.0.a1 ≡ specs.post_balance l.a1 1 debit credit amount }
+    ensures { result.1 ≡ true → result.0.a2 ≡ specs.post_balance l.a2 2 debit credit amount }
+    ensures { result.1 ≡ true → result.0.a3 ≡ specs.post_balance l.a3 3 debit credit amount }
 {
     let mut b0 = l.a0;
     let mut b1 = l.a1;
@@ -148,6 +162,7 @@ fn append_entry(l: Ledger, id: u32, debit: u32, credit: u32, amount: u32) -> Led
     requires { l.count < 4 × id ≢ 0 }
     ensures { result.count ≡ l.count + 1 }
     ensures { result.a0 ≡ l.a0 × result.a1 ≡ l.a1 × result.a2 ≡ l.a2 × result.a3 ≡ l.a3 }
+    ensures { specs.id_present result.count result.id0 result.id1 result.id2 result.id3 id ≡ true }
 {
     let mut next = l;
     if l.count == 0 {
@@ -184,6 +199,10 @@ fn mark_reversed(l: Ledger, slot: u32) -> Ledger
     requires { slot < 4 × l.count > slot }
     ensures { result.count ≡ l.count }
     ensures { result.a0 ≡ l.a0 × result.a1 ≡ l.a1 × result.a2 ≡ l.a2 × result.a3 ≡ l.a3 }
+    ensures { slot ≡ 0 → result.rev0 ≡ true }
+    ensures { slot ≡ 1 → result.rev1 ≡ true }
+    ensures { slot ≡ 2 → result.rev2 ≡ true }
+    ensures { slot ≡ 3 → result.rev3 ≡ true }
 {
     let mut next = l;
     if slot == 0 {
@@ -210,6 +229,22 @@ pub fn post(l: Ledger, id: u32, debit: u32, credit: u32, amount: u32) -> (Ledger
     ensures { result.1 ≡ 0 → result.0 ≡ l }
     ensures { result.1 ≡ 1 → result.0.count ≡ l.count + 1 }
     ensures { specs.id_present l.count l.id0 l.id1 l.id2 l.id3 id ≡ true → result.1 ≡ 0 }
+    ensures {
+        (l.count ≤ 3) × (id ≢ 0) × (debit ≤ 3) × (credit ≤ 3) × (debit ≢ credit)
+        × (1 ≤ amount) × (amount ≤ 1000000)
+        × (specs.id_present l.count l.id0 l.id1 l.id2 l.id3 id ≡ false)
+        × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 debit) debit amount ≡ true)
+        × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 credit) credit amount ≡ true)
+        → result.1 ≡ 1
+    }
+    ensures { result.1 ≡ 1 → result.0.a0 ≡ specs.post_balance l.a0 0 debit credit amount }
+    ensures { result.1 ≡ 1 → result.0.a1 ≡ specs.post_balance l.a1 1 debit credit amount }
+    ensures { result.1 ≡ 1 → result.0.a2 ≡ specs.post_balance l.a2 2 debit credit amount }
+    ensures { result.1 ≡ 1 → result.0.a3 ≡ specs.post_balance l.a3 3 debit credit amount }
+    ensures {
+        result.1 ≡ 1
+        → specs.id_present result.0.count result.0.id0 result.0.id1 result.0.id2 result.0.id3 id ≡ true
+    }
 {
     if l.count >= CAPACITY || id == 0 || debit >= 4 || credit >= 4 || debit == credit {
         return (l, 0);
@@ -237,49 +272,91 @@ pub fn reverse(l: Ledger, id: u32) -> (Ledger, u32)
     }
     ensures { result.0.a0 + result.0.a1 ≡ result.0.a2 + result.0.a3 }
     ensures { result.1 ≡ 0 → result.0 ≡ l }
+    ensures { id ≡ 0 → result.1 ≡ 0 }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.1 ≡ 2 }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.0.count ≡ l.count }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.0.rev0 ≡ true }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.0.a0 ≡ specs.post_balance l.a0 0 l.c0 l.d0 l.amt0 }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.0.a1 ≡ specs.post_balance l.a1 1 l.c0 l.d0 l.amt0 }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.0.a2 ≡ specs.post_balance l.a2 2 l.c0 l.d0 l.amt0 }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ false) × (l.d0 ≤ 3) × (l.c0 ≤ 3) × (l.d0 ≢ l.c0) × (1 ≤ l.amt0) × (l.amt0 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c0) l.c0 l.amt0 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d0) l.d0 l.amt0 ≡ true) → result.0.a3 ≡ specs.post_balance l.a3 3 l.c0 l.d0 l.amt0 }
+    ensures { (id ≢ 0) × (1 ≤ l.count) × (l.id0 ≡ id) × (l.rev0 ≡ true) → result.1 ≡ 0 }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.1 ≡ 2 }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.0.count ≡ l.count }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.0.rev1 ≡ true }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.0.a0 ≡ specs.post_balance l.a0 0 l.c1 l.d1 l.amt1 }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.0.a1 ≡ specs.post_balance l.a1 1 l.c1 l.d1 l.amt1 }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.0.a2 ≡ specs.post_balance l.a2 2 l.c1 l.d1 l.amt1 }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ false) × (l.d1 ≤ 3) × (l.c1 ≤ 3) × (l.d1 ≢ l.c1) × (1 ≤ l.amt1) × (l.amt1 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c1) l.c1 l.amt1 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d1) l.d1 l.amt1 ≡ true) → result.0.a3 ≡ specs.post_balance l.a3 3 l.c1 l.d1 l.amt1 }
+    ensures { (id ≢ 0) × (2 ≤ l.count) × (l.id1 ≡ id) × (l.id0 ≢ id) × (l.rev1 ≡ true) → result.1 ≡ 0 }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.1 ≡ 2 }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.0.count ≡ l.count }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.0.rev2 ≡ true }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.0.a0 ≡ specs.post_balance l.a0 0 l.c2 l.d2 l.amt2 }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.0.a1 ≡ specs.post_balance l.a1 1 l.c2 l.d2 l.amt2 }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.0.a2 ≡ specs.post_balance l.a2 2 l.c2 l.d2 l.amt2 }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ false) × (l.d2 ≤ 3) × (l.c2 ≤ 3) × (l.d2 ≢ l.c2) × (1 ≤ l.amt2) × (l.amt2 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c2) l.c2 l.amt2 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d2) l.d2 l.amt2 ≡ true) → result.0.a3 ≡ specs.post_balance l.a3 3 l.c2 l.d2 l.amt2 }
+    ensures { (id ≢ 0) × (3 ≤ l.count) × (l.id2 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.rev2 ≡ true) → result.1 ≡ 0 }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.1 ≡ 2 }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.0.count ≡ l.count }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.0.rev3 ≡ true }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.0.a0 ≡ specs.post_balance l.a0 0 l.c3 l.d3 l.amt3 }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.0.a1 ≡ specs.post_balance l.a1 1 l.c3 l.d3 l.amt3 }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.0.a2 ≡ specs.post_balance l.a2 2 l.c3 l.d3 l.amt3 }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ false) × (l.d3 ≤ 3) × (l.c3 ≤ 3) × (l.d3 ≢ l.c3) × (1 ≤ l.amt3) × (l.amt3 ≤ 1000000) × (specs.debit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.c3) l.c3 l.amt3 ≡ true) × (specs.credit_possible (specs.balance_of l.a0 l.a1 l.a2 l.a3 l.d3) l.d3 l.amt3 ≡ true) → result.0.a3 ≡ specs.post_balance l.a3 3 l.c3 l.d3 l.amt3 }
+    ensures { (id ≢ 0) × (4 ≤ l.count) × (l.id3 ≡ id) × (l.id0 ≢ id) × (l.id1 ≢ id) × (l.id2 ≢ id) × (l.rev3 ≡ true) → result.1 ≡ 0 }
+
 {
     if id == 0 || l.count == 0 {
         return (l, 0);
     }
-    if l.count > 0 && l.id0 == id {
-        if l.rev0 || l.d0 >= 4 || l.c0 >= 4 || l.d0 == l.c0 || l.amt0 == 0 || l.amt0 > 1000000 {
-            return (l, 0);
+    if l.count > 0 {
+        if l.id0 == id {
+            if l.rev0 || l.d0 >= 4 || l.c0 >= 4 || l.d0 == l.c0 || l.amt0 == 0 || l.amt0 > 1000000 {
+                return (l, 0);
+            }
+            let (updated, ok) = apply_transfer(l, l.c0, l.d0, l.amt0);
+            if !ok {
+                return (l, 0);
+            }
+            return (mark_reversed(updated, 0), 2);
         }
-        let (updated, ok) = apply_transfer(l, l.c0, l.d0, l.amt0);
-        if !ok {
-            return (l, 0);
-        }
-        return (mark_reversed(updated, 0), 2);
     }
-    if l.count > 1 && l.id1 == id {
-        if l.rev1 || l.d1 >= 4 || l.c1 >= 4 || l.d1 == l.c1 || l.amt1 == 0 || l.amt1 > 1000000 {
-            return (l, 0);
+    if l.count > 1 {
+        if l.id1 == id {
+            if l.rev1 || l.d1 >= 4 || l.c1 >= 4 || l.d1 == l.c1 || l.amt1 == 0 || l.amt1 > 1000000 {
+                return (l, 0);
+            }
+            let (updated, ok) = apply_transfer(l, l.c1, l.d1, l.amt1);
+            if !ok {
+                return (l, 0);
+            }
+            return (mark_reversed(updated, 1), 2);
         }
-        let (updated, ok) = apply_transfer(l, l.c1, l.d1, l.amt1);
-        if !ok {
-            return (l, 0);
-        }
-        return (mark_reversed(updated, 1), 2);
     }
-    if l.count > 2 && l.id2 == id {
-        if l.rev2 || l.d2 >= 4 || l.c2 >= 4 || l.d2 == l.c2 || l.amt2 == 0 || l.amt2 > 1000000 {
-            return (l, 0);
+    if l.count > 2 {
+        if l.id2 == id {
+            if l.rev2 || l.d2 >= 4 || l.c2 >= 4 || l.d2 == l.c2 || l.amt2 == 0 || l.amt2 > 1000000 {
+                return (l, 0);
+            }
+            let (updated, ok) = apply_transfer(l, l.c2, l.d2, l.amt2);
+            if !ok {
+                return (l, 0);
+            }
+            return (mark_reversed(updated, 2), 2);
         }
-        let (updated, ok) = apply_transfer(l, l.c2, l.d2, l.amt2);
-        if !ok {
-            return (l, 0);
-        }
-        return (mark_reversed(updated, 2), 2);
     }
-    if l.count > 3 && l.id3 == id {
-        if l.rev3 || l.d3 >= 4 || l.c3 >= 4 || l.d3 == l.c3 || l.amt3 == 0 || l.amt3 > 1000000 {
-            return (l, 0);
+    if l.count > 3 {
+        if l.id3 == id {
+            if l.rev3 || l.d3 >= 4 || l.c3 >= 4 || l.d3 == l.c3 || l.amt3 == 0 || l.amt3 > 1000000 {
+                return (l, 0);
+            }
+            let (updated, ok) = apply_transfer(l, l.c3, l.d3, l.amt3);
+            if !ok {
+                return (l, 0);
+            }
+            return (mark_reversed(updated, 3), 2);
         }
-        let (updated, ok) = apply_transfer(l, l.c3, l.d3, l.amt3);
-        if !ok {
-            return (l, 0);
-        }
-        return (mark_reversed(updated, 3), 2);
     }
     (l, 0)
 }
