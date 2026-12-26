@@ -72,7 +72,13 @@ dp check --locked --json
 
 # verify pinned packages locally with Kani / Rattle
 dp check --locked --registry index.json --mode local
-dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</code></pre>
+dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
+
+# CI policies
+dp check --locked --strict
+dp check --locked --fail-on failed,tool-error
+dp check --locked --json > .dp-baseline.json
+dp check --locked --fail-on-regression --baseline .dp-baseline.json</code></pre>
       <p>
         The registry is a static <code>index.json</code>; without <code>--registry</code>, the CLI uses
         a local <code>index.json</code> when present or fetches the index pinned to its own release tag
@@ -115,11 +121,26 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
         <tr><td><code>BUILD_ERROR</code> / <code>TOOL_ERROR</code></td><td>The verifier could not build or run</td></tr>
       </table>
       <p>
-        The command exits non-zero for <code>FAILED</code>, <code>STALE</code>,
-        <code>BUILD_ERROR</code>, or <code>TOOL_ERROR</code>. Plain <code>UNCHECKED</code>
-        dependencies — crates without a contract — do not fail the check. Human output hides
-        dependencies without contracts unless <code>--all</code> is passed; JSON output remains
-        complete.
+        By default the command exits non-zero for <code>FAILED</code>, <code>BUILD_ERROR</code>, or
+        <code>TOOL_ERROR</code>. <code>STALE</code> is reported as a non-blocking warning, and plain
+        <code>UNCHECKED</code> dependencies — crates without a contract — do not fail the check.
+        Human output hides dependencies without contracts unless <code>--all</code> is passed; JSON
+        output remains complete. The policy is explicit:
+      </p>
+      <ul>
+        <li><code>--strict</code> adds <code>STALE</code> to the blocking set (the old behavior).</li>
+        <li><code>--fail-on failed,stale,tool-error</code> (also <code>build-error</code>,
+          <code>unchecked</code>) replaces the blocking set explicitly.</li>
+        <li><code>--fail-on-regression --baseline FILE</code> compares against a saved
+          <code>consumer-report.v1</code> JSON baseline (save it with
+          <code>dp check --locked --json &gt; .dp-baseline.json</code>). A property that was passing
+          in the baseline and is no longer passing — or disappeared while its package remains in
+          the lockfile — fails as a regression after a dependency update. Without
+          <code>--baseline</code>, <code>.dp-baseline.json</code> is used when present.</li>
+      </ul>
+      <p>
+        The report and JSON include the active <code>policy</code>; when regression mode is active,
+        JSON also includes the <code>regressions</code> list.
       </p>
 
       <h2>Use it in GitHub Actions</h2>
@@ -160,6 +181,40 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
         row: wider crate coverage also creates 70 version-mismatch hits for repositories using other
         versions of those crates. Every positive result in this sample is Kani-only, so
         Rattle-compatible matches remain 0/30.
+      </p>
+      <h3>Repository reach is saturated</h3>
+      <p>
+        Counting results by crate shows that the headline repository reach cannot distinguish
+        further progress:
+      </p>
+      <table>
+        <tr><th>Crate set</th><th>Repositories with a positive match</th></tr>
+        <tr><td><code>fnv</code></td><td>26/30</td></tr>
+        <tr><td><code>strsim</code></td><td>25/30</td></tr>
+        <tr><td><code>utf8parse</code></td><td>24/30</td></tr>
+        <tr><td><code>fnv</code> + <code>strsim</code></td><td><strong>29/30</strong></td></tr>
+        <tr><td><code>fnv</code> + <code>utf8parse</code></td><td><strong>29/30</strong></td></tr>
+        <tr><td>Full registry</td><td><strong>29/30</strong></td></tr>
+      </table>
+      <p>
+        Two crates already reach every repository the full registry reaches. Use
+        dependency-instance coverage, verification depth, and per-property evidence instead of
+        repository reach to judge progress.
+      </p>
+      <h3>STALE and CI policy</h3>
+      <table>
+        <tr><th>State on 2026-12-26</th><th>Repositories</th></tr>
+        <tr><td>Positive results and STALE</td><td><strong>27/30</strong></td></tr>
+        <tr><td>Positive results without STALE</td><td>2 (<code>starship/starship</code>, <code>actix/actix-web</code>)</td></tr>
+        <tr><td>Neither</td><td>1 (<code>BurntSushi/ripgrep</code>)</td></tr>
+      </table>
+      <p>
+        Under the previous all-status exit rule, 27/30 repositories (90%) would have received a red
+        CI because of <code>STALE</code>, despite positive property results. That is why
+        <code>STALE</code> is non-blocking by default: use <code>--strict</code> to restore the
+        strict gate, <code>--fail-on</code> to choose statuses, or
+        <code>--fail-on-regression</code> to block only lost previously passing properties after
+        dependency updates.
       </p>
       <p>
         To see more than one number, <code>dp coverage [--registry index.json] [--json]</code> reports

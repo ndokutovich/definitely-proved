@@ -8,12 +8,31 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-const PROOF_FAILURE_MARKERS: &[&str] = &[
+const COUNTEREXAMPLE_MARKERS: &[&str] = &[
+    "The hypotheses hold, and the goal fails",
+];
+const PROOF_REJECTED_MARKERS: &[&str] = &[
+    "as printed, the two types",
+    "computed as far as they go, the two types",
+    "has no field",
+    "that can be named from here",
+];
+const PROOF_INCONCLUSIVE_MARKERS: &[&str] = &[
     "has goals that its tactic doesn't prove",
     "has goals that proofs/ doesn't answer",
     "the goal does not follow",
+    "the goal fails",
     "goal fails",
+    "found no proof",
+    "list a lemma about the terms",
 ];
+
+fn first_error_line(output: &str) -> Option<&str> {
+    output
+        .lines()
+        .find(|line| line.starts_with("error:"))
+        .or_else(|| output.lines().find(|line| line.starts_with("ERROR:")))
+}
 
 pub fn classify_strength_output(
     exit_code: Option<i32>,
@@ -35,33 +54,44 @@ pub fn classify_strength_output(
             "mutated package still passed proof checking".into(),
         );
     }
-    let proof_failure = output.contains("Checking the theorem")
-        || PROOF_FAILURE_MARKERS
-            .iter()
-            .any(|needle| output.contains(needle));
-    if proof_failure {
-        let reason = output
-            .lines()
-            .find(|line| line.starts_with("error:"))
+    let has_witness = COUNTEREXAMPLE_MARKERS
+        .iter()
+        .any(|needle| output.contains(needle))
+        || (output.contains("the goal fails")
+            && (output.contains("` = `") || output.contains(" = `")));
+    let proof_rejected = PROOF_REJECTED_MARKERS
+        .iter()
+        .any(|needle| output.contains(needle));
+    let proof_inconclusive = PROOF_INCONCLUSIVE_MARKERS
+        .iter()
+        .any(|needle| output.contains(needle));
+    if has_witness || proof_rejected || proof_inconclusive {
+        let status = if has_witness {
+            "counterexample"
+        } else if proof_rejected {
+            "proof_rejected"
+        } else {
+            "proof_inconclusive"
+        };
+        let reason = first_error_line(output)
             .or_else(|| {
                 output.lines().find(|line| {
-                    PROOF_FAILURE_MARKERS
+                    COUNTEREXAMPLE_MARKERS
                         .iter()
+                        .chain(PROOF_REJECTED_MARKERS.iter())
+                        .chain(PROOF_INCONCLUSIVE_MARKERS.iter())
                         .any(|needle| line.contains(needle))
                 })
             })
-            .unwrap_or("proof checking rejected the mutant");
+            .unwrap_or("proof checking did not accept the mutated implementation");
         return (
-            "killed".into(),
-            "proof_failure".into(),
+            status.into(),
+            status.into(),
             reason.trim().chars().take(500).collect(),
         );
     }
     if output.contains("error:") || output.contains("ERROR:") {
-        let reason = output
-            .lines()
-            .find(|line| line.starts_with("error:") || line.starts_with("ERROR:"))
-            .unwrap_or("build failed before proof checking");
+        let reason = first_error_line(output).unwrap_or("build failed before proof checking");
         return (
             "compile_error".into(),
             "compile_error".into(),
@@ -73,6 +103,88 @@ pub fn classify_strength_output(
         "tool_error".into(),
         format!("bazel exited with {:?} without a recognized diagnostic", exit_code),
     )
+}
+
+fn count_status(rows: &[Value], status: &str) -> usize {
+    rows.iter()
+        .filter(|row| row.get("status").and_then(|v| v.as_str()) == Some(status))
+        .count()
+}
+
+fn summarize_rows(rows: &[Value]) -> Value {
+    let counterexample = count_status(rows, "counterexample");
+    let proof_rejected = count_status(rows, "proof_rejected");
+    let proof_inconclusive = count_status(rows, "proof_inconclusive");
+    json!({
+        "total": rows.len(),
+        "counterexample": counterexample,
+        "proof_rejected": proof_rejected,
+        "proof_inconclusive": proof_inconclusive,
+        "proof_failures": counterexample + proof_rejected + proof_inconclusive,
+        "survived": count_status(rows, "survived"),
+        "compile_error": count_status(rows, "compile_error"),
+        "timeout": count_status(rows, "timeout"),
+        "tool_error": count_status(rows, "tool_error"),
+    })
+}
+
+fn summarize_plan(rows: &[Value]) -> Value {
+    let semantic: Vec<Value> = rows
+        .iter()
+        .filter(|row| row.get("kind").and_then(|v| v.as_str()) != Some("equivalent"))
+        .cloned()
+        .collect();
+    let controls: Vec<Value> = rows
+        .iter()
+        .filter(|row| row.get("kind").and_then(|v| v.as_str()) == Some("equivalent"))
+        .cloned()
+        .collect();
+    let mut summary = summarize_rows(rows);
+    if let Some(object) = summary.as_object_mut() {
+        object.insert("semantic".into(), summarize_rows(&semantic));
+        object.insert("controls".into(), summarize_rows(&controls));
+    }
+    summary
+}
+
+fn enforce_strength_exit(summary: &Value) -> Result<(), String> {
+    let semantic = &summary["semantic"];
+    let controls = &summary["controls"];
+    let survived = semantic["survived"].as_u64().unwrap_or(0);
+    if survived > 0 {
+        return Err(format!("strength check: {survived} semantic mutant(s) survived"));
+    }
+    let errors = semantic["compile_error"].as_u64().unwrap_or(0)
+        + semantic["timeout"].as_u64().unwrap_or(0)
+        + semantic["tool_error"].as_u64().unwrap_or(0)
+        + controls["compile_error"].as_u64().unwrap_or(0)
+        + controls["timeout"].as_u64().unwrap_or(0)
+        + controls["tool_error"].as_u64().unwrap_or(0);
+    if errors > 0 {
+        return Err(format!(
+            "strength check: {errors} mutant run error(s) (compile_error/timeout/tool_error)"
+        ));
+    }
+    let control_proof_failures = controls["proof_failures"].as_u64().unwrap_or(0);
+    if control_proof_failures > 0 {
+        return Err(format!(
+            "strength check: {control_proof_failures} equivalent control(s) caused proof checking to fail (counterexample={}, proof_rejected={}, proof_inconclusive={}) - proof checking is sensitive to implementation form",
+            controls["counterexample"],
+            controls["proof_rejected"],
+            controls["proof_inconclusive"]
+        ));
+    }
+    Ok(())
+}
+
+fn mutant_kind(mutant: &Value) -> Result<&'static str, String> {
+    match mutant.get("kind").and_then(|v| v.as_str()).unwrap_or("semantic") {
+        "semantic" => Ok("semantic"),
+        "equivalent" => Ok("equivalent"),
+        other => Err(format!(
+            "mutant kind must be semantic or equivalent, found {other}"
+        )),
+    }
 }
 
 fn apply_replacement(source: &str, find: &str, replace: &str) -> Result<String, String> {
@@ -288,7 +400,6 @@ fn cmd_strength_workspace(
             ));
         }
         let mut rows = Vec::new();
-        let mut counts = std::collections::BTreeMap::<String, usize>::new();
         for mutant in mutants {
             let id = mutant
                 .get("id")
@@ -297,6 +408,8 @@ fn cmd_strength_workspace(
             if id.is_empty() || id.contains('/') || id.contains('\\') || id.contains("..") {
                 return Err(format!("unsafe mutant id: {id}"));
             }
+            let kind = mutant_kind(mutant)?;
+            let function = mutant.get("function").and_then(|v| v.as_str()).unwrap_or("");
             let description = mutant
                 .get("description")
                 .and_then(|v| v.as_str())
@@ -328,10 +441,11 @@ fn cmd_strength_workspace(
             } else {
                 classify_strength_output(code, timed_out, &output, timeout_secs)
             };
-            *counts.entry(status.clone()).or_insert(0) += 1;
             let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &work);
             rows.push(json!({
                 "id": id,
+                "kind": kind,
+                "function": function,
                 "description": description,
                 "file": file,
                 "status": status,
@@ -343,16 +457,9 @@ fn cmd_strength_workspace(
                 "label": target,
             }));
         }
-        let summary = json!({
-            "total": rows.len(),
-            "killed": counts.get("killed").copied().unwrap_or(0),
-            "survived": counts.get("survived").copied().unwrap_or(0),
-            "compile_error": counts.get("compile_error").copied().unwrap_or(0),
-            "timeout": counts.get("timeout").copied().unwrap_or(0),
-            "tool_error": counts.get("tool_error").copied().unwrap_or(0),
-        });
+        let summary = summarize_plan(&rows);
         Ok(json!({
-            "schema": "definitely-proved.strength.v1",
+            "schema": "definitely-proved.strength.v2",
             "package": format!("external/{basename}"),
             "workspace": basename,
             "target": target,
@@ -367,8 +474,10 @@ fn cmd_strength_workspace(
             "summary": summary,
             "mutants": rows,
             "boundaries": [
-                "This is a fixed, declared set of semantic mutants, not an exhaustive mutation score.",
-                "killed means Rattle proof checking rejected the mutated implementation; compile_error and timeout are reported separately and are not counted as killed.",
+                "This is a fixed, declared suite, not an exhaustive mutation score.",
+                "counterexample means Rattle displayed a concrete witness; proof_rejected means proof-term or proof-script rejection; proof_inconclusive means checking failed without a concrete witness; survived means the mutated package still passed proof checking.",
+                "compile_error, timeout and tool_error are infrastructure/build outcomes and never count as proof refutation.",
+                "Equivalent controls (kind=equivalent) are expected to survive; a proof failure on a control measures proof sensitivity to implementation form, not a semantic counterexample.",
                 "The workspace is copied to a sibling directory so relative Rattle module overrides keep working; the original workspace is not modified."
             ]
         }))
@@ -391,20 +500,25 @@ fn cmd_strength_workspace(
     } else {
         let summary = &report["summary"];
         eprintln!(
-            "strength {}: baseline={} total={} killed={} survived={} compile_error={} timeout={} tool_error={}",
+            "strength {}: baseline={} total={} counterexample={} proof_rejected={} proof_inconclusive={} survived={} compile_error={} timeout={} tool_error={} controls_total={} controls_survived={}",
             report["package"].as_str().unwrap_or("?"),
             report["baseline"]["status"].as_str().unwrap_or("?"),
             summary["total"],
-            summary["killed"],
+            summary["counterexample"],
+            summary["proof_rejected"],
+            summary["proof_inconclusive"],
             summary["survived"],
             summary["compile_error"],
             summary["timeout"],
-            summary["tool_error"]
+            summary["tool_error"],
+            summary["controls"]["total"],
+            summary["controls"]["survived"]
         );
         for row in report["mutants"].as_array().unwrap() {
             eprintln!(
-                "  {}: {} ({}) - {}",
+                "  {} [{}]: {} ({}) - {}",
                 row["id"].as_str().unwrap_or("?"),
+                row["kind"].as_str().unwrap_or("?"),
                 row["status"].as_str().unwrap_or("?"),
                 row["category"].as_str().unwrap_or("?"),
                 row["reason"].as_str().unwrap_or("")
@@ -412,19 +526,7 @@ fn cmd_strength_workspace(
         }
         eprintln!("wrote {}", out_path.display());
     }
-    let survived = report["summary"]["survived"].as_u64().unwrap_or(0);
-    let errors = report["summary"]["compile_error"].as_u64().unwrap_or(0)
-        + report["summary"]["timeout"].as_u64().unwrap_or(0)
-        + report["summary"]["tool_error"].as_u64().unwrap_or(0);
-    if survived > 0 {
-        return Err(format!("strength check: {survived} mutant(s) survived"));
-    }
-    if errors > 0 {
-        return Err(format!(
-            "strength check: {errors} mutant run error(s) (compile_error/timeout/tool_error)"
-        ));
-    }
-    Ok(())
+    enforce_strength_exit(&report["summary"])
 }
 
 pub fn cmd_strength(args: &[String]) -> Result<(), String> {
@@ -531,7 +633,6 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
     let baseline_status = "accepted";
 
     let mut rows = Vec::new();
-    let mut counts = std::collections::BTreeMap::<String, usize>::new();
     for mutant in mutants {
         let id = mutant
             .get("id")
@@ -540,6 +641,8 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         if id.is_empty() || id.contains('/') || id.contains('\\') || id.contains("..") {
             return Err(format!("unsafe mutant id: {id}"));
         }
+        let kind = mutant_kind(mutant)?;
+        let function = mutant.get("function").and_then(|v| v.as_str()).unwrap_or("");
         let description = mutant
             .get("description")
             .and_then(|v| v.as_str())
@@ -568,10 +671,11 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         } else {
             classify_strength_output(code, timed_out, &output, timeout_secs)
         };
-        *counts.entry(status.clone()).or_insert(0) += 1;
         let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &rattle_dir);
         rows.push(json!({
             "id": id,
+            "kind": kind,
+            "function": function,
             "description": description,
             "file": file,
             "status": status,
@@ -584,16 +688,9 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         }));
     }
 
-    let summary = json!({
-        "total": rows.len(),
-        "killed": counts.get("killed").copied().unwrap_or(0),
-        "survived": counts.get("survived").copied().unwrap_or(0),
-        "compile_error": counts.get("compile_error").copied().unwrap_or(0),
-        "timeout": counts.get("timeout").copied().unwrap_or(0),
-        "tool_error": counts.get("tool_error").copied().unwrap_or(0),
-    });
+    let summary = summarize_plan(&rows);
     let report = json!({
-        "schema": "definitely-proved.strength.v1",
+        "schema": "definitely-proved.strength.v2",
         "package": rel,
         "crate": contract.get("crate").cloned().unwrap_or(Value::Null),
         "version": contract.get("version").cloned().unwrap_or(Value::Null),
@@ -609,8 +706,10 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         "summary": summary,
         "mutants": rows,
         "boundaries": [
-            "This is a fixed, declared set of semantic mutants, not an exhaustive mutation score.",
-            "killed means Rattle proof checking rejected the mutated implementation; compile_error and timeout are reported separately and are not counted as killed.",
+            "This is a fixed, declared suite, not an exhaustive mutation score.",
+            "counterexample means Rattle displayed a concrete witness; proof_rejected means proof-term or proof-script rejection; proof_inconclusive means checking failed without a concrete witness; survived means the mutated package still passed proof checking.",
+            "compile_error, timeout and tool_error are infrastructure/build outcomes and never count as proof refutation.",
+            "Equivalent controls (kind=equivalent) are expected to survive; a proof failure on a control measures proof sensitivity to implementation form, not a semantic counterexample.",
             "Proof trust boundaries remain those recorded in out/verify.json."
         ]
     });
@@ -627,19 +726,24 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         print!("{text}");
     } else {
         eprintln!(
-            "strength {rel}: baseline={} total={} killed={} survived={} compile_error={} timeout={} tool_error={}",
+            "strength {rel}: baseline={} total={} counterexample={} proof_rejected={} proof_inconclusive={} survived={} compile_error={} timeout={} tool_error={} controls_total={} controls_survived={}",
             report["baseline"]["status"].as_str().unwrap_or("?"),
             summary["total"],
-            summary["killed"],
+            summary["counterexample"],
+            summary["proof_rejected"],
+            summary["proof_inconclusive"],
             summary["survived"],
             summary["compile_error"],
             summary["timeout"],
-            summary["tool_error"]
+            summary["tool_error"],
+            summary["controls"]["total"],
+            summary["controls"]["survived"]
         );
         for row in report["mutants"].as_array().unwrap() {
             eprintln!(
-                "  {}: {} ({}) - {}",
+                "  {} [{}]: {} ({}) - {}",
                 row["id"].as_str().unwrap_or("?"),
+                row["kind"].as_str().unwrap_or("?"),
                 row["status"].as_str().unwrap_or("?"),
                 row["category"].as_str().unwrap_or("?"),
                 row["reason"].as_str().unwrap_or("")
@@ -647,19 +751,7 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         }
         eprintln!("wrote {}", out_path.display());
     }
-    let survived = summary["survived"].as_u64().unwrap_or(0);
-    let errors = summary["compile_error"].as_u64().unwrap_or(0)
-        + summary["timeout"].as_u64().unwrap_or(0)
-        + summary["tool_error"].as_u64().unwrap_or(0);
-    if survived > 0 {
-        return Err(format!("strength check: {survived} mutant(s) survived"));
-    }
-    if errors > 0 {
-        return Err(format!(
-            "strength check: {errors} mutant run error(s) (compile_error/timeout/tool_error)"
-        ));
-    }
-    Ok(())
+    enforce_strength_exit(&summary)
 }
 
 #[cfg(test)]
@@ -667,28 +759,64 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classifies_killed_compile_error_timeout_and_survival() {
+    fn classifies_proof_failures_infrastructure_errors_and_survival() {
         let (status, category, _) = classify_strength_output(
             Some(1),
             false,
             "error: `post` has goals that its tactic doesn't prove\n",
             60,
         );
-        assert_eq!((status.as_str(), category.as_str()), ("killed", "proof_failure"));
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("proof_inconclusive", "proof_inconclusive")
+        );
+        let (status, category, _) = classify_strength_output(
+            Some(1),
+            false,
+            "error: `impl-Adler32-from_checksum` has goals that its tactic doesn't prove\n      -- The hypotheses hold, and the goal fails, where it asks for `x`\n",
+            60,
+        );
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("counterexample", "counterexample")
+        );
         let (status, category, _) = classify_strength_output(
             Some(1),
             false,
             "Checking the theorem of //x:y failed\nerror: as printed, the two types differ\n",
             60,
         );
-        assert_eq!((status.as_str(), category.as_str()), ("killed", "proof_failure"));
-        let (status, category, _) =
-            classify_strength_output(Some(1), false, "Checking the typing of //x:y failed\nerror: expected `}`\n", 60);
-        assert_eq!((status.as_str(), category.as_str()), ("compile_error", "compile_error"));
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("proof_rejected", "proof_rejected")
+        );
+        let (status, category, _) = classify_strength_output(
+            Some(1),
+            false,
+            "Checking the theorem of //x:y failed\nerror: expected `}`\n",
+            60,
+        );
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("compile_error", "compile_error")
+        );
         let (status, category, _) = classify_strength_output(None, true, "", 60);
         assert_eq!((status.as_str(), category.as_str()), ("timeout", "timeout"));
         let (status, category, _) = classify_strength_output(Some(0), false, "ok", 60);
         assert_eq!((status.as_str(), category.as_str()), ("survived", "accepted"));
+    }
+
+    #[test]
+    fn equivalent_control_failure_is_not_silently_counted_as_semantic_kill() {
+        let rows = vec![
+            json!({"id": "bad", "kind": "semantic", "status": "counterexample"}),
+            json!({"id": "equiv", "kind": "equivalent", "status": "proof_inconclusive"}),
+        ];
+        let summary = summarize_plan(&rows);
+        assert_eq!(summary["semantic"]["counterexample"], 1);
+        assert_eq!(summary["controls"]["proof_inconclusive"], 1);
+        let error = enforce_strength_exit(&summary).unwrap_err();
+        assert!(error.contains("equivalent control"));
     }
 
     #[test]

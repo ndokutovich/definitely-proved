@@ -32,6 +32,8 @@ Run from a Cargo project directory:
 dp check --locked [--manifest-path Cargo.toml | --lockfile Cargo.lock]
     [--registry index.json|URL] [--mode attested|local|replay]
     [--rattle-dir <dir>] [--all] [--json]
+    [--strict] [--fail-on failed,stale,build-error,tool-error,unchecked]
+    [--fail-on-regression --baseline FILE]
 ```
 
 `dp check --locked` reads `Cargo.lock`, matches each dependency by exact crate version and
@@ -51,8 +53,19 @@ Modes:
   verification (original proof and app build). Mutant suites are a separate `dp check <package>`.
 
 Human output hides dependencies without contracts by default; `--all` lists them. `--json` emits the
-`definitely-proved.consumer-report.v1` report. The command exits non-zero for `FAILED`, `STALE`,
-`BUILD_ERROR`, or `TOOL_ERROR` properties; plain `UNCHECKED` dependencies do not fail the check.
+`definitely-proved.consumer-report.v1` report plus a `policy` object (and `regressions` when
+requested). Failure policies are explicit:
+
+- default: exit non-zero for `FAILED`, `BUILD_ERROR`, or `TOOL_ERROR`. `STALE` is reported as a
+  warning and does not fail CI; plain `UNCHECKED` dependencies do not fail either.
+- `--strict`: default policy plus `STALE` (the previous all-status behavior).
+- `--fail-on failed,tool-error`: replace the blocking set explicitly. Accepted names: `failed`,
+  `stale`, `build-error`, `tool-error`, `unchecked`.
+- `--fail-on-regression --baseline FILE`: compare against a saved `consumer-report.v1` JSON baseline
+  (for example `dp check --locked --json > .dp-baseline.json`). A property that was passing
+  (`PROVED`, `MODEL_CHECKED`, or `TESTED`) in the baseline and is no longer passing — or has
+  disappeared while its package remains in the lockfile — fails as a regression. Without
+  `--baseline`, `.dp-baseline.json` is used if present.
 
 A composite GitHub Action is provided at the repository root (`action.yml`):
 
@@ -202,11 +215,15 @@ dp native-tests <package>
 - `strength <package>` runs a declared semantic-mutation plan (`strength.json` in the package):
   it first proves the unmodified package, then copies it for each mutant, applies the declared
   exact replacement, and runs Bazel/Rattle with a timeout. Results are written to
-  `out/strength.json` (`definitely-proved.strength.v1`): `killed` means proof checking rejected
-  the mutant; `survived` means the mutated implementation still passed; `compile_error`, `timeout`
-  and `tool_error` are recorded separately and never counted as killed. Each mutant row keeps its
-  reason, evidence excerpt, label, duration and full-log SHA-256. The report is a fixed mutant
-  suite, not an exhaustive mutation score.
+  `out/strength.json` (`definitely-proved.strength.v2`) with statuses `counterexample`,
+  `proof_rejected`, `proof_inconclusive`, `survived`, `compile_error`, `timeout`, `tool_error`.
+  `counterexample` requires an explicit Rattle witness/goal-failure assignment; a generic goal or
+  proof-term failure is `proof_inconclusive` or `proof_rejected`, not a semantic counterexample.
+  Mutant plans may mark `kind: "equivalent"` behavior-preserving controls; their outcomes are
+  summarized separately under `summary.controls` and must survive, otherwise the command exits
+  non-zero to flag proof sensitivity to implementation form. Each mutant row keeps its `function`,
+  `kind`, `description`, reason, evidence excerpt, label, duration and full-log SHA-256. The report
+  is a fixed suite, not an exhaustive mutation score.
 - `strength --workspace <port-repo> --plan <file>` supports a standalone Bazel/Rattle workspace
   outside the registry (for example a third-party port with `MODULE.bazel`). The runner copies the
   workspace to a sibling directory so relative Rattle module overrides keep working, mutates one

@@ -12,7 +12,7 @@ find "$dest" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 items=(.gitattributes .gitignore .github .claude/skills .agents/skills LICENSE NOTICE README.md CONTRIBUTING.md index.json
   docs/guide.md docs/contract-schema.md docs/cover.svg Cargo.toml Cargo.lock rust-toolchain.toml action.yml tools/dp
   resume-demo dp-demo rest-demo contracts rattle-libs std-contracts ports scripts spikes/rounded-div-fix site
-  benchmarks/rust-rattle-compatibility)
+  benchmarks/rust-rattle-compatibility benchmarks/rattle-ports-strength)
 
 for item in "${items[@]}"; do
   [ -e "$root/$item" ] || { echo "missing public item: $item" >&2; exit 1; }

@@ -33,7 +33,7 @@ use std::path::{Path, PathBuf};
 fn usage() -> &'static str {
     "usage: dp <command>\n\
      commands:\n\
-       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--mode attested|local|replay] [--rattle-dir <dir>] [--all] [--json]\n\
+       check --locked [--manifest-path Cargo.toml|--lockfile Cargo.lock] [--registry index.json] [--mode attested|local|replay] [--rattle-dir <dir>] [--all] [--json] [--strict] [--fail-on LIST] [--fail-on-regression --baseline FILE]\n\
        new <project-dir> [--name NAME]\n\
        doctor [--rattle-dir <dir>]\n\
        toolchain install [--dest DIR]\n\
@@ -83,6 +83,7 @@ pub(crate) fn parse_flags(args: &[String]) -> (Vec<String>, HashMap<String, Stri
                 | "--proved"
                 | "--build"
                 | "--strict"
+                | "--fail-on-regression"
                 | "--adapt"
                 | "--replay-rattle"
                 | "--replay-kani"

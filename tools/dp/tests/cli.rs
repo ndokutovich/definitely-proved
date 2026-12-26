@@ -473,11 +473,99 @@ checksum = "1111111111111111111111111111111111111111111111111111111111111111"
 "#,
     )
     .unwrap();
-    let (ok, stdout, stderr) = run(&args);
-    assert!(!ok, "stale dependency must fail");
+    let (ok, stdout, _stderr) = run(&args);
+    assert!(ok, "stale dependency is non-blocking by default");
     let report: Value = serde_json::from_str(&stdout).unwrap();
     assert_eq!(report["items"][0]["status"], "stale");
-    assert!(stderr.contains("failed or stale"));
+    assert_eq!(report["policy"]["fail_on"], serde_json::json!(["failed", "build_error", "tool_error"]));
+
+    let mut strict = args.to_vec();
+    strict.push("--strict");
+    let (ok, stdout, stderr) = run(&strict);
+    assert!(!ok, "stale dependency must fail with --strict");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["items"][0]["status"], "stale");
+    assert!(stderr.contains("blocking properties (stale)"));
+
+    let mut explicit = args.to_vec();
+    explicit.extend(["--fail-on", "stale,tool-error"]);
+    let (ok, stdout, stderr) = run(&explicit);
+    assert!(!ok, "stale dependency must fail when named in --fail-on");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(report["policy"]["fail_on"], serde_json::json!(["stale", "tool_error"]));
+    assert!(stderr.contains("blocking properties (stale)"));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn check_locked_fail_on_regression_compares_passing_baseline() {
+    let tmp = temp_dir("dp-consumer-regression");
+    let lock = tmp.join("Cargo.lock");
+    fs::write(
+        &lock,
+        r#"version = 4
+
+[[package]]
+name = "rounded-div"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
+"#,
+    )
+    .unwrap();
+    let index = repo_root().join("index.json");
+    let args = [
+        "check",
+        "--locked",
+        "--lockfile",
+        lock.to_str().unwrap(),
+        "--registry",
+        index.to_str().unwrap(),
+        "--json",
+    ];
+    let (_ok, stdout, _stderr) = run(&args);
+    let baseline_report: Value = serde_json::from_str(&stdout).unwrap();
+    let passing: Vec<Value> = baseline_report["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| matches!(item["status"].as_str(), Some("proved" | "model_checked" | "tested")))
+        .cloned()
+        .collect();
+    assert!(!passing.is_empty(), "baseline needs a passing property");
+    let baseline = tmp.join("baseline.json");
+    fs::write(
+        &baseline,
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "definitely-proved.consumer-report.v1",
+            "items": passing
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    fs::write(
+        &lock,
+        r#"version = 4
+
+[[package]]
+name = "rounded-div"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1111111111111111111111111111111111111111111111111111111111111111"
+"#,
+    )
+    .unwrap();
+    let mut regression_args = args.to_vec();
+    regression_args.extend(["--fail-on-regression", "--baseline", baseline.to_str().unwrap()]);
+    let (ok, stdout, stderr) = run(&regression_args);
+    assert!(!ok, "lost passing property must be a regression: {stderr}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    assert!(
+        !report["regressions"].as_array().unwrap().is_empty(),
+        "regression report was {report}"
+    );
+    assert!(stderr.contains("regression(s) against baseline"));
     let _ = fs::remove_dir_all(&tmp);
 }
 

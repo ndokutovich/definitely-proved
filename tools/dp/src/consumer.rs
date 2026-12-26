@@ -1,6 +1,6 @@
 use crate::evidence::{classify_result, EvidenceMethod, EvidenceStatus};
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -657,6 +657,89 @@ pub fn render_json(lockfile: &Path, registry: &Path, items: &[ConsumerProperty])
     })
 }
 
+fn parse_failure_status(raw: &str) -> Result<EvidenceStatus, String> {
+    match raw.trim().replace('_', "-").as_str() {
+        "failed" => Ok(EvidenceStatus::Failed),
+        "stale" => Ok(EvidenceStatus::Stale),
+        "build-error" => Ok(EvidenceStatus::BuildError),
+        "tool-error" => Ok(EvidenceStatus::ToolError),
+        "unchecked" => Ok(EvidenceStatus::Unchecked),
+        other => Err(format!(
+            "unknown --fail-on status {other}; expected failed, stale, build-error, tool-error, or unchecked"
+        )),
+    }
+}
+
+fn failure_policy(
+    flags: &HashMap<String, String>,
+    switches: &[String],
+) -> Result<BTreeSet<EvidenceStatus>, String> {
+    let mut policy = if let Some(raw) = flags.get("fail-on") {
+        let mut set = BTreeSet::new();
+        for part in raw.split(',') {
+            if part.trim().is_empty() {
+                continue;
+            }
+            set.insert(parse_failure_status(part)?);
+        }
+        if set.is_empty() {
+            return Err("--fail-on needs at least one status".into());
+        }
+        set
+    } else {
+        [EvidenceStatus::Failed, EvidenceStatus::BuildError, EvidenceStatus::ToolError]
+            .into_iter()
+            .collect()
+    };
+    if switches.iter().any(|s| s == "--strict") {
+        policy.insert(EvidenceStatus::Stale);
+    }
+    Ok(policy)
+}
+
+fn baseline_regressions(
+    baseline_path: &Path,
+    items: &[ConsumerProperty],
+) -> Result<Vec<String>, String> {
+    let text = fs::read_to_string(baseline_path)
+        .map_err(|e| format!("read baseline {}: {e}", baseline_path.display()))?;
+    let baseline: Value = serde_json::from_str(&text)
+        .map_err(|e| format!("{}: {e}", baseline_path.display()))?;
+    let baseline_items = baseline
+        .get("items")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| format!("{}: baseline has no items array", baseline_path.display()))?;
+    let current_packages: BTreeSet<&str> = items.iter().map(|item| item.package.as_str()).collect();
+    let mut regressions = Vec::new();
+    for item in baseline_items {
+        let status = item.get("status").and_then(|v| v.as_str()).unwrap_or("");
+        if !matches!(status, "proved" | "model_checked" | "tested") {
+            continue;
+        }
+        let package = item.get("package").and_then(|v| v.as_str()).unwrap_or("");
+        let property = item.get("property").and_then(|v| v.as_str()).unwrap_or("");
+        let method = item.get("method").and_then(|v| v.as_str()).unwrap_or("");
+        if package.is_empty() || property.is_empty() {
+            continue;
+        }
+        if let Some(current) = items.iter().find(|current| {
+            current.package == package && current.property == property && current.method == method
+        }) {
+            if !current.status.is_current() {
+                regressions.push(format!(
+                    "{package} `{property}` ({method}): {status} -> {}",
+                    current.status.as_str()
+                ));
+            }
+        } else if current_packages.contains(package) {
+            regressions.push(format!(
+                "{package} `{property}` ({method}): {status} -> missing"
+            ));
+        }
+    }
+    Ok(regressions)
+}
+
 pub fn check_locked(
     flags: &HashMap<String, String>,
     switches: &[String],
@@ -749,11 +832,44 @@ pub fn check_locked(
         }
     };
 
+    let policy = failure_policy(flags, switches)?;
+    let regression_mode = switches.iter().any(|s| s == "--fail-on-regression");
+    let baseline_path = if regression_mode {
+        let path = flags
+            .get("baseline")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(".dp-baseline.json"));
+        if !path.is_file() && !flags.contains_key("baseline") {
+            return Err(
+                "--fail-on-regression requires --baseline <FILE> (or an existing .dp-baseline.json)".into(),
+            );
+        }
+        Some(path)
+    } else {
+        None
+    };
+    let regressions = if let Some(path) = &baseline_path {
+        baseline_regressions(path, &items)?
+    } else {
+        Vec::new()
+    };
+
     if switches.iter().any(|s| s == "--json") {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&render_json(&lockfile, &registry, &items)).unwrap()
-        );
+        let mut report = render_json(&lockfile, &registry, &items);
+        if let Some(object) = report.as_object_mut() {
+            object.insert(
+                "policy".into(),
+                json!({
+                    "fail_on": policy.iter().map(|status| status.as_str()).collect::<Vec<_>>(),
+                    "fail_on_regression": regression_mode,
+                    "baseline": baseline_path.as_ref().map(|path| path.display().to_string()),
+                }),
+            );
+            if regression_mode {
+                object.insert("regressions".into(), json!(regressions));
+            }
+        }
+        println!("{}", serde_json::to_string_pretty(&report).unwrap());
     } else {
         print!(
             "{}",
@@ -764,19 +880,48 @@ pub fn check_locked(
                 switches.iter().any(|s| s == "--all")
             )
         );
+        if !regressions.is_empty() {
+            println!("\nRegressions against baseline:");
+            for regression in &regressions {
+                println!("  {regression}");
+            }
+        }
+        if items.iter().any(|item| item.status == EvidenceStatus::Stale)
+            && !policy.contains(&EvidenceStatus::Stale)
+        {
+            eprintln!(
+                "note: STALE properties are non-blocking by default; use --strict or --fail-on stale to fail on them."
+            );
+        }
     }
 
-    let blocking = items.iter().any(|item| {
-        matches!(
-            item.status,
-            EvidenceStatus::Failed
-                | EvidenceStatus::Stale
-                | EvidenceStatus::BuildError
-                | EvidenceStatus::ToolError
-        )
-    });
-    if blocking {
-        Err("dependency verification found failed or stale properties".into())
+    let blocking_statuses: Vec<&str> = policy
+        .iter()
+        .filter(|status| items.iter().any(|item| item.status == **status))
+        .map(|status| status.as_str())
+        .collect();
+    let mut problems = Vec::new();
+    if !blocking_statuses.is_empty() {
+        problems.push(format!(
+            "blocking properties ({})",
+            blocking_statuses.join(", ")
+        ));
+    }
+    if regression_mode && !regressions.is_empty() {
+        problems.push(format!(
+            "{} regression(s) against baseline {}",
+            regressions.len(),
+            baseline_path
+                .as_ref()
+                .map(|path| path.display().to_string())
+                .unwrap_or_default()
+        ));
+    }
+    if !problems.is_empty() {
+        Err(format!(
+            "dependency verification found {}",
+            problems.join("; ")
+        ))
     } else {
         Ok(())
     }

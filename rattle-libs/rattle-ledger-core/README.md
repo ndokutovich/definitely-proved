@@ -30,8 +30,10 @@ balances. No persistence, concurrency, multi-currency exchange, lots, or reporti
 pure and has no IO. Proofs are over Rattle source/MIR with the pinned toolchain; build and
 proof trust boundaries are those in `out/verify.json`. The public mutation plan `strength.json`
 is executed by `dp strength rattle-ledger-core --rattle-dir <rattle>`; the current report
-`out/strength.json` records **12/12 killed** (0 survived, 0 compile errors, 0 timeouts) covering
-always-reject post/reverse/step, ignored amount, duplicate id, status 42, wrong journal amount,
-erased history, marking all entries reversed, wrong reversal direction, double reversal, and the
-composition skip-reverse mutant. The plan is a fixed semantic suite, not an exhaustive mutation
-score.
+`out/strength.json` (schema `definitely-proved.strength.v2`) records **12/12 semantic mutations
+failing proof checking** — 11 `counterexample` with explicit witnesses and 1 `proof_inconclusive`
+— and 0 survived, 0 compile errors, 0 timeouts, 0 tool errors. The suite covers always-reject
+post/reverse/step, ignored amount, duplicate id, status 42, wrong journal amount, erased history,
+marking all entries reversed, wrong reversal direction, double reversal, and the composition
+skip-reverse mutant. One equivalent control (commuting disjuncts of the `post` rejection guard)
+survived. The plan is a fixed suite, not an exhaustive mutation score.

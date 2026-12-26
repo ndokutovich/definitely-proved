@@ -236,7 +236,7 @@
       <table>
         <tr><th>Problem</th><th>What the infrastructure does</th></tr>
         <tr><td>Catalog and compatibility noise</td><td>Deduplicated census; 300-crate benchmark and port crosswalk with separate unchanged/adapted/proved buckets.</td></tr>
-        <tr><td>Weak specifications and proofs</td><td>Pinned contracts with recorded scope; structural/textual <code>--diff-base</code> gate, replay, human review; <code>dp strength</code> rejected 12/12 ledger-core and 18/18 port mutants. These are fixed suites, not an exhaustive score.</td></tr>
+        <tr><td>Weak specifications and proofs</td><td>Pinned contracts with recorded scope; structural/textual <code>--diff-base</code> gate, replay, human review; <code>dp strength</code>: 12/12 ledger-core and 18/18 port semantic mutants failed proof checking (5 port counterexamples, 5 inconclusive, 8 proof rejected), while 6/9 behavior-preserving port controls also failed. Fixed suites, not exhaustive scores.</td></tr>
         <tr><td>Coverage numbers blur different claims</td><td>Separate layers for builds, port candidates, contracts (29 packages / 85 properties: 44 external + 41 Rattle-native), and production readiness.</td></tr>
       </table>
       <p>
@@ -249,8 +249,9 @@
       <h2>Bottom line</h2>
       <p>
         A week produced real proof work, but quantity is not adoption: 78 port candidates, nine
-        independently rebuilt with 18/18 targeted semantic mutants rejected, and 596 zero-star
-        repositories are all part of the picture. Use Rattle for verified kernels inside a
+        independently rebuilt with 18/18 targeted semantic mutations causing proof checking to fail
+        (and 6/9 equivalent controls also failing), and 596 zero-star repositories are all part of
+        the picture. Use Rattle for verified kernels inside a
         conventional stack; Definitely Proved's position is the evidence layer, not another port
         factory or package manager.
       </p>

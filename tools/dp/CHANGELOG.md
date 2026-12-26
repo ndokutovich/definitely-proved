@@ -17,10 +17,19 @@ GitHub Release notes.
   (`dp strength <package> --rattle-dir <dir>`) and external workspace mode
   (`dp strength --workspace <dir> --plan <file>`): it proves the baseline, applies each exact
   replacement in an isolated copy (restoring/removing it afterwards), runs Bazel with a timeout,
-  and writes `out/strength.json` with separate `killed`/`survived`/`compile_error`/`timeout`/
-  `tool_error` accounting, reasons, evidence excerpts and log hashes. Proof-term type errors while
-  checking a theorem are classified as proof failures, not compile errors.
-  `rattle-ledger-core` ships `strength.json` and a 12/12 killed `out/strength.json`.
+  and writes `out/strength.json` (`definitely-proved.strength.v2`) with separate
+  `counterexample`/`proof_rejected`/`proof_inconclusive`/`survived`/`compile_error`/`timeout`/
+  `tool_error` accounting, per-row `function`/`kind`, reasons, evidence excerpts and log hashes.
+  Equivalent behavior-preserving controls (`kind: equivalent`) are summarized separately and fail
+  the run when a control does not survive. `rattle-ledger-core` ships `strength.json` with 12
+  semantic mutants plus one surviving equivalent control.
+- Split `dp check --locked` CI policies: default blocks `FAILED`/`BUILD_ERROR`/`TOOL_ERROR` but
+  reports `STALE` without failing; `--strict` adds `STALE`; `--fail-on <list>` chooses blocking
+  statuses explicitly; `--fail-on-regression --baseline <file>` blocks lost previously passing
+  properties after dependency updates.
+- Published a sanitized port-strength report (`benchmarks/rattle-ports-strength/`) with port
+  commits, mutation metadata, categorized diagnostics and log hashes; source snippets remain
+  internal.
 - Port crosswalk now separates `confirmed` repository-name matches from description-only
   `candidate` matches and excludes Nix build flakes; confirmed snapshot is 78/300 crates and
   78 repositories (all `jiayaoqijia`), with proved status 6 accepted / 18 failed / 54 not run.

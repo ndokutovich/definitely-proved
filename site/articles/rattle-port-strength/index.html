@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications. · Definitely Proved</title>
-  <meta name="description" content="A semantic mutation strength probe of nine third-party Rattle ports: pinned rebuilds accepted, 18 targeted wrong implementations tested with dp strength, and what killed mutants do—and do not—prove.">
+  <meta name="description" content="A strength probe of nine third-party Rattle ports: 18 targeted semantic mutants and 9 behavior-preserving controls tested with dp strength, with proof failures categorized and source snippets excluded.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications.">
-  <meta property="og:description" content="Nine ports, eighteen semantic mutants, zero survivors. A contract-strength probe with explicit limits.">
+  <meta property="og:description" content="Nine ports, eighteen semantic mutants, nine equivalent controls: what failed proof checking and what that does—and does not—establish.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-port-strength/">
   <link rel="stylesheet" href="../../assets/site.css">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -38,17 +38,19 @@
       <h1>We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications.</h1>
       <p class="lede">
         A proof can be correct and still say too little. Earlier we rebuilt nine third-party Rattle
-        ports with our pinned toolchain. This time we applied targeted semantic mutations to those
-        libraries and asked Rattle to reject them. The result separates reproducible build success
-        from contract strength: all nine baselines proved, and all 18 mutants were rejected.
+        ports with our pinned toolchain. This time we applied 18 targeted semantic mutations and
+        9 behavior-preserving equivalent controls to those libraries. All nine baselines proved and
+        all 18 semantic mutants caused proof checking to fail — five with an explicit counterexample
+        or witness, eight by proof-term/script rejection, and five without a conclusive witness.
+        Six of the nine equivalent controls also failed proof checking, exposing a separate limit.
       </p>
-      <p class="note"><strong>Main question:</strong> do third-party Rattle specifications reject wrong implementations?</p>
+      <p class="note"><strong>Main question:</strong> what does a failed proof check on a mutated third-party Rattle library actually establish?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>9</b><span>third-party ports rebuilt and probed</span></div>
-        <div class="stat"><b>18</b><span>targeted semantic mutants</span></div>
-        <div class="stat"><b>18/18</b><span>mutants rejected by proof checking</span></div>
-        <div class="stat"><b>0</b><span>survived, compile errors or timeouts</span></div>
+        <div class="stat"><b>18/18</b><span>semantic mutants failed proof checking</span></div>
+        <div class="stat"><b>5 / 8 / 5</b><span>counterexample / proof rejected / inconclusive</span></div>
+        <div class="stat"><b>3/9</b><span>behavior-preserving controls survived; 6 failed</span></div>
       </div>
 
       <h2>What we tested</h2>
@@ -71,33 +73,44 @@
         <tr><td><code>utf8parse-rattle</code></td><td><code>990b828</code></td><td>UTF-8 parser</td><td>off-by-one ASCII boundary; wrong continuation-byte range</td></tr>
       </table>
       <p class="note">
-        Port repositories are GPL-3.0. We did not copy their source, specs or mutation snippets into
-        our Apache-2.0 registry; the port mutation plans and full evidence logs stay in the internal
-        research worktree. The public artifact is the generic <code>dp strength</code> instrument
-        and its own registry example.
+        Port repositories are GPL-3.0. We did not copy their source, specs or exact mutation snippets
+        into our Apache-2.0 tree. The public
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rattle-ports-strength">sanitized report</a>
+        records each port commit, target, mutation id, function, transformation description, status,
+        diagnostic reason, full-log SHA-256 and toolchain version. The exact replacement snippets and
+        full logs stay in the internal research worktree.
       </p>
 
       <h2>The instrument: <code>dp strength</code></h2>
       <p>
-        <code>dp strength</code> is a declared semantic-mutation runner rather than a random fuzzer.
-        A plan names exact source replacements, one per mutant. For each plan the command:
+        <code>dp strength</code> is a declared mutation runner rather than a random fuzzer. A plan
+        names exact source replacements, one per mutant, with an optional <code>kind</code>
+        (<code>semantic</code> by default, or <code>equivalent</code> for a behavior-preserving
+        control). For each plan the command:
       </p>
       <ol>
         <li>proves the unmodified baseline first; a non-accepted baseline aborts the run;</li>
         <li>copies the package (or an external Bazel/Rattle workspace into a sibling directory) and
           applies exactly one replacement;</li>
         <li>runs Bazel/Rattle with a timeout and restores the source afterwards;</li>
-        <li>writes <code>out/strength.json</code> with one row per mutant: status, category, reason,
-          evidence excerpt, label, duration and full-log SHA-256.</li>
+        <li>writes <code>out/strength.json</code> with one row per mutant: kind, function, status,
+          category, reason, evidence excerpt, label, duration and full-log SHA-256.</li>
       </ol>
       <p>
-        The status vocabulary matters. <strong>killed</strong> means Rattle proof checking rejected
-        the mutated implementation. <strong>survived</strong> means the wrong implementation still
-        passed. <strong>compile_error</strong>, <strong>timeout</strong> and
-        <strong>tool_error</strong> are reported separately and are never counted as killed: a
-        broken build or a slow machine is not evidence that a specification is strong. Proof-term
-        type errors raised while checking a theorem are classified as proof failures; failures
-        while building/type-checking the crate remain compile errors.
+        The status vocabulary distinguishes outcomes that the previous version collapsed. A failed
+        build that merely mentions “Checking the theorem” is no longer counted as a proof failure:
+        the classifier looks for actual proof diagnostics. <strong>counterexample</strong> requires
+        an explicit Rattle witness or goal-failure assignment. <strong>proof_rejected</strong>
+        means Rattle rejected a proof term, proof script reference, or proof type.
+        <strong>proof_inconclusive</strong> means proof checking failed without a concrete witness.
+        <strong>survived</strong> means the mutated implementation still passed.
+        <strong>compile_error</strong>, <strong>timeout</strong> and <strong>tool_error</strong> are
+        separate infrastructure outcomes and never count as proof refutation.
+      </p>
+      <p>
+        Equivalent controls are reported separately under <code>summary.controls</code>. They are
+        expected to survive; if a control fails proof checking, <code>dp strength</code> exits
+        non-zero with a proof-sensitivity diagnostic. That outcome is not a semantic counterexample.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle
 dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</code></pre>
@@ -108,29 +121,58 @@ dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</c
         not edit the original checkout and keeps relative Rattle module overrides working.
       </p>
 
-      <h2>Results</h2>
+      <h2>Results: semantic mutants</h2>
       <table>
-        <tr><th>Port</th><th>Baseline</th><th>Killed</th><th>Survived</th><th>Compile errors</th><th>Timeouts</th></tr>
-        <tr><td><code>adler2-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>byteorder-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>fnv-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>foldhash-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>hex-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>ipnet-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>rustc-hash-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>strsim-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><code>utf8parse-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
-        <tr><td><strong>Total</strong></td><td><strong>9/9</strong></td><td><strong>18/18</strong></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>0</strong></td></tr>
+        <tr><th>Port</th><th>Baseline</th><th>Proof-check failures</th><th>Counterexample</th><th>Proof rejected</th><th>Inconclusive</th><th>Equivalent control</th></tr>
+        <tr><td><code>adler2-rattle</code></td><td>accepted</td><td>2/2</td><td>1</td><td>0</td><td>1</td><td>survived</td></tr>
+        <tr><td><code>byteorder-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>2</td><td>0</td><td>proof rejected</td></tr>
+        <tr><td><code>fnv-rattle</code></td><td>accepted</td><td>2/2</td><td>1</td><td>0</td><td>1</td><td>inconclusive</td></tr>
+        <tr><td><code>foldhash-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>1</td><td>1</td><td>proof rejected</td></tr>
+        <tr><td><code>hex-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>2</td><td>0</td><td>proof rejected</td></tr>
+        <tr><td><code>ipnet-rattle</code></td><td>accepted</td><td>2/2</td><td>1</td><td>1</td><td>0</td><td>survived</td></tr>
+        <tr><td><code>rustc-hash-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>1</td><td>1</td><td>proof rejected</td></tr>
+        <tr><td><code>strsim-rattle</code></td><td>accepted</td><td>2/2</td><td>1</td><td>1</td><td>0</td><td>inconclusive</td></tr>
+        <tr><td><code>utf8parse-rattle</code></td><td>accepted</td><td>2/2</td><td>1</td><td>0</td><td>1</td><td>survived</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>9/9</strong></td><td><strong>18/18</strong></td><td><strong>5</strong></td><td><strong>8</strong></td><td><strong>5</strong></td><td><strong>3 survived / 6 failed</strong></td></tr>
       </table>
       <p>
-        Every mutated implementation changed observable behavior named by the port's contracts:
-        endianness, a modulus, a nibble, an edit-distance recurrence, a UTF-8 byte range, a network
-        boundary, a hash mixing step. Rattle rejected each one with a proof goal or proof-term
-        failure naming the affected function, such as <code>step</code>, <code>sums-chunk</code>,
-        <code>bytes-load</code>, <code>bytes-long_word</code>, <code>impl-Parser-advance</code>,
-        <code>slice-is_tail</code>, <code>v4-impl-Ipv4Net-netmask</code> or
-        <code>slices-swap_all</code>. On this fixed suite, the ports' specifications were strong
-        enough to distinguish the correct implementation from our wrong ones.
+        All 18 targeted mutations caused proof checking to fail. We did not independently establish
+        a semantic counterexample for every rejected mutant: five produced an explicit witness,
+        eight ended in proof-term or proof-script rejection, and five were inconclusive. The mutated
+        implementations did change the behavior named by the ports' contracts — endianness, a
+        modulus, a nibble, an edit-distance recurrence, a UTF-8 byte range, a network boundary, a
+        hash mixing step — and the diagnostics named affected functions such as <code>step</code>,
+        <code>sums-chunk</code>, <code>bytes-load</code>, <code>bytes-long_word</code>,
+        <code>impl-Parser-advance</code>, <code>slice-is_tail</code>,
+        <code>v4-impl-Ipv4Net-netmask</code> or <code>slices-swap_all</code>.
+      </p>
+
+      <h2>Equivalent controls: proof sensitivity to implementation form</h2>
+      <p>
+        Each port also has one behavior-preserving rewrite: commuted <code>+</code>, <code>^</code>
+        or <code>|</code>; reordered symmetric <code>min</code> arguments; an alpha-renamed loop
+        variable; a rewritten bound; or a local binding. If a proof survives the rewrite, the
+        contract is insensitive to that syntactic form. If the proof fails, the failure says more
+        about proof shape than about correctness.
+      </p>
+      <table>
+        <tr><th>Control</th><th>Rewrite</th><th>Outcome</th><th>What it shows</th></tr>
+        <tr><td><code>adler2</code></td><td>commute addition operands</td><td>survived</td><td>proof follows the rewrite</td></tr>
+        <tr><td><code>byteorder</code></td><td>rename loop index <code>i</code> to <code>j</code></td><td>proof rejected</td><td>a proof refers to <code>loop-i</code> by name</td></tr>
+        <tr><td><code>fnv</code></td><td>commute <code>^</code></td><td>inconclusive</td><td>tactic fails on equivalent form</td></tr>
+        <tr><td><code>foldhash</code></td><td>commute <code>^</code></td><td>proof rejected</td><td>proof term depends on the old orientation</td></tr>
+        <tr><td><code>hex</code></td><td>commute <code>|</code></td><td>proof rejected</td><td>proof term depends on operand order</td></tr>
+        <tr><td><code>ipnet</code></td><td>bind hostmask to a local variable</td><td>survived</td><td>proof follows a local let binding</td></tr>
+        <tr><td><code>rustc-hash</code></td><td>commute <code>^</code></td><td>proof rejected</td><td>proof term depends on the old orientation</td></tr>
+        <tr><td><code>strsim</code></td><td>reorder symmetric <code>min</code> arguments</td><td>inconclusive</td><td>arithmetic tactic fails on equivalent form</td></tr>
+        <tr><td><code>utf8parse</code></td><td><code>byte &lt; 0x80</code> → <code>byte &lt;= 0x7f</code></td><td>survived</td><td>proof follows the bound rewrite</td></tr>
+      </table>
+      <p>
+        Three controls survived; six failed proof checking. This is why the headline is “18/18
+        targeted mutations caused proof checking to fail,” not “18/18 implementations were proved
+        to violate their specification.” A proof-check failure on a semantic mutant can be
+        evidence of contract strength, but it can also be proof fragility. The status breakdown
+        and equivalent controls are the minimum needed to tell the two apart.
       </p>
 
       <h2>The same instrument catches a weak contract</h2>
@@ -145,51 +187,69 @@ dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</c
         We strengthened the contract with status limits, acceptance and exact balance effects for
         valid <code>post</code>/<code>reverse</code>, exact journal entries and history preservation,
         <code>step</code> dispatch, and a proved <code>post_then_reverse</code> composition. Then
-        <code>dp strength rattle-ledger-core</code> ran 12 mutants: always-reject post/reverse/step,
-        ignored amount, duplicate id, wrong status 42, wrong journal amount, erased history,
-        marking every entry reversed, wrong reversal direction, double reversal, and a composition
-        that skips the reverse. Result: <strong>12/12 killed</strong>, 0 survived, 0 compile errors,
-        0 timeouts. The public <code>strength.json</code> and <code>out/strength.json</code> hold
-        the plan and evidence.
+        <code>dp strength rattle-ledger-core</code> ran 12 semantic mutants plus one equivalent
+        control: result <strong>12/12 semantic mutations failed proof checking</strong> — 11 with
+        an explicit counterexample/witness and 1 inconclusive — with 0 survived, 0 compile errors,
+        0 timeouts. The equivalent control (commuting disjuncts of the <code>post</code> rejection
+        guard) survived. The public <code>strength.json</code> and <code>out/strength.json</code>
+        hold the plan and evidence.
       </p>
 
       <h2>What this does—and does not—prove</h2>
       <ul>
-        <li><strong>Positive signal:</strong> the nine port contracts are not vacuous against these
-          semantic mutants. Each rejected implementation violated a stated property, and the
-          proofs did not merely replay an unrelated theorem.</li>
+        <li><strong>Positive signal:</strong> all 18 targeted semantic mutations caused proof
+          checking to fail, while all baselines passed. Five have a displayed witness; the others
+          are proof-term rejections or inconclusive proof failures, not independently established
+          semantic counterexamples.</li>
+        <li><strong>Proof sensitivity:</strong> six of nine behavior-preserving controls also
+          failed proof checking. A rejected mutation is not automatically a semantic
+          counterexample; equivalent controls measure how much the proof depends on
+          implementation form.</li>
         <li><strong>Not an exhaustive score:</strong> two hand-picked mutants per port is a fixed
           suite, not a mutation score or random sample. Other wrong implementations may still pass
           these specifications.</li>
-        <li><strong>Specification scope:</strong> a killed mutant shows the contract says something
-          about that behavior; it does not show the specification is complete or equivalent to the
-          Rust crate's full API. Some ports explicitly document partial coverage.</li>
+        <li><strong>Specification scope:</strong> a proof-check failure shows the contract or proof
+          is sensitive to that change; it does not show the specification is complete or equivalent
+          to the Rust crate's full API. Some ports explicitly document partial coverage.</li>
         <li><strong>Trust boundaries:</strong> Rattle's frontend, backend, machine model and AnTT
           remain trusted; the result is about proof checking under the pinned toolchain
           <code>3237c1496</code> and Bazel 9.3.1, not a production security audit.</li>
-        <li><strong>Operational separation:</strong> baseline acceptance and a decision procedure
-          for separating proof rejection from compile errors and timeouts are part of the
-          instrument. A future surviving mutant or compile error would be reported explicitly, not
-          hidden in a single pass rate.</li>
+        <li><strong>Operational separation:</strong> baseline acceptance, distinct proof-failure
+          statuses, separate equivalent controls, and separate compile/timeout/tool errors are part
+          of the instrument. A surviving mutant, a rejected control or a compile error is reported
+          explicitly, not hidden in one pass rate.</li>
       </ul>
 
       <h2>Why it matters for a registry</h2>
       <p>
+        The probe also changed our own registry work. The ports prove a much wider functional
+        surface than our original Kani contracts did, so we used the comparison to strengthen five
+        contracts on the original crates: <code>adler2</code> streaming/resume hashing,
+        <code>hex</code> exact lowercase encoding, <code>byteorder</code> little-endian
+        read/write, <code>ipnet</code> netmask/network/broadcast, and <code>utf8parse</code>
+        two-byte UTF-8 transitions. Attempts to add wider <code>strsim</code> and
+        <code>rustc-hash</code> harnesses exceeded the Kani budget and were not adopted. The ports
+        are separate artifacts, not source-equivalence certificates, but they are a useful oracle
+        for contract scope.
+      </p>
+      <p>
         In an ecosystem where one developer can publish dozens of proved libraries in a week, the
         scarce resource is evidence quality. A green proof target answers “does the implementation
         meet this statement?”. Semantic mutation asks “does this statement distinguish the intended
-        implementation from a plausible wrong one?”. For imported ports and for our own Rattle-native
-        libraries, both questions belong in CI and in the review record.
+        implementation from a plausible wrong one?” — and equivalent controls ask whether the
+        proof answers the same question after a harmless refactor. For imported ports and for our
+        own Rattle-native libraries, all three questions belong in CI and in the review record.
       </p>
       <p>
         Next steps are broader automatic mutation operators, per-function plans for more ports and
         registry packages, and rerunning the same plans when the compiler or a port changes. The
         goal is not a leaderboard of mutant counts; it is a repeatable way to show which
-        specifications carry weight.
+        specifications carry weight and how fragile their proofs are.
       </p>
 
       <div class="cta-row">
-        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-ledger-core/out/strength.json">ledger-core strength.json</a>
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rattle-ports-strength/report.json">Public port-strength report</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-ledger-core/out/strength.json">ledger-core strength.json</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">dp strength docs</a>
         <a class="cta" href="../rattle-ecosystem/">Ecosystem week-one survey</a>
         <a class="cta" href="../rattle-ledger/">Ledger core article</a>

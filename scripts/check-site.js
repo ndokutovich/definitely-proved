@@ -200,7 +200,8 @@ const articleMarkers = {
   "articles/rattle-port-strength/index.html": [
     "We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications.",
     "third-party ports rebuilt and probed", "18/18", "adler2-rattle", "utf8parse-rattle",
-    "dp strength", "compile_error", "mutants rejected by proof checking", "Not an exhaustive score",
+    "dp strength", "compile_error", "semantic mutants failed proof checking", "Equivalent controls",
+    "Not an exhaustive score",
   ],
   "articles/rattle-ecosystem/index.html": [
     "A week of Rattle: 900 repositories, 78 port candidates, and what is actually proved",

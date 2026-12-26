@@ -74,8 +74,11 @@ Summary: proved=0 model_checked=3 tested=0 failed=0 stale=0 unchecked=1 build_er
 ```
 
 Use `--json` for the machine-readable report (schema `definitely-proved.consumer-report.v1`).
-The command exits non-zero when any property is `FAILED`, `STALE`, `BUILD_ERROR`, or `TOOL_ERROR`;
-`UNCHECKED` dependencies without contracts do not fail the check.
+By default the command exits non-zero for `FAILED`, `BUILD_ERROR`, or `TOOL_ERROR`; `STALE` is
+reported without failing CI, and `UNCHECKED` dependencies without contracts do not fail. Use
+`--strict` to add `STALE`, `--fail-on failed,stale,tool-error` to choose statuses explicitly, or
+`--fail-on-regression --baseline .dp-baseline.json` to block lost previously passing properties
+after dependency updates (save the baseline with `dp check --locked --json > .dp-baseline.json`).
 
 ### Verification modes
 
@@ -140,7 +143,7 @@ properties** (44 on external packages, 41 Rattle-native):
 | `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
 | `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 | `rattle-ledger` | 0.1.0 | Rattle-native | fixed chart of accounts and double-entry transitions preserving `Cash + Expense = Payable + Revenue` |
-| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, exact balance/journal/history effects, status limits, post-then-reverse restoration and 12/12 semantic mutants killed |
+| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, exact balance/journal/history effects, status limits, post-then-reverse restoration and 12/12 semantic mutants failing proof checking (11 counterexamples, 1 inconclusive) plus 1 surviving equivalent control |
 | `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides, 8 posting templates, balance projections, opening balances, and a proven journal scenario preserving the trial balance |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in

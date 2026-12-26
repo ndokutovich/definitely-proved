@@ -35,6 +35,12 @@ dp check --locked                 # attested evidence from the pinned registry
 dp check --locked --json          # machine-readable report
 dp check --locked --registry index.json --mode local   # local Kani/Rattle package checks
 dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
+
+# CI policies
+dp check --locked --strict                 # also fail on STALE (previous behavior)
+dp check --locked --fail-on failed,tool-error
+dp check --locked --json > .dp-baseline.json
+dp check --locked --fail-on-regression --baseline .dp-baseline.json
 ```
 
 For registry-level metrics use `dp coverage [--registry index.json] [--json]` (verification
@@ -55,15 +61,18 @@ overwrite a non-empty directory unless it is a prior `dp import` workspace. `--a
 version-pinned deterministic rewrites only to the generated copy and records them under
 `adaptations`; no public API is removed and no `build.rs`/proc-macro is emulated. The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows a
-searchable snapshot of the 300-crate matrix (`55` unchanged + `11` automatically adapted unproved
-accepted, `33` proved accepted, `10` accepted builds with dependencies; `site/compat/`). The
+searchable snapshot of the 300-crate matrix (`55` unchanged + `16` automatically adapted unproved
+accepted, `34` proved accepted, `10` accepted builds with dependencies; `site/compat/`). The
 reproducible crate lists, runner, raw/adapted results, and resolved dependency snapshot live in
 `benchmarks/rust-rattle-compatibility/`.
 
-Positive results require a crates.io source and a matching Cargo.lock checksum. `STALE`,
-`FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `UNCHECKED` dependencies do
-not. `local` and `replay` modes never fall back to registry evidence and do not run auxiliary
-native tests or mutant suites.
+Positive results require a crates.io source and a matching Cargo.lock checksum. By default
+`FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `STALE` is reported without
+failing, and `UNCHECKED` dependencies do not fail. `--strict` adds `STALE`;
+`--fail-on failed,stale,tool-error` chooses statuses explicitly; `--fail-on-regression --baseline
+<file>` fails if a previously passing property is lost after a dependency update (save a baseline
+with `dp check --locked --json > baseline.json`). `local` and `replay` modes never fall back to
+registry evidence and do not run auxiliary native tests or mutant suites.
 
 ### Build a Rattle project
 

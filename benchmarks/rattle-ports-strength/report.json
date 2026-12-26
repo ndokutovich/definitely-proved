@@ -1,0 +1,700 @@
+{
+  "schema": "definitely-proved.port-strength-report.v1",
+  "date": "2026-12-26",
+  "method": "dp strength --workspace on shallow clones of nine public Rattle ports; baseline proved first, then one declared source replacement per mutant in an isolated sibling copy. Semantic mutants are wrong implementations; equivalent controls are behavior-preserving rewrites.",
+  "toolchain": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+  },
+  "status_meaning": {
+    "counterexample": "Rattle displayed a concrete witness or goal-failure assignment.",
+    "proof_rejected": "Rattle rejected a proof term, proof script reference, or proof type.",
+    "proof_inconclusive": "Proof checking failed without a concrete witness.",
+    "survived": "The mutated implementation still passed proof checking.",
+    "compile_error": "Build or type-checking failed outside a proof diagnostic.",
+    "timeout": "The configured timeout expired.",
+    "tool_error": "The runner or Bazel failed to execute."
+  },
+  "summary": {
+    "ports": 9,
+    "baselines_accepted": 9,
+    "semantic": {
+      "total": 18,
+      "counterexample": 5,
+      "proof_rejected": 8,
+      "proof_inconclusive": 5,
+      "survived": 0,
+      "compile_error": 0,
+      "timeout": 0,
+      "tool_error": 0,
+      "proof_failures": 18
+    },
+    "controls": {
+      "total": 9,
+      "counterexample": 0,
+      "proof_rejected": 4,
+      "proof_inconclusive": 2,
+      "survived": 3,
+      "compile_error": 0,
+      "timeout": 0,
+      "tool_error": 0,
+      "proof_failures": 6
+    }
+  },
+  "ports": [
+    {
+      "port": "adler2-rattle",
+      "repository": "https://github.com/jiayaoqijia/adler2-rattle",
+      "commit": "fe9db6f26af497953b701f81bdb9873c903da884",
+      "target": "//adler2:adler2",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 0,
+          "proof_inconclusive": 0,
+          "proof_rejected": 0,
+          "survived": 1,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 1,
+        "proof_failures": 2,
+        "proof_inconclusive": 1,
+        "proof_rejected": 0,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 1,
+          "proof_failures": 2,
+          "proof_inconclusive": 1,
+          "proof_rejected": 0,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 1,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "from_checksum_wrong_mask",
+          "kind": "semantic",
+          "function": "Adler32::from_checksum",
+          "description": "from_checksum splits the checksum with a wrong low-bit modulus",
+          "status": "counterexample",
+          "category": "counterexample",
+          "diagnostic": "error: `impl-Adler32-from_checksum` has goals that its tactic doesn't prove",
+          "log_sha256": "2a94e68d2e73bf791b2e67fe67d4e18fe03b7a8383767516f7d31b12e6032767"
+        },
+        {
+          "id": "chunk_wrong_modulus",
+          "kind": "semantic",
+          "function": "chunk",
+          "description": "chunk reduces the weighted sum modulo 65520 instead of 65521",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: `sums-chunk` has goals that its tactic doesn't prove",
+          "log_sha256": "c51494f03c12139d5051b300cdf9826c9cd3d1bcdfd0817819e1c1045685844a"
+        },
+        {
+          "id": "control_add_operands_commuted",
+          "kind": "equivalent",
+          "function": "chunk",
+          "description": "commute the operands of the initial sum addition",
+          "status": "survived",
+          "category": "accepted",
+          "diagnostic": "mutated package still passed proof checking",
+          "log_sha256": "831a6f102e8d1dc93c3ab801eb8566c4b887a7811379e27751f32ee07d23571d"
+        }
+      ]
+    },
+    {
+      "port": "byteorder-rattle",
+      "repository": "https://github.com/jiayaoqijia/byteorder-rattle",
+      "commit": "2d70b9827d943816cea0ca49905e09386d55a834",
+      "target": "//byteorder:byteorder",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 1,
+          "proof_inconclusive": 0,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 0,
+        "proof_failures": 3,
+        "proof_inconclusive": 0,
+        "proof_rejected": 3,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 2,
+          "proof_inconclusive": 0,
+          "proof_rejected": 2,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 0,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "read_into_flips_endianness",
+          "kind": "semantic",
+          "function": "read_into",
+          "description": "read_into reads every number with the opposite byte order",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: as printed, the two types first differ where one has `(not known.args.big)` (expected), right after `generics.N-Number.of (number`, and the other has `known.args.big` (found)",
+          "log_sha256": "a410b99765c7b5c312f5d14f1c4b33376567544f32aa5e8b58f9830a5bfc5f7b"
+        },
+        {
+          "id": "swap_all_is_noop",
+          "kind": "semantic",
+          "function": "swap_all",
+          "description": "swap_all leaves every number unchanged",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: record `Rattle.byteorder.crate.needs.slices-swap_all-known-5` has no field `swap-numbers`",
+          "log_sha256": "047ebee0ed96de3f31690ea2ac1f3bc8fb0732cd46936991b727c63a79b7f9a1"
+        },
+        {
+          "id": "control_alpha_rename_swap_loop",
+          "kind": "equivalent",
+          "function": "swap_all",
+          "description": "rename the swap_all loop index from i to j",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: `loop-i` is not a field of record `slices-swap_all-given` (did you mean `loop-j`?) — its fields are `loop-j`, `loop-j-measure`",
+          "log_sha256": "bac6460fbbf3e08e7a24536162d3fe6378b63c52d5a6d3adc6a37afef5a56b32"
+        }
+      ]
+    },
+    {
+      "port": "fnv-rattle",
+      "repository": "https://github.com/jiayaoqijia/fnv-rattle",
+      "commit": "a7dd6dc99fb8e1ed2c97f70534a8e67dd42d35e4",
+      "target": "//fnv:fnv",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 1,
+          "proof_inconclusive": 1,
+          "proof_rejected": 0,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 1,
+        "proof_failures": 3,
+        "proof_inconclusive": 2,
+        "proof_rejected": 0,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 1,
+          "proof_failures": 2,
+          "proof_inconclusive": 1,
+          "proof_rejected": 0,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 0,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "step_wrong_prime",
+          "kind": "semantic",
+          "function": "step",
+          "description": "step multiplies by a neighbouring 64-bit prime",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: `step` has goals that its tactic doesn't prove",
+          "log_sha256": "87b46fe02c00a7f3b776d1beff4863ccd4d7a1ce030a7e7d989125e48e143597"
+        },
+        {
+          "id": "default_wrong_offset",
+          "kind": "semantic",
+          "function": "FnvHasher::default",
+          "description": "FnvHasher::default uses a wrong offset basis",
+          "status": "counterexample",
+          "category": "counterexample",
+          "diagnostic": "error: `impl-Default-for-FnvHasher-default` has goals that its tactic doesn't prove",
+          "log_sha256": "1fd3362ea06e74629c6873c473710dd1b26391b412ca48a806fafe58fc481341"
+        },
+        {
+          "id": "control_xor_operands_commuted",
+          "kind": "equivalent",
+          "function": "step",
+          "description": "commute the operands of xor in step",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: `step` has goals that its tactic doesn't prove",
+          "log_sha256": "00f028e00e83da747a28ff0798e5f095a263a106ada3ee0bafa8e2ce5acf0210"
+        }
+      ]
+    },
+    {
+      "port": "foldhash-rattle",
+      "repository": "https://github.com/jiayaoqijia/foldhash-rattle",
+      "commit": "5679473bdd61a8c8a088733424acf9c385eb7eca",
+      "target": "//foldhash:foldhash",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 1,
+          "proof_inconclusive": 0,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 0,
+        "proof_failures": 3,
+        "proof_inconclusive": 1,
+        "proof_rejected": 2,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 2,
+          "proof_inconclusive": 1,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 0,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "folded_multiply_drops_high",
+          "kind": "semantic",
+          "function": "folded_multiply",
+          "description": "folded_multiply returns only the low half",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: as printed, the two types differ only where one has `known.carrying_mul-low.result.0`",
+          "log_sha256": "723c49bf763b9a678a36188858619416641c6f3b087262a08cf454b5c92dca0f"
+        },
+        {
+          "id": "word_wrong_endian",
+          "kind": "semantic",
+          "function": "load",
+          "description": "load reads a long word in big-endian order",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: `bytes-load` has goals that its tactic doesn't prove",
+          "log_sha256": "939006d47be8c5981d0b56f39e1e198d813d99a92161817887fc920005b0c4e2"
+        },
+        {
+          "id": "control_xor_halves_commuted",
+          "kind": "equivalent",
+          "function": "folded_multiply",
+          "description": "commute low and high halves of the folded product",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: computed as far as they go, the two types first differ where one has `known.carrying_mul-low.result.1` (expected) and the other has `known.carrying_mul-low.result.0` (found)",
+          "log_sha256": "24df16eb10ab4a98c4e7a86a572360b50b545233ce8517f0b7a88fac3fa71806"
+        }
+      ]
+    },
+    {
+      "port": "hex-rattle",
+      "repository": "https://github.com/jiayaoqijia/hex-rattle",
+      "commit": "2d82edd420446598f90394ad5b278912b7ccc6f4",
+      "target": "//hex:hex",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 1,
+          "proof_inconclusive": 0,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 0,
+        "proof_failures": 3,
+        "proof_inconclusive": 0,
+        "proof_rejected": 3,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 2,
+          "proof_inconclusive": 0,
+          "proof_rejected": 2,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 0,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "encode_wrong_nibble_shift",
+          "kind": "semantic",
+          "function": "digits_of",
+          "description": "digits_of shifts the high nibble by 3 instead of 4",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: computed as far as they go, the two types differ only where one has `4` (expected) and the other has `3` (found)",
+          "log_sha256": "ede6a0133b86e81eac866e3b143c6680d2fb3b7876f0340f4d1cd37b82024f92"
+        },
+        {
+          "id": "decode_drops_high_nibble",
+          "kind": "semantic",
+          "function": "bytes_of",
+          "description": "bytes_of packs only the low nibble",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: computed as far as they go, the two types differ only where one has `known.value.result` (expected) and the other has `known.value.result * 16 % 256` (found)",
+          "log_sha256": "6c3f12586f0cea1c723512b044b131b6d3acc2b31dffbf138f8e9086ea3999d0"
+        },
+        {
+          "id": "control_or_operands_commuted",
+          "kind": "equivalent",
+          "function": "bytes_of",
+          "description": "commute the operands of bitwise or in byte decoding",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: computed as far as they go, the two types first differ where one has `known.value-2.result` (expected) and the other has `(known.value.result * 16 % 256)` (found)",
+          "log_sha256": "a301b94eadfe9ec107ee4162b48fc459edc7edebbf4c4a52c618a1ee2846c83b"
+        }
+      ]
+    },
+    {
+      "port": "ipnet-rattle",
+      "repository": "https://github.com/jiayaoqijia/ipnet-rattle",
+      "commit": "bf79dcfa18972bbee18286709b5b7c0ec8b9b056",
+      "target": "//ipnet:ipnet",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 0,
+          "proof_inconclusive": 0,
+          "proof_rejected": 0,
+          "survived": 1,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 1,
+        "proof_failures": 2,
+        "proof_inconclusive": 0,
+        "proof_rejected": 1,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 1,
+          "proof_failures": 2,
+          "proof_inconclusive": 0,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 1,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "first_of_drops_subtraction",
+          "kind": "semantic",
+          "function": "first_of",
+          "description": "first_of returns the masked host bits instead of the network start",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: computed as far as they go, the two types differ only where one has `bit_and known.args.addr (2 ^ (32 - known.args.prefix_len) - 1)`",
+          "log_sha256": "26b0b1312c2347566ec3e65fabe2ae21eaa81472aef2fb4892ac2074e0b095e4"
+        },
+        {
+          "id": "netmask_always_all_ones",
+          "kind": "semantic",
+          "function": "Ipv4Net::netmask",
+          "description": "Ipv4Net::netmask ignores the prefix length",
+          "status": "counterexample",
+          "category": "counterexample",
+          "diagnostic": "error: `v4-impl-Ipv4Net-netmask` has goals that its tactic doesn't prove",
+          "log_sha256": "2b85cb120b904263f6ac23338dc2e95b99abd0b6db6311984589ed877c1f4c59"
+        },
+        {
+          "id": "control_netmask_local_binding",
+          "kind": "equivalent",
+          "function": "Ipv4Net::netmask",
+          "description": "bind hostmask_of(self.prefix_len) to a local variable",
+          "status": "survived",
+          "category": "accepted",
+          "diagnostic": "mutated package still passed proof checking",
+          "log_sha256": "5755fd33e635d1763a0a0738735f666c450b4f223e079d136f12663a010eefcd"
+        }
+      ]
+    },
+    {
+      "port": "rustc-hash-rattle",
+      "repository": "https://github.com/jiayaoqijia/rustc-hash-rattle",
+      "commit": "c048b9060eb6007376c8e7d7cab09b30a520abf4",
+      "target": "//rustc_hash:rustc_hash",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 1,
+          "proof_inconclusive": 0,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 0,
+        "proof_failures": 3,
+        "proof_inconclusive": 1,
+        "proof_rejected": 2,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 2,
+          "proof_inconclusive": 1,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 0,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "multiply_mix_drops_high",
+          "kind": "semantic",
+          "function": "multiply_mix",
+          "description": "multiply_mix returns only the low half",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: as printed, the two types differ only where one has `known.carrying_mul-low.result.0`",
+          "log_sha256": "39d9ec9bd6e1496f98c3b10b21e6dd91745e7a7601f1377c95bf7d91527c1024"
+        },
+        {
+          "id": "long_word_wrong_endian",
+          "kind": "semantic",
+          "function": "long_word",
+          "description": "long_word reads a long word in big-endian order",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: `bytes-long_word` has goals that its tactic doesn't prove",
+          "log_sha256": "b04059fa90f8a525f0833b13c94f38e9fac1660bf675f7bb2791e8f663ad39f6"
+        },
+        {
+          "id": "control_xor_halves_commuted",
+          "kind": "equivalent",
+          "function": "multiply_mix",
+          "description": "commute low and high halves of the multiply mix",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: computed as far as they go, the two types first differ where one has `known.carrying_mul-low.result.1` (expected) and the other has `known.carrying_mul-low.result.0` (found)",
+          "log_sha256": "fc2e3e525dd5b9da5f88bab22c9e9f03de477838e8007c6be0b24f2616ac26c2"
+        }
+      ]
+    },
+    {
+      "port": "strsim-rattle",
+      "repository": "https://github.com/jiayaoqijia/strsim-rattle",
+      "commit": "953c74373cb709ef136631bf5bdc5602d67ba9ad",
+      "target": "//strsim:strsim",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 1,
+          "proof_inconclusive": 1,
+          "proof_rejected": 0,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 1,
+        "proof_failures": 3,
+        "proof_inconclusive": 1,
+        "proof_rejected": 1,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 1,
+          "proof_failures": 2,
+          "proof_inconclusive": 0,
+          "proof_rejected": 1,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 0,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "hamming_counts_equalities",
+          "kind": "semantic",
+          "function": "generic_hamming",
+          "description": "generic_hamming counts equal positions instead of differences",
+          "status": "counterexample",
+          "category": "counterexample",
+          "diagnostic": "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.",
+          "log_sha256": "a3c3efc79882c51b1eff98cafa2464a454eabeeca6adc972a97c6601cfecb956"
+        },
+        {
+          "id": "levenshtein_drops_insert_delete",
+          "kind": "semantic",
+          "function": "next_levenshtein",
+          "description": "next_levenshtein keeps only the substitution cost",
+          "status": "proof_rejected",
+          "category": "proof_rejected",
+          "diagnostic": "error: module `Rattle.strsim.crate.needs` has no `rows-next_levenshtein-overflow_add-left-2-goal` that can be named from here (did you mean `rows-next_levenshtein-overflow_add-left-goal`?). Further on in this line, not found: `rows-next_levenshtein-overflow_add-left-3-goal` (did you mean `rows-next_levenshtein-overflow_add-left-goal`?)",
+          "log_sha256": "f91cc628ebe7641817746f471a8778d456c142f5e587805b27dcd90eb46ac642"
+        },
+        {
+          "id": "control_min_operands_commuted",
+          "kind": "equivalent",
+          "function": "next_levenshtein",
+          "description": "reorder the symmetric min arguments in the Levenshtein recurrence",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: under `only` the hypotheses are just those that the goal binds: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.columns.left` = 18446744073709551615, `address_space known.target` = 18446744073709551616. It read 4 hypotheses about numbers. 3 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`",
+          "log_sha256": "7ccf49fca4bceca3a7e9f1ef1b07ebd80d81074a7a4e4e7144ed8d8e84f057aa"
+        }
+      ]
+    },
+    {
+      "port": "utf8parse-rattle",
+      "repository": "https://github.com/jiayaoqijia/utf8parse-rattle",
+      "commit": "990b8285265e6309b765de0b4d6a88faa33a73d4",
+      "target": "//utf8parse:utf8parse",
+      "baseline": "accepted",
+      "summary": {
+        "compile_error": 0,
+        "controls": {
+          "compile_error": 0,
+          "counterexample": 0,
+          "proof_failures": 0,
+          "proof_inconclusive": 0,
+          "proof_rejected": 0,
+          "survived": 1,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 1
+        },
+        "counterexample": 1,
+        "proof_failures": 2,
+        "proof_inconclusive": 1,
+        "proof_rejected": 0,
+        "semantic": {
+          "compile_error": 0,
+          "counterexample": 1,
+          "proof_failures": 2,
+          "proof_inconclusive": 1,
+          "proof_rejected": 0,
+          "survived": 0,
+          "timeout": 0,
+          "tool_error": 0,
+          "total": 2
+        },
+        "survived": 1,
+        "timeout": 0,
+        "tool_error": 0,
+        "total": 3
+      },
+      "mutants": [
+        {
+          "id": "ascii_boundary_off_by_one",
+          "kind": "semantic",
+          "function": "Parser::advance",
+          "description": "Parser::advance treats 0x7f as non-ASCII",
+          "status": "proof_inconclusive",
+          "category": "proof_inconclusive",
+          "diagnostic": "error: `impl-Parser-advance` has goals that its tactic doesn't prove",
+          "log_sha256": "38469cad78efcf906dfc7eaa141c042a37f31703a11ed034bdd76c318f255c62"
+        },
+        {
+          "id": "tail_predicate_wrong_range",
+          "kind": "semantic",
+          "function": "is_tail",
+          "description": "is_tail accepts bytes with top bits 11 instead of 10",
+          "status": "counterexample",
+          "category": "counterexample",
+          "diagnostic": "error: `slice-is_tail` has goals that its tactic doesn't prove",
+          "log_sha256": "adabb2a39de14ee20cde8c3561b890305a8e20fcc5ccb2445a22fb2efd7f0467"
+        },
+        {
+          "id": "control_ascii_bound_rewritten",
+          "kind": "equivalent",
+          "function": "Parser::advance",
+          "description": "rewrite byte < 0x80 as byte <= 0x7f",
+          "status": "survived",
+          "category": "accepted",
+          "diagnostic": "mutated package still passed proof checking",
+          "log_sha256": "bcd3621e6ab7bfafcbe78992b3d70471e21fc899747ba27d1ddea9ff77f97272"
+        }
+      ]
+    }
+  ]
+}

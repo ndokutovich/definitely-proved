@@ -73,7 +73,13 @@ dp check --locked --json
 
 # локально проверить закреплённые пакеты через Kani / Rattle
 dp check --locked --registry index.json --mode local
-dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</code></pre>
+dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"
+
+# политики CI
+dp check --locked --strict
+dp check --locked --fail-on failed,tool-error
+dp check --locked --json > .dp-baseline.json
+dp check --locked --fail-on-regression --baseline .dp-baseline.json</code></pre>
       <p>
         Реестр — статический <code>index.json</code>; без <code>--registry</code> CLI использует
         локальный <code>index.json</code>, если он есть, или скачивает индекс, закреплённый за тегом
@@ -118,10 +124,26 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
         <tr><td><code>BUILD_ERROR</code> / <code>TOOL_ERROR</code></td><td>Проверяющий инструмент не смог собрать или запуститься</td></tr>
       </table>
       <p>
-        Команда завершается ненулевым кодом при <code>FAILED</code>, <code>STALE</code>,
-        <code>BUILD_ERROR</code> или <code>TOOL_ERROR</code>. Обычные <code>UNCHECKED</code>
-        зависимости — крейты без контракта — не валят проверку. Человеческий вывод скрывает
-        зависимости без контрактов, если не передан <code>--all</code>; JSON-вывод полный.
+        По умолчанию команда завершается ненулевым кодом при <code>FAILED</code>,
+        <code>BUILD_ERROR</code> или <code>TOOL_ERROR</code>. <code>STALE</code> сообщается как
+        неблокирующее предупреждение, а обычные <code>UNCHECKED</code> зависимости — крейты без
+        контракта — не валят проверку. Человеческий вывод скрывает зависимости без контрактов,
+        если не передан <code>--all</code>; JSON-вывод полный. Политика задаётся явно:
+      </p>
+      <ul>
+        <li><code>--strict</code> добавляет <code>STALE</code> в блокирующий набор (старое поведение).</li>
+        <li><code>--fail-on failed,stale,tool-error</code> (также <code>build-error</code>,
+          <code>unchecked</code>) явно заменяет блокирующий набор.</li>
+        <li><code>--fail-on-regression --baseline FILE</code> сравнивает с сохранённым JSON-baseline
+          <code>consumer-report.v1</code> (сохранить: <code>dp check --locked --json &gt;
+          .dp-baseline.json</code>). Свойство, которое в baseline проходило, а теперь не проходит —
+          или исчезло, пока пакет остаётся в lock-файле — валит проверку как регрессия после
+          обновления зависимостей. Без <code>--baseline</code> используется
+          <code>.dp-baseline.json</code>, если он есть.</li>
+      </ul>
+      <p>
+        В отчёт и JSON входит активный <code>policy</code>; в режиме регрессий JSON также содержит
+        список <code>regressions</code>.
       </p>
 
       <h2>Использование в GitHub Actions</h2>
@@ -162,6 +184,40 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
         сторона видна в строке <code>STALE</code>: шире покрытие крейтов — 70 совпадений с другими
         версиями этих крейтов. Все положительные результаты в выборке — только Kani, поэтому
         Rattle-compatible совпадений по-прежнему 0/30.
+      </p>
+      <h3>Охват репозиториев насыщен</h3>
+      <p>
+        Разбиение результатов по крейтам показывает, что основной показатель охвата репозиториев
+        больше не различает дальнейший прогресс:
+      </p>
+      <table>
+        <tr><th>Набор крейтов</th><th>Репозиториев с положительным совпадением</th></tr>
+        <tr><td><code>fnv</code></td><td>26/30</td></tr>
+        <tr><td><code>strsim</code></td><td>25/30</td></tr>
+        <tr><td><code>utf8parse</code></td><td>24/30</td></tr>
+        <tr><td><code>fnv</code> + <code>strsim</code></td><td><strong>29/30</strong></td></tr>
+        <tr><td><code>fnv</code> + <code>utf8parse</code></td><td><strong>29/30</strong></td></tr>
+        <tr><td>Весь реестр</td><td><strong>29/30</strong></td></tr>
+      </table>
+      <p>
+        Два крейта уже покрывают все репозитории, которые покрывает весь реестр. Для оценки
+        прогресса используйте покрытие экземпляров зависимостей, глубину верификации и
+        per-property свидетельства, а не охват репозиториев.
+      </p>
+      <h3>STALE и политика CI</h3>
+      <table>
+        <tr><th>Состояние на 2026-12-26</th><th>Репозиториев</th></tr>
+        <tr><td>Есть положительные результаты и STALE</td><td><strong>27/30</strong></td></tr>
+        <tr><td>Есть положительные результаты без STALE</td><td>2 (<code>starship/starship</code>, <code>actix/actix-web</code>)</td></tr>
+        <tr><td>Нет ни того, ни другого</td><td>1 (<code>BurntSushi/ripgrep</code>)</td></tr>
+      </table>
+      <p>
+        При прежнем правиле выхода по любому статусу 27/30 репозиториев (90%) получили бы красный
+        CI из-за <code>STALE</code>, несмотря на положительные результаты свойств. Поэтому
+        <code>STALE</code> теперь неблокирующий по умолчанию: <code>--strict</code> возвращает
+        строгий gate, <code>--fail-on</code> выбирает статусы явно, а
+        <code>--fail-on-regression</code> блокирует только потерю ранее проходивших свойств после
+        обновления зависимостей.
       </p>
       <p>
         Чтобы увидеть больше одной цифры, <code>dp coverage [--registry index.json] [--json]</code>
