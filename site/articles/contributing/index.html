@@ -42,6 +42,7 @@
         scope information for a reviewer to see what the result does <em>not</em> claim. A green build
         is necessary; it is not sufficient.
       </p>
+      <p class="note"><strong>Main question:</strong> how do I add a reproducible contract?</p>
 
       <h2>What belongs in the registry</h2>
       <ul>
@@ -91,7 +92,7 @@ dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --backend kani
 dp index
 dp index --check
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --json
-# with the pull-request base for semantic diff checks
+# with the pull-request base for structural/textual diff checks
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --diff-base origin/main --json
 
 # 5. optional final replay checks
@@ -105,17 +106,50 @@ dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --js
         functions that are outside the contract.
       </p>
 
+      <h2>Worked example: reproduce adler2 end to end</h2>
+      <p>
+        The existing <code>contracts/adler2-2.0.1</code> package is a complete Kani example with two
+        harnesses: <code>adler32_4_matches_definition</code> and
+        <code>adler32_streaming_resume_matches_single_pass</code>. Reproduce it from a clean clone,
+        then follow the same path for a new property:
+      </p>
+      <pre><code>git clone https://github.com/ndokutovich/definitely-proved
+cd definitely-proved
+cargo build --release -p definitely-proved --locked
+export PATH="$PWD/target/release:$PATH"
+# Kani 0.68.0 / CBMC 6.11.0 must be on PATH for --backend kani / --replay-kani
+
+dp validate contracts/adler2-2.0.1
+dp verify --package contracts/adler2-2.0.1 --backend kani
+dp check-contribution contracts/adler2-2.0.1 --replay-kani --json
+
+# For a new property: branch, add a harness in kani/src/lib.rs and a matching
+# property in contract.json, then regenerate the index.
+git switch -c feat/adler2-example-property
+dp verify --package contracts/adler2-2.0.1 --backend kani
+dp index
+git add contracts/adler2-2.0.1 tools/dp index.json
+dp check-contribution contracts/adler2-2.0.1 --diff-base origin/main --json
+dp check-contribution contracts/adler2-2.0.1 --replay-kani --json
+git commit -m "feat(adler2): add a Kani property"
+git push -u origin feat/adler2-example-property
+# Open a pull request with the repository template; CI reruns the same checks.</code></pre>
+
       <h2>What the contribution gate checks</h2>
       <p>
         <code>dp check-contribution</code> emits schema
         <code>definitely-proved.contribution-check.v1</code> and checks layout, path safety,
         manifest shape, license allowlist, source and archive pins, generated-file freshness in an
         isolated copy, evidence status and harness set, and registry uniqueness. With
-        <code>--diff-base &lt;base-ref&gt;</code>, it rejects removed properties or harnesses, deleted
-        proof/spec/source files, changed <code>requires</code>/<code>ensures</code>, removed
-        <code>#[total]</code> attributes, new <code>proved = False</code> / <code>unproved</code> /
-        <code>axioms</code> / <code>axiom</code> declarations, and Kani <code>kani::assume</code> or
-        removed assertions; other semantic changes are review warnings. It always reports
+        <code>--diff-base &lt;base-ref&gt;</code>, it detects selected structural and textual changes
+        associated with contract weakening: removed properties or harnesses, deleted proof/spec/source
+        files, changed <code>requires</code>/<code>ensures</code>, removed <code>#[total]</code>
+        attributes, new <code>proved = False</code> / <code>unproved</code> / <code>axioms</code> /
+        <code>axiom</code> declarations, and Kani <code>kani::assume</code> or a reduced assertion
+        count. This is not a full semantic diff: for example, replacing
+        <code>assert_eq!(result, expected)</code> with <code>assert_eq!(result, result)</code>
+        preserves the assertion count and is not caught by that count check. Human review remains
+        necessary to assess semantic changes. The gate always reports
         <code>human_review.required: true</code>. Passing the gate means the package is reviewable,
         not merged.
       </p>

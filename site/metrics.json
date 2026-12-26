@@ -1,0 +1,41 @@
+{
+  "schema": "definitely-proved.site-metrics.v1",
+  "registry": {
+    "packages": 29,
+    "external_packages": 23,
+    "rattle_native_packages": 6,
+    "properties": 85,
+    "external_properties": 44,
+    "rattle_native_properties": 41,
+    "kani_packages": 15,
+    "kani_crates": 9
+  },
+  "compatibility": {
+    "top_crates": 300,
+    "unchanged_unproved": 55,
+    "adapted_unproved": 16,
+    "unproved_total": 71,
+    "proved_total": 34,
+    "adapted_proved": 1,
+    "dependency_free_total": 130,
+    "dependency_free_unproved": 50,
+    "with_dependencies_total": 170,
+    "with_dependencies_unproved": 5,
+    "multi_package_failures": 147,
+    "multi_package_without_root_blocker": 138,
+    "api_calls_verified": 20
+  },
+  "ports": {
+    "candidate_crates": 78,
+    "candidate_repositories": 78,
+    "candidate_owners": {
+      "jiayaoqijia": 78
+    },
+    "proved_accepted": 6,
+    "proved_failed": 18,
+    "proved_not_run": 54,
+    "unproved_accepted": 24,
+    "blocked": 54,
+    "candidate_only": 0
+  }
+}

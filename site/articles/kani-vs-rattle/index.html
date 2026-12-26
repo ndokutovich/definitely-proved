@@ -41,6 +41,7 @@
         unmodified Rust under bounded harnesses. Rattle proves AnTT contracts over its Rust dialect, with a
         different adaptation and trust story. They are complementary tools, not interchangeable checkmarks.
       </p>
+      <p class="note"><strong>Main question:</strong> which verification method should I use for a particular property?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>26</b><span>functions in the frontend corpus</span></div>
@@ -57,7 +58,7 @@
         <code>MODEL_CHECKED</code>, not <code>PROVED</code>.
       </p>
       <div class="panel">
-        <h3>Current Kani packages in the registry</h3>
+        <h3>Two examples of Kani-backed contracts</h3>
         <ul>
           <li><code>hex 0.4.3</code> — lowercase encode/decode round-trip over a bounded 4-byte input.</li>
           <li><code>ipnet</code> (7 versions, 2.9.0–2.12.3) — <code>Ipv4Net::contains</code> against prefix-mask membership for all 32-bit IPv4 addresses and prefix lengths 0..=32.</li>
@@ -70,7 +71,7 @@
         successful harness only covers the property and assumptions recorded for that harness.
       </p>
 
-      <h2>Rattle: contracts, unbounded proofs, adapted dialect</h2>
+      <h2>Rattle: contracts, AnTT proofs, adapted dialect</h2>
       <p>
         Rattle takes a Rattle library (a Rust-dialect <code>.rt</code> source or original
         <code>.rs</code> root, AnTT specifications, and proofs) and discharges the declared contracts
@@ -110,7 +111,7 @@
       </p>
       <ul>
         <li><strong>L4 — formally verified:</strong> every positive declared property has a current formal result (Rattle accepted or Kani harness verified).</li>
-        <li><strong>L5 — usable Rattle library:</strong> installable Rattle package with accepted library proof; it can be consumed by a Rattle project.</li>
+        <li><strong>L5 — installable Rattle library:</strong> the package ships a usable Rattle library (for a Rattle-native package, <code>src/lib.rt</code> in <code>rattle.files</code>, checked separately from L4; for an external package, an accepted Rattle proof is also required).</li>
         <li><strong>L6 — equivalent to original Rust source:</strong> direct-source harness identity or a mechanically checked translation certificate; manual adaptation alone is not enough.</li>
       </ul>
       <p>
@@ -120,10 +121,20 @@
         flags separate prevents a single badge from hiding that difference.
       </p>
 
+      <h2>Kani vs Rattle: a fair comparison</h2>
+      <table>
+        <tr><th>Question</th><th>Kani</th><th>Rattle</th></tr>
+        <tr><td>Can check original Rust source?</td><td>Yes, in the supported harness/compiler area</td><td>Depends on Rust-dialect compatibility; the proof is about the Rattle source and MIR</td></tr>
+        <tr><td>Can produce a counterexample?</td><td>Yes, a concrete model-checking witness when found</td><td>Proof failure or open goal; not necessarily a concrete counterexample</td></tr>
+        <tr><td>Can establish a claim over its declared scope?</td><td>Yes, for the harness bounds and assumptions (bounded exhaustive)</td><td>Yes, when the proof succeeds under its preconditions and scope</td></tr>
+        <tr><td>Guarantees the specification is the right one?</td><td>No</td><td>No</td></tr>
+        <tr><td>Guarantees a rewritten implementation is equivalent?</td><td>Does not follow automatically</td><td>Does not follow automatically</td></tr>
+      </table>
+
       <h2>How to choose</h2>
       <ul>
         <li><strong>Use Kani</strong> to check a specific property of unmodified Rust with bounded inputs, especially when you want a counterexample or a small harness around existing code.</li>
-        <li><strong>Use Rattle</strong> for unbounded arithmetic-style proofs, AnTT contracts, and composable libraries/apps built from Rattle packages.</li>
+        <li><strong>Use Rattle</strong> for AnTT contracts over the declared preconditions, including arithmetic-style proofs and composable libraries/apps built from Rattle packages; do not read “proved” as “unqualified”.</li>
         <li><strong>Do not</strong> silently turn a Kani-only contract into a Rattle dependency: <code>dp add</code> rejects it because there is no <code>src/lib.rt</code> library to install.</li>
         <li><strong>Always read the scope and trust boundary</strong>: a <code>MODEL_CHECKED</code> property is bounded, and a <code>PROVED</code> property is about the adapted artifact.</li>
       </ul>

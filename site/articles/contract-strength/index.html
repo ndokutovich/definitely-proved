@@ -43,12 +43,13 @@
         surviving mutant, the strengthened specification, and why mutation belongs in a contract
         registry.
       </p>
+      <p class="note"><strong>Main question:</strong> how can we tell that a proved contract is strong enough?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>1</b><span>weak contract found by mutation</span></div>
         <div class="stat"><b>return 0</b><span>mutant accepted by old bounds</span></div>
         <div class="stat"><b>≡</b><span>exact equality in the strengthened contract</span></div>
-        <div class="stat"><b>4</b><span>Rattle-native libraries with verify.json evidence</span></div>
+        <div class="stat"><b>3</b><span>proof experiments: original, surviving mutant, rejected mutant</span></div>
       </div>
 
       <h2>The composed library</h2>
@@ -121,8 +122,9 @@ ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
         <code>rattle-libs/rattle-budget/out/verify.json</code>:
         <code>build.status = accepted</code>, <code>category = theorem_verified</code>, with the pinned
         Rattle commit and compiler SHA-256. Equivalent <code>out/verify.json</code> records were
-        generated for <code>rattle-allocation</code>, <code>rattle-money</code>, <code>rattle-ledger</code> and <code>rattle-ledger-core</code>, so the
-        index marks all six Rattle-native libraries with stored formal evidence and <code>L4 = true</code>.
+        generated for <code>rattle-allocation</code>, <code>rattle-money</code>, <code>rattle-ledger</code>,
+        <code>rattle-ledger-core</code>, and <code>rattle-ledger-enterprise</code>, so the index marks
+        all six Rattle-native libraries with stored formal evidence and <code>L4 = true</code>.
       </p>
       <p class="note">
         Boundaries still apply: this is a Rattle-native library (not an external Rust crate), Rattle
@@ -151,8 +153,17 @@ ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
         specification before celebrating the theorem.
       </div>
 
+      <p>
+        The same contract-strength loop now continues in the Ledger experiment: the initial
+        <code>rattle-ledger-core</code> contract was strengthened with acceptance, exact balance and
+        history clauses, and <code>dp strength</code> rejected 12 targeted semantic mutants. See the
+        <a href="../rattle-port-strength/">Ledger mutation section</a> for the public plan and
+        evidence.
+      </p>
+
       <div class="cta-row">
         <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-budget">rattle-budget package</a>
+        <a class="cta" href="../rattle-port-strength/">Ledger mutation experiment</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-budget/out/verify.json">verify.json</a>
         <a class="cta" href="../rounded-div/">The rounded-div case study</a>
         <a class="cta" href="../../articles/">All articles</a>

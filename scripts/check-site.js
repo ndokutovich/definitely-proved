@@ -33,6 +33,7 @@ const files = [
   "articles/rattle-port-strength/index.html",
   "articles/rattle-port-strength/index.ru.html",
   "favicon.svg",
+  "metrics.json",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -121,12 +122,12 @@ for (const target of [
   check(linked.includes('href="../../articles/"'), target + " does not link the articles catalog");
 }
 check(article.includes("assets/rounded-div-cover.png"), "article missing cover image");
-check(article.includes("29") && article.includes("85"), "rounded-div article missing updated registry count");
+check(article.includes("8,128") && article.includes("65,280"), "rounded-div article missing static case-study metrics");
 check(article.includes("What comes next?"), "rounded-div article missing next section");
 
 const articleMarkers = {
   "articles/rust-rattle-compatibility/index.html": [
-    "How much of the Rust ecosystem can Rattle compile today?",
+    "How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?",
     "300/300",
     "55 compiled unproved",
     "33 also passed the proved build",
@@ -163,6 +164,8 @@ const articleMarkers = {
     "attested",
     "replay",
     "21/30",
+    "29/30",
+    "133/16,180",
     "33/16,183",
     "L0",
     "L6",
@@ -183,8 +186,7 @@ const articleMarkers = {
     "settle_payable",
     "reverse_payment",
     "theorem_verified",
-    "29",
-    "85 recorded properties",
+    "no universal invariant",
   ],
   "articles/contributing/index.html": [
     "How to contribute a contract",
@@ -201,7 +203,7 @@ const articleMarkers = {
     "dp strength", "compile_error", "mutants rejected by proof checking", "Not an exhaustive score",
   ],
   "articles/rattle-ecosystem/index.html": [
-    "A week of Rattle: 900 repositories, 78 ports, and what is actually proved",
+    "A week of Rattle: 900 repositories, 78 port candidates, and what is actually proved",
     "Distinct coverage layers",
     "Unchanged build acceptance",
     "Automatically adapted build",
@@ -216,7 +218,8 @@ const articleMarkers = {
     "596",
     "port-crosswalk.md",
     "Production 3-tier stack",
-    "check-contribution --diff-base",
+    "--diff-base",
+    "port-strength",
   ],
 };
 for (const [file, markers] of Object.entries(articleMarkers)) {
@@ -225,6 +228,44 @@ for (const [file, markers] of Object.entries(articleMarkers)) {
     check(content.includes(marker), file + " missing marker: " + marker);
   }
 }
+
+for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("index.html") && p !== "articles/index.html")) {
+  const html = fs.readFileSync(path.join(root, rel), "utf8");
+  check(html.includes('<p class="note"><strong>Main question:</strong>'), rel + " missing Main question block");
+}
+for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("index.ru.html") && p !== "articles/index.ru.html")) {
+  const html = fs.readFileSync(path.join(root, rel), "utf8");
+  check(html.includes('<p class="note"><strong>\u0413\u043b\u0430\u0432\u043d\u044b\u0439 \u0432\u043e\u043f\u0440\u043e\u0441:</strong>'), rel + " missing RU main-question block");
+}
+
+// One source for dynamic site counters, derived from the registry and benchmark JSON.
+const { computeMetrics } = require("./site-metrics.js");
+const metricsText = fs.readFileSync(path.join(root, "metrics.json"), "utf8");
+check(metricsText === JSON.stringify(computeMetrics(), null, 2) + "\n", "site/metrics.json is stale; run node scripts/site-metrics.js --write");
+const metrics = JSON.parse(metricsText);
+const checkLockedEn = fs.readFileSync(path.join(root, "articles", "check-locked", "index.html"), "utf8");
+const checkLockedRu = fs.readFileSync(path.join(root, "articles", "check-locked", "index.ru.html"), "utf8");
+check(checkLockedEn.includes(`<b>${metrics.registry.packages}</b>`), "check-locked EN registry package count is stale");
+check(checkLockedRu.includes(`<b>${metrics.registry.packages}</b>`), "check-locked RU registry package count is stale");
+check(checkLockedEn.includes(`${metrics.registry.properties} properties`), "check-locked EN property count is stale");
+check(checkLockedRu.includes(`${metrics.registry.properties} \u0441\u0432\u043e\u0439\u0441\u0442\u0432`), "check-locked RU property count is stale");
+check(checkLockedEn.includes("21/30") && checkLockedEn.includes("33/16,183"), "check-locked EN lost the 2026-12-22 historical snapshot");
+check(checkLockedRu.includes("21/30") && checkLockedRu.includes("33/16 183"), "check-locked RU lost the 2026-12-22 historical snapshot");
+const ecoEn = fs.readFileSync(path.join(root, "articles", "rattle-ecosystem", "index.html"), "utf8");
+const ecoRu = fs.readFileSync(path.join(root, "articles", "rattle-ecosystem", "index.ru.html"), "utf8");
+check(ecoEn.includes(`${metrics.registry.packages} registry packages / ${metrics.registry.properties} recorded properties`), "ecosystem EN registry snapshot is stale");
+check(ecoRu.includes(`${metrics.registry.packages} \u043f\u0430\u043a\u0435\u0442\u043e\u0432 \u0440\u0435\u0435\u0441\u0442\u0440\u0430 / ${metrics.registry.properties} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u044b\u0445 \u0441\u0432\u043e\u0439\u0441\u0442\u0432`), "ecosystem RU registry snapshot is stale");
+check(ecoEn.includes(`${metrics.ports.candidate_crates}/300`) && ecoRu.includes(`${metrics.ports.candidate_crates}/300`), "ecosystem port-candidate count is stale");
+const compatEn = fs.readFileSync(path.join(root, "articles", "rust-rattle-compatibility", "index.html"), "utf8");
+const compatRu = fs.readFileSync(path.join(root, "articles", "rust-rattle-compatibility", "index.ru.html"), "utf8");
+for (const [name, html] of [["compat EN", compatEn], ["compat RU", compatRu]]) {
+  for (const value of [metrics.compatibility.unproved_total, metrics.compatibility.proved_total, metrics.compatibility.dependency_free_total, metrics.compatibility.with_dependencies_total]) {
+    check(html.includes(String(value)), `${name} lost benchmark metric ${value}`);
+  }
+}
+const version = fs.readFileSync(path.join(__dirname, "..", "tools", "dp", "Cargo.toml"), "utf8").match(/^version\s*=\s*"([^"]+)"/m);
+check(version, "cannot read CLI version from tools/dp/Cargo.toml");
+check(checkLockedEn.includes(`dp-v${version[1]}`) && checkLockedRu.includes(`dp-v${version[1]}`), "check-locked action/registry pin does not match the CLI version");
 
 const compat = fs.readFileSync(path.join(root, "compat", "index.html"), "utf8");
 for (const marker of ["id=\"summary-cards\"", "id=\"breakdown-cards\"", "id=\"compat-rows\"", "compat-data.js", "compat.js"]) {

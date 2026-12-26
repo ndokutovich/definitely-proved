@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How much of the Rust ecosystem can Rattle compile today? · Definitely Proved</title>
+  <title>How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile? · Definitely Proved</title>
   <meta name="description" content="A top-300 crates.io compatibility benchmark: 300 crates imported from unmodified .rs sources, 55 unchanged plus 16 automatically adapted unproved builds accepted, 34 proved builds accepted, and the Rattle dialect blockers behind the rest.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="How much of the Rust ecosystem can Rattle compile today?">
+  <meta property="og:title" content="How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?">
   <meta property="og:description" content="Top-300 crates.io compatibility benchmark for Rattle's Rust dialect, with unchanged/adapted buckets, blocker categories, and a public searchable index.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -35,14 +35,15 @@
         <span class="pill">RUST DIALECT</span>
         <span class="pill green">PUBLIC INDEX</span>
       </div>
-      <h1>How much of the Rust ecosystem can Rattle compile today?</h1>
+      <h1>How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?</h1>
       <p class="lede">
-        Instead of guessing from hand-written adapters, we imported the top 300 crates.io crates from
-        unmodified <code>.rs</code> sources, built every generated package with Rattle, and kept a
-        separate automatically adapted bucket. The result is a concrete compatibility frontier: what
-        compiles, what fails, which package blocks the most crates, and which gaps belong to the
-        importer rather than the language.
+        Instead of guessing from hand-written adapters, we imported the 300 most downloaded crates.io
+        crates from unmodified <code>.rs</code> sources, built every generated package with Rattle,
+        and kept a separate automatically adapted bucket. The result is a concrete compatibility
+        frontier for that snapshot: what compiles, what fails, which package blocks the most crates,
+        and which gaps belong to the importer rather than the language.
       </p>
+      <p class="note"><strong>Main question:</strong> what share of the selected top-300 Rust crates compiles in Rattle?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>300</b><span>crates surveyed from crates.io</span></div>
@@ -56,6 +57,30 @@
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/tree/main/site/compat">Page source</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">dp import docs</a>
       </div>
+
+      <h2>The short answer</h2>
+      <div class="callout">
+        <strong>Can I take an existing Cargo application and build it with Rattle?</strong>
+        Based on this snapshot, moving a whole application is not realistic yet: dependency graphs
+        dominate failures. The experiment supports using individual libraries, and a proved Rattle
+        app already exercises <strong>20 API calls</strong> across <code>fastrand</code>,
+        <code>rustc-hash</code>, and <code>strsim</code>.
+      </div>
+      <table>
+        <tr><th>Category</th><th>Unproved accepted</th><th>Rate</th></tr>
+        <tr><td>Dependency-free crates</td><td>50 / 130</td><td>38.5%</td></tr>
+        <tr><td>Crates with dependencies</td><td>5 / 170</td><td>2.9%</td></tr>
+        <tr><td>Overall unchanged</td><td>55 / 300</td><td>18.3%</td></tr>
+        <tr><td>With automatic adaptations</td><td>71 / 300</td><td>23.7%</td></tr>
+        <tr><td>Proved builds</td><td>34 / 300</td><td>11.3%</td></tr>
+      </table>
+      <p>
+        A dependency-free crate in this experiment was about <strong>13 times more likely</strong> to
+        compile unproved than a crate with dependencies (38.5% vs 2.9%). The other dominant signal is
+        in the failure graph: of the 147 failed unchanged multi-package builds, <strong>138 had no
+        root crate among the diagnosed blocking packages</strong>. Diagnostics are not proof that the
+        root crate would compile after fixing its dependencies, but they show where the barrier is.
+      </p>
 
       <h2>Why this experiment</h2>
       <p>
@@ -101,7 +126,10 @@
         <strong>55 compiled unproved</strong> and <strong>33 also passed the proved build</strong>.
         A separate automatically adapted pass added <strong>16 more unproved-accepted crates</strong>
         (1 of them, <code>ident_case</code>, also passes the proved build), for 71 unproved-accepted
-        and 34 proved-accepted across the two buckets.
+        and 34 proved-accepted across the two buckets. A follow-up proved Rattle app calls
+        <strong>20 APIs</strong> across three accepted crates (<code>fastrand</code>,
+        <code>rustc-hash</code>, <code>strsim</code>), which is caller-side evidence for individual
+        libraries, not for whole applications.
       </p>
       <p>
         The accepted set is broad enough to show the dialect is real, but not broad enough to claim

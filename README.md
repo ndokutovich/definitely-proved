@@ -116,7 +116,7 @@ without weakening contracts.
 
 The registry is intentionally narrow and version-pinned. On `main` after `dp 0.7.0` it contains **29 registry
 packages** — 23 external contract packages plus 6 Rattle-native libraries — and **85 recorded
-properties**:
+properties** (44 on external packages, 41 Rattle-native):
 
 | Crate | Version(s) | Method | Property |
 |---|---|---|---|

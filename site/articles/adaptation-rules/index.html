@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What counts as a compatibility win: 16 safe adaptations for Rust on Rattle · Definitely Proved</title>
+  <title>16 Rust Crates That Compile on Rattle After Automated Adaptation · Definitely Proved</title>
   <meta name="description" content="The current compatibility snapshot accepts 71 crates unproved: 55 unchanged and 16 through version-pinned deterministic adaptation rules. Here is every rule, its boundary, and what we refused to adapt.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What counts as a compatibility win: 16 safe adaptations for Rust on Rattle">
+  <meta property="og:title" content="16 Rust Crates That Compile on Rattle After Automated Adaptation">
   <meta property="og:description" content="55 unchanged plus 16 automatically adapted crates, 34 proved, 10 dependency builds, and the line we did not cross.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -35,13 +35,15 @@
         <span class="pill">TOP 300</span>
         <span class="pill green">HONEST BUCKETS</span>
       </div>
-      <h1>What counts as a compatibility win: 16 safe adaptations for Rust on Rattle</h1>
+      <h1>16 Rust Crates That Compile on Rattle After Automated Adaptation</h1>
       <p class="lede">
         The current benchmark reaches <strong>71 unproved-accepted crates</strong>: 55 unchanged and
         16 through automatic adaptations. This article lists every adaptation rule, what boundary
         each one preserves, the importer defects that had to be fixed before adapting anything, and
-        the changes we refused to make.
+        the changes we refused to make. Successful compilation does <strong>not</strong> establish
+        semantic equivalence of these transformations.
       </p>
+      <p class="note"><strong>Main question:</strong> which changes do we allow when measuring compatibility?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>71</b><span>unproved accepted (55 unchanged + 16 adapted)</span></div>
@@ -60,7 +62,9 @@
         <li><strong>unchanged</strong> — original source, no edits; 55/300 unproved, 33/300 proved;</li>
         <li><strong>automatically adapted</strong> — a version-pinned deterministic rule rewrites
           only the generated copy and is recorded under <code>adaptations</code>; 16/16 unproved, 1/16 proved;</li>
-        <li><strong>manually ported</strong> — kept separate and not counted; currently 0.</li>
+        <li><strong>manually ported</strong> — kept separate and not counted; currently 0. No
+          manual ports are included in the compatibility score; the 78 identified public port
+          candidates are a separate crosswalk.</li>
       </ul>
       <p>
         All rules follow the same contract: generated copy only, no public API removal, no
@@ -90,83 +94,127 @@
           package files through <code>srcs = glob(["**"])</code> when needed.</li>
       </ul>
 
+      <h2>Adaptation classes</h2>
+      <table>
+        <tr><th>Class</th><th>Meaning</th></tr>
+        <tr><td><strong>Syntax</strong></td><td>Syntax-only rewrite that preserves the parsed type/meaning.</td></tr>
+        <tr><td><strong>Representation</strong></td><td>Changes a representation or storage assumption; the rule states the boundary.</td></tr>
+        <tr><td><strong>Implementation</strong></td><td>Changes an implementation detail while keeping the public interface and result for compliant inputs.</td></tr>
+        <tr><td><strong>Behavioral</strong></td><td>Can change observable behavior (for example entropy inputs) and must be read as a trade-off.</td></tr>
+        <tr><td><strong>Platform-specific</strong></td><td>Depends on the pinned platform (for example 64-bit pointer width or linker behavior).</td></tr>
+      </table>
+      <p class="note">
+        Equivalence evidence for every adaptation below is a unit test on the generated copy plus
+        Rattle build acceptance; none of these rules carries a formal semantic-equivalence proof.
+      </p>
+
       <h2>The 15 rules behind 16 crates</h2>
       <table>
-        <tr><th>Rule</th><th>Crate(s)</th><th>What changed and why it is bounded</th></tr>
+        <tr><th>Rule</th><th>Class</th><th>Crate(s)</th><th>What changed and why it is bounded</th><th>Equivalence evidence</th></tr>
         <tr>
           <td><code>itoa-slice-buffer-cast</code></td>
+          <td>Representation</td>
           <td><code>itoa 1.0.19</code></td>
           <td>Replaces an unsized <code>MaybeUninit&lt;u8&gt;</code> slice pointer cast with <code>core::slice::from_raw_parts</code> over the same buffer pointer and length.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>percent-encoding-wide-pointer-debug-assert</code></td>
+          <td>Implementation</td>
           <td><code>percent-encoding 2.3.2</code>, <code>form_urlencoded 1.2.3</code></td>
           <td>Rewrites a debug-only wide-pointer equality assertion to compare thin buffer data pointers.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>once-cell-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>once_cell 1.21.4</code></td>
           <td>Drops the optimized <code>Clone::clone_from</code> override and uses the trait default; the public impl and resulting value remain.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>anstyle-parse-unsized-params-cast</code></td>
+          <td>Representation</td>
           <td><code>anstyle-parse 1.0.1</code></td>
           <td>Replaces an unsized <code>MaybeUninit&lt;&amp;[u8]&gt;</code> slice cast with <code>from_raw_parts</code> over the same initialized prefix.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>same-file-dyn-error-object</code></td>
+          <td>Syntax</td>
           <td><code>same-file 1.0.6</code></td>
           <td>Spells the existing <code>Box&lt;error::Error + Send + Sync&gt;</code> test type with an explicit <code>dyn</code>; same type and behavior.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>bit-vec-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>bit-vec 0.10.2</code></td>
           <td>Drops the optimized <code>Clone::clone_from</code> override; default clone produces the same value.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>bit-set-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>bit-set 0.11.1</code></td>
           <td>Same default-trait substitution for <code>BitSet::clone_from</code>.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>libloading-unsafe-extern</code></td>
+          <td>Platform-specific</td>
           <td><code>libloading 0.9.1</code></td>
           <td>Marks the existing <code>extern "C"</code> block as <code>unsafe</code> as the dialect requires, and replaces dialect-unknown <code>link(...)</code> directives with an inert attribute; symbols are unchanged.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>lazy-static-const-init-heap</code></td>
+          <td>Representation</td>
           <td><code>lazy_static 1.5.1</code></td>
           <td>Replaces the generic associated-const initializer with a const fn that allocates the once-initialized value; macro API, once-only initialization, and reference address stability for the process lifetime are preserved. Boundary: storage moves to the heap and is intentionally process-lived like the original static.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>thread-local-explicit-null-buckets</code></td>
+          <td>Implementation + Platform-specific</td>
           <td><code>thread_local 1.1.10</code></td>
           <td>Spells the 63 null atomic bucket pointers explicitly and allocates/deallocates the entry array through <code>Vec</code> with the same size/layout instead of generic associated consts and <code>Box&lt;[Entry]&gt;</code> collection. Boundary: target pointer width is 64-bit (the pinned benchmark platform).</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>fixedbitset-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>fixedbitset 0.5.9</code></td>
           <td>Drops the optimized <code>Clone::clone_from</code> override and uses the trait default; the resulting value is unchanged for compliant <code>Clone</code> implementations.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>slab-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>slab 0.4.12</code></td>
           <td>Drops the optimized <code>Clone::clone_from</code> override in favor of the trait default; the public API and resulting value remain.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>ident-case-legacy-ascii-ext-import</code></td>
+          <td>Syntax</td>
           <td><code>ident_case 1.0.1</code></td>
           <td>Removes the legacy <code>use std::ascii::AsciiExt;</code> import; ASCII case methods used here are inherent on <code>str</code>/<code>char</code> in the pinned dialect. This crate also passes the proved build.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>pin-project-lite-drop-bound</code></td>
+          <td>Implementation</td>
           <td><code>pin-project-lite 0.2.19</code></td>
           <td>Omits the <code>Drop</code> bound on the private <code>DetectDrop</code> impl because every dialect type is <code>Drop</code>, and replaces the private generic associated const <code>NEW</code> with an equivalent <code>new()</code> constructor at its macro use site.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
         <tr>
           <td><code>foldhash-cell-and-function-entropy</code></td>
+          <td>Behavioral</td>
           <td><code>foldhash 0.2.0</code></td>
           <td>Qualifies <code>Cell</code> inside the <code>thread_local!</code> expansion and removes the unsupported function-item address mix from the seed; stack, static, time, and allocator address mixing remain. Boundary: seed entropy loses one function-address contribution.</td>
+                  <td>Generated-copy unit test + build acceptance; no semantic-equivalence proof</td>
         </tr>
       </table>
       <p class="note">

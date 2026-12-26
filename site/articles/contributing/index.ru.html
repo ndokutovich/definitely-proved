@@ -42,6 +42,7 @@
         достаточно информации об области, чтобы ревьюер видел, чего результат <em>не</em>
         утверждает. Зелёная сборка необходима, но недостаточна.
       </p>
+      <p class="note"><strong>Главный вопрос:</strong> как добавить воспроизводимый контракт?</p>
 
       <h2>Что попадает в реестр</h2>
       <ul>
@@ -94,7 +95,7 @@ dp verify --package contracts/&lt;crate&gt;-&lt;version&gt; --backend kani
 dp index
 dp index --check
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --json
-# semantic diff относительно базы pull request
+# структурно-текстовый diff относительно базы pull request
 dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --diff-base origin/main --json
 
 # 5. необязательные финальные replay-проверки
@@ -108,17 +109,50 @@ dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --js
         исполнение и функции, которые в контракт не входят.
       </p>
 
+      <h2>Рабочий пример: воспроизвести adler2 целиком</h2>
+      <p>
+        Существующий пакет <code>contracts/adler2-2.0.1</code> — полный Kani-пример с двумя
+        harness'ами: <code>adler32_4_matches_definition</code> и
+        <code>adler32_streaming_resume_matches_single_pass</code>. Воспроизведи его из чистого
+        клона, а затем используй тот же маршрут для нового свойства:
+      </p>
+      <pre><code>git clone https://github.com/ndokutovich/definitely-proved
+cd definitely-proved
+cargo build --release -p definitely-proved --locked
+export PATH="$PWD/target/release:$PATH"
+# Kani 0.68.0 / CBMC 6.11.0 должны быть в PATH для --backend kani / --replay-kani
+
+dp validate contracts/adler2-2.0.1
+dp verify --package contracts/adler2-2.0.1 --backend kani
+dp check-contribution contracts/adler2-2.0.1 --replay-kani --json
+
+# Для нового свойства: создай ветку, добавь harness в kani/src/lib.rs и
+# соответствующее свойство в contract.json, затем перегенерируй индекс.
+git switch -c feat/adler2-example-property
+dp verify --package contracts/adler2-2.0.1 --backend kani
+dp index
+git add contracts/adler2-2.0.1 tools/dp index.json
+dp check-contribution contracts/adler2-2.0.1 --diff-base origin/main --json
+dp check-contribution contracts/adler2-2.0.1 --replay-kani --json
+git commit -m "feat(adler2): add a Kani property"
+git push -u origin feat/adler2-example-property
+# Открой pull request по шаблону репозитория; CI повторит те же проверки.</code></pre>
+
       <h2>Что проверяет contribution gate</h2>
       <p>
         <code>dp check-contribution</code> выдаёт схему
         <code>definitely-proved.contribution-check.v1</code> и проверяет layout, безопасность
         путей, форму манифеста, allowlist лицензий, пины исходника и архива, свежесть сгенерированных
         файлов в изолированной копии, статус и набор harness'ов и уникальность в реестре. С
-        <code>--diff-base &lt;base-ref&gt;</code> он отклоняет удалённые свойства или harness'ы,
+        <code>--diff-base &lt;base-ref&gt;</code> он обнаруживает выбранные структурные и
+        текстовые изменения, связанные с ослаблением контракта: удалённые свойства или harness'ы,
         удалённые proof/spec/source-файлы, изменённые <code>requires</code>/<code>ensures</code>,
         удалённые <code>#[total]</code>, новые <code>proved = False</code> / <code>unproved</code> /
-        <code>axioms</code> / <code>axiom</code> и Kani <code>kani::assume</code> или удалённые assert'ы;
-        остальные смысловые изменения становятся предупреждениями для ревью. Он всегда сообщает
+        <code>axioms</code> / <code>axiom</code> и Kani <code>kani::assume</code> или уменьшение
+        числа assert'ов. Это не полный semantic diff: например, замена
+        <code>assert_eq!(result, expected)</code> на <code>assert_eq!(result, result)</code>
+        сохраняет число assert'ов и не ловится проверкой счётчика. Человеческое ревью остаётся
+        необходимым для оценки смысловых изменений. Gate всегда сообщает
         <code>human_review.required: true</code>. Прохождение gate значит, что пакет можно
         ревьюить, а не что он смержен.
       </p>

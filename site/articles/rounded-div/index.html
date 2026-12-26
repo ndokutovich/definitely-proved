@@ -48,10 +48,11 @@
         Rattle. It produced a small but real rounding bug in <code>rounded-div</code>; the interesting
         part is the workflow that exposed the boundary and the full-range proof of the fix.
       </p>
+      <p class="note"><strong>Main question:</strong> can an external proof find a real bug in an existing library?</p>
 
       <div class="hero-stats">
-        <div class="stat"><b>29</b><span>version-pinned packages in the registry</span></div>
-        <div class="stat"><b>85</b><span>recorded contract properties</span></div>
+        <div class="stat"><b>8,128</b><span>wrong u8 outputs from 65,280 valid pairs</span></div>
+        <div class="stat"><b>65,280</b><span>valid u8 input pairs enumerated</span></div>
         <div class="stat"><b>1</b><span>real upstream bug surfaced</span></div>
         <div class="stat"><b>6</b><span>unsigned integer types proved</span></div>
       </div>
@@ -66,9 +67,10 @@
       <p>
         <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> applies the
         DefinitelyTyped pattern to correctness: external contracts and proofs maintained outside the
-        original crate. The project now ships a CLI, a static registry of 29 version-pinned packages
-        with 85 recorded properties, a Rattle project toolchain, an experimental Rust-dialect import
-        layer, and this case study as its first proof story.
+        original crate. The project ships a CLI, a version-pinned registry with recorded evidence,
+        a Rattle project toolchain, an experimental Rust-dialect import layer, and this case study as
+        its first proof story. Current registry totals live in <code>README.md</code> and
+        <code>index.json</code>, not in this historical case study.
       </p>
       <p>
         This case started as one such external contract. The native reproducer and the full-range
@@ -304,8 +306,9 @@ remainder + remainder &gt;= divisor
       <pre><code>cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
       <p>
         It fails on all six unsigned integer types against 0.1.4 (<code>0</code> instead of
-        <code>1</code>). The same bug is still present on upstream <code>master</code> as of commit
-        <code>fc8d726</code>.
+        <code>1</code>). At the time of discovery, the same bug was also present on upstream
+        <code>master</code> at commit <code>fc8d726</code>. It was subsequently fixed in version
+        <code>0.1.5</code>.
       </p>
 
       <h2>How a contract package is put together</h2>
@@ -341,7 +344,7 @@ remainder + remainder &gt;= divisor
         <li><strong>Rust-dialect compatibility:</strong> <code>dp import</code> compiles unmodified
           crates.io sources through Cargo metadata; the top-300 benchmark and public
           <a href="../../compat/">Rattle Compatibility Index</a> map the frontier. See
-          <a href="../rust-rattle-compatibility/">How much of the Rust ecosystem can Rattle compile today?</a>.</li>
+          <a href="../rust-rattle-compatibility/">How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?</a>.</li>
       </ul>
       <p>
         The registry now covers 23 external contract packages and 6 Rattle-native libraries, and

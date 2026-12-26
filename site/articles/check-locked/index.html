@@ -43,12 +43,21 @@
         boundary. The output is useful in CI precisely because it refuses to collapse everything into
         one green badge.
       </p>
+      <p class="note"><strong>Main question:</strong> what can I learn about the dependencies of my project?</p>
+
+      <div class="callout">
+        <strong>If my CI is green, what exactly do I know about my dependencies?</strong>
+        You know which exact <code>crate@version</code> entries in your lockfile match version-pinned
+        contracts, and which declared properties are attested, formally verified, or left unchecked.
+        You do <em>not</em> know that every dependency is verified, that an uncovered crate is wrong,
+        or that a covered crate is correct beyond its recorded scope and trust boundary.
+      </div>
 
       <div class="hero-stats">
-        <div class="stat"><b>29</b><span>registry packages today (23 external + 6 Rattle-native)</span></div>
-        <div class="stat"><b>85</b><span>recorded properties</span></div>
-        <div class="stat"><b>21/30</b><span>field repositories with at least one positive match</span></div>
-        <div class="stat"><b>33/16,183</b><span>locked dependency instances matched (0.204%)</span></div>
+        <div class="stat"><b>29</b><span>registry packages (23 external + 6 native): 85 properties, 44 external + 41 native</span></div>
+        <div class="stat"><b>29/30</b><span>field repositories with at least one positive match (2026-12-26 snapshot)</span></div>
+        <div class="stat"><b>133/16,180</b><span>locked dependency instances matched (0.82%)</span></div>
+        <div class="stat"><b>8 / 14</b><span>distinct matched crates / crate@version pins</span></div>
       </div>
 
       <h2>Run it from a Cargo project</h2>
@@ -84,9 +93,11 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
         <tr><th>Mode</th><th>Evidence source</th><th>Requires</th></tr>
         <tr><td><code>attested</code> (default)</td><td>Pinned evidence recorded in the registry index</td><td>Nothing beyond <code>dp</code> and <code>Cargo.lock</code></td></tr>
         <tr><td><code>local</code></td><td>Runs local Kani harnesses and, with <code>--rattle-dir</code>, Rattle package verification</td><td>A local registry checkout</td></tr>
-        <tr><td><code>replay</code></td><td>Re-runs Rattle package verification and the app build</td><td>A local registry checkout and <code>--rattle-dir</code></td></tr>
+        <tr><td><code>replay</code></td><td>Re-runs verification of matching Rattle packages; also builds a package's <code>app/</code> target when it has one</td><td>A local registry checkout and <code>--rattle-dir</code></td></tr>
       </table>
       <p>
+        <code>replay</code> is not a build of your Cargo application: it replays the matching registry
+        packages, and builds an <code>app/BUILD.bazel</code> target only when that package ships one.
         Local and replay modes never fall back to registry evidence when local verification is missing
         or fails. Auxiliary native tests and mutant suites are separate commands; they are not silently
         folded into a consumer check.
@@ -126,12 +137,29 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
 
       <h2>Reach is not depth</h2>
       <p>
-        A 30-repository survey of public <code>Cargo.lock</code> files found at least one positive
-        property result in <strong>21/30 repositories</strong> with <strong>0 stale</strong>. That is
-        repository reach, not broad coverage: only <strong>33 of 16,183</strong> locked dependency
-        instances matched a contract, across 2 crates and 8 crate versions — all Kani-only
-        (<code>hex</code>, <code>ipnet</code>), so Rattle-compatible matches in that particular sample
-        were <strong>0/30</strong>.
+        We re-ran the same 30-repository <code>Cargo.lock</code> survey on 2026-12-26 against the
+        current registry and kept the previous 2026-12-22 snapshot for comparison:
+      </p>
+      <table>
+        <tr><th>Metric</th><th>2026-12-22 snapshot</th><th>2026-12-26 snapshot</th></tr>
+        <tr><td>Repository reach (positive property)</td><td>21/30 (70.0%)</td><td><strong>29/30 (96.7%)</strong></td></tr>
+        <tr><td>Locked dependency instances matched</td><td>33/16,183 (0.204%)</td><td><strong>133/16,180 (0.822%)</strong></td></tr>
+        <tr><td>Distinct matched crates</td><td>2 (<code>hex</code>, <code>ipnet</code>)</td><td><strong>8</strong></td></tr>
+        <tr><td>Distinct matched crate@version pins</td><td>8</td><td><strong>14</strong></td></tr>
+        <tr><td>Positive property results</td><td>49</td><td><strong>246</strong></td></tr>
+        <tr><td>Stale dependency hits</td><td>0</td><td><strong>70 across 27 repos</strong></td></tr>
+        <tr><td>Rattle-compatible matches</td><td>0/30</td><td><strong>0/30</strong> (all 246 are Kani)</td></tr>
+      </table>
+      <p>
+        This is repository reach and dependency-instance coverage, not depth. The 2026-12-26 locks
+        were fetched from repository <code>HEAD</code>, so their total package count differs slightly
+        (16,180 vs 16,183). The new registry pins add <code>adler2</code>, <code>byteorder</code>,
+        <code>colorchoice</code>, <code>fnv</code>, <code>rustc-hash</code>,
+        <code>strsim</code>, and <code>utf8parse</code>; the single repository without a positive
+        hit was <code>BurntSushi/ripgrep</code>. The trade-off is visible in the <code>STALE</code>
+        row: wider crate coverage also creates 70 version-mismatch hits for repositories using other
+        versions of those crates. Every positive result in this sample is Kani-only, so
+        Rattle-compatible matches remain 0/30.
       </p>
       <p>
         To see more than one number, <code>dp coverage [--registry index.json] [--json]</code> reports
@@ -143,7 +171,7 @@ dp check --locked --registry index.json --mode replay --rattle-dir "$RATTLE"</co
       <h2>What the levels do and do not claim</h2>
       <ul>
         <li><strong>L4 — formally verified:</strong> every positive declared property has a current formal result (Rattle accepted or Kani verified) for the declared scope.</li>
-        <li><strong>L5 — usable Rattle library:</strong> the package is a Rattle-native, installable library accepted by Rattle.</li>
+        <li><strong>L5 — installable Rattle library:</strong> the package ships a usable Rattle library (<code>src/lib.rt</code> in <code>rattle.files</code>). For a Rattle-native package L5 checks those library files separately from its formal L4 status; for an external package it also requires the accepted Rattle proof (adapted packages such as <code>checked-ops</code> and <code>clamp</code> satisfy L5; Kani-only packages do not).</li>
         <li><strong>L6 — equivalent to original Rust source:</strong> an explicit source-identity or translation certificate exists; manual adaptation alone does not satisfy it.</li>
       </ul>
       <p>

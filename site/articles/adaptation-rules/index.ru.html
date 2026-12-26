@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Что считается выигрышем совместимости: 16 безопасных адаптаций для Rust на Rattle · Definitely Proved</title>
+  <title>16 Rust-крейтов, которые собираются в Rattle после автоматической адаптации · Definitely Proved</title>
   <meta name="description" content="Текущий снимок совместимости принимает 71 крейт в unproved-режиме: 55 без изменений и 16 через версионно-закреплённые детерминированные правила адаптации. Здесь каждое правило, его граница и то, что мы отказались адаптировать.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Что считается выигрышем совместимости: 16 безопасных адаптаций для Rust на Rattle">
+  <meta property="og:title" content="16 Rust-крейтов, которые собираются в Rattle после автоматической адаптации">
   <meta property="og:description" content="55 без изменений плюс 16 автоматически адаптированных крейтов, 34 proved, 10 сборок с зависимостями и граница, которую мы не перешли.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/adaptation-rules/">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -35,13 +35,15 @@
         <span class="pill">ТОП-300</span>
         <span class="pill green">ЧЕСТНЫЕ КОРЗИНЫ</span>
       </div>
-      <h1>Что считается выигрышем совместимости: 16 безопасных адаптаций для Rust на Rattle</h1>
+      <h1>16 Rust-крейтов, которые собираются в Rattle после автоматической адаптации</h1>
       <p class="lede">
         Текущий benchmark достигает <strong>71 принятого в unproved-режиме крейта</strong>: 55 без
         изменений и 16 через автоматические адаптации. Эта статья перечисляет все правила адаптации,
         какую границу сохраняет каждое, дефекты импортёра, которые пришлось исправить до адаптаций,
-        и изменения, которые мы отказались делать.
+        и изменения, которые мы отказались делать. Успешная сборка <strong>не</strong> устанавливает
+        семантическую эквивалентность этих преобразований.
       </p>
+      <p class="note"><strong>Главный вопрос:</strong> какие изменения мы допускаем при измерении совместимости?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>71</b><span>unproved accepted (55 unchanged + 16 adapted)</span></div>
@@ -61,7 +63,9 @@
         <li><strong>automatically adapted</strong> — версионно-закреплённое детерминированное правило
           переписывает только сгенерированную копию и записывается в <code>adaptations</code>;
           16/16 unproved, 1/16 proved;</li>
-        <li><strong>manually ported</strong> — учитывается отдельно и не засчитывается; сейчас 0.</li>
+        <li><strong>manually ported</strong> — учитывается отдельно и не засчитывается; сейчас 0.
+          Ручные порты не входят в счёт совместимости; 78 найденных публичных кандидатов портов —
+          отдельный crosswalk.</li>
       </ul>
       <p>
         Все правила следуют одному контракту: только сгенерированная копия, без удаления публичного
@@ -91,83 +95,127 @@
           пакета через <code>srcs = glob(["**"])</code>, когда нужно.</li>
       </ul>
 
+      <h2>Классы адаптаций</h2>
+      <table>
+        <tr><th>Класс</th><th>Значение</th></tr>
+        <tr><td><strong>Syntax</strong></td><td>Синтаксическая перезапись, сохраняющая разобранный тип/смысл.</td></tr>
+        <tr><td><strong>Representation</strong></td><td>Меняет представление или допущение о хранении; правило фиксирует границу.</td></tr>
+        <tr><td><strong>Implementation</strong></td><td>Меняет деталь реализации, сохраняя публичный интерфейс и результат для корректных входов.</td></tr>
+        <tr><td><strong>Behavioral</strong></td><td>Может изменить наблюдаемое поведение (например входы entropy) и является компромиссом.</td></tr>
+        <tr><td><strong>Platform-specific</strong></td><td>Зависит от закреплённой платформы (например 64-битная ширина указателя или линковка).</td></tr>
+      </table>
+      <p class="note">
+        Доказательство эквивалентности для каждого правила ниже — unit-тест на сгенерированной копии
+        и принятая сборка Rattle; формального доказательства семантической эквивалентности нет.
+      </p>
+
       <h2>15 правил, стоящих за 16 крейтами</h2>
       <table>
-        <tr><th>Правило</th><th>Крейт(ы)</th><th>Что изменилось и почему это ограничено</th></tr>
+        <tr><th>Правило</th><th>Класс</th><th>Крейт(ы)</th><th>Что изменилось и почему это ограничено</th><th>Проверка эквивалентности</th></tr>
         <tr>
           <td><code>itoa-slice-buffer-cast</code></td>
+          <td>Representation</td>
           <td><code>itoa 1.0.19</code></td>
           <td>Заменяет приведение указателя unsized-среза <code>MaybeUninit&lt;u8&gt;</code> на <code>core::slice::from_raw_parts</code> по тому же указателю буфера и длине.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>percent-encoding-wide-pointer-debug-assert</code></td>
+          <td>Implementation</td>
           <td><code>percent-encoding 2.3.2</code>, <code>form_urlencoded 1.2.3</code></td>
           <td>Переписывает debug-only проверку равенства широких указателей на сравнение тонких указателей на данные буфера.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>once-cell-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>once_cell 1.21.4</code></td>
           <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code> и использует реализацию трейта по умолчанию; публичный impl и итоговое значение сохраняются.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>anstyle-parse-unsized-params-cast</code></td>
+          <td>Representation</td>
           <td><code>anstyle-parse 1.0.1</code></td>
           <td>Заменяет приведение unsized-среза <code>MaybeUninit&lt;&amp;[u8]&gt;</code> на <code>from_raw_parts</code> по тому же инициализированному префиксу.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>same-file-dyn-error-object</code></td>
+          <td>Syntax</td>
           <td><code>same-file 1.0.6</code></td>
           <td>Пишет существующий тестовый тип <code>Box&lt;error::Error + Send + Sync&gt;</code> с явным <code>dyn</code>; тот же тип и поведение.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>bit-vec-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>bit-vec 0.10.2</code></td>
           <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code>; клонирование по умолчанию даёт то же значение.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>bit-set-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>bit-set 0.11.1</code></td>
           <td>Та же замена на реализацию трейта по умолчанию для <code>BitSet::clone_from</code>.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>libloading-unsafe-extern</code></td>
+          <td>Platform-specific</td>
           <td><code>libloading 0.9.1</code></td>
           <td>Помечает существующий блок <code>extern "C"</code> как <code>unsafe</code>, как требует диалект, и заменяет неизвестные диалекту директивы <code>link(...)</code> на инертную аннотацию; символы не меняются.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>lazy-static-const-init-heap</code></td>
+          <td>Representation</td>
           <td><code>lazy_static 1.5.1</code></td>
           <td>Заменяет инициализатор generic associated-const на const fn, который аллоцирует однократно инициализированное значение; API макроса, однократность и стабильность адреса ссылки на время жизни процесса сохраняются. Граница: хранение переезжает в heap и намеренно живёт весь процесс, как и исходный static.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>thread-local-explicit-null-buckets</code></td>
+          <td>Implementation + Platform-specific</td>
           <td><code>thread_local 1.1.10</code></td>
           <td>Явно прописывает 63 null-указателя atomic-корзин и аллоцирует/освобождает массив записей через <code>Vec</code> с тем же размером/раскладкой вместо generic associated const и сбора <code>Box&lt;[Entry]&gt;</code>. Граница: ширина указателя целевой платформы — 64 бита (закреплённая платформа benchmark).</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>fixedbitset-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>fixedbitset 0.5.9</code></td>
           <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code> и использует реализацию трейта по умолчанию; итоговое значение для корректных реализаций <code>Clone</code> не меняется.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>slab-clone-from-default</code></td>
+          <td>Implementation</td>
           <td><code>slab 0.4.12</code></td>
           <td>Убирает оптимизированное переопределение <code>Clone::clone_from</code> в пользу реализации по умолчанию; публичный API и итоговое значение сохраняются.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>ident-case-legacy-ascii-ext-import</code></td>
+          <td>Syntax</td>
           <td><code>ident_case 1.0.1</code></td>
           <td>Удаляет устаревший импорт <code>use std::ascii::AsciiExt;</code>; используемые методы ASCII-регистра в закреплённом диалекте встроены в <code>str</code>/<code>char</code>. Этот крейт также проходит proved-сборку.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>pin-project-lite-drop-bound</code></td>
+          <td>Implementation</td>
           <td><code>pin-project-lite 0.2.19</code></td>
           <td>Убирает bound <code>Drop</code> с приватного impl <code>DetectDrop</code>, поскольку в диалекте каждый тип <code>Drop</code>, и заменяет приватную generic associated const <code>NEW</code> на эквивалентный конструктор <code>new()</code> в месте использования макросом.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
         <tr>
           <td><code>foldhash-cell-and-function-entropy</code></td>
+          <td>Behavioral</td>
           <td><code>foldhash 0.2.0</code></td>
           <td>Квалифицирует <code>Cell</code> внутри <code>thread_local!</code> и убирает неподдерживаемый function-item address mix из seed; смешивание stack/static/time/allocator-адресов сохранено. Граница: entropy seed теряет один вклад адреса функции.</td>
+                  <td>Unit-тест сгенерированной копии + сборка; доказательства семантической эквивалентности нет</td>
         </tr>
       </table>
       <p class="note">

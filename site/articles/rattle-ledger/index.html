@@ -105,12 +105,18 @@ trial_balance cash expense payable revenue =
   leb (cash + expense) (payable + revenue) &&
   leb (payable + revenue) (cash + expense)</code></pre>
 
+      <p class="note"><strong>Main question:</strong> can Rattle prove that an accounting balance is preserved?</p>
+
       <h2>Five posting transitions</h2>
       <p>
-        Each transition is a <code>#[total]</code> function with explicit bounds: balances stay at or
-        below <code>1,000,000</code>, the amount must not underflow the account it is taken from, and
-        the incoming state must already satisfy the trial balance. Every transition has two kinds of
-        postcondition: the exact new balances, and the outgoing trial-balance equation.
+        Each transition is a <code>#[total]</code> function with explicit preconditions: the amount
+        must not underflow the account it is taken from, and the incoming state must already satisfy
+        the trial balance. Individual transitions bound selected sums below <code>1,000,000</code> (as
+        listed in the table), but there is <strong>no universal invariant</strong> that every balance
+        stays at or below <code>1,000,000</code>: for example, <code>settle_payable</code> only
+        requires <code>amount ≤ cash</code> and <code>amount ≤ payable</code>, so it also accepts
+        states with balances above the million bound. Every transition has two kinds of postcondition:
+        the exact new balances, and the outgoing trial-balance equation.
       </p>
       <table>
         <thead>
@@ -190,29 +196,22 @@ dp add rattle-ledger@0.1.0
 dp prove
 dp build</code></pre>
       <p>
-        The library is one of six Rattle-native packages in the registry, alongside
-        <code>rattle-ledger-core</code>, <code>rattle-ledger-enterprise</code>, <code>rattle-money</code>,
-        <code>rattle-allocation</code>, and <code>rattle-budget</code>. The current registry has 29
-        packages and 85 recorded properties in total.
-      </p>
-      <p>
-        To configure another chart, edit a JSON config with account ids, kinds, debit/credit sides,
-        opening balances, and posting templates, then run
-        <code>python3 rattle-libs/rattle-ledger/config/generate.py &lt;config&gt; &lt;out-dir&gt; --force</code>.
-        <code>rattle-ledger-enterprise</code> is generated from
-        <code>rattle-libs/rattle-ledger/config/enterprise.json</code>; generation rejects unbalanced
-        opening balances and emits a package ready for <code>dp verify</code>. Generated code includes
-        balance projections (<code>total_debit_balances</code>, <code>total_credit_balances</code>),
-        <code>opening_balances</code>, and a proven <code>run_journal</code> scenario for configured
-        journal entries.
+        The registry also contains two related but separate Rattle-native artifacts:
+        <code>rattle-ledger-core</code> models a bounded journal with operation ids, duplicate
+        rejection, reversal, and a mutation-tested contract; <code>rattle-ledger-enterprise</code>
+        is a configuration-generated ledger with a separate generator. They are separate engineering
+        tasks; this article covers only the five transitions above. Current registry contents live in
+        <code>README.md</code> and <code>index.json</code>.
       </p>
 
       <h2>What this proves — and what it does not</h2>
       <ul>
         <li>Rattle proves the adapted Rattle functions and their MIR: exact outputs and the preserved
           trial-balance equation for every input satisfying the stated preconditions.</li>
-        <li>The chart is fixed to four accounts and balances are bounded <code>u32</code> values
-          (<code>≤ 1,000,000</code>). This is not a general chart-of-accounts engine.</li>
+        <li>The chart is fixed to four accounts and balances are <code>u32</code> values. Several
+          transitions impose a <code>≤ 1,000,000</code> bound on selected sums, but there is no
+          universal invariant that all four balances stay within that bound; this is not a general
+          chart-of-accounts engine.</li>
         <li>There is no persistence, period close, multi-currency conversion, tax logic, general
           reporting, or user-facing validation in this package. The configured journal is a
           compile-time finite scenario, not a runtime journal store.</li>

@@ -43,12 +43,13 @@
         удовлетворял обеим. История выжившего мутанта, усиленной спецификации и того, почему мутации
         нужны в реестре контрактов.
       </p>
+      <p class="note"><strong>Главный вопрос:</strong> как понять, что доказанный контракт достаточно сильный?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>1</b><span>слабый контракт найден мутацией</span></div>
         <div class="stat"><b>return 0</b><span>мутант, принятый старыми границами</span></div>
         <div class="stat"><b>≡</b><span>точное равенство в усиленном контракте</span></div>
-        <div class="stat"><b>4</b><span>Rattle-native библиотеки со свидетельством verify.json</span></div>
+        <div class="stat"><b>3</b><span>proof-эксперимента: оригинал, выживший мутант, отвергнутый мутант</span></div>
       </div>
 
       <h2>Скомпонованная библиотека</h2>
@@ -122,8 +123,9 @@ ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
         <code>rattle-libs/rattle-budget/out/verify.json</code>: <code>build.status = accepted</code>,
         <code>category = theorem_verified</code>, с закреплёнными коммитом Rattle и SHA-256
         компилятора. Эквивалентные записи <code>out/verify.json</code> сгенерированы для
-        <code>rattle-allocation</code>, <code>rattle-money</code>, <code>rattle-ledger</code> и <code>rattle-ledger-core</code>, поэтому
-        индекс помечает все шесть Rattle-native библиотек сохранённым формальным свидетельством и
+        <code>rattle-allocation</code>, <code>rattle-money</code>, <code>rattle-ledger</code>,
+        <code>rattle-ledger-core</code> и <code>rattle-ledger-enterprise</code>, поэтому индекс
+        помечает все шесть Rattle-native библиотек сохранённым формальным свидетельством и
         <code>L4 = true</code>.
       </p>
       <p class="note">
@@ -155,8 +157,16 @@ ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
         усиль спецификацию до празднования теоремы.
       </div>
 
+      <p>
+        Тот же цикл проверки силы контракта продолжается в эксперименте Ledger: исходный контракт
+        <code>rattle-ledger-core</code> был усилен условиями принятия, точных балансов и истории, а
+        <code>dp strength</code> отклонил 12 целевых семантических мутантов. Публичный план и
+        свидетельства — в <a href="../rattle-port-strength/index.ru.html">разделе о мутациях Ledger</a>.
+      </p>
+
       <div class="cta-row">
         <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-budget">Пакет rattle-budget</a>
+        <a class="cta" href="../rattle-port-strength/index.ru.html">Эксперимент мутаций Ledger</a>
         <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-budget/out/verify.json">verify.json</a>
         <a class="cta" href="../rounded-div/index.ru.html">Кейс rounded-div</a>
         <a class="cta" href="../index.ru.html">Все статьи</a>
