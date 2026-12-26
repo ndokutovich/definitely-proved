@@ -1,6 +1,6 @@
 use crate::evidence::{classify_result, EvidenceMethod, EvidenceStatus};
 use serde_json::{json, Value};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -697,6 +697,15 @@ fn failure_policy(
     Ok(policy)
 }
 
+fn status_rank(status: &str) -> u8 {
+    match status {
+        "proved" => 3,
+        "model_checked" => 2,
+        "tested" => 1,
+        _ => 0,
+    }
+}
+
 fn baseline_regressions(
     baseline_path: &Path,
     items: &[ConsumerProperty],
@@ -709,33 +718,100 @@ fn baseline_regressions(
         .get("items")
         .and_then(|v| v.as_array())
         .ok_or_else(|| format!("{}: baseline has no items array", baseline_path.display()))?;
-    let current_packages: BTreeSet<&str> = items.iter().map(|item| item.package.as_str()).collect();
+    if baseline_items.is_empty() {
+        return Err(format!(
+            "{}: baseline has no items to compare",
+            baseline_path.display()
+        ));
+    }
+    let mut current_by_instance: BTreeMap<(&str, &str), Vec<&ConsumerProperty>> = BTreeMap::new();
+    let mut current_by_package: BTreeMap<&str, Vec<&ConsumerProperty>> = BTreeMap::new();
+    for item in items {
+        current_by_instance
+            .entry((item.package.as_str(), item.version.as_str()))
+            .or_default()
+            .push(item);
+        current_by_package
+            .entry(item.package.as_str())
+            .or_default()
+            .push(item);
+    }
     let mut regressions = Vec::new();
+    let mut passing_baseline = 0usize;
     for item in baseline_items {
         let status = item.get("status").and_then(|v| v.as_str()).unwrap_or("");
-        if !matches!(status, "proved" | "model_checked" | "tested") {
+        let baseline_rank = status_rank(status);
+        if baseline_rank == 0 {
             continue;
         }
+        passing_baseline += 1;
         let package = item.get("package").and_then(|v| v.as_str()).unwrap_or("");
+        let version = item.get("version").and_then(|v| v.as_str()).unwrap_or("");
         let property = item.get("property").and_then(|v| v.as_str()).unwrap_or("");
         let method = item.get("method").and_then(|v| v.as_str()).unwrap_or("");
-        if package.is_empty() || property.is_empty() {
-            continue;
-        }
-        if let Some(current) = items.iter().find(|current| {
-            current.package == package && current.property == property && current.method == method
-        }) {
-            if !current.status.is_current() {
-                regressions.push(format!(
-                    "{package} `{property}` ({method}): {status} -> {}",
-                    current.status.as_str()
-                ));
-            }
-        } else if current_packages.contains(package) {
-            regressions.push(format!(
-                "{package} `{property}` ({method}): {status} -> missing"
+        if package.is_empty() || version.is_empty() || property.is_empty() || method.is_empty() {
+            return Err(format!(
+                "{}: baseline has a passing item without package, version, property, or method",
+                baseline_path.display()
             ));
         }
+        let label = format!("{package}@{version} `{property}` ({method})");
+        if let Some(same_instance) = current_by_instance.get(&(package, version)) {
+            if let Some(current) = same_instance
+                .iter()
+                .find(|current| current.property == property && current.method == method)
+            {
+                let current_status = current.status.as_str();
+                if status_rank(current_status) < baseline_rank {
+                    regressions.push(format!(
+                        "{label}: {status} -> {current_status}"
+                    ));
+                }
+            } else if let Some(current) = same_instance
+                .iter()
+                .find(|current| current.property == property)
+            {
+                regressions.push(format!(
+                    "{label}: {status} -> method changed to {} ({})",
+                    current.method,
+                    current.status.as_str()
+                ));
+            } else {
+                regressions.push(format!("{label}: {status} -> missing"));
+            }
+        } else if let Some(package_items) = current_by_package.get(package) {
+            let matching: Vec<&ConsumerProperty> = package_items
+                .iter()
+                .copied()
+                .filter(|current| current.property == property)
+                .collect();
+            if matching.is_empty() {
+                regressions.push(format!(
+                    "{label}: {status} -> missing after version change"
+                ));
+            } else if let Some(current) = matching.iter().find(|current| current.method == method) {
+                let current_status = current.status.as_str();
+                if status_rank(current_status) < baseline_rank {
+                    regressions.push(format!(
+                        "{label}: {status} -> {current_status} on {}",
+                        current.version
+                    ));
+                }
+            } else if let Some(current) = matching.first() {
+                regressions.push(format!(
+                    "{label}: {status} -> method changed to {} ({}) on {}",
+                    current.method,
+                    current.status.as_str(),
+                    current.version
+                ));
+            }
+        }
+    }
+    if passing_baseline == 0 {
+        return Err(format!(
+            "{}: baseline has no passing properties to compare",
+            baseline_path.display()
+        ));
     }
     Ok(regressions)
 }
@@ -1236,5 +1312,131 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         let json = render_json(Path::new("Cargo.lock"), Path::new("index.json"), &items);
         assert_eq!(json["items"][1]["method"], "rattle");
         assert_eq!(json["items"][1]["status"], "proved");
+    }
+
+    fn prop(
+        package: &str,
+        version: &str,
+        property: &str,
+        status: EvidenceStatus,
+        method: &str,
+    ) -> ConsumerProperty {
+        ConsumerProperty {
+            package: package.into(),
+            version: version.into(),
+            property: property.into(),
+            status,
+            method: method.into(),
+            verification_mode: "attested".into(),
+            scope: None,
+            detail: String::new(),
+            witness: None,
+        }
+    }
+
+    fn write_baseline(name: &str, items: Value) -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "dp-baseline-{name}-{}-{}.json",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::write(
+            &path,
+            serde_json::to_string(&json!({
+                "schema": "definitely-proved.consumer-report.v1",
+                "items": items
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        path
+    }
+
+    #[test]
+    fn regression_detects_downgrades_method_changes_and_missing_properties() {
+        let baseline = write_baseline(
+            "downgrade",
+            json!([
+                {"package": "demo", "version": "1.0.0", "property": "P", "status": "proved", "method": "rattle"},
+                {"package": "demo", "version": "1.0.0", "property": "Q", "status": "model_checked", "method": "kani"},
+                {"package": "demo", "version": "1.0.0", "property": "R", "status": "proved", "method": "rattle"},
+                {"package": "demo", "version": "1.0.0", "property": "S", "status": "proved", "method": "rattle"}
+            ]),
+        );
+        let current = vec![
+            prop("demo", "1.0.0", "P", EvidenceStatus::Tested, "rattle"),
+            prop("demo", "1.0.0", "Q", EvidenceStatus::Unchecked, "kani"),
+            prop("demo", "1.0.0", "R", EvidenceStatus::Proved, "kani"),
+            prop("demo", "1.0.0", "other", EvidenceStatus::Proved, "rattle"),
+        ];
+        let regressions = baseline_regressions(&baseline, &current).unwrap();
+        assert_eq!(regressions.len(), 4, "{regressions:?}");
+        assert!(regressions.iter().any(|r| r.contains("P") && r.contains("proved -> tested")));
+        assert!(regressions.iter().any(|r| r.contains("Q") && r.contains("model_checked -> unchecked")));
+        assert!(regressions.iter().any(|r| r.contains("R") && r.contains("method changed to kani")));
+        assert!(regressions.iter().any(|r| r.contains("S") && r.contains("missing")));
+        let _ = fs::remove_file(baseline);
+    }
+
+    #[test]
+    fn regression_handles_version_upgrade_and_multiple_versions_independently() {
+        let upgrade_baseline = write_baseline(
+            "upgrade",
+            json!([
+                {"package": "demo", "version": "1.0.0", "property": "P", "status": "proved", "method": "rattle"}
+            ]),
+        );
+        let upgraded = vec![prop("demo", "1.1.0", "P", EvidenceStatus::Proved, "rattle")];
+        assert!(baseline_regressions(&upgrade_baseline, &upgraded).unwrap().is_empty());
+        let _ = fs::remove_file(upgrade_baseline);
+
+        let multi_baseline = write_baseline(
+            "multi-version",
+            json!([
+                {"package": "demo", "version": "1.0.0", "property": "P", "status": "proved", "method": "rattle"},
+                {"package": "demo", "version": "2.0.0", "property": "P", "status": "proved", "method": "rattle"}
+            ]),
+        );
+        let multi_current = vec![
+            prop("demo", "1.0.0", "P", EvidenceStatus::Tested, "rattle"),
+            prop("demo", "2.0.0", "P", EvidenceStatus::Proved, "rattle"),
+        ];
+        let regressions = baseline_regressions(&multi_baseline, &multi_current).unwrap();
+        assert_eq!(regressions.len(), 1, "{regressions:?}");
+        assert!(regressions[0].contains("demo@1.0.0"));
+        assert!(regressions[0].contains("proved -> tested"));
+        let _ = fs::remove_file(multi_baseline);
+    }
+
+    #[test]
+    fn empty_or_malformed_baselines_are_rejected() {
+        let empty = write_baseline("empty", json!([]));
+        let error = baseline_regressions(&empty, &[]).unwrap_err();
+        assert!(error.contains("no items"), "{error}");
+        let _ = fs::remove_file(empty);
+
+        let no_passing = write_baseline(
+            "no-passing",
+            json!([{"package": "demo", "version": "1.0.0", "property": "P", "status": "stale", "method": "rattle"}]),
+        );
+        let error = baseline_regressions(&no_passing, &[]).unwrap_err();
+        assert!(error.contains("no passing properties"), "{error}");
+        let _ = fs::remove_file(no_passing);
+
+        let missing_field = write_baseline(
+            "missing-field",
+            json!([{"package": "demo", "property": "P", "status": "proved", "method": "rattle"}]),
+        );
+        let error = baseline_regressions(&missing_field, &[]).unwrap_err();
+        assert!(error.contains("without package, version, property, or method"), "{error}");
+        let _ = fs::remove_file(missing_field);
+
+        let malformed = std::env::temp_dir().join(format!("dp-baseline-malformed-{}.json", std::process::id()));
+        fs::write(&malformed, "{not json").unwrap();
+        assert!(baseline_regressions(&malformed, &[]).is_err());
+        let _ = fs::remove_file(malformed);
     }
 }

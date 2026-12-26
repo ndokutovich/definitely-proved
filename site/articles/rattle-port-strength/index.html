@@ -111,6 +111,15 @@
         Equivalent controls are reported separately under <code>summary.controls</code>. They are
         expected to survive; if a control fails proof checking, <code>dp strength</code> exits
         non-zero with a proof-sensitivity diagnostic. That outcome is not a semantic counterexample.
+        Exit policy is selectable: by default <code>proof_rejected</code> and
+        <code>proof_inconclusive</code> count as proof-check failures; <code>--strict</code> rejects
+        <code>proof_inconclusive</code>; <code>--require-counterexample</code> accepts only semantic
+        counterexamples. Counterexample rows in the public report include a structured
+        <code>witness</code> (<code>inputs</code>, <code>assignments</code>, nullable
+        <code>expected</code>/<code>actual</code>, <code>raw</code>) with
+        <code>witness_source: "verifier"</code> and <code>independently_replayed: false</code>:
+        concrete values are visible and re-checkable, but automatic native-test replay is not
+        implemented yet.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle
 dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</code></pre>

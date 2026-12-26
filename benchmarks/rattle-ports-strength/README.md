@@ -4,7 +4,10 @@ This directory publishes the sanitized results of a semantic-mutation probe agai
 third-party Rattle ports, run with the public `dp strength` runner on 2026-12-26.
 
 - `report.json` — per-port commit, target, mutation id, function, description, status,
-  diagnostic reason, full-log SHA-256 and toolchain metadata.
+  diagnostic reason, structured `witness` metadata for counterexamples, full-log SHA-256 and
+  toolchain metadata. `witness` carries verifier-derived `inputs`, `assignments`, nullable
+  `expected`/`actual` and a `raw` excerpt; `witness_source` is `"verifier"` and
+  `independently_replayed` is `false` (no separate native replay test yet).
 - Method and limits are summarized below. Link to the engineering article:
   <https://ndokutovich.github.io/definitely-proved/articles/rattle-port-strength/>.
 
@@ -32,7 +35,11 @@ cargo/rustc 1.93.1.
 
 Only `counterexample` is a displayed semantic witness. A proof-check failure is not automatically
 a semantic counterexample: it can also mean the proof term or tactic depends on the old
-implementation form.
+implementation form. Counterexample rows include a structured `witness` extracted from verifier
+output; `witness_source` is `"verifier"` and `independently_replayed` is `false`.
+
+Exit policy in `dp strength`: default accepts `proof_rejected` and `proof_inconclusive`; `--strict`
+also rejects `proof_inconclusive`; `--require-counterexample` accepts only semantic counterexamples.
 
 ## Semantic mutants (wrong implementations)
 

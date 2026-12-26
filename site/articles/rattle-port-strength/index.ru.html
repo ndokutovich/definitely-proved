@@ -112,7 +112,15 @@
         Эквивалентные контроли учитываются отдельно в <code>summary.controls</code>. Ожидается, что
         они выживут; если контроль не проходит proof-проверку, <code>dp strength</code> завершается
         ненулевым кодом с диагностикой чувствительности доказательства. Это не семантический
-        контрпример.
+        контрпример. Политика выхода выбирается флагом: по умолчанию <code>proof_rejected</code> и
+        <code>proof_inconclusive</code> считаются proof-отказами; <code>--strict</code> отклоняет
+        <code>proof_inconclusive</code>; <code>--require-counterexample</code> принимает только
+        семантические контрпримеры. Строки counterexample в публичном отчёте содержат структурный
+        <code>witness</code> (<code>inputs</code>, <code>assignments</code>, nullable
+        <code>expected</code>/<code>actual</code>, <code>raw</code>) с
+        <code>witness_source: "verifier"</code> и <code>independently_replayed: false</code>:
+        конкретные значения видны и перепроверяемы, но автоматический native-тест для witness пока
+        не генерируется.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle
 dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</code></pre>

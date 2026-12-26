@@ -570,6 +570,93 @@ checksum = "1111111111111111111111111111111111111111111111111111111111111111"
 }
 
 #[test]
+fn check_locked_regression_isolates_multiple_versions_of_same_crate() {
+    let tmp = temp_dir("dp-consumer-multi-version");
+    let lock = tmp.join("Cargo.lock");
+    fs::write(
+        &lock,
+        r#"version = 4
+
+[[package]]
+name = "demo-crate"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1111111111111111111111111111111111111111111111111111111111111111"
+
+[[package]]
+name = "demo-crate"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2222222222222222222222222222222222222222222222222222222222222222"
+"#,
+    )
+    .unwrap();
+    let index = tmp.join("index.json");
+    fs::write(
+        &index,
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "definitely-proved.index.v1",
+            "contracts": [{
+                "crate": "demo-crate",
+                "version": "2.0.0",
+                "pin": {"crate_sha256": "2222222222222222222222222222222222222222222222222222222222222222"},
+                "contract": {"meaning": "P"},
+                "scope": {"note": "test scope"},
+                "evidence": {"rattle": {"original_status": "accepted"}}
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let baseline = tmp.join("baseline.json");
+    fs::write(
+        &baseline,
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "definitely-proved.consumer-report.v1",
+            "items": [{
+                "package": "demo-crate",
+                "version": "1.0.0",
+                "property": "P",
+                "status": "proved",
+                "method": "rattle"
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let output = Command::new(binary())
+        .args([
+            "check",
+            "--locked",
+            "--lockfile",
+            lock.to_str().unwrap(),
+            "--registry",
+            index.to_str().unwrap(),
+            "--fail-on-regression",
+            "--baseline",
+            baseline.to_str().unwrap(),
+            "--json",
+        ])
+        .current_dir(&tmp)
+        .output()
+        .expect("run dp multi-version regression");
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    assert!(!output.status.success(), "v1 loss must not be hidden by v2: {stderr}");
+    let report: Value = serde_json::from_str(&stdout).unwrap();
+    let regressions = report["regressions"].as_array().unwrap();
+    assert!(
+        regressions.iter().any(|entry| entry.as_str().unwrap_or("").contains("demo-crate@1.0.0")),
+        "regressions were {regressions:?}"
+    );
+    assert!(
+        !regressions.iter().any(|entry| entry.as_str().unwrap_or("").contains("demo-crate@2.0.0")),
+        "v2 was preserved: {regressions:?}"
+    );
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
 fn check_locked_modes_are_explicit() {
     let tmp = temp_dir("dp-consumer-modes");
     let lock = tmp.join("Cargo.lock");

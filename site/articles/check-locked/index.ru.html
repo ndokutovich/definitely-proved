@@ -139,7 +139,12 @@ dp check --locked --fail-on-regression --baseline .dp-baseline.json</code></pre>
           .dp-baseline.json</code>). Свойство, которое в baseline проходило, а теперь не проходит —
           или исчезло, пока пакет остаётся в lock-файле — валит проверку как регрессия после
           обновления зависимостей. Без <code>--baseline</code> используется
-          <code>.dp-baseline.json</code>, если он есть.</li>
+          <code>.dp-baseline.json</code>, если он есть. Проверка регрессий добавляется к обычной
+          политике блокирующих статусов и не отключает блокировку по умолчанию
+          <code>FAILED</code>/<code>BUILD_ERROR</code>/<code>TOOL_ERROR</code>. Ключ сравнения
+          включает <code>package@version</code>, свойство и метод, поэтому две одновременные версии
+          одного крейта проверяются независимо, а обновление версии с сохранением проходящего
+          свойства не считается регрессией; пустой или некорректный baseline отклоняется.</li>
       </ul>
       <p>
         В отчёт и JSON входит активный <code>policy</code>; в режиме регрессий JSON также содержит
@@ -216,8 +221,8 @@ dp check --locked --fail-on-regression --baseline .dp-baseline.json</code></pre>
         CI из-за <code>STALE</code>, несмотря на положительные результаты свойств. Поэтому
         <code>STALE</code> теперь неблокирующий по умолчанию: <code>--strict</code> возвращает
         строгий gate, <code>--fail-on</code> выбирает статусы явно, а
-        <code>--fail-on-regression</code> блокирует только потерю ранее проходивших свойств после
-        обновления зависимостей.
+        <code>--fail-on-regression</code> добавляет проверку потери ранее проходивших свойств к
+        обычной политике блокирующих статусов после обновления зависимостей.
       </p>
       <p>
         Чтобы увидеть больше одной цифры, <code>dp coverage [--registry index.json] [--json]</code>

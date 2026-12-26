@@ -70,8 +70,9 @@ Positive results require a crates.io source and a matching Cargo.lock checksum. 
 `FAILED`, `BUILD_ERROR`, and `TOOL_ERROR` block with a non-zero exit; `STALE` is reported without
 failing, and `UNCHECKED` dependencies do not fail. `--strict` adds `STALE`;
 `--fail-on failed,stale,tool-error` chooses statuses explicitly; `--fail-on-regression --baseline
-<file>` fails if a previously passing property is lost after a dependency update (save a baseline
-with `dp check --locked --json > baseline.json`). `local` and `replay` modes never fall back to
+<file>` adds regression checks on top of the selected blocking policy and fails if a previously
+passing property is lost after a dependency update (save a baseline with
+`dp check --locked --json > baseline.json`). `local` and `replay` modes never fall back to
 registry evidence and do not run auxiliary native tests or mutant suites.
 
 ### Build a Rattle project

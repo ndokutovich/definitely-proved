@@ -29,7 +29,14 @@ GitHub Release notes.
   properties after dependency updates.
 - Published a sanitized port-strength report (`benchmarks/rattle-ports-strength/`) with port
   commits, mutation metadata, categorized diagnostics and log hashes; source snippets remain
-  internal.
+  internal. Counterexample rows now include structured `witness` metadata with
+  `witness_source: "verifier"` and `independently_replayed: false`; `dp strength` adds `--strict`
+  (reject `proof_inconclusive`) and `--require-counterexample`, and classifier proof markers require
+  theorem-checking proof context.
+- `dp check --locked --fail-on-regression` now keys properties by `package@version`, property and
+  method: simultaneous versions of one crate are checked independently, status-rank downgrades and
+  method changes are regressions, upgrades preserving a property are not, and empty/malformed
+  baselines are rejected. Regression checks are additive to the selected blocking policy.
 - Port crosswalk now separates `confirmed` repository-name matches from description-only
   `candidate` matches and excludes Nix build flakes; confirmed snapshot is 78/300 crates and
   78 repositories (all `jiayaoqijia`), with proved status 6 accepted / 18 failed / 54 not run.

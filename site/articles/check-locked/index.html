@@ -136,7 +136,12 @@ dp check --locked --fail-on-regression --baseline .dp-baseline.json</code></pre>
           <code>dp check --locked --json &gt; .dp-baseline.json</code>). A property that was passing
           in the baseline and is no longer passing — or disappeared while its package remains in
           the lockfile — fails as a regression after a dependency update. Without
-          <code>--baseline</code>, <code>.dp-baseline.json</code> is used when present.</li>
+          <code>--baseline</code>, <code>.dp-baseline.json</code> is used when present. Regression
+          checks are additive to the normal blocking policy: they do not disable the default
+          <code>FAILED</code>/<code>BUILD_ERROR</code>/<code>TOOL_ERROR</code> block. Comparison keys
+          include <code>package@version</code>, property and method, so two simultaneous versions of
+          the same crate are checked independently and an upgrade that preserves a passing property
+          is not a regression; an empty or malformed baseline is rejected.</li>
       </ul>
       <p>
         The report and JSON include the active <code>policy</code>; when regression mode is active,
@@ -213,8 +218,8 @@ dp check --locked --fail-on-regression --baseline .dp-baseline.json</code></pre>
         CI because of <code>STALE</code>, despite positive property results. That is why
         <code>STALE</code> is non-blocking by default: use <code>--strict</code> to restore the
         strict gate, <code>--fail-on</code> to choose statuses, or
-        <code>--fail-on-regression</code> to block only lost previously passing properties after
-        dependency updates.
+        <code>--fail-on-regression</code> to add checks for lost previously passing properties on
+        top of the normal blocking policy after dependency updates.
       </p>
       <p>
         To see more than one number, <code>dp coverage [--registry index.json] [--json]</code> reports

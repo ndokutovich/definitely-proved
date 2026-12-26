@@ -77,8 +77,9 @@ Use `--json` for the machine-readable report (schema `definitely-proved.consumer
 By default the command exits non-zero for `FAILED`, `BUILD_ERROR`, or `TOOL_ERROR`; `STALE` is
 reported without failing CI, and `UNCHECKED` dependencies without contracts do not fail. Use
 `--strict` to add `STALE`, `--fail-on failed,stale,tool-error` to choose statuses explicitly, or
-`--fail-on-regression --baseline .dp-baseline.json` to block lost previously passing properties
-after dependency updates (save the baseline with `dp check --locked --json > .dp-baseline.json`).
+`--fail-on-regression --baseline .dp-baseline.json` to add loss checks on top of the normal blocking
+policy after dependency updates (save the baseline with
+`dp check --locked --json > .dp-baseline.json`).
 
 ### Verification modes
 

@@ -61,11 +61,14 @@ requested). Failure policies are explicit:
 - `--strict`: default policy plus `STALE` (the previous all-status behavior).
 - `--fail-on failed,tool-error`: replace the blocking set explicitly. Accepted names: `failed`,
   `stale`, `build-error`, `tool-error`, `unchecked`.
-- `--fail-on-regression --baseline FILE`: compare against a saved `consumer-report.v1` JSON baseline
-  (for example `dp check --locked --json > .dp-baseline.json`). A property that was passing
-  (`PROVED`, `MODEL_CHECKED`, or `TESTED`) in the baseline and is no longer passing — or has
-  disappeared while its package remains in the lockfile — fails as a regression. Without
-  `--baseline`, `.dp-baseline.json` is used if present.
+- `--fail-on-regression --baseline FILE`: add regression checks on top of the selected blocking
+  policy, comparing against a saved `consumer-report.v1` JSON baseline (for example
+  `dp check --locked --json > .dp-baseline.json`). A property that was passing (`PROVED`,
+  `MODEL_CHECKED`, or `TESTED`) in the baseline and has a lower status rank or disappeared for a
+  present instance fails as a regression. The key includes `package@version`, property, and method,
+  so multiple versions of the same crate are checked independently; an upgrade preserving the
+  property is not a regression; empty or malformed baselines are rejected. Without `--baseline`,
+  `.dp-baseline.json` is used if present.
 
 A composite GitHub Action is provided at the repository root (`action.yml`):
 
@@ -190,8 +193,8 @@ dp contract add crate@version --symbol NAME --ensures "..." [--requires "..."]
 dp validate <package-dir> | --all
 dp generate <package-dir> | --all
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
-dp strength <package> --rattle-dir <dir> [--out FILE] [--json]
-dp strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json]
+dp strength <package> --rattle-dir <dir> [--out FILE] [--json] [--strict] [--require-counterexample]
+dp strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]
 dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
@@ -217,13 +220,19 @@ dp native-tests <package>
   exact replacement, and runs Bazel/Rattle with a timeout. Results are written to
   `out/strength.json` (`definitely-proved.strength.v2`) with statuses `counterexample`,
   `proof_rejected`, `proof_inconclusive`, `survived`, `compile_error`, `timeout`, `tool_error`.
-  `counterexample` requires an explicit Rattle witness/goal-failure assignment; a generic goal or
-  proof-term failure is `proof_inconclusive` or `proof_rejected`, not a semantic counterexample.
-  Mutant plans may mark `kind: "equivalent"` behavior-preserving controls; their outcomes are
-  summarized separately under `summary.controls` and must survive, otherwise the command exits
-  non-zero to flag proof sensitivity to implementation form. Each mutant row keeps its `function`,
-  `kind`, `description`, reason, evidence excerpt, label, duration and full-log SHA-256. The report
-  is a fixed suite, not an exhaustive mutation score.
+  `counterexample` requires an explicit Rattle witness/goal-failure assignment and requires theorem
+  checking context; weak markers such as `has no field` only count with proof-file/record context,
+  and ordinary compiler errors remain `compile_error`. Counterexample rows keep a structured
+  `witness` (`inputs`, `assignments`, `expected`, `actual`, `raw`) with
+  `witness_source: "verifier"` and `independently_replayed: false`; the witness is not yet replayed
+  as a native test automatically. Mutant plans may mark `kind: "equivalent"` behavior-preserving
+  controls; their outcomes are summarized separately under `summary.controls` and must survive,
+  otherwise the command exits non-zero to flag proof sensitivity to implementation form. Exit
+  policies: default accepts `proof_rejected` and `proof_inconclusive` as proof-check failures;
+  `--strict` also rejects `proof_inconclusive`; `--require-counterexample` accepts only semantic
+  `counterexample` results. Each mutant row keeps its `function`, `kind`, `description`, reason,
+  witness, evidence excerpt, label, duration and full-log SHA-256. The report is a fixed suite, not
+  an exhaustive mutation score.
 - `strength --workspace <port-repo> --plan <file>` supports a standalone Bazel/Rattle workspace
   outside the registry (for example a third-party port with `MODULE.bazel`). The runner copies the
   workspace to a sibling directory so relative Rattle module overrides keep working, mutates one

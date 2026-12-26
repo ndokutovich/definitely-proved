@@ -14,9 +14,9 @@ const COUNTEREXAMPLE_MARKERS: &[&str] = &[
 const PROOF_REJECTED_MARKERS: &[&str] = &[
     "as printed, the two types",
     "computed as far as they go, the two types",
-    "has no field",
     "that can be named from here",
 ];
+const WEAK_PROOF_REJECTED_MARKERS: &[&str] = &["has no field"];
 const PROOF_INCONCLUSIVE_MARKERS: &[&str] = &[
     "has goals that its tactic doesn't prove",
     "has goals that proofs/ doesn't answer",
@@ -26,6 +26,84 @@ const PROOF_INCONCLUSIVE_MARKERS: &[&str] = &[
     "found no proof",
     "list a lemma about the terms",
 ];
+
+fn in_theorem_context(output: &str) -> bool {
+    output
+        .lines()
+        .any(|line| line.contains("Checking the theorem") && line.contains("failed"))
+}
+
+fn has_proof_context(output: &str) -> bool {
+    output.contains("proofs/")
+        || output.contains(".antt")
+        || output.contains("Rattle.")
+        || output.contains("known.")
+        || output.contains("this-call")
+}
+
+fn witness_slice(output: &str) -> Option<&str> {
+    let start = output
+        .find("The hypotheses hold, and the goal fails")
+        .or_else(|| output.find("the goal fails"))
+        .or_else(|| output.find("-- at `"))?;
+    let tail = &output[start..];
+    let end = tail
+        .find("if a goal is false")
+        .or_else(|| tail.find("found 1 error"))
+        .unwrap_or(tail.len());
+    Some(tail[..end].trim())
+}
+
+fn quoted_assignments(text: &str) -> std::collections::BTreeMap<String, String> {
+    let mut assignments = std::collections::BTreeMap::new();
+    let mut rest = text;
+    while let Some(start) = rest.find('`') {
+        let after = &rest[start + 1..];
+        let Some(end) = after.find('`') else { break };
+        let term = &after[..end];
+        let after_term = &after[end + 1..];
+        if let Some(after_eq) = after_term.strip_prefix(" = `") {
+            if let Some(value_end) = after_eq.find('`') {
+                assignments.insert(
+                    term.trim().to_string(),
+                    after_eq[..value_end].to_string(),
+                );
+                rest = &after_eq[value_end + 1..];
+                continue;
+            }
+        }
+        rest = &after[end + 1..];
+    }
+    assignments
+}
+
+fn extract_witness(output: &str) -> Option<Value> {
+    let slice = witness_slice(output)?;
+    let assignments = quoted_assignments(slice);
+    let mut inputs = serde_json::Map::new();
+    for (term, value) in &assignments {
+        let pure_arg = term
+            .strip_prefix("known.args.")
+            .or_else(|| term.strip_prefix("args."));
+        if let Some(name) = pure_arg {
+            if !name.is_empty()
+                && name
+                    .chars()
+                    .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '.')
+            {
+                inputs.insert(name.to_string(), Value::String(value.clone()));
+            }
+        }
+    }
+    let raw: String = slice.chars().take(2000).collect();
+    Some(json!({
+        "inputs": inputs,
+        "assignments": assignments,
+        "expected": Value::Null,
+        "actual": Value::Null,
+        "raw": raw,
+    }))
+}
 
 fn first_error_line(output: &str) -> Option<&str> {
     output
@@ -54,17 +132,30 @@ pub fn classify_strength_output(
             "mutated package still passed proof checking".into(),
         );
     }
-    let has_witness = COUNTEREXAMPLE_MARKERS
-        .iter()
-        .any(|needle| output.contains(needle))
-        || (output.contains("the goal fails")
-            && (output.contains("` = `") || output.contains(" = `")));
-    let proof_rejected = PROOF_REJECTED_MARKERS
-        .iter()
-        .any(|needle| output.contains(needle));
-    let proof_inconclusive = PROOF_INCONCLUSIVE_MARKERS
-        .iter()
-        .any(|needle| output.contains(needle));
+    let theorem_failed = in_theorem_context(output);
+    let witness = extract_witness(output);
+    let witness_has_assignments = witness
+        .as_ref()
+        .and_then(|value| value["assignments"].as_object())
+        .map(|assignments| !assignments.is_empty())
+        .unwrap_or(false);
+    let has_witness = theorem_failed
+        && (COUNTEREXAMPLE_MARKERS
+            .iter()
+            .any(|needle| output.contains(needle))
+            || witness_has_assignments);
+    let proof_rejected = theorem_failed
+        && (PROOF_REJECTED_MARKERS
+            .iter()
+            .any(|needle| output.contains(needle))
+            || (has_proof_context(output)
+                && WEAK_PROOF_REJECTED_MARKERS
+                    .iter()
+                    .any(|needle| output.contains(needle))));
+    let proof_inconclusive = theorem_failed
+        && PROOF_INCONCLUSIVE_MARKERS
+            .iter()
+            .any(|needle| output.contains(needle));
     if has_witness || proof_rejected || proof_inconclusive {
         let status = if has_witness {
             "counterexample"
@@ -79,6 +170,7 @@ pub fn classify_strength_output(
                     COUNTEREXAMPLE_MARKERS
                         .iter()
                         .chain(PROOF_REJECTED_MARKERS.iter())
+                        .chain(WEAK_PROOF_REJECTED_MARKERS.iter())
                         .chain(PROOF_INCONCLUSIVE_MARKERS.iter())
                         .any(|needle| line.contains(needle))
                 })
@@ -147,7 +239,7 @@ fn summarize_plan(rows: &[Value]) -> Value {
     summary
 }
 
-fn enforce_strength_exit(summary: &Value) -> Result<(), String> {
+fn enforce_strength_exit(summary: &Value, switches: &[String]) -> Result<(), String> {
     let semantic = &summary["semantic"];
     let controls = &summary["controls"];
     let survived = semantic["survived"].as_u64().unwrap_or(0);
@@ -173,6 +265,28 @@ fn enforce_strength_exit(summary: &Value) -> Result<(), String> {
             controls["proof_rejected"],
             controls["proof_inconclusive"]
         ));
+    }
+    let require_counterexample = switches
+        .iter()
+        .any(|switch| switch == "--require-counterexample");
+    let strict = switches.iter().any(|switch| switch == "--strict");
+    if require_counterexample {
+        let without_counterexample = semantic["proof_rejected"].as_u64().unwrap_or(0)
+            + semantic["proof_inconclusive"].as_u64().unwrap_or(0);
+        if without_counterexample > 0 {
+            return Err(format!(
+                "strength check: --require-counterexample: {without_counterexample} semantic mutant(s) lack a confirmed counterexample (proof_rejected={}, proof_inconclusive={})",
+                semantic["proof_rejected"],
+                semantic["proof_inconclusive"]
+            ));
+        }
+    } else if strict {
+        let inconclusive = semantic["proof_inconclusive"].as_u64().unwrap_or(0);
+        if inconclusive > 0 {
+            return Err(format!(
+                "strength check: --strict: {inconclusive} semantic mutant(s) are proof_inconclusive"
+            ));
+        }
     }
     Ok(())
 }
@@ -442,6 +556,11 @@ fn cmd_strength_workspace(
                 classify_strength_output(code, timed_out, &output, timeout_secs)
             };
             let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &work);
+            let witness = if status == "counterexample" {
+                extract_witness(&output)
+            } else {
+                None
+            };
             rows.push(json!({
                 "id": id,
                 "kind": kind,
@@ -451,6 +570,9 @@ fn cmd_strength_workspace(
                 "status": status,
                 "category": category,
                 "reason": reason,
+                "witness": witness,
+                "witness_source": if status == "counterexample" { json!("verifier") } else { Value::Null },
+                "independently_replayed": false,
                 "seconds": (ms as f64) / 1000.0,
                 "evidence": evidence,
                 "log_sha256": sha256_bytes(output.as_bytes()),
@@ -526,7 +648,7 @@ fn cmd_strength_workspace(
         }
         eprintln!("wrote {}", out_path.display());
     }
-    enforce_strength_exit(&report["summary"])
+    enforce_strength_exit(&report["summary"], switches)
 }
 
 pub fn cmd_strength(args: &[String]) -> Result<(), String> {
@@ -672,6 +794,11 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
             classify_strength_output(code, timed_out, &output, timeout_secs)
         };
         let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &rattle_dir);
+        let witness = if status == "counterexample" {
+            extract_witness(&output)
+        } else {
+            None
+        };
         rows.push(json!({
             "id": id,
             "kind": kind,
@@ -681,6 +808,9 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
             "status": status,
             "category": category,
             "reason": reason,
+            "witness": witness,
+            "witness_source": if status == "counterexample" { json!("verifier") } else { Value::Null },
+            "independently_replayed": false,
             "seconds": (ms as f64) / 1000.0,
             "evidence": evidence,
             "log_sha256": sha256_bytes(output.as_bytes()),
@@ -751,7 +881,7 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         }
         eprintln!("wrote {}", out_path.display());
     }
-    enforce_strength_exit(&summary)
+    enforce_strength_exit(&summary, &switches)
 }
 
 #[cfg(test)]
@@ -763,7 +893,7 @@ mod tests {
         let (status, category, _) = classify_strength_output(
             Some(1),
             false,
-            "error: `post` has goals that its tactic doesn't prove\n",
+            "Checking the theorem of //x:y failed\nerror: `post` has goals that its tactic doesn't prove\n",
             60,
         );
         assert_eq!(
@@ -773,7 +903,7 @@ mod tests {
         let (status, category, _) = classify_strength_output(
             Some(1),
             false,
-            "error: `impl-Adler32-from_checksum` has goals that its tactic doesn't prove\n      -- The hypotheses hold, and the goal fails, where it asks for `x`\n",
+            "Checking the theorem of //x:y failed\nerror: `impl-Adler32-from_checksum` has goals that its tactic doesn't prove\n      -- The hypotheses hold, and the goal fails, where it asks for `x`\n",
             60,
         );
         assert_eq!(
@@ -793,6 +923,16 @@ mod tests {
         let (status, category, _) = classify_strength_output(
             Some(1),
             false,
+            "Checking the theorem of //x:y failed\nerror: record `Rattle.x.needs-k` has no field `y`\n  --> x/proofs/Lib.antt:10:1\n",
+            60,
+        );
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("proof_rejected", "proof_rejected")
+        );
+        let (status, category, _) = classify_strength_output(
+            Some(1),
+            false,
             "Checking the theorem of //x:y failed\nerror: expected `}`\n",
             60,
         );
@@ -800,6 +940,32 @@ mod tests {
             (status.as_str(), category.as_str()),
             ("compile_error", "compile_error")
         );
+        let (status, category, _) = classify_strength_output(
+            Some(1),
+            false,
+            "error: record `Src` has no field `y`\n  --> src/lib.rt:4:1\n",
+            60,
+        );
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("compile_error", "compile_error")
+        );
+        let (status, category, _) = classify_strength_output(
+            Some(1),
+            false,
+            "Checking the theorem of //x:y failed\nerror: `x` has goals that its tactic doesn't prove\n      -- The hypotheses hold, and the goal fails, where it asks for `g`\n      -- at `known.args.sum` = `65536`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`\n",
+            60,
+        );
+        assert_eq!(
+            (status.as_str(), category.as_str()),
+            ("counterexample", "counterexample")
+        );
+        let witness = extract_witness(
+            "      -- at `known.args.sum` = `65536`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`\n",
+        )
+        .unwrap();
+        assert_eq!(witness["inputs"]["sum"], "65536");
+        assert_eq!(witness["assignments"]["known.args.sum"], "65536");
         let (status, category, _) = classify_strength_output(None, true, "", 60);
         assert_eq!((status.as_str(), category.as_str()), ("timeout", "timeout"));
         let (status, category, _) = classify_strength_output(Some(0), false, "ok", 60);
@@ -815,8 +981,27 @@ mod tests {
         let summary = summarize_plan(&rows);
         assert_eq!(summary["semantic"]["counterexample"], 1);
         assert_eq!(summary["controls"]["proof_inconclusive"], 1);
-        let error = enforce_strength_exit(&summary).unwrap_err();
+        let error =
+            enforce_strength_exit(&summary, &[]).unwrap_err();
         assert!(error.contains("equivalent control"));
+    }
+
+    #[test]
+    fn strict_and_counterexample_policies_narrow_accepted_proof_failures() {
+        let inconclusive = summarize_plan(&[json!({"id": "m", "kind": "semantic", "status": "proof_inconclusive"})]);
+        assert!(enforce_strength_exit(&inconclusive, &[]).is_ok());
+        let strict = vec!["--strict".to_string()];
+        assert!(enforce_strength_exit(&inconclusive, &strict).is_err());
+        let require = vec!["--require-counterexample".to_string()];
+        assert!(enforce_strength_exit(&inconclusive, &require).is_err());
+
+        let rejected = summarize_plan(&[json!({"id": "m", "kind": "semantic", "status": "proof_rejected"})]);
+        assert!(enforce_strength_exit(&rejected, &[]).is_ok());
+        assert!(enforce_strength_exit(&rejected, &strict).is_ok());
+        assert!(enforce_strength_exit(&rejected, &require).is_err());
+
+        let witnessed = summarize_plan(&[json!({"id": "m", "kind": "semantic", "status": "counterexample"})]);
+        assert!(enforce_strength_exit(&witnessed, &require).is_ok());
     }
 
     #[test]
