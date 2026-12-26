@@ -32,6 +32,7 @@ const files = [
   "articles/rattle-ecosystem/index.ru.html",
   "articles/rattle-port-strength/index.html",
   "articles/rattle-port-strength/index.ru.html",
+  "favicon.svg",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -41,6 +42,25 @@ for (const file of files) {
   const full = path.join(root, file);
   check(fs.existsSync(full), "missing site file: " + file);
   check(fs.statSync(full).size > 0, "empty site file: " + file);
+}
+
+function htmlFiles(dir, prefix = "") {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? prefix + "/" + entry.name : entry.name;
+    if (entry.isDirectory()) out.push(...htmlFiles(path.join(dir, entry.name), rel));
+    else if (entry.name.endsWith(".html")) out.push(rel);
+  }
+  return out;
+}
+
+const pages = htmlFiles(root);
+for (const rel of pages) {
+  const html = fs.readFileSync(path.join(root, rel), "utf8");
+  const match = html.match(/<link rel="icon" type="image\/svg\+xml" href="([^"]+)">/);
+  check(match, rel + " missing SVG favicon link");
+  const resolved = path.resolve(path.dirname(path.join(root, rel)), match[1]);
+  check(fs.existsSync(resolved), rel + " favicon link does not resolve: " + match[1]);
 }
 
 const stats = core.analyzeMap();
