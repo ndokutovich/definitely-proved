@@ -1,0 +1,91 @@
+{
+  "schema": "definitely-proved.strength-plan.v1",
+  "target": "rattle_ledger_core",
+  "timeout_seconds": 180,
+  "mutants": [
+    {
+      "id": "always_reject_post",
+      "description": "post rejects every transfer",
+      "file": "src/lib.rt",
+      "find": "    if l.count >= CAPACITY || id == 0 || debit >= 4 || credit >= 4 || debit == credit {\n        return (l, 0);\n    }",
+      "replace": "    if l.count <= CAPACITY {\n        return (l, 0);\n    }"
+    },
+    {
+      "id": "ignore_amount_post",
+      "description": "post applies no balance transfer at all",
+      "file": "src/lib.rt",
+      "find": "    let (updated, ok) = apply_transfer(l, debit, credit, amount);\n    if !ok {",
+      "replace": "    let (updated, ok) = (l, true);\n    if !ok {"
+    },
+    {
+      "id": "allow_duplicate_post",
+      "description": "post accepts an id already in the journal",
+      "file": "src/lib.rt",
+      "find": "    if has_id(l, id) {\n        return (l, 0);\n    }\n",
+      "replace": ""
+    },
+    {
+      "id": "wrong_status_post",
+      "description": "invalid amount returns status 42 instead of 0",
+      "file": "src/lib.rt",
+      "find": "    if amount == 0 || amount > 1000000 {\n        return (l, 0);\n    }\n",
+      "replace": "    if amount == 0 || amount > 1000000 {\n        return (l, 42);\n    }\n"
+    },
+    {
+      "id": "wrong_journal_amount",
+      "description": "post records amount 1 in the journal instead of the requested amount",
+      "file": "src/lib.rt",
+      "find": "    (append_entry(updated, id, debit, credit, amount), 1)\n",
+      "replace": "    (append_entry(updated, id, debit, credit, 1), 1)\n"
+    },
+    {
+      "id": "erase_history_append",
+      "description": "append_entry erases the first existing journal id",
+      "file": "src/lib.rt",
+      "find": "    next.count = l.count + 1;\n    next\n}",
+      "replace": "    next.id0 = 0;\n    next.count = l.count + 1;\n    next\n}"
+    },
+    {
+      "id": "mark_all_reversed",
+      "description": "mark_reversed marks every journal entry as reversed",
+      "file": "src/lib.rt",
+      "find": "    let mut next = l;\n    if slot == 0 {",
+      "replace": "    let mut next = l;\n    next.rev0 = true;\n    next.rev1 = true;\n    next.rev2 = true;\n    next.rev3 = true;\n    if slot == 0 {"
+    },
+    {
+      "id": "always_reject_reverse",
+      "description": "reverse rejects every reversal",
+      "file": "src/lib.rt",
+      "find": "    if id == 0 || l.count == 0 {\n        return (l, 0);\n    }\n",
+      "replace": "    if l.count <= CAPACITY {\n        return (l, 0);\n    }\n"
+    },
+    {
+      "id": "wrong_reverse_direction",
+      "description": "slot 0 reversal applies the original direction instead of the opposite transfer",
+      "file": "src/lib.rt",
+      "find": "apply_transfer(l, l.c0, l.d0, l.amt0)",
+      "replace": "apply_transfer(l, l.d0, l.c0, l.amt0)"
+    },
+    {
+      "id": "allow_double_reverse",
+      "description": "reverse allows an already reversed entry to be reversed again",
+      "file": "src/lib.rt",
+      "find": "            if l.rev0 || l.d0 >= 4 || l.c0 >= 4 || l.d0 == l.c0 || l.amt0 == 0 || l.amt0 > 1000000 {",
+      "replace": "            if l.d0 >= 4 || l.c0 >= 4 || l.d0 == l.c0 || l.amt0 == 0 || l.amt0 > 1000000 {"
+    },
+    {
+      "id": "always_reject_step",
+      "description": "step rejects every operation",
+      "file": "src/lib.rt",
+      "find": "    if kind == 1 {\n        post(l, id, debit, credit, amount)\n    } else if kind == 2 {\n        reverse(l, id)\n    } else {\n        (l, 0)\n    }",
+      "replace": "    let _ = (kind, id, debit, credit, amount);\n    (l, 0)"
+    },
+    {
+      "id": "composition_skip_reverse",
+      "description": "post_then_reverse returns after post without restoring balances",
+      "file": "src/lib.rt",
+      "find": "    let (reversed, rev_status) = if l.count == 0 {\n        reverse(posted, id)\n    } else if l.count == 1 {\n        reverse(posted, id)\n    } else if l.count == 2 {\n        reverse(posted, id)\n    } else {\n        reverse(posted, id)\n    };\n    prove! { posted.a0 ≡ specs.post_balance l.a0 0 debit credit amount };\n    prove! { posted.a1 ≡ specs.post_balance l.a1 1 debit credit amount };\n    prove! { posted.a2 ≡ specs.post_balance l.a2 2 debit credit amount };\n    prove! { posted.a3 ≡ specs.post_balance l.a3 3 debit credit amount };\n    prove! { reversed.a0 ≡ specs.post_balance posted.a0 0 credit debit amount };\n    prove! { reversed.a1 ≡ specs.post_balance posted.a1 1 credit debit amount };\n    prove! { reversed.a2 ≡ specs.post_balance posted.a2 2 credit debit amount };\n    prove! { reversed.a3 ≡ specs.post_balance posted.a3 3 credit debit amount };\n    (reversed, post_status, rev_status)",
+      "replace": "    let _ = posted;\n    (posted, post_status, 2)"
+    }
+  ]
+}

@@ -46,3 +46,12 @@ post_balance old account debit credit amount =
       (cond (leb credit 1) (old - amount) (old + amount))
       old)
 
+
+abbrev pub next_num : ℕ → ℕ → ℕ → ℕ → ℕ
+next_num count slot old value = cond (eqb count slot) value old
+
+abbrev pub next_bool : ℕ → ℕ → Bool → Bool → Bool
+next_bool count slot old value = cond (eqb count slot) value old
+
+abbrev pub mark_bool : ℕ → ℕ → Bool → Bool
+mark_bool slot target old = cond (eqb slot target) true old

@@ -75,9 +75,10 @@ Port crosswalk: **78/300** benchmark crates have a public Rattle port (78 reposi
 also have a port. Proved build status across those 78 crates: **6** accepted, **18** tested and
 failed, **54** not run; **54** ported crates are still blocked in our unproved import matrix;
 **14** registry packages across **8** crates have a matching port. Matching preserves exact crate
-spellings (hyphen/underscore) and excludes infrastructure flakes such as `sei40kr/nix-rattle`;
-the earlier `nix` and `bit-vec` crosswalk entries were false matches removed here. See
-`port-crosswalk.md`.
+spellings (hyphen/underscore); exact `<crate>-rattle` repository names are `confirmed`, while
+description-only matches are `candidate` and excluded from confirmed counts. Infrastructure flakes
+such as `sei40kr/nix-rattle` are excluded; the earlier `nix` and `bit-vec` crosswalk entries were
+false matches removed here. See `port-crosswalk.md`.
 
 Dependency-build blocklist for the combined scoreboard: unchanged — `crc32fast`, `utf8_iter`,
 `want`, `wasm-bindgen-shared`, `windows-targets`; adapted — `anstyle-parse`, `bit-set`,

@@ -29,7 +29,7 @@
     "scope": {
       "instantiation": {},
       "kind": "crate",
-      "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, and trial-balance preservation.",
+      "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, trial-balance preservation, exact balance/journal effects, status limits, and a proved post-then-reverse balance-restoration composition.",
       "symbol": "rattle-ledger-core",
       "whole_crate": true
     },

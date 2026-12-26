@@ -25,7 +25,7 @@ pub fn classify_rattle_output(exit_code: i32, output: &str) -> (String, String) 
     ("error".into(), "tool_error".into())
 }
 
-fn extract_diagnostics(output: &str) -> String {
+pub(crate) fn extract_diagnostics(output: &str) -> String {
     let lines: Vec<&str> = output.lines().collect();
     let start = lines
         .iter()
@@ -216,7 +216,7 @@ fn copy_recursive(src: &Path, dst: &Path, excludes: &[&str]) -> Result<(), Strin
     Ok(())
 }
 
-fn parse_build_name(file: &Path, kind: &str) -> Result<String, String> {
+pub(crate) fn parse_build_name(file: &Path, kind: &str) -> Result<String, String> {
     let text = read_text(file)?;
     let marker = format!("{kind}(");
     let start = text

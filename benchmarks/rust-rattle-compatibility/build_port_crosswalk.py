@@ -22,35 +22,41 @@ OUT_JSON = HERE / "port-crosswalk.json"
 OUT_MD = HERE / "port-crosswalk.md"
 
 
-def port_matches(crate: str, projects: list[dict]) -> list[dict]:
-    """Match a crate to a port without collapsing hyphen/underscore spellings.
+def port_match_status(crate: str, project: dict) -> str | None:
+    """Classify a possible port match as ``confirmed`` or ``candidate``.
 
-    Repo names compare as exact lowercase ``<crate>-rattle``; descriptions only match an exact
-    crate token inside a "Rust crate <name>" phrase. Infrastructure repositories whose
-    description/topics frame them as a Nix build flake are excluded even when their name collides
-    with a crate name (for example ``sei40kr/nix-rattle`` for crate ``nix``).
+    A repository whose basename is exactly lowercase ``<crate>-rattle`` is ``confirmed`` when it
+    is not infrastructure. A description that merely mentions a "Rust crate <name>" phrase is
+    only a ``candidate``: a benchmark or discussion repo can mention a crate without being a port.
+    Hyphen/underscore spellings are preserved, and Nix build flakes are excluded.
     """
     key = crate.lower()
+    if project.get("is_catalog"):
+        return None
+    description = (project.get("description") or "").lower()
+    topics = {str(topic).lower() for topic in (project.get("topics") or [])}
+    if "nix-flake" in topics or "nix flake" in description or "builds rattle" in description:
+        return None
+    repo_name = project["full_name"].split("/")[-1].lower()
+    if repo_name == key + "-rattle":
+        return "confirmed"
+    for match in re.finditer(
+        r"(?:rust (?:crate )?['’]?s?|rust crate|crate)\s+`?([a-z0-9_\-]+)`?",
+        description,
+    ):
+        if match.group(1).lower() == key:
+            return "candidate"
+    return None
+
+
+def port_matches(crate: str, projects: list[dict]) -> list[dict]:
     result = []
     for project in projects:
-        if project.get("is_catalog"):
-            continue
-        description = (project.get("description") or "").lower()
-        topics = {str(topic).lower() for topic in (project.get("topics") or [])}
-        if "nix-flake" in topics or "nix flake" in description or "builds rattle" in description:
-            continue
-        repo_name = project["full_name"].split("/")[-1].lower()
-        hit = repo_name == key + "-rattle"
-        if not hit:
-            for match in re.finditer(
-                r"(?:rust (?:crate )?['’]?s?|rust crate|crate)\s+`?([a-z0-9_\-]+)`?",
-                description,
-            ):
-                if match.group(1).lower() == key:
-                    hit = True
-                    break
-        if hit:
-            result.append(project)
+        status = port_match_status(crate, project)
+        if status is not None:
+            item = dict(project)
+            item["match_status"] = status
+            result.append(item)
     result.sort(key=lambda item: (-(item.get("stars") or 0), item["full_name"].lower()))
     return result
 
@@ -82,11 +88,30 @@ def main() -> int:
 
     matched = []
     all_ports = []
+    candidates = []
     for row in crates:
         crate = row["crate"]
         ports = port_matches(crate, projects)
-        if not ports:
+        confirmed = [port for port in ports if port["match_status"] == "confirmed"]
+        candidate_ports = [port for port in ports if port["match_status"] == "candidate"]
+        if candidate_ports:
+            candidates.append(
+                {
+                    "crate": crate,
+                    "ports": [
+                        {
+                            "full_name": port["full_name"],
+                            "url": port.get("url") or f"https://github.com/{port['full_name']}",
+                            "description": port.get("description") or "",
+                            "match_status": port["match_status"],
+                        }
+                        for port in candidate_ports
+                    ],
+                }
+            )
+        if not confirmed:
             continue
+        ports = confirmed
         all_ports.extend(ports)
         unchanged_row = results.get(crate) or {}
         adapted_row = adapted_results.get(crate) or {}
@@ -134,6 +159,7 @@ def main() -> int:
                         "stars": port.get("stars") or 0,
                         "description": port.get("description") or "",
                         "pushed_at": port.get("pushed_at"),
+                        "match_status": port["match_status"],
                     }
                     for port in ports
                 ],
@@ -176,17 +202,20 @@ def main() -> int:
         "proved_failed_with_ports": sum(1 for item in matched if item["proved_bucket"] == "failed"),
         "proved_not_run_with_ports": sum(1 for item in matched if item["proved_bucket"] == "not_run"),
         "ported_but_blocked_in_import": sum(1 for item in matched if item["unproved_bucket"] == "blocked"),
+        "candidate_crates": len(candidates),
+        "candidate_repositories": sum(len(item["ports"]) for item in candidates),
     }
     payload = {
         "schema": "definitely-proved.rattle-port-crosswalk.v1",
         "generated_at": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
         "method": {
             "projects_snapshot": "internal/research/rattle-ecosystem/projects.json",
-            "matching": "exact repository name <crate>-rattle (case-insensitive, hyphen/underscore preserved) or description naming the exact Rust crate; Nix build flakes excluded",
-            "caveat": "A port is an independent rewrite/proof project, not an upstream contract or source-equivalence claim.",
+            "matching": "confirmed: exact repository name <crate>-rattle (case-insensitive, hyphen/underscore preserved); candidate: description naming the exact Rust crate without the repo-name shape; Nix build flakes excluded",
+            "caveat": "A port is an independent rewrite/proof project, not an upstream contract or source-equivalence claim. Candidate matches are reported separately and excluded from confirmed counts.",
         },
         "summary": summary,
         "registry_packages_with_ports": registry_packages_with_ports,
+        "candidates": candidates,
         "crates": matched,
     }
     OUT_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -211,6 +240,7 @@ def main() -> int:
         f"- Registry packages with a matching port: **{summary['registry_packages_with_ports']}** "
         f"packages / {summary['registry_crates_with_ports']} crates",
         f"- Ported crates still blocked in our import matrix: **{summary['ported_but_blocked_in_import']}**",
+        f"- Description-only candidates (not counted): **{summary['candidate_crates']}** crates / {summary['candidate_repositories']} repositories",
         "",
         "## Registry contracts ↔ Rattle ports",
         "",

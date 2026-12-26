@@ -102,7 +102,7 @@
         <tr><td>Автоматически адаптированная сборка</td><td>Версионно-закреплённое правило меняет только сгенерированную копию; upstream-исходник не трогается</td><td>16/16 адаптированных крейтов benchmark проходят unproved, 1 также proved</td></tr>
         <tr><td>Всего unproved-принятых</td><td>Сумма unchanged + automatically adapted</td><td>71/300 unproved; 34/300 proved (33 unchanged + 1 adapted)</td></tr>
         <tr><td>Портированная реализация</td><td>Существует переписанный Rattle-крейт под тем же именем</td><td>78/300 крейтов имеют публичный Rattle-порт (78 репозиториев)</td></tr>
-        <tr><td>Закреплённый контракт / evidence</td><td>Узкое свойство сформулировано на закреплённом upstream-крейте и проверено бэкендом</td><td>29 пакетов реестра / 80 записанных свойств (23 внешних + 6 Rattle-native)</td></tr>
+        <tr><td>Закреплённый контракт / evidence</td><td>Узкое свойство сформулировано на закреплённом upstream-крейте и проверено бэкендом</td><td>29 пакетов реестра / 85 записанных свойств (23 внешних + 6 Rattle-native)</td></tr>
         <tr><td>Production 3-tier стек</td><td>Стабильные HTTP/REST, Postgres, auth, миграции, наблюдаемость, LTS, поддержка</td><td>Отсутствует; только разрозненные прототипы и исследовательские демо</td></tr>
       </table>
       <p>
@@ -117,9 +117,11 @@
         порт — <strong>78 репозиториев</strong>, все принадлежат одному разработчику,
         <code>jiayaoqijia</code>. Полный список совпадений —
         в <a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port crosswalk</a>.
-        Crosswalk сравнивает точное написание имени крейта (дефис/подчёркивание сохраняются) и
-        отбрасывает инфраструктурные репозитории: Nix-флейк <code>nix-rattle</code> — не порт крейта
-        <code>nix</code>, а порт <code>bitvec</code> — не <code>bit-vec</code>. Из наших 71
+        Crosswalk сравнивает точное написание имени крейта (дефис/подчёркивание сохраняются): точные
+        имена репозиториев <code>&lt;crate&gt;-rattle</code> считаются confirmed, совпадения только по
+        описанию остаются отдельными кандидатами, а инфраструктурные репозитории отбрасываются:
+        Nix-флейк <code>nix-rattle</code> — не порт крейта <code>nix</code>, а порт <code>bitvec</code> —
+        не <code>bit-vec</code>. Из наших 71
         unproved-accepted крейтов порт есть у 24; из 34 proved-accepted — у 6. Proved-прогоны по 78
         портированным крейтам разделены: <strong>6 принято, 18 проверено и упало, 54 не запускалось</strong>.
         Но <strong>54 портированных крейта всё ещё заблокированы</strong> нашей unproved-матрицей
@@ -171,7 +173,7 @@
         не тавтологичны и способны отклонять семантические мутации. Воспроизводимость и качество
         спецификаций — разные оси; наш gate уже добавляет <code>--diff-base</code>-проверки
         ослабления, replay и mutation/negative tests, а наше ядро ledger-core теперь записывает
-        7-мутантный прогон; общереестровая рубрика качества контракта (полнота свойств,
+        12-мутантный прогон через <code>dp strength</code>; общереестровая рубрика качества контракта (полнота свойств,
         непротиворечивость предусловий, обнаружение мутаций) ещё требует формализации.
       </p>
       <p>
@@ -235,8 +237,8 @@
         <tr><td>Порты — переписанные крейты с самозаявленными свойствами</td><td>Port crosswalk, изолированная пересборка/проверка 9 репо, явное разделение proved / tested / measured</td></tr>
         <tr><td>Доказательства узкие и их легко ослабить</td><td>Закреплённые Kani/Rattle контракты с записанной областью и evidence; <code>check-contribution --diff-base</code> отклоняет удалённые свойства/proofs, изменённые <code>requires</code>/<code>ensures</code>, новые <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code> и новые Kani assumptions</td></tr>
         <tr><td>Нет воспроизводимого пути для вклада</td><td>Static gate + Rattle/Kani replay в PR CI, read-only permissions, уникальность index, human-review checklist и skill контрибьютора</td></tr>
-        <tr><td>Успешная пересборка ≠ содержательная спецификация</td><td>Semantic diff gate отклоняет ослабленные контракты, proofs, unproved-маркеры и аксиомы; replay + mutation/negative tests; ядро ledger-core усилено и отклоняет 7/7 семантических мутантов; общереестровая рубрика ещё требует формализации</td></tr>
-        <tr><td>Числа покрытия означают разное</td><td>Раздельные уровни: unchanged/adapted/proved сборки, порты, закреплённые контракты (29 пакетов / 80 свойств) и production readiness — никогда не сводим в один зелёный значок</td></tr>
+        <tr><td>Успешная пересборка ≠ содержательная спецификация</td><td>Semantic diff gate отклоняет ослабленные контракты, proofs, unproved-маркеры и аксиомы; replay + mutation/negative tests; ядро ledger-core усилено и через <code>dp strength</code> отклоняет 12/12 семантических мутантов; общереестровая рубрика ещё требует формализации</td></tr>
+        <tr><td>Числа покрытия означают разное</td><td>Раздельные уровни: unchanged/adapted/proved сборки, порты, закреплённые контракты (29 пакетов / 85 свойств) и production readiness — никогда не сводим в один зелёный значок</td></tr>
       </table>
       <p>
         Чего инфраструктура не закрывает: пробелы диалекта Rattle (union'ы, unsized-типы,

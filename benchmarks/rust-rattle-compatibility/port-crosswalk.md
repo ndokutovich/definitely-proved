@@ -1,6 +1,6 @@
 # Rattle port crosswalk
 
-Generated: 2026-12-26T07:08:19+00:00. Source snapshot: `internal/research/rattle-ecosystem/projects.json`.
+Generated: 2026-12-26T12:08:35+00:00. Source snapshot: `internal/research/rattle-ecosystem/projects.json`.
 
 This maps crates in our 300-crate benchmark and registry to independent public Rattle port
 repositories. A port is a rewrite/proof project, not an upstream contract; presence of a port
@@ -15,6 +15,7 @@ does not imply source equivalence or replace a pinned contract.
 - Proved build status across the 78 ported crates: **6** accepted, **18** tested and failed, **54** not run
 - Registry packages with a matching port: **14** packages / 8 crates
 - Ported crates still blocked in our import matrix: **54**
+- Description-only candidates (not counted): **0** crates / 0 repositories
 
 ## Registry contracts ↔ Rattle ports
 

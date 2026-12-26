@@ -10,12 +10,12 @@
     "symbol": "rattle-ledger-core",
     "instantiation": {},
     "whole_crate": true,
-    "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, trial-balance preservation, acceptance and exact balance effects for valid post/reverse inputs."
+    "note": "Rattle-native pure ledger core: a four-account, single-currency, four-entry journal state machine with duplicate-id rejection, reversal, checked bounds, trial-balance preservation, exact balance/journal effects, status limits, and a proved post-then-reverse balance-restoration composition."
   },
   "contract": {
     "requires": "",
     "ensures": "",
-    "meaning": "Pure ledger step keeps a0 + a1 = a2 + a3 for bounded u32 balances; valid posts and reversals are accepted with exact account changes and journal updates; duplicate, invalid, already-reversed and bound-violating operations are rejected atomically."
+    "meaning": "Pure ledger step keeps a0 + a1 = a2 + a3 for bounded u32 balances; valid posts and reversals are accepted with exact account, journal and history effects; duplicate, invalid, already-reversed and bound-violating operations are rejected atomically; post followed by immediate reverse restores the original balances while preserving history."
   },
   "properties": [
     {
@@ -53,6 +53,26 @@
     {
       "id": "reverse_applies_opposite_posting",
       "meaning": "A successful reverse applies the exact opposite transfer to the two accounts of the reversed entry and leaves the other accounts unchanged"
+    },
+    {
+      "id": "post_journal_entry_exact",
+      "meaning": "A successful post records the exact id, debit, credit and amount in the new journal slot and preserves all previous journal entries"
+    },
+    {
+      "id": "reverse_preserves_history",
+      "meaning": "A successful reverse marks only the target entry reversed, leaves other rev flags unchanged, and preserves all historical id/debit/credit/amount fields and count"
+    },
+    {
+      "id": "status_limits",
+      "meaning": "post returns only status 0 or 1, reverse returns only status 0 or 2, and step returns only status 0, 1 or 2"
+    },
+    {
+      "id": "step_valid_dispatch",
+      "meaning": "For kind 1 or 2 step dispatches to post or reverse: valid operations return status 1 or 2 with the corresponding exact balance effects; other kinds reject unchanged"
+    },
+    {
+      "id": "post_then_reverse_restores_balances",
+      "meaning": "A valid post followed by immediate reverse returns status 1 then 2, restores all four balances to their original values, increments count once, and preserves history with the new entry marked reversed"
     }
   ],
   "rattle": {

@@ -177,6 +177,7 @@ dp contract add crate@version --symbol NAME --ensures "..." [--requires "..."]
 dp validate <package-dir> | --all
 dp generate <package-dir> | --all
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
+dp strength <package> --rattle-dir <dir> [--out FILE] [--json]
 dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
@@ -197,6 +198,14 @@ dp native-tests <package>
   `cargo kani` on PATH). For Rattle packages with `rattle.dependencies`, their transitive package
   trees are copied into the Rattle checkout before building; `dp check all` verifies the
   Rattle-native libraries as well as contract packages.
+- `strength <package>` runs a declared semantic-mutation plan (`strength.json` in the package):
+  it first proves the unmodified package, then copies it for each mutant, applies the declared
+  exact replacement, and runs Bazel/Rattle with a timeout. Results are written to
+  `out/strength.json` (`definitely-proved.strength.v1`): `killed` means proof checking rejected
+  the mutant; `survived` means the mutated implementation still passed; `compile_error`, `timeout`
+  and `tool_error` are recorded separately and never counted as killed. Each mutant row keeps its
+  reason, evidence excerpt, label, duration and full-log SHA-256. The report is a fixed mutant
+  suite, not an exhaustive mutation score.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
 - `check-contribution` is the contributor gate: it checks package layout, path safety, manifest,

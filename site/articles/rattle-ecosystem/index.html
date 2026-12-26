@@ -102,7 +102,7 @@
         <tr><td>Automatically adapted build</td><td>A version-pinned deterministic rule changes only the generated copy; upstream source stays untouched</td><td>16/16 benchmark-adapted crates unproved, 1 also proved</td></tr>
         <tr><td>Total unproved accepted</td><td>Combined unchanged + automatically adapted builds</td><td>71/300 unproved; 34/300 proved (33 unchanged + 1 adapted)</td></tr>
         <tr><td>Ported implementation</td><td>A rewritten Rattle crate exists for the same crate name</td><td>78/300 crates have a public Rattle port (78 repositories)</td></tr>
-        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>29 registry packages / 80 recorded properties (23 external + 6 Rattle-native)</td></tr>
+        <tr><td>Pinned contract / evidence</td><td>A narrow property is stated on the pinned upstream crate and a backend verifies it</td><td>29 registry packages / 85 recorded properties (23 external + 6 Rattle-native)</td></tr>
         <tr><td>Production 3-tier stack</td><td>Stable HTTP/REST, Postgres, auth, migrations, observability, LTS, support</td><td>Not present; only scattered prototypes and research demos</td></tr>
       </table>
       <p>
@@ -117,9 +117,10 @@
         port, in <strong>78 repositories</strong> all owned by a single developer,
         <code>jiayaoqijia</code>. The
         <a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port crosswalk</a>
-        matches exact crate spellings with hyphen/underscore preserved and rejects infrastructure-only
-        repositories: a Nix flake named <code>nix-rattle</code> is not a port of crate <code>nix</code>,
-        and a port of <code>bitvec</code> is not <code>bit-vec</code>. Of our 71 unproved-accepted
+        matches exact crate spellings with hyphen/underscore preserved: exact <code>&lt;crate&gt;-rattle</code>
+        repository names count as confirmed, description-only mentions stay separate as candidates, and
+        infrastructure-only repositories are rejected: a Nix flake named <code>nix-rattle</code> is not
+        a port of crate <code>nix</code>, and a port of <code>bitvec</code> is not <code>bit-vec</code>. Of our 71 unproved-accepted
         crates, 24 also have a port; of 34 proved-accepted, 6 do. Proved runs on the 78 ported crates
         are separated: <strong>6 accepted, 18 tested and failed, 54 not run</strong>. But
         <strong>54 ported crates are still blocked</strong> in our unproved import matrix — a port
@@ -170,7 +171,7 @@
         environment at this commit. It does not prove that its specifications are complete,
         non-vacuous, or able to reject semantic mutants. Reproducibility and specification quality
         are separate axes; our gate already adds <code>--diff-base</code> weakening checks, replay and
-        mutation/negative tests, and our own ledger core now records a 7-mutant probe; a registry-wide
+        mutation/negative tests, and our own ledger core now records a 12-mutant probe via <code>dp strength</code>; a registry-wide
         contract-quality rubric (property completeness, precondition consistency, mutation detection)
         remains the next step.
       </p>
@@ -233,8 +234,8 @@
         <tr><td>Ports are rewritten crates with self-reported claims</td><td>Port crosswalk, 9-repo isolated rebuild/proof probe, explicit separation of proved vs tested vs measured claims</td></tr>
         <tr><td>Proofs are narrow and easy to weaken</td><td>Pinned Kani/Rattle contracts with recorded scope and evidence; <code>check-contribution --diff-base</code> rejects deleted properties/proofs, changed <code>requires</code>/<code>ensures</code>, new <code>proved = False</code>/<code>unproved</code>/<code>axioms</code>/<code>axiom</code>, and new Kani assumptions</td></tr>
         <tr><td>No reproducible contribution path</td><td>Static gate + Rattle/Kani replay in PR CI, read-only permissions, registry index uniqueness, human-review checklist and contributor skill</td></tr>
-        <tr><td>Passing rebuild ≠ meaningful specification</td><td>Semantic diff gate rejects weakened contracts, proofs, unproved markers and axioms; replay + mutation/negative tests; ledger core strengthened and 7/7 semantic mutants rejected; registry-wide rubric still needs formalization</td></tr>
-        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (29 packages / 80 properties), and production readiness — never collapsed into one green badge</td></tr>
+        <tr><td>Passing rebuild ≠ meaningful specification</td><td>Semantic diff gate rejects weakened contracts, proofs, unproved markers and axioms; replay + mutation/negative tests; ledger core strengthened and 12/12 semantic mutants rejected via <code>dp strength</code>; registry-wide rubric still needs formalization</td></tr>
+        <tr><td>Coverage numbers mean different things</td><td>Separate levels: unchanged/adapted/proved builds, ports, pinned contracts (29 packages / 85 properties), and production readiness — never collapsed into one green badge</td></tr>
       </table>
       <p>
         What it does not close: Rattle's dialect gaps (unions, unsized types, proc-macro/macro-module

@@ -9,10 +9,18 @@ GitHub Release notes.
 - Expanded Kani contracts for five benchmark crates: `adler2` streaming/resume checksum, exact
   lowercase `hex` encode output, `byteorder` little-endian `u32` read/write, `ipnet` IPv4
   netmask/hostmask/network/broadcast, and `utf8parse` valid two-byte UTF-8 sequences.
-- Added the Rattle-native `rattle-ledger-core` package and strengthened its `post`/`reverse`
-  contracts with valid-input acceptance and exact balance effects; a 7-mutant semantic probe
-  rejected all seven mutants. The registry now holds **29 packages / 80 recorded properties**
-  (23 external + 6 Rattle-native).
+- Added the Rattle-native `rattle-ledger-core` package and strengthened its `post`/`reverse`/
+  `step` contracts with valid-input acceptance, exact balance and journal/history effects, status
+  limits, and a proved post-then-reverse balance-restoration composition. The registry now holds
+  **29 packages / 85 recorded properties** (23 external + 6 Rattle-native).
+- Added `dp strength <package> --rattle-dir <dir>` for declared semantic-mutation plans: it proves
+  the baseline, applies each exact replacement in a separate Rattle checkout copy, runs Bazel
+  with a timeout, and writes `out/strength.json` with separate `killed`/`survived`/`compile_error`/
+  `timeout`/`tool_error` accounting, reasons, evidence excerpts and log hashes.
+  `rattle-ledger-core` ships `strength.json` and a 12/12 killed `out/strength.json`.
+- Port crosswalk now separates `confirmed` repository-name matches from description-only
+  `candidate` matches and excludes Nix build flakes; confirmed snapshot is 78/300 crates and
+  78 repositories (all `jiayaoqijia`), with proved status 6 accepted / 18 failed / 54 not run.
 
 ## [0.7.0] - 2026-12-25
 

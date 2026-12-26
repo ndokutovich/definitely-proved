@@ -115,7 +115,7 @@ without weakening contracts.
 ## What is in the registry today
 
 The registry is intentionally narrow and version-pinned. On `main` after `dp 0.7.0` it contains **29 registry
-packages** — 23 external contract packages plus 6 Rattle-native libraries — and **80 recorded
+packages** — 23 external contract packages plus 6 Rattle-native libraries — and **85 recorded
 properties**:
 
 | Crate | Version(s) | Method | Property |
@@ -140,7 +140,7 @@ properties**:
 | `rattle-allocation` | 0.1.0 | Rattle-native | floor/remainder and rounded share, depending on `rattle-money` |
 | `rattle-budget` | 0.1.0 | Rattle-native | capped rounded share, depending on `rattle-allocation` + `rattle-money` |
 | `rattle-ledger` | 0.1.0 | Rattle-native | fixed chart of accounts and double-entry transitions preserving `Cash + Expense = Payable + Revenue` |
-| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, exact valid post/reverse balance effects, atomic rejection and trial-balance preservation |
+| `rattle-ledger-core` | 0.1.0 | Rattle-native | pure `step` state machine: four accounts, four-entry journal, duplicate/reversal, exact balance/journal/history effects, status limits, post-then-reverse restoration and 12/12 semantic mutants killed |
 | `rattle-ledger-enterprise` | 0.1.0 | Rattle-native | config-generated 8-account ledger with debit/credit sides, 8 posting templates, balance projections, opening balances, and a proven journal scenario preserving the trial balance |
 
 A 30-repository survey of public `Cargo.lock` files produced at least one positive property result in

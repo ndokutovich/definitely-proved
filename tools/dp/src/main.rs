@@ -15,6 +15,7 @@ mod import;
 mod kani;
 mod native;
 mod rattle;
+mod strength;
 mod toolchain;
 mod util;
 
@@ -47,7 +48,7 @@ fn usage() -> &'static str {
        validate <package-dir> | --all\n\
        generate <package-dir> | --all\n\
        index [--check]\n\
-       verify --package <dir> --rattle-dir <dir> [--target NAME]\n\
+       verify --package <dir> --rattle-dir <dir> [--target NAME]\n       strength <package> --rattle-dir <dir> [--out FILE] [--json]\n\
        verify --package <dir> --backend kani\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
@@ -616,6 +617,7 @@ fn main() {
             let (_, _, switches) = parse_flags(rest);
             build_index(switches.iter().any(|s| s == "--check"))
         }
+        "strength" => strength::cmd_strength(rest),
         "verify" => {
             let (_, flags, _) = parse_flags(rest);
             let package = flags.get("package").ok_or_else(|| "--package is required".to_string());
