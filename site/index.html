@@ -44,92 +44,145 @@
         <a class="cta" href="https://crates.io/crates/definitely-proved">Install dp</a>
       </div>
 
-      <div class="cards" id="articles">
-        <a class="card" href="articles/rounded-div/">
-          <span class="tag">Experiment 01 · Case study</span>
-          <h2>What if Rust had a DefinitelyTyped for correctness proofs?</h2>
-          <p>
-            The first case study: a contract precondition surfaced a small rounding bug in
-            <code>rounded-div</code> 0.1.4. Explore the <code>u8</code> model, the one-line fix, and
-            the full-range Rattle proof for all six unsigned integer types.
-          </p>
-        </a>
-        <a class="card" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts">
-          <span class="tag">Contracts</span>
-          <h2>Pinned external packages</h2>
-          <p>
-            Each package pins the upstream archive and source hashes, keeps its contract and evidence
-            separate, and states its proof boundaries in <code>contract.json</code> and the generated
-            index.
-          </p>
-        </a>
-        <a class="card" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">
-          <span class="tag">Proof</span>
-          <h2>Full-range corrected implementation</h2>
-          <p>
-            The merged 0.1.5 expression <code>remainder &gt; (divisor - 1) / 2</code> is proved for
-            <code>0 &lt; divisor</code> across <code>u8</code>, <code>u16</code>, <code>u32</code>,
-            <code>u64</code>, <code>u128</code>, and <code>usize</code>.
-          </p>
-        </a>
-        <a class="card" href="compat/">
-          <span class="tag">Experiment 02 · Compatibility</span>
-          <h2>Rattle Compatibility Index</h2>
-          <p>
-            How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile? Searchable results for top
-            crates.io crates, blocker categories, and the packages blocking the most crates.
-          </p>
-        </a>
-        <a class="card" href="articles/rust-rattle-compatibility/">
-          <span class="tag">Article · Rust → Rattle</span>
-          <h2>How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?</h2>
-          <p>
-            Top-300 crates.io benchmark: 300/300 dependency graphs resolved, 55 unchanged plus
-            16 adapted unproved builds accepted, 34 proved builds accepted, and the dialect
-            blockers behind the rest.
-          </p>
-        </a>
-        <a class="card" href="articles/adaptation-rules/">
-          <span class="tag">Article · Adaptation rules</span>
-          <h2>What counts as a compatibility win</h2>
-          <p>
-            55 unchanged + 16 automatically adapted unproved crates, 34 proved, 10 dependency
-            builds. Every recorded rule and the changes we refused to make.
-          </p>
-        </a>
-        <a class="card" href="articles/contract-strength/">
-          <span class="tag">Article · Contract quality</span>
-          <h2>When a proof proves the wrong thing</h2>
-          <p>
-            <code>rattle-budget</code> once proved two upper bounds that <code>return 0</code>
-            satisfied. Exact equality rejected the mutant; see the evidence and why mutation matters.
-          </p>
-        </a>
-        <a class="card" href="articles/check-locked/">
-          <span class="tag">Article · Consumer workflow</span>
-          <h2>From Cargo.lock to proofs</h2>
-          <p>
-            What <code>dp check --locked</code> matches, how attested/local/replay modes differ, what
-            each status means, and why repository reach is not dependency coverage depth.
-          </p>
-        </a>
-        <a class="card" href="articles/rattle-ledger/">
-          <span class="tag">Experiment 04 · Rattle-native</span>
-          <h2>Double-entry bookkeeping on Rattle</h2>
-          <p>
-            A fixed four-account chart, five bounded posting transitions, and a proved trial-balance
-            invariant <code>Cash + Expense = Payable + Revenue</code>.
-          </p>
-        </a>
-        <a class="card" href="articles/kani-vs-rattle/">
-          <span class="tag">Article · Backends</span>
-          <h2>Kani or Rattle? Two proof backends</h2>
-          <p>
-            Bounded model checking on unmodified Rust versus AnTT proofs over Rattle's dialect: the
-            frontend experiment, trust boundaries, and independent L4/L5/L6 evidence levels.
-          </p>
-        </a>
-      </div>
+      <p class="kicker path-kicker">THE PATH SO FAR</p>
+      <ol class="path" id="articles" aria-label="Project path so far">
+        <li class="milestone">
+          <div class="milestone-when"><b>01</b><span>Case study</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rounded-div/">What if Rust had a DefinitelyTyped for correctness proofs?</a></h2>
+            <p>
+              The first case study: a contract precondition surfaced a small rounding bug in
+              <code>rounded-div</code> 0.1.4. Explore the <code>u8</code> model, the one-line fix, and
+              the full-range Rattle proof for all six unsigned integer types.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>02</b><span>Proof</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">Full-range corrected implementation</a></h2>
+            <p>
+              The merged 0.1.5 expression <code>remainder &gt; (divisor - 1) / 2</code> is proved for
+              <code>0 &lt; divisor</code> across <code>u8</code>, <code>u16</code>, <code>u32</code>,
+              <code>u64</code>, <code>u128</code>, and <code>usize</code>.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>03</b><span>Contracts</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts">Pinned external packages</a></h2>
+            <p>
+              Each package pins the upstream archive and source hashes, keeps its contract and evidence
+              separate, and states its proof boundaries in <code>contract.json</code> and the generated
+              index.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>04</b><span>Compatibility</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="compat/">Rattle Compatibility Index</a></h2>
+            <p>
+              How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile? Searchable results
+              for top crates.io crates, blocker categories, and the packages blocking the most crates.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>05</b><span>Benchmark</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rust-rattle-compatibility/">How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?</a></h2>
+            <p>
+              Top-300 crates.io benchmark: 300/300 dependency graphs resolved, 55 unchanged plus
+              16 adapted unproved builds accepted, 34 proved builds accepted, and the dialect blockers
+              behind the rest.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>06</b><span>Adaptation</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/adaptation-rules/">What counts as a compatibility win</a></h2>
+            <p>
+              55 unchanged + 16 automatically adapted unproved crates, 34 proved, 10 dependency
+              builds. Every recorded rule and the changes we refused to make.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>07</b><span>Contract quality</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/contract-strength/">When a proof proves the wrong thing</a></h2>
+            <p>
+              <code>rattle-budget</code> once proved two upper bounds that <code>return 0</code>
+              satisfied. Exact equality rejected the mutant; see the evidence and why mutation matters.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>08</b><span>Workflow</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/check-locked/">From Cargo.lock to proofs</a></h2>
+            <p>
+              What <code>dp check --locked</code> matches, how attested/local/replay modes differ, what
+              each status means, and why repository reach is not dependency coverage depth.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>09</b><span>Rattle-native</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rattle-ledger/">Double-entry bookkeeping on Rattle</a></h2>
+            <p>
+              A fixed four-account chart, bounded posting transitions, and a proved trial-balance
+              invariant <code>Cash + Expense = Payable + Revenue</code>.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>10</b><span>Backends</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/kani-vs-rattle/">Kani or Rattle? Two proof backends</a></h2>
+            <p>
+              Bounded model checking on unmodified Rust versus AnTT proofs over Rattle's dialect: the
+              frontend experiment, trust boundaries, and independent L4/L5/L6 evidence levels.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>11</b><span>Ecosystem</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rattle-ecosystem/">A week of Rattle: 900 repositories and 78 port candidates</a></h2>
+            <p>
+              A measured census of the first week: catalog noise, 78 identified port candidates, nine
+              independently rebuilt, and what is actually proved.
+            </p>
+          </div>
+        </li>
+        <li class="milestone milestone-now">
+          <div class="milestone-when"><b>12</b><span>Current edge</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rattle-port-strength/">We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications.</a></h2>
+            <p>
+              Nine third-party ports, eighteen targeted semantic mutants, zero survivors — and what
+              killed mutants still do not prove.
+            </p>
+          </div>
+        </li>
+      </ol>
       <p class="note"><a href="articles/">Browse all articles and experiments →</a></p>
 
       <h2>How it works</h2>

@@ -44,95 +44,149 @@
         <a class="cta" href="https://crates.io/crates/definitely-proved">Установить dp</a>
       </div>
 
-      <div class="cards" id="articles">
-        <a class="card" href="articles/rounded-div/index.ru.html">
-          <span class="tag">Эксперимент 01 · Кейс</span>
-          <h2>Что если бы у Rust был DefinitelyTyped для доказательств корректности?</h2>
-          <p>
-            Первый кейс: предусловие контракта выявило небольшой баг округления в
-            <code>rounded-div</code> 0.1.4. Исследуйте модель <code>u8</code>, исправление в одну
-            строку и доказательство Rattle на всём диапазоне для всех шести типов беззнаковых целых.
-          </p>
-        </a>
-        <a class="card" href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts">
-          <span class="tag">Контракты</span>
-          <h2>Закреплённые внешние пакеты</h2>
-          <p>
-            Каждый пакет закрепляет upstream-архив и хеши исходников, хранит контракт и свидетельства
-            отдельно и описывает границы доказательства в <code>contract.json</code> и сгенерированном
-            индексе.
-          </p>
-        </a>
-        <a class="card" href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">
-          <span class="tag">Доказательство</span>
-          <h2>Исправленная реализация на всём диапазоне</h2>
-          <p>
-            Смёрженное выражение 0.1.5 <code>remainder &gt; (divisor - 1) / 2</code> доказано для
-            <code>0 &lt; divisor</code> на <code>u8</code>, <code>u16</code>, <code>u32</code>,
-            <code>u64</code>, <code>u128</code> и <code>usize</code>.
-          </p>
-        </a>
-        <a class="card" href="compat/index.ru.html">
-          <span class="tag">Эксперимент 02 · Совместимость</span>
-          <h2>Индекс совместимости Rattle</h2>
-          <p>
-            Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle? Поисковые результаты по
-            топовым крейтам crates.io, категориям блокеров и пакетам, блокирующим больше всего крейтов.
-          </p>
-        </a>
-        <a class="card" href="articles/rust-rattle-compatibility/index.ru.html">
-          <span class="tag">Статья · Rust → Rattle</span>
-          <h2>Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle?</h2>
-          <p>
-            Benchmark топ-300 crates.io: 300/300 графов зависимостей разрешено, 55 unchanged плюс
-            16 адаптированных unproved-сборок принято, 34 proved-сборки принято и блокеры диалекта
-            за остальными.
-          </p>
-        </a>
-        <a class="card" href="articles/adaptation-rules/index.ru.html">
-          <span class="tag">Статья · Правила адаптации</span>
-          <h2>Что считается выигрышем совместимости</h2>
-          <p>
-            55 unchanged + 16 автоматически адаптированных unproved-крейтов, 34 proved, 10 сборок с
-            зависимостями. Каждое записанное правило и изменения, которые мы отказались делать.
-          </p>
-        </a>
-        <a class="card" href="articles/contract-strength/index.ru.html">
-          <span class="tag">Статья · Качество контракта</span>
-          <h2>Когда доказательство доказывает не то</h2>
-          <p>
-            <code>rattle-budget</code> однажды доказал две верхние границы, которым удовлетворял
-            <code>return 0</code>. Точное равенство отвергло мутанта; смотрите свидетельства и зачем
-            нужны мутации.
-          </p>
-        </a>
-        <a class="card" href="articles/check-locked/index.ru.html">
-          <span class="tag">Статья · Потребительский workflow</span>
-          <h2>От Cargo.lock к доказательствам</h2>
-          <p>
-            Что сопоставляет <code>dp check --locked</code>, чем различаются режимы
-            attested/local/replay, что значит каждый статус и почему охват репозиториев — не глубина
-            покрытия зависимостей.
-          </p>
-        </a>
-        <a class="card" href="articles/rattle-ledger/index.ru.html">
-          <span class="tag">Эксперимент 04 · Rattle-native</span>
-          <h2>Двойная запись на Rattle</h2>
-          <p>
-            Фиксированный план из четырёх счетов, пять переходов проводок с границами и доказанный
-            инвариант пробного баланса <code>Cash + Expense = Payable + Revenue</code>.
-          </p>
-        </a>
-        <a class="card" href="articles/kani-vs-rattle/index.ru.html">
-          <span class="tag">Статья · Бэкенды</span>
-          <h2>Kani или Rattle? Два бэкенда доказательств</h2>
-          <p>
-            Bounded model checking на неизменённом Rust против доказательств AnTT поверх диалекта
-            Rattle: эксперимент с фронтендом, границы доверия и независимые уровни свидетельств
-            L4/L5/L6.
-          </p>
-        </a>
-      </div>
+      <p class="kicker path-kicker">ПУТЬ НА ТЕКУЩИЙ МОМЕНТ</p>
+      <ol class="path" id="articles" aria-label="Путь проекта на текущий момент">
+        <li class="milestone">
+          <div class="milestone-when"><b>01</b><span>Кейс</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rounded-div/index.ru.html">Что если бы у Rust был DefinitelyTyped для доказательств корректности?</a></h2>
+            <p>
+              Первый кейс: предусловие контракта выявило небольшой баг округления в
+              <code>rounded-div</code> 0.1.4. Исследуйте модель <code>u8</code>, исправление в одну
+              строку и доказательство Rattle на всём диапазоне для всех шести типов беззнаковых целых.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>02</b><span>Доказательство</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="https://github.com/ndokutovich/definitely-proved/tree/main/spikes/rounded-div-fix">Исправленная реализация на всём диапазоне</a></h2>
+            <p>
+              Смёрженное выражение 0.1.5 <code>remainder &gt; (divisor - 1) / 2</code> доказано для
+              <code>0 &lt; divisor</code> на <code>u8</code>, <code>u16</code>, <code>u32</code>,
+              <code>u64</code>, <code>u128</code> и <code>usize</code>.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>03</b><span>Контракты</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="https://github.com/ndokutovich/definitely-proved/tree/main/contracts">Закреплённые внешние пакеты</a></h2>
+            <p>
+              Каждый пакет закрепляет upstream-архив и хеши исходников, хранит контракт и свидетельства
+              отдельно и описывает границы доказательства в <code>contract.json</code> и сгенерированном
+              индексе.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>04</b><span>Совместимость</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="compat/index.ru.html">Индекс совместимости Rattle</a></h2>
+            <p>
+              Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle? Поисковые
+              результаты по топовым крейтам crates.io, категориям блокеров и пакетам, блокирующим
+              больше всего крейтов.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>05</b><span>Benchmark</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rust-rattle-compatibility/index.ru.html">Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle?</a></h2>
+            <p>
+              Benchmark топ-300 crates.io: 300/300 графов зависимостей разрешено, 55 unchanged плюс
+              16 адаптированных unproved-сборок принято, 34 proved-сборки принято и блокеры диалекта
+              за остальными.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>06</b><span>Адаптация</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/adaptation-rules/index.ru.html">Что считается выигрышем совместимости</a></h2>
+            <p>
+              55 unchanged + 16 автоматически адаптированных unproved-крейтов, 34 proved, 10 сборок с
+              зависимостями. Каждое записанное правило и изменения, которые мы отказались делать.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>07</b><span>Качество контракта</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/contract-strength/index.ru.html">Когда доказательство доказывает не то</a></h2>
+            <p>
+              <code>rattle-budget</code> однажды доказал две верхние границы, которым удовлетворял
+              <code>return 0</code>. Точное равенство отвергло мутанта; смотрите свидетельства и зачем
+              нужны мутации.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>08</b><span>Workflow</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/check-locked/index.ru.html">От Cargo.lock к доказательствам</a></h2>
+            <p>
+              Что сопоставляет <code>dp check --locked</code>, чем различаются режимы
+              attested/local/replay, что значит каждый статус и почему охват репозиториев — не глубина
+              покрытия зависимостей.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>09</b><span>Rattle-native</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rattle-ledger/index.ru.html">Двойная запись на Rattle</a></h2>
+            <p>
+              Фиксированный план из четырёх счетов, переходы проводок с границами и доказанный
+              инвариант пробного баланса <code>Cash + Expense = Payable + Revenue</code>.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>10</b><span>Бэкенды</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/kani-vs-rattle/index.ru.html">Kani или Rattle? Два бэкенда доказательств</a></h2>
+            <p>
+              Bounded model checking на неизменённом Rust против доказательств AnTT поверх диалекта
+              Rattle: эксперимент с фронтендом, границы доверия и независимые уровни свидетельств
+              L4/L5/L6.
+            </p>
+          </div>
+        </li>
+        <li class="milestone">
+          <div class="milestone-when"><b>11</b><span>Экосистема</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rattle-ecosystem/index.ru.html">Неделя Rattle: 900 репозиториев и 78 кандидатов в порты</a></h2>
+            <p>
+              Измеренная перепись первой недели: шум каталогов, 78 выявленных кандидатов в порты,
+              девять независимо пересобранных и что из этого действительно доказано.
+            </p>
+          </div>
+        </li>
+        <li class="milestone milestone-now">
+          <div class="milestone-when"><b>12</b><span>Текущий край</span></div>
+          <div class="milestone-marker" aria-hidden="true"></div>
+          <div class="milestone-body">
+            <h2><a href="articles/rattle-port-strength/index.ru.html">Мы пересобрали девять формально проверенных Rattle-библиотек. Затем попытались сломать их спецификации.</a></h2>
+            <p>
+              Девять сторонних портов, восемнадцать целевых семантических мутантов, ноль выживших — и
+              что убитые мутанты всё ещё не доказывают.
+            </p>
+          </div>
+        </li>
+      </ol>
       <p class="note"><a href="articles/index.ru.html">Смотреть все статьи и эксперименты →</a></p>
 
       <h2>Как это работает</h2>
