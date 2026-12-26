@@ -30,6 +30,8 @@ const files = [
   "articles/contributing/index.ru.html",
   "articles/rattle-ecosystem/index.html",
   "articles/rattle-ecosystem/index.ru.html",
+  "articles/rattle-port-strength/index.html",
+  "articles/rattle-port-strength/index.ru.html",
   "compat/index.html",
   "compat/compat.css",
   "compat/compat.js",
@@ -80,7 +82,7 @@ check(index.includes('id="articles"'), "landing page missing articles section");
 check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
 
 const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
-for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/"]) {
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/"]) {
   check(catalog.includes(marker), "articles catalog missing marker: " + marker);
 }
 for (const target of [
@@ -172,6 +174,11 @@ const articleMarkers = {
     "human_review.required",
     "definitely-proved-contributor",
     "CONTRIBUTING.md",
+  ],
+  "articles/rattle-port-strength/index.html": [
+    "We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications.",
+    "third-party ports rebuilt and probed", "18/18", "adler2-rattle", "utf8parse-rattle",
+    "dp strength", "compile_error", "mutants rejected by proof checking", "Not an exhaustive score",
   ],
   "articles/rattle-ecosystem/index.html": [
     "A week of Rattle: 900 repositories, 78 ports, and what is actually proved",

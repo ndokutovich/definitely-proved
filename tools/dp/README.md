@@ -178,6 +178,7 @@ dp validate <package-dir> | --all
 dp generate <package-dir> | --all
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
 dp strength <package> --rattle-dir <dir> [--out FILE] [--json]
+dp strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json]
 dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
@@ -206,6 +207,11 @@ dp native-tests <package>
   and `tool_error` are recorded separately and never counted as killed. Each mutant row keeps its
   reason, evidence excerpt, label, duration and full-log SHA-256. The report is a fixed mutant
   suite, not an exhaustive mutation score.
+- `strength --workspace <port-repo> --plan <file>` supports a standalone Bazel/Rattle workspace
+  outside the registry (for example a third-party port with `MODULE.bazel`). The runner copies the
+  workspace to a sibling directory so relative Rattle module overrides keep working, mutates one
+  declared file at a time, restores it, and writes the same report shape. The original workspace is
+  never modified; `--rattle-dir` is optional and only fills compiler metadata.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
 - `check-contribution` is the contributor gate: it checks package layout, path safety, manifest,

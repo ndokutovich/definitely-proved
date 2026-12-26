@@ -13,10 +13,13 @@ GitHub Release notes.
   `step` contracts with valid-input acceptance, exact balance and journal/history effects, status
   limits, and a proved post-then-reverse balance-restoration composition. The registry now holds
   **29 packages / 85 recorded properties** (23 external + 6 Rattle-native).
-- Added `dp strength <package> --rattle-dir <dir>` for declared semantic-mutation plans: it proves
-  the baseline, applies each exact replacement in a separate Rattle checkout copy, runs Bazel
-  with a timeout, and writes `out/strength.json` with separate `killed`/`survived`/`compile_error`/
-  `timeout`/`tool_error` accounting, reasons, evidence excerpts and log hashes.
+- Added `dp strength` for declared semantic-mutation plans, in both registry-package mode
+  (`dp strength <package> --rattle-dir <dir>`) and external workspace mode
+  (`dp strength --workspace <dir> --plan <file>`): it proves the baseline, applies each exact
+  replacement in an isolated copy (restoring/removing it afterwards), runs Bazel with a timeout,
+  and writes `out/strength.json` with separate `killed`/`survived`/`compile_error`/`timeout`/
+  `tool_error` accounting, reasons, evidence excerpts and log hashes. Proof-term type errors while
+  checking a theorem are classified as proof failures, not compile errors.
   `rattle-ledger-core` ships `strength.json` and a 12/12 killed `out/strength.json`.
 - Port crosswalk now separates `confirmed` repository-name matches from description-only
   `candidate` matches and excludes Nix build flakes; confirmed snapshot is 78/300 crates and

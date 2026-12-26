@@ -35,18 +35,21 @@ pub fn classify_strength_output(
             "mutated package still passed proof checking".into(),
         );
     }
-    if PROOF_FAILURE_MARKERS
-        .iter()
-        .any(|needle| output.contains(needle))
-    {
+    let proof_failure = output.contains("Checking the theorem")
+        || PROOF_FAILURE_MARKERS
+            .iter()
+            .any(|needle| output.contains(needle));
+    if proof_failure {
         let reason = output
             .lines()
-            .find(|line| {
-                PROOF_FAILURE_MARKERS
-                    .iter()
-                    .any(|needle| line.contains(needle))
+            .find(|line| line.starts_with("error:"))
+            .or_else(|| {
+                output.lines().find(|line| {
+                    PROOF_FAILURE_MARKERS
+                        .iter()
+                        .any(|needle| line.contains(needle))
+                })
             })
-            .or_else(|| output.lines().find(|line| line.starts_with("error:")))
             .unwrap_or("proof checking rejected the mutant");
         return (
             "killed".into(),
@@ -195,8 +198,249 @@ fn run_bazel_with_timeout(
     )
 }
 
+fn copy_workspace_tree(src: &Path, dst: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| format!("mkdir {}: {e}", dst.display()))?;
+    for entry in fs::read_dir(src).map_err(|e| format!("read {}: {e}", src.display()))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let file_type = entry.file_type().map_err(|e| e.to_string())?;
+        if file_type.is_symlink() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name == ".git" || name == "target" || name == "node_modules" || name.starts_with("bazel-") {
+            continue;
+        }
+        let from = entry.path();
+        let to = dst.join(&name);
+        if file_type.is_dir() {
+            copy_workspace_tree(&from, &to)?;
+        } else {
+            fs::copy(&from, &to)
+                .map_err(|e| format!("copy {}: {e}", from.display()))?;
+        }
+    }
+    Ok(())
+}
+
+fn cmd_strength_workspace(
+    workspace: &Path,
+    plan_arg: &str,
+    rattle_dir: Option<&Path>,
+    flags: &std::collections::HashMap<String, String>,
+    switches: &[String],
+) -> Result<(), String> {
+    let workspace = workspace
+        .canonicalize()
+        .map_err(|e| format!("workspace not found: {}: {e}", workspace.display()))?;
+    if !workspace.join("MODULE.bazel").is_file() {
+        return Err(format!(
+            "workspace {} has no MODULE.bazel",
+            workspace.display()
+        ));
+    }
+    let plan_path = PathBuf::from(plan_arg);
+    let plan: Value = serde_json::from_str(&read_text(&plan_path)?)
+        .map_err(|e| format!("invalid strength plan: {e}"))?;
+    if plan.get("schema").and_then(|v| v.as_str()) != Some("definitely-proved.strength-plan.v1") {
+        return Err("strength plan schema must be definitely-proved.strength-plan.v1".into());
+    }
+    let target = plan
+        .get("target")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| "workspace strength plan needs target (for example //adler2:adler2)".to_string())?
+        .to_string();
+    let timeout_secs = plan
+        .get("timeout_seconds")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(180);
+    let mutants = plan
+        .get("mutants")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| "strength plan mutants must be an array".to_string())?;
+    if mutants.is_empty() {
+        return Err("strength plan has no mutants".into());
+    }
+    let basename = workspace
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| "workspace has no directory name".to_string())?
+        .to_string();
+    let parent = workspace
+        .parent()
+        .ok_or_else(|| "workspace has no parent directory".to_string())?;
+    let work = parent.join(format!(".dp-strength-{}-{}", basename, std::process::id()));
+
+    let run = (|| -> Result<Value, String> {
+        if work.exists() {
+            fs::remove_dir_all(&work).map_err(|e| format!("clean {}: {e}", work.display()))?;
+        }
+        copy_workspace_tree(&workspace, &work)?;
+        let (code, timed_out, output, baseline_ms, spawn_err) =
+            run_bazel_with_timeout(&work, &target, timeout_secs);
+        if let Some(error) = spawn_err {
+            return Err(format!("cannot run bazel for baseline: {error}"));
+        }
+        let (baseline_class, baseline_category, baseline_reason) =
+            classify_strength_output(code, timed_out, &output, timeout_secs);
+        if baseline_class != "survived" {
+            return Err(format!(
+                "baseline did not prove ({baseline_class}/{baseline_category}): {baseline_reason}"
+            ));
+        }
+        let mut rows = Vec::new();
+        let mut counts = std::collections::BTreeMap::<String, usize>::new();
+        for mutant in mutants {
+            let id = mutant
+                .get("id")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| "each mutant needs an id".to_string())?;
+            if id.is_empty() || id.contains('/') || id.contains('\\') || id.contains("..") {
+                return Err(format!("unsafe mutant id: {id}"));
+            }
+            let description = mutant
+                .get("description")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let file = mutant
+                .get("file")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| format!("mutant {id} is missing file"))?;
+            if file.starts_with('/') || file.contains("..") {
+                return Err(format!("mutant {id} file must be workspace-relative: {file}"));
+            }
+            let find = mutant
+                .get("find")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| format!("mutant {id} is missing find"))?;
+            let replace = mutant
+                .get("replace")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| format!("mutant {id} is missing replace"))?;
+            let path = work.join(file);
+            let original = read_text(&path)?;
+            let mutated = apply_replacement(&original, find, replace)?;
+            write_text(&path, &mutated)?;
+            let (code, timed_out, output, ms, spawn_err) =
+                run_bazel_with_timeout(&work, &target, timeout_secs);
+            write_text(&path, &original)?;
+            let (status, category, reason) = if let Some(error) = spawn_err {
+                ("tool_error".into(), "spawn_error".into(), error)
+            } else {
+                classify_strength_output(code, timed_out, &output, timeout_secs)
+            };
+            *counts.entry(status.clone()).or_insert(0) += 1;
+            let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &work);
+            rows.push(json!({
+                "id": id,
+                "description": description,
+                "file": file,
+                "status": status,
+                "category": category,
+                "reason": reason,
+                "seconds": (ms as f64) / 1000.0,
+                "evidence": evidence,
+                "log_sha256": sha256_bytes(output.as_bytes()),
+                "label": target,
+            }));
+        }
+        let summary = json!({
+            "total": rows.len(),
+            "killed": counts.get("killed").copied().unwrap_or(0),
+            "survived": counts.get("survived").copied().unwrap_or(0),
+            "compile_error": counts.get("compile_error").copied().unwrap_or(0),
+            "timeout": counts.get("timeout").copied().unwrap_or(0),
+            "tool_error": counts.get("tool_error").copied().unwrap_or(0),
+        });
+        Ok(json!({
+            "schema": "definitely-proved.strength.v1",
+            "package": format!("external/{basename}"),
+            "workspace": basename,
+            "target": target,
+            "plan": plan_arg,
+            "compiler": rattle_dir.map(compiler_info).unwrap_or(Value::Null),
+            "baseline": {
+                "status": "accepted",
+                "category": baseline_category,
+                "seconds": (baseline_ms as f64) / 1000.0,
+                "label": target,
+            },
+            "summary": summary,
+            "mutants": rows,
+            "boundaries": [
+                "This is a fixed, declared set of semantic mutants, not an exhaustive mutation score.",
+                "killed means Rattle proof checking rejected the mutated implementation; compile_error and timeout are reported separately and are not counted as killed.",
+                "The workspace is copied to a sibling directory so relative Rattle module overrides keep working; the original workspace is not modified."
+            ]
+        }))
+    })();
+    let _ = fs::remove_dir_all(&work);
+    let report = run?;
+    let out_path = match flags.get("out") {
+        Some(path) => PathBuf::from(path),
+        None => PathBuf::from(format!("strength-{basename}.json")),
+    };
+    if let Some(parent) = out_path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+        }
+    }
+    let text = serde_json::to_string_pretty(&report).unwrap() + "\n";
+    write_text(&out_path, &text)?;
+    if switches.iter().any(|s| s == "--json") {
+        print!("{text}");
+    } else {
+        let summary = &report["summary"];
+        eprintln!(
+            "strength {}: baseline={} total={} killed={} survived={} compile_error={} timeout={} tool_error={}",
+            report["package"].as_str().unwrap_or("?"),
+            report["baseline"]["status"].as_str().unwrap_or("?"),
+            summary["total"],
+            summary["killed"],
+            summary["survived"],
+            summary["compile_error"],
+            summary["timeout"],
+            summary["tool_error"]
+        );
+        for row in report["mutants"].as_array().unwrap() {
+            eprintln!(
+                "  {}: {} ({}) - {}",
+                row["id"].as_str().unwrap_or("?"),
+                row["status"].as_str().unwrap_or("?"),
+                row["category"].as_str().unwrap_or("?"),
+                row["reason"].as_str().unwrap_or("")
+            );
+        }
+        eprintln!("wrote {}", out_path.display());
+    }
+    let survived = report["summary"]["survived"].as_u64().unwrap_or(0);
+    let errors = report["summary"]["compile_error"].as_u64().unwrap_or(0)
+        + report["summary"]["timeout"].as_u64().unwrap_or(0)
+        + report["summary"]["tool_error"].as_u64().unwrap_or(0);
+    if survived > 0 {
+        return Err(format!("strength check: {survived} mutant(s) survived"));
+    }
+    if errors > 0 {
+        return Err(format!(
+            "strength check: {errors} mutant run error(s) (compile_error/timeout/tool_error)"
+        ));
+    }
+    Ok(())
+}
+
 pub fn cmd_strength(args: &[String]) -> Result<(), String> {
     let (positional, flags, switches) = crate::parse_flags(args);
+    if let Some(workspace) = flags.get("workspace") {
+        let plan = flags
+            .get("plan")
+            .ok_or_else(|| "--workspace needs --plan <FILE>".to_string())?;
+        return cmd_strength_workspace(
+            Path::new(workspace),
+            plan,
+            flags.get("rattle-dir").map(Path::new),
+            &flags,
+            &switches,
+        );
+    }
     let package_arg = positional
         .first()
         .ok_or_else(|| "usage: dp strength <package> --rattle-dir <dir> [--out FILE] [--json]".to_string())?;
@@ -431,8 +675,15 @@ mod tests {
             60,
         );
         assert_eq!((status.as_str(), category.as_str()), ("killed", "proof_failure"));
+        let (status, category, _) = classify_strength_output(
+            Some(1),
+            false,
+            "Checking the theorem of //x:y failed\nerror: as printed, the two types differ\n",
+            60,
+        );
+        assert_eq!((status.as_str(), category.as_str()), ("killed", "proof_failure"));
         let (status, category, _) =
-            classify_strength_output(Some(1), false, "error: expected `}`\n", 60);
+            classify_strength_output(Some(1), false, "Checking the typing of //x:y failed\nerror: expected `}`\n", 60);
         assert_eq!((status.as_str(), category.as_str()), ("compile_error", "compile_error"));
         let (status, category, _) = classify_strength_output(None, true, "", 60);
         assert_eq!((status.as_str(), category.as_str()), ("timeout", "timeout"));

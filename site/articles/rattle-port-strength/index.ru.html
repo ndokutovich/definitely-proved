@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мы пересобрали девять формально проверенных Rattle-библиотек. Затем попытались сломать их спецификации. · Definitely Proved</title>
+  <meta name="description" content="Семантический mutation-прогон девяти сторонних Rattle-портов: закреплённые пересборки приняты, 18 целевых неверных реализаций проверены через dp strength, и что убитые мутанты доказывают — а что нет.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Мы пересобрали девять формально проверенных Rattle-библиотек. Затем попытались сломать их спецификации.">
+  <meta property="og:description" content="Девять портов, восемнадцать семантических мутантов, ноль выживших. Прогон силы контрактов с явными границами.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-port-strength/index.ru.html">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.ru.html">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../index.ru.html">Главная</a>
+        <a href="../../compat/index.ru.html">Совместимость</a>
+        <a href="../index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">СИЛА КОНТРАКТА</span>
+        <span class="pill">ДЕВЯТЬ ПОРТОВ</span>
+        <span class="pill">СЕМАНТИЧЕСКИЕ МУТАНТЫ</span>
+        <span class="pill green">ИЗМЕРЕНО</span>
+      </div>
+      <h1>Мы пересобрали девять формально проверенных Rattle-библиотек. Затем попытались сломать их спецификации.</h1>
+      <p class="lede">
+        Доказательство может быть корректным и при этом говорить слишком мало. Ранее мы пересобрали
+        девять сторонних Rattle-портов закреплённым тулчейном. Теперь мы применили к этим библиотекам
+        целевые семантические мутации и попросили Rattle их отклонить. Результат разделяет
+        воспроизводимость сборки и силу контракта: все девять baseline доказаны, все 18 мутантов
+        отклонены.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat"><b>9</b><span>сторонних портов пересобрано и проверено</span></div>
+        <div class="stat"><b>18</b><span>целевых семантических мутантов</span></div>
+        <div class="stat"><b>18/18</b><span>мутантов отклонено проверкой доказательств</span></div>
+        <div class="stat"><b>0</b><span>выживших, ошибок компиляции или таймаутов</span></div>
+      </div>
+
+      <h2>Что мы проверяли</h2>
+      <p>
+        Выборка — те же девять отобранных по релевантности портов из обзора экосистемы Rattle:
+        все восемь уникальных крейтов, у которых одновременно был пакет в реестре Definitely Proved
+        и публичный Rattle-порт, плюс адаптированный крейт <code>foldhash</code>. Они покрывают
+        хеширование, кодирование, текст, сети и разбор:
+      </p>
+      <table>
+        <tr><th>Порт</th><th>Коммит зонда</th><th>Цель</th><th>Два семантических мутанта</th></tr>
+        <tr><td><code>adler2-rattle</code></td><td><code>fe9db6f</code></td><td>adler32</td><td>неверный модуль разбиения checksum; неверный модуль взвешенной суммы</td></tr>
+        <tr><td><code>byteorder-rattle</code></td><td><code>2d70b98</code></td><td>порядок байт</td><td>перевёрнутый endianness в чтении срезов; no-op перестановка байт</td></tr>
+        <tr><td><code>fnv-rattle</code></td><td><code>a7dd6dc</code></td><td>FNV-1a</td><td>неверное простое число; неверный начальный offset basis</td></tr>
+        <tr><td><code>foldhash-rattle</code></td><td><code>5679473</code></td><td>folded hash</td><td>отброшена старшая половина произведения; неверный endianness слова</td></tr>
+        <tr><td><code>hex-rattle</code></td><td><code>2d82edd</code></td><td>hex codec</td><td>неверный сдвиг полубайта; отброшен старший полубайт при decode</td></tr>
+        <tr><td><code>ipnet-rattle</code></td><td><code>bf79dcf</code></td><td>IP-сети</td><td>начало сети без вычитания hostmask; netmask игнорирует префикс</td></tr>
+        <tr><td><code>rustc-hash-rattle</code></td><td><code>c048b90</code></td><td>Fx hash</td><td>отброшена старшая половина multiply mix; неверный endianness длинного слова</td></tr>
+        <tr><td><code>strsim-rattle</code></td><td><code>953c743</code></td><td>редакционные расстояния</td><td>Hamming считает совпадения; Levenshtein игнорирует стоимость вставки/удаления</td></tr>
+        <tr><td><code>utf8parse-rattle</code></td><td><code>990b828</code></td><td>UTF-8 парсер</td><td>ошибка на единицу в ASCII-границе; неверный диапазон continuation-байта</td></tr>
+      </table>
+      <p class="note">
+        Репозитории портов под GPL-3.0. Мы не копировали их исходники, спеки или фрагменты мутаций
+        в наш Apache-2.0 реестр; планы мутаций портов и полные логи evidence остаются во внутреннем
+        исследовательском дереве. Публичный артефакт — универсальный инструмент <code>dp strength</code>
+        и его собственный пример в реестре.
+      </p>
+
+      <h2>Инструмент: <code>dp strength</code></h2>
+      <p>
+        <code>dp strength</code> — это декларативный запуск семантических мутаций, а не случайный
+        фаззер. План задаёт точные замены в исходниках, по одной на мутанта. Для каждого плана
+        команда:
+      </p>
+      <ol>
+        <li>сначала доказывает неизменённый baseline; не-принятый baseline прерывает прогон;</li>
+        <li>копирует пакет (или внешний Bazel/Rattle workspace в соседний каталог) и применяет
+          ровно одну замену;</li>
+        <li>запускает Bazel/Rattle с таймаутом и восстанавливает исходник;</li>
+        <li>пишет <code>out/strength.json</code> со строкой на мутанта: статус, категория, причина,
+          фрагмент evidence, метка, длительность и SHA-256 полного лога.</li>
+      </ol>
+      <p>
+        Словарь статусов важен. <strong>killed</strong> означает, что Rattle отклонил изменённую
+        реализацию при проверке доказательства. <strong>survived</strong> — что неверная реализация
+        всё же прошла. <strong>compile_error</strong>, <strong>timeout</strong> и
+        <strong>tool_error</strong> учитываются отдельно и никогда не считаются killed: сломанная
+        сборка или медленная машина не являются свидетельством силы спецификации. Ошибки типов
+        proof-термов при проверке теоремы классифицируются как proof failure; ошибки сборки или
+        type-checking крейта остаются compile error.
+      </p>
+      <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle
+dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</code></pre>
+      <p>
+        Инструмент публичный вместе с планом пакета реестра
+        <code>rattle-libs/rattle-ledger-core/strength.json</code> и отчётом
+        <code>rattle-libs/rattle-ledger-core/out/strength.json</code>. Режим внешнего workspace не
+        меняет исходный чекаут и сохраняет работоспособность относительных override модуля Rattle.
+      </p>
+
+      <h2>Результаты</h2>
+      <table>
+        <tr><th>Порт</th><th>Baseline</th><th>Killed</th><th>Survived</th><th>Compile errors</th><th>Timeouts</th></tr>
+        <tr><td><code>adler2-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>byteorder-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>fnv-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>foldhash-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>hex-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>ipnet-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>rustc-hash-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>strsim-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><code>utf8parse-rattle</code></td><td>accepted</td><td>2/2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><strong>Итого</strong></td><td><strong>9/9</strong></td><td><strong>18/18</strong></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>0</strong></td></tr>
+      </table>
+      <p>
+        Каждая изменённая реализация меняла наблюдаемое поведение, названное в контрактах порта:
+        endianness, модуль, полубайт, рекуррентность редакционного расстояния, диапазон байта UTF-8,
+        границу сети, шаг смешивания хеша. Rattle отклонял каждый мутант через proof-цель или ошибку
+        proof-терма с именем затронутой функции, например <code>step</code>, <code>sums-chunk</code>,
+        <code>bytes-load</code>, <code>bytes-long_word</code>, <code>impl-Parser-advance</code>,
+        <code>slice-is_tail</code>, <code>v4-impl-Ipv4Net-netmask</code> или
+        <code>slices-swap_all</code>. На этом фиксированном наборе спецификации портов оказались
+        достаточно сильны, чтобы отличить корректную реализацию от наших неверных.
+      </p>
+
+      <h2>Тот же инструмент ловит слабый контракт</h2>
+      <p>
+        Инструмент мутаций, который подтверждает только хорошие результаты, ещё не инструмент. Наше
+        собственное ядро <code>rattle-ledger-core</code> дало обратный случай. Первый контракт
+        гарантировал сохранение пробного баланса, атомарный отказ и счётчик журнала, но не требовал
+        успеха допустимых операций и точного изменения балансов. Реализация, отклоняющая все
+        операции, могла пройти эти условия.
+      </p>
+      <p>
+        Мы усилили контракт: ограничения статусов, успешное выполнение и точные балансовые эффекты
+        для допустимых <code>post</code>/<code>reverse</code>, точные записи журнала и сохранение
+        истории, диспетчеризацию <code>step</code> и доказанное композиционное свойство
+        <code>post_then_reverse</code>. Затем <code>dp strength rattle-ledger-core</code> прогнал
+        12 мутантов: always-reject post/reverse/step, игнорирование суммы, дубликат id, неверный
+        статус 42, неверная сумма в журнале, стирание истории, пометка всех записей отменёнными,
+        неверное направление отмены, повторная отмена и композиция без reverse. Результат:
+        <strong>12/12 killed</strong>, 0 survived, 0 compile errors, 0 timeout. Публичные
+        <code>strength.json</code> и <code>out/strength.json</code> хранят план и evidence.
+      </p>
+
+      <h2>Что это доказывает — и чего не доказывает</h2>
+      <ul>
+        <li><strong>Положительный сигнал:</strong> контракты девяти портов не пусты относительно этих
+          семантических мутантов. Каждая неверная реализация нарушала заявленное свойство, а
+          доказательства не сводились к переигровке посторонней теоремы.</li>
+        <li><strong>Не исчерпывающая оценка:</strong> два вручную выбранных мутанта на порт — это
+          фиксированный набор, а не mutation score и не случайная выборка. Другие неверные реализации
+          всё ещё могут проходить эти спецификации.</li>
+        <li><strong>Область спецификации:</strong> убитый мутант показывает, что контракт что-то
+          говорит об этом поведении; он не показывает полноту спецификации или эквивалентность
+          полному API Rust-крейта. Некоторые порты сами документируют частичное покрытие.</li>
+        <li><strong>Границы доверия:</strong> фронтенд, бэкенд, модель машины Rattle и AnTT остаются
+          доверенными; результат относится к проверке доказательств на закреплённом тулчейне
+          <code>3237c1496</code> и Bazel 9.3.1, а не к production security-аудиту.</li>
+        <li><strong>Операционное разделение:</strong> принятие baseline и раздельный учёт
+          proof-rejection / compile error / timeout — часть инструмента. Выживший мутант или ошибка
+          компиляции будут показаны явно, а не спрятаны в общий процент прохождения.</li>
+      </ul>
+
+      <h2>Почему это важно для реестра</h2>
+      <p>
+        В экосистеме, где один разработчик за неделю может опубликовать десятки доказанных
+        библиотек, дефицитный ресурс — качество свидетельств. Зелёная proof-цель отвечает на вопрос
+        «реализация удовлетворяет этому утверждению?». Семантическая мутация спрашивает: «различает
+        ли это утверждение нужную реализацию и правдоподобную неверную?». Для импортированных портов
+        и для наших собственных Rattle-native библиотек оба вопроса должны быть в CI и в записи
+        ревью.
+      </p>
+      <p>
+        Дальше — более широкие автоматические операторы мутаций, пофункциональные планы для
+        большего числа портов и пакетов реестра и повторный запуск тех же планов при обновлении
+        компилятора или порта. Цель не в таблице лидеров по числу мутантов, а в воспроизводимом
+        способе показать, какие спецификации несут вес.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/blob/main/rattle-libs/rattle-ledger-core/out/strength.json">ledger-core strength.json</a>
+        <a class="cta" href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">Документация dp strength</a>
+        <a class="cta" href="../rattle-ecosystem/index.ru.html">Обзор экосистемы за неделю</a>
+        <a class="cta" href="../rattle-ledger/index.ru.html">Статья о ledger core</a>
+        <a class="cta" href="../index.ru.html">Все статьи</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · сила контрактов с явными границами</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

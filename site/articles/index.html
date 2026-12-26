@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Articles and experiments · Definitely Proved</title>
-  <meta name="description" content="Articles and experiments from Definitely Proved: the rounded-div case study, Rust to Rattle compatibility, adaptation rules, contract strength, Cargo.lock verification, Rattle-native ledger, and Kani vs Rattle.">
+  <meta name="description" content="Articles and experiments from Definitely Proved: the rounded-div case study, Rust to Rattle compatibility, adaptation rules, contract strength, Cargo.lock verification, Rattle-native ledger, Kani vs Rattle, and semantic mutation of nine Rattle ports.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Articles and experiments · Definitely Proved">
   <meta property="og:description" content="Case studies, compatibility measurements, and proof-boundary write-ups from Definitely Proved.">
@@ -114,8 +114,16 @@
           <h2>A week of Rattle: 900 repositories, 78 ports, and what is actually proved</h2>
           <p>
             A measured census of the first week: catalog noise, ports, rule-based 3D/trading apps,
-            proof quality, four separate meanings of coverage, and the infrastructure that closes
+            proof quality, separate meanings of coverage, and the infrastructure that closes
             some gaps but not enterprise readiness.
+          </p>
+        </a>
+        <a class="card" href="./rattle-port-strength/">
+          <span class="tag">Experiment 05 · Contract strength</span>
+          <h2>We rebuilt nine formally verified Rattle libraries. Then we tried to break their specifications.</h2>
+          <p>
+            Nine third-party ports, eighteen targeted semantic mutants, zero survivors. What
+            killed mutants prove about contract strength, and what they still do not prove.
           </p>
         </a>
       </div>
