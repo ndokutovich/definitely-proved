@@ -33,6 +33,8 @@
       "compile_error": 0,
       "timeout": 0,
       "tool_error": 0,
+      "counterexample_confirmed": 4,
+      "counterexample_candidate": 1,
       "proof_failures": 18
     },
     "controls": {
@@ -44,6 +46,8 @@
       "compile_error": 0,
       "timeout": 0,
       "tool_error": 0,
+      "counterexample_confirmed": 0,
+      "counterexample_candidate": 0,
       "proof_failures": 6
     }
   },
@@ -59,6 +63,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 0,
           "proof_inconclusive": 0,
           "proof_rejected": 0,
@@ -68,12 +74,16 @@
           "total": 1
         },
         "counterexample": 1,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 1,
         "proof_failures": 2,
         "proof_inconclusive": 1,
         "proof_rejected": 0,
         "semantic": {
           "compile_error": 0,
           "counterexample": 1,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 1,
           "proof_failures": 2,
           "proof_inconclusive": 1,
           "proof_rejected": 0,
@@ -98,6 +108,29 @@
           "diagnostic": "error: `impl-Adler32-from_checksum` has goals that its tactic doesn't prove",
           "witnesses": [
             {
+              "ambiguous": false,
+              "assignment_entries": [
+                {
+                  "term": "Prim.Native.Nat.◌/◌ known.args.sum 65536",
+                  "value": "1"
+                },
+                {
+                  "term": "Prim.Native.Nat.◌%◌ known.args.sum 65535",
+                  "value": "1"
+                },
+                {
+                  "term": "known.args.sum",
+                  "value": "65536"
+                },
+                {
+                  "term": "Prim.Native.Nat.◌/◌ known.args.sum 65535",
+                  "value": "1"
+                },
+                {
+                  "term": "Prim.Native.Nat.◌%◌ known.args.sum 65536",
+                  "value": "0"
+                }
+              ],
               "assignments": {
                 "Prim.Native.Nat.◌%◌ known.args.sum 65535": "1",
                 "Prim.Native.Nat.◌%◌ known.args.sum 65536": "0",
@@ -105,6 +138,7 @@
                 "Prim.Native.Nat.◌/◌ known.args.sum 65536": "1",
                 "known.args.sum": "65536"
               },
+              "conflicts": {},
               "goal": "returns",
               "goal_id": 1,
               "independently_replayed": false,
@@ -113,12 +147,14 @@
               },
               "kind": "concrete_input",
               "preconditions_validated": false,
-              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.adler2.contracts.impl-Adler32-from_checksum-ensures-as-written {𝓁} record {} known.this-call known.args.sum (Rattle.adler2.contracts.Adler32-make-Adler32 {𝓁} (Prim.Native.Nat.◌%◌ known.args.sum 65535) (Prim.Native.Nat.◌/◌ known.args.sum (Prim.Native.Nat.◌^◌ 2 16)))`\n      -- at `Prim.Native.Nat.◌/◌ known.args.sum 65536` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`, `known.args.sum` = `65536`, `Prim.Native.Nat.◌/◌ known.args.sum 65535` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65536` = `0`"
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.adler2.contracts.impl-Adler32-from_checksum-ensures-as-written {𝓁} record {} known.this-call known.args.sum (Rattle.adler2.contracts.Adler32-make-Adler32 {𝓁} (Prim.Native.Nat.◌%◌ known.args.sum 65535) (Prim.Native.Nat.◌/◌ known.args.sum (Prim.Native.Nat.◌^◌ 2 16)))`\n      -- at `Prim.Native.Nat.◌/◌ known.args.sum 65536` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`, `known.args.sum` = `65536`, `Prim.Native.Nat.◌/◌ known.args.sum 65535` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65536` = `0`",
+              "verifier_caveat": false,
+              "witness_confidence": "verifier_confirmed"
             }
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "db5b2fe4febd5b56b951b986bc1509e271355b9e5093e10455459ea669e372f9"
+          "log_sha256": "108e483310cbaee842bf5b6d692245a4345119babad2d01f55b89edacfe9e65d"
         },
         {
           "id": "chunk_wrong_modulus",
@@ -131,7 +167,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "b815d1ddabafeff860428273630bac09058de446a30e101d1380bde20efd5c11"
+          "log_sha256": "e8256847834f304765126c0ad6685e4b55aabd6feac698e4863475c0567503a6"
         },
         {
           "id": "control_add_operands_commuted",
@@ -144,7 +180,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "4eef28fcf1a6468aa148f6d6aacf245ea1d869a5319ecb61eaefba3bb11c376e"
+          "log_sha256": "e0be812d66d9c88edb7313c543736fc68d95345b3fe0d6d9bcc2f0e097522e6e"
         }
       ]
     },
@@ -159,6 +195,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 1,
           "proof_inconclusive": 0,
           "proof_rejected": 1,
@@ -168,12 +206,16 @@
           "total": 1
         },
         "counterexample": 0,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 0,
         "proof_failures": 3,
         "proof_inconclusive": 0,
         "proof_rejected": 3,
         "semantic": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 2,
           "proof_inconclusive": 0,
           "proof_rejected": 2,
@@ -199,7 +241,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "dc5b5eb4c1c68d5eb331f29654d7e0edae2bc68963f85c386b8e3e3f2079d2c1"
+          "log_sha256": "d4d4710edd9a8733d8d78e99f174342151b7ccc921669ab44ccff7d6198221d7"
         },
         {
           "id": "swap_all_is_noop",
@@ -212,7 +254,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "23a84007040dd1095f59b3da07f72555ab0cd791ffc3128e9388192b3f0c29d4"
+          "log_sha256": "70c2b3aa38935e9963557f1e4fdd538d2d80789bbd4edc96a69e81823d100bf0"
         },
         {
           "id": "control_alpha_rename_swap_loop",
@@ -225,7 +267,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "4144e1f5f5873c5d106fe976e3e70d741fbf1d310e11e560eb23fd99daa45975"
+          "log_sha256": "2013b6e0fdb95b94594121115a45f3607311581345bba9f5dc894f91f25a9af5"
         }
       ]
     },
@@ -240,6 +282,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 1,
           "proof_inconclusive": 1,
           "proof_rejected": 0,
@@ -249,12 +293,16 @@
           "total": 1
         },
         "counterexample": 1,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 1,
         "proof_failures": 3,
         "proof_inconclusive": 2,
         "proof_rejected": 0,
         "semantic": {
           "compile_error": 0,
           "counterexample": 1,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 1,
           "proof_failures": 2,
           "proof_inconclusive": 1,
           "proof_rejected": 0,
@@ -280,7 +328,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "5ca0dd15f79f71468ccd57f9762175465fe40090fe1639d3c8e7f613e8398850"
+          "log_sha256": "dcbc9518d73a15be35dd88d5f7712d9507d6d2ef16f24636c3f2e99cfcfc1214"
         },
         {
           "id": "default_wrong_offset",
@@ -292,19 +340,24 @@
           "diagnostic": "error: `impl-Default-for-FnvHasher-default` has goals that its tactic doesn't prove",
           "witnesses": [
             {
+              "ambiguous": false,
+              "assignment_entries": [],
               "assignments": {},
+              "conflicts": {},
               "goal": "returns",
               "goal_id": 1,
               "independently_replayed": false,
               "inputs": {},
               "kind": "constant_contradiction",
               "preconditions_validated": false,
-              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Rattle.fnv.crate.private.FnvHasher-make-FnvHasher {𝓁} 14695981039346656039) Rattle.fnv.specs.offset_basis`\n      -- long terms are shown computed here, as a hole's goal is"
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Rattle.fnv.crate.private.FnvHasher-make-FnvHasher {𝓁} 14695981039346656039) Rattle.fnv.specs.offset_basis`\n      -- long terms are shown computed here, as a hole's goal is",
+              "verifier_caveat": false,
+              "witness_confidence": "verifier_confirmed"
             }
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "5c05a7bd075c76a8e9bb87f38ceb900285eef59b542b1ce3d4c99894a0d32c5e"
+          "log_sha256": "aea38666971398333aa41f1658911636aec37f6598bf6d2b909de90ce10612f6"
         },
         {
           "id": "control_xor_operands_commuted",
@@ -317,7 +370,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "612e8f4b398df1e247a466913946f59fe1c88b1b00c208c5398ac1373f8cac8b"
+          "log_sha256": "5c1f1b60f5ed8810a15ac54cdcf15b264c6f247fe55a823af29c7b9eaa0e4c24"
         }
       ]
     },
@@ -332,6 +385,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 1,
           "proof_inconclusive": 0,
           "proof_rejected": 1,
@@ -341,12 +396,16 @@
           "total": 1
         },
         "counterexample": 0,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 0,
         "proof_failures": 3,
         "proof_inconclusive": 1,
         "proof_rejected": 2,
         "semantic": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 2,
           "proof_inconclusive": 1,
           "proof_rejected": 1,
@@ -372,7 +431,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "ad9d54c8b2992f350dcdaa7bfa9b589f72b00ac5858f892912713849e0d3de6b"
+          "log_sha256": "2bff5d56940ae1cdd0ef5f9e9b4c7285653855bdd1fa6e915f1b5942afd1a311"
         },
         {
           "id": "word_wrong_endian",
@@ -385,7 +444,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "b4edf1dcb91734bb7651376b9e92411b659fece63f5b57abdf0830e767274731"
+          "log_sha256": "b0dd6a2b287daffd9501d1abcd4a82af361998d558a079fd2ba45511e3bf91f7"
         },
         {
           "id": "control_xor_halves_commuted",
@@ -398,7 +457,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "c8f6490298b464b1d43dfdc4830f53a2fb27428fe0ad3677703663f018292566"
+          "log_sha256": "7e2fcbd8dd2dbb3a83d955a997efb5f2fe7559faaf672a33f7e217b51fb57c7b"
         }
       ]
     },
@@ -413,6 +472,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 1,
           "proof_inconclusive": 0,
           "proof_rejected": 1,
@@ -422,12 +483,16 @@
           "total": 1
         },
         "counterexample": 0,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 0,
         "proof_failures": 3,
         "proof_inconclusive": 0,
         "proof_rejected": 3,
         "semantic": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 2,
           "proof_inconclusive": 0,
           "proof_rejected": 2,
@@ -453,7 +518,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "4b7463e8e35b2b9684cf7cda0270f4dd09bf0a19248c0c68956f5e91ea8707d1"
+          "log_sha256": "905e6792e21446cdbc63824395d1dcb6ec2d91d32f9380faf9c0a26ff98c0c80"
         },
         {
           "id": "decode_drops_high_nibble",
@@ -466,7 +531,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "789fcba0a44a2286d2420ccc94a9a0bb42b7a4a727eb5a4ee62181c27befde68"
+          "log_sha256": "7ebdf8f5b0a1e0e2f536b9c0facc756f0121b036ef8070ef596cdd3b67069b97"
         },
         {
           "id": "control_or_operands_commuted",
@@ -479,7 +544,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "2f7b3b3f25814087048c11264c71c2c15681d5f59d8967c778bd9372716aded2"
+          "log_sha256": "68dc5063d04493729ca3fd2d18e618a5f4497d37b05668a35a5ff2f69b241570"
         }
       ]
     },
@@ -494,6 +559,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 0,
           "proof_inconclusive": 0,
           "proof_rejected": 0,
@@ -503,12 +570,16 @@
           "total": 1
         },
         "counterexample": 1,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 1,
         "proof_failures": 2,
         "proof_inconclusive": 0,
         "proof_rejected": 1,
         "semantic": {
           "compile_error": 0,
           "counterexample": 1,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 1,
           "proof_failures": 2,
           "proof_inconclusive": 0,
           "proof_rejected": 1,
@@ -534,7 +605,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "195654a82d59a261bc467451acb527be68a48e4a7cf62ca1b054556690cdd11c"
+          "log_sha256": "1bd3b71080d9e9fd384cca117e2ab13d15784a47962436bae42e3e705327037f"
         },
         {
           "id": "netmask_always_all_ones",
@@ -546,12 +617,32 @@
           "diagnostic": "error: `v4-impl-Ipv4Net-netmask` has goals that its tactic doesn't prove",
           "witnesses": [
             {
+              "ambiguous": false,
+              "assignment_entries": [
+                {
+                  "term": "Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))",
+                  "value": "3221225472"
+                },
+                {
+                  "term": "Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)",
+                  "value": "1073741824"
+                },
+                {
+                  "term": "known.from_bits.result",
+                  "value": "4294967295"
+                },
+                {
+                  "term": "known.args.self.now.prefix_len",
+                  "value": "2"
+                }
+              ],
               "assignments": {
                 "Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))": "3221225472",
                 "Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)": "1073741824",
                 "known.args.self.now.prefix_len": "2",
                 "known.from_bits.result": "4294967295"
               },
+              "conflicts": {},
               "goal": "returns",
               "goal_id": 1,
               "independently_replayed": false,
@@ -560,12 +651,14 @@
               },
               "kind": "concrete_input",
               "preconditions_validated": false,
-              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.ipnet.contracts.v4-impl-Ipv4Net-netmask-ensures-as-written {𝓁} record {} known.this-call known.args.self known.from_bits.result`\n      -- at `Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))` = `3221225472`\n      -- `Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)` = `1073741824`, `known.from_bits.result` = `4294967295`, `known.args.self.now.prefix_len` = `2`"
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.ipnet.contracts.v4-impl-Ipv4Net-netmask-ensures-as-written {𝓁} record {} known.this-call known.args.self known.from_bits.result`\n      -- at `Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))` = `3221225472`\n      -- `Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)` = `1073741824`, `known.from_bits.result` = `4294967295`, `known.args.self.now.prefix_len` = `2`",
+              "verifier_caveat": false,
+              "witness_confidence": "verifier_confirmed"
             }
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "f90b25fb09a24551ab39f9cb2b09990523c7037534696ae4b04726ce78cd8576"
+          "log_sha256": "08136c308b928308ac85ac8e9e7cd7d96429bfe8500e062fb634eb710d133d80"
         },
         {
           "id": "control_netmask_local_binding",
@@ -578,7 +671,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "4ec3cbb2b0f46621ca6e2fb336afce987ce4ccd14178a9d08df8cbcd539a3109"
+          "log_sha256": "75199ef0baaf20737ec016bcca498e6bfa22140e080001bb954bf9bd3855bee3"
         }
       ]
     },
@@ -593,6 +686,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 1,
           "proof_inconclusive": 0,
           "proof_rejected": 1,
@@ -602,12 +697,16 @@
           "total": 1
         },
         "counterexample": 0,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 0,
         "proof_failures": 3,
         "proof_inconclusive": 1,
         "proof_rejected": 2,
         "semantic": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 2,
           "proof_inconclusive": 1,
           "proof_rejected": 1,
@@ -633,7 +732,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "587eefed557174c213d4594c63c1ec05b4b3fdef97340379941f7e22790371a5"
+          "log_sha256": "fcbef85e939892370f9c233e8d202c66f3a073ffa912dd4962b0b92f6c971bd2"
         },
         {
           "id": "long_word_wrong_endian",
@@ -646,7 +745,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "161b69255ca9b1f55aa1fc4f64b924f678e24e315912bb71b1246c2f9332e6c1"
+          "log_sha256": "b875ed2b27982bcdaba8625aae2ef0a6ad4a72a45cc6842c2c60a33b8c06594e"
         },
         {
           "id": "control_xor_halves_commuted",
@@ -659,7 +758,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "91a63d4e49e5f3ac3b1fba46406f61ae6a8d79f906bdb64736c651d71742c1c1"
+          "log_sha256": "b56e1f50342f7a068f3b3f5dd17b34b41c6b565241919d5e0402839fa998e820"
         }
       ]
     },
@@ -674,6 +773,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 1,
           "proof_inconclusive": 1,
           "proof_rejected": 0,
@@ -683,12 +784,16 @@
           "total": 1
         },
         "counterexample": 1,
+        "counterexample_candidate": 1,
+        "counterexample_confirmed": 0,
         "proof_failures": 3,
         "proof_inconclusive": 1,
         "proof_rejected": 1,
         "semantic": {
           "compile_error": 0,
           "counterexample": 1,
+          "counterexample_candidate": 1,
+          "counterexample_confirmed": 0,
           "proof_failures": 2,
           "proof_inconclusive": 0,
           "proof_rejected": 1,
@@ -713,10 +818,62 @@
           "diagnostic": "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.",
           "witnesses": [
             {
+              "ambiguous": false,
+              "assignment_entries": [
+                {
+                  "term": "differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)",
+                  "value": "0"
+                },
+                {
+                  "term": "differing generics.T-PartialEq.eq known.args.a.now known.args.b.now",
+                  "value": "0"
+                },
+                {
+                  "term": "known.count.result",
+                  "value": "1"
+                },
+                {
+                  "term": "known.i.result",
+                  "value": "1"
+                },
+                {
+                  "term": "generics.T-PartialEq.eq known.element-a.value known.element-b.value",
+                  "value": "true"
+                },
+                {
+                  "term": "length known.args.a.now",
+                  "value": "1"
+                },
+                {
+                  "term": "known.target.pointer_size",
+                  "value": "bits64"
+                },
+                {
+                  "term": "word_bytes known.target",
+                  "value": "8"
+                },
+                {
+                  "term": "256 ^ word_bytes known.target",
+                  "value": "18446744073709551616"
+                },
+                {
+                  "term": "known.eq.result",
+                  "value": "true"
+                },
+                {
+                  "term": "cond {A = ℕ} known.eq.result 1 0",
+                  "value": "1"
+                },
+                {
+                  "term": "known.len-3.result",
+                  "value": "1"
+                }
+              ],
               "assignments": {
                 "256 ^ word_bytes known.target": "18446744073709551616",
                 "cond {A = ℕ} known.eq.result 1 0": "1",
                 "differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)": "0",
+                "differing generics.T-PartialEq.eq known.args.a.now known.args.b.now": "0",
                 "generics.T-PartialEq.eq known.element-a.value known.element-b.value": "true",
                 "known.count.result": "1",
                 "known.eq.result": "true",
@@ -726,18 +883,21 @@
                 "length known.args.a.now": "1",
                 "word_bytes known.target": "8"
               },
+              "conflicts": {},
               "goal": null,
               "goal_id": 1,
               "independently_replayed": false,
               "inputs": {},
               "kind": "symbolic_assignment",
               "preconditions_validated": false,
-              "raw": "nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.count.result + differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now) ≡ differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      at `differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)` = `0`, `differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      = `0`, `known.count.result` = `1`, `known.i.result` = `1`, `generics.T-PartialEq.eq known.element-a.value known.element-b.value` = `true`, `length known.args.a.now` = `1`\n      `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.eq.result` = `true`, `cond {A = ℕ} known.eq.result 1 0` = `1`, `known.len-3.result` = `1`, and 14 more terms\n      long terms are shown computed here, as a hole's goal is\n      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`\n      (to paste this, add: from RattleLanguage.Target use bits64, word_bytes; from native.List use drop; from std.Bool use cond)"
+              "raw": "nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.count.result + differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now) ≡ differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      at `differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)` = `0`, `differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      = `0`, `known.count.result` = `1`, `known.i.result` = `1`, `generics.T-PartialEq.eq known.element-a.value known.element-b.value` = `true`, `length known.args.a.now` = `1`\n      `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.eq.result` = `true`, `cond {A = ℕ} known.eq.result 1 0` = `1`, `known.len-3.result` = `1`, and 14 more terms\n      long terms are shown computed here, as a hole's goal is\n      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`\n      (to paste this, add: from RattleLanguage.Target use bits64, word_bytes; from native.List use drop; from std.Bool use cond)",
+              "verifier_caveat": true,
+              "witness_confidence": "candidate"
             }
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "6d816a4e83cd99de7995a13e792e1da80c0b91b2bcacf4e81091bc96da888a67"
+          "log_sha256": "b8a8202416b33922a1904944c0faf8eeaa4f4eb9e4603dba9c85ae05ed890d78"
         },
         {
           "id": "levenshtein_drops_insert_delete",
@@ -750,7 +910,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "eddcbd317f4da2d5968ee545a5a76222e9e9c1144a0ccaf49f7bb95e078cb61f"
+          "log_sha256": "1bfcb2dfcc8994f82c11a0801b02501caf81970082b2dc0cae41b779b106f3cf"
         },
         {
           "id": "control_min_operands_commuted",
@@ -763,7 +923,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "c1ede75e5d7b65d72b0b43601462135d231d6189c8f0a8f7b9f106d7685ec9cb"
+          "log_sha256": "9c77118a6ad698b43f111071e73cdda6aeb6f76e2d91ba2d05378cce168748e1"
         }
       ]
     },
@@ -778,6 +938,8 @@
         "controls": {
           "compile_error": 0,
           "counterexample": 0,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 0,
           "proof_failures": 0,
           "proof_inconclusive": 0,
           "proof_rejected": 0,
@@ -787,12 +949,16 @@
           "total": 1
         },
         "counterexample": 1,
+        "counterexample_candidate": 0,
+        "counterexample_confirmed": 1,
         "proof_failures": 2,
         "proof_inconclusive": 1,
         "proof_rejected": 0,
         "semantic": {
           "compile_error": 0,
           "counterexample": 1,
+          "counterexample_candidate": 0,
+          "counterexample_confirmed": 1,
           "proof_failures": 2,
           "proof_inconclusive": 1,
           "proof_rejected": 0,
@@ -818,7 +984,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "9db6c58b21e38d07d06211f65b8153f6e2329b30f82acf7fce1008ad5fbb4e2b"
+          "log_sha256": "e474e7410817a908b9d54fafcf1e0e70947a759f7755ed1959571f5d2fc78a3a"
         },
         {
           "id": "tail_predicate_wrong_range",
@@ -830,12 +996,32 @@
           "diagnostic": "error: `slice-is_tail` has goals that its tactic doesn't prove",
           "witnesses": [
             {
+              "ambiguous": false,
+              "assignment_entries": [
+                {
+                  "term": "known.args.byte",
+                  "value": "192"
+                },
+                {
+                  "term": "Prim.Native.Nat.◌/◌ known.args.byte 64",
+                  "value": "3"
+                },
+                {
+                  "term": "native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3",
+                  "value": "std.Bool.true"
+                },
+                {
+                  "term": "Prim.Native.Nat.◌%◌ known.args.byte 64",
+                  "value": "0"
+                }
+              ],
               "assignments": {
                 "Prim.Native.Nat.◌%◌ known.args.byte 64": "0",
                 "Prim.Native.Nat.◌/◌ known.args.byte 64": "3",
                 "known.args.byte": "192",
                 "native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3": "std.Bool.true"
               },
+              "conflicts": {},
               "goal": "returns",
               "goal_id": 1,
               "independently_replayed": false,
@@ -844,12 +1030,14 @@
               },
               "kind": "concrete_input",
               "preconditions_validated": false,
-              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.byte 192`, at `known.args.byte` = `192`, `Prim.Native.Nat.◌/◌ known.args.byte 64` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌/◌ known.args.byte 64) 3`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.byte 64` = `0`"
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.byte 192`, at `known.args.byte` = `192`, `Prim.Native.Nat.◌/◌ known.args.byte 64` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌/◌ known.args.byte 64) 3`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.byte 64` = `0`",
+              "verifier_caveat": false,
+              "witness_confidence": "verifier_confirmed"
             }
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "2e084a0bef8b817575a00c2a2f6c2c958ba2e848db18fa91b566d6f331ad7e3b"
+          "log_sha256": "42cde31bb3800fef7b4359ce149065613ca65652fab16e021f37ca5d4541c4e5"
         },
         {
           "id": "control_ascii_bound_rewritten",
@@ -862,7 +1050,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "38c54a2429ef1d1f5a7e1686d1c611fd8175427611275b86ccb5029b76bde59b"
+          "log_sha256": "e1b5133fcc4494ccb8bee4e078a550a7970602ccffee0a2f63731cd02ec8f221"
         }
       ]
     }

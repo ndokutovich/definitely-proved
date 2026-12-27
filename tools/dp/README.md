@@ -226,10 +226,16 @@ dp native-tests <package>
   one entry per failed goal (`goal_id`, `goal`, `kind`, `inputs`, `assignments`, `raw`,
   `preconditions_validated: false`, `independently_replayed: false`), with
   `witness_source: "verifier"`. Multi-goal diagnostics are never merged: repeated variable names in
-  different goals stay separate. Witness `kind` is `concrete_input` for concrete function
-  arguments, `symbolic_assignment` for internal terms only, or `constant_contradiction` when no
-  assignments are present. The witness is not yet replayed as a native test automatically. Mutant
-  plans may mark `kind: "equivalent"` behavior-preserving
+  different goals stay separate. Assignments split across lines are preserved; conflicting values
+  for the same term are kept in `conflicts` and mark the witness `ambiguous: true` rather than
+  silently choosing one. Witness `kind` is `concrete_input` for concrete function arguments,
+  `symbolic_assignment` for internal terms only, or `constant_contradiction` when no assignments
+  are present. Each witness reports `witness_confidence`: `candidate` when Rattle adds a caveat or
+  the assignments are ambiguous, `verifier_confirmed` when the verifier explicitly states that the
+  hypotheses hold and the goal fails, and `replayed` only after independent reproduction (not
+  implemented yet; `independently_replayed: false`). `--require-counterexample` requires a
+  verifier-confirmed or replayed witness, not just a candidate. The witness is not yet replayed as
+  a native test automatically. Mutant plans may mark `kind: "equivalent"` behavior-preserving
   controls; their outcomes are summarized separately under `summary.controls` and must survive,
   otherwise the command exits non-zero to flag proof sensitivity to implementation form. Exit
   policies: default accepts `proof_rejected` and `proof_inconclusive` as proof-check failures;

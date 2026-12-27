@@ -6,10 +6,13 @@ third-party Rattle ports, run with the public `dp strength` runner on 2026-12-26
 - `report.json` — per-port commit, target, mutation id, function, description, status,
   diagnostic reason, structured per-goal `witnesses` metadata for counterexamples, full-log
   SHA-256 and toolchain metadata. Each witness carries `goal_id`, `goal`, `kind`, verifier-derived
-  `inputs`, `assignments`, a `raw` excerpt, `preconditions_validated: false` and
+  `inputs`, `assignments`, `assignment_entries`, `conflicts`, `ambiguous`, `witness_confidence`,
+  `verifier_caveat`, a `raw` excerpt, `preconditions_validated: false` and
   `independently_replayed: false`; `witness_source` is `"verifier"`. Witness kinds distinguish
   `concrete_input` (function arguments), `symbolic_assignment` (internal expressions only), and
-  `constant_contradiction` (no assignments).
+  `constant_contradiction` (no assignments). Witness confidence is `candidate` when Rattle adds a
+  caveat or assignments conflict, `verifier_confirmed` when the verifier explicitly states that
+  hypotheses hold and the goal fails, and `replayed` only after independent reproduction.
 - Method and limits are summarized below. Link to the engineering article:
   <https://ndokutovich.github.io/definitely-proved/articles/rattle-port-strength/>.
 
@@ -40,10 +43,13 @@ a semantic counterexample: it can also mean the proof term or tactic depends on 
 implementation form. Counterexample rows include a `witnesses` array extracted from verifier
 output, one entry per failed goal (`witness_source` is `"verifier"`; `independently_replayed` is
 `false`). Multiple goals are never merged, so repeated variable names in separate goals stay
-separate.
+separate. For `strsim-rattle`, the verifier itself warns that its symbolic assignments `may not
+break the goal`, so that witness is `witness_confidence: candidate` with
+`verifier_caveat: true`; the other four port counterexamples are `verifier_confirmed`.
 
 Exit policy in `dp strength`: default accepts `proof_rejected` and `proof_inconclusive`; `--strict`
-also rejects `proof_inconclusive`; `--require-counterexample` accepts only semantic counterexamples.
+also rejects `proof_inconclusive`; `--require-counterexample` requires semantic counterexamples
+with a `verifier_confirmed` or `replayed` witness (candidate-only counterexamples fail).
 
 ## Semantic mutants (wrong implementations)
 

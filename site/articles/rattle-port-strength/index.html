@@ -116,12 +116,19 @@
         <code>proof_inconclusive</code>; <code>--require-counterexample</code> accepts only semantic
         counterexamples. Counterexample rows in the public report include a per-goal
         <code>witnesses</code> array (<code>goal_id</code>, <code>goal</code>, <code>kind</code>,
-        <code>inputs</code>, <code>assignments</code>, <code>raw</code>) with
+        <code>inputs</code>, <code>assignments</code>, <code>assignment_entries</code>,
+        <code>conflicts</code>, <code>ambiguous</code>, <code>witness_confidence</code>,
+        <code>verifier_caveat</code>, <code>raw</code>) with
         <code>preconditions_validated: false</code>, <code>independently_replayed: false</code> and
         <code>witness_source: "verifier"</code>. Multiple failed goals are kept separately rather
-        than merged. Witness <code>kind</code> separates <code>concrete_input</code> (function
-        arguments), <code>symbolic_assignment</code> (internal expressions only), and
-        <code>constant_contradiction</code> (no assignments). Concrete values are visible and
+        than merged; conflicting assignments inside one goal are preserved in <code>conflicts</code>
+        and mark the witness ambiguous. Witness <code>kind</code> separates
+        <code>concrete_input</code> (function arguments), <code>symbolic_assignment</code>
+        (internal expressions only), and <code>constant_contradiction</code> (no assignments).
+        Confidence separates <code>candidate</code> from <code>verifier_confirmed</code> and
+        <code>replayed</code>; the <code>strsim-rattle</code> witness is <code>candidate</code>
+        because Rattle itself warns that its symbolic assignments “may not break the goal”, so
+        `--require-counterexample` does not accept it. Concrete values are visible and
         re-checkable, but automatic native-test replay is not implemented yet.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle

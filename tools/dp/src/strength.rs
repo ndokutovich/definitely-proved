@@ -41,22 +41,26 @@ fn has_proof_context(output: &str) -> bool {
         || output.contains("this-call")
 }
 
-fn quoted_assignments(text: &str) -> std::collections::BTreeMap<String, String> {
-    let mut assignments = std::collections::BTreeMap::new();
+fn quoted_assignments_ordered(text: &str) -> Vec<(String, String)> {
+    let mut assignments = Vec::new();
     let mut rest = text;
     while let Some(start) = rest.find('`') {
         let after = &rest[start + 1..];
         let Some(end) = after.find('`') else { break };
         let term = &after[..end];
         let after_term = &after[end + 1..];
-        if let Some(after_eq) = after_term.strip_prefix(" = `") {
-            if let Some(value_end) = after_eq.find('`') {
-                assignments.insert(
-                    term.trim().to_string(),
-                    after_eq[..value_end].to_string(),
-                );
-                rest = &after_eq[value_end + 1..];
-                continue;
+        let trimmed = after_term.trim_start();
+        if let Some(after_eq) = trimmed.strip_prefix('=') {
+            let after_eq = after_eq.trim_start();
+            if let Some(after_backtick) = after_eq.strip_prefix('`') {
+                if let Some(value_end) = after_backtick.find('`') {
+                    assignments.push((
+                        term.trim().to_string(),
+                        after_backtick[..value_end].to_string(),
+                    ));
+                    rest = &after_backtick[value_end + 1..];
+                    continue;
+                }
             }
         }
         rest = &after[end + 1..];
@@ -116,7 +120,25 @@ fn witness_blocks(output: &str) -> Vec<(Option<String>, String)> {
 }
 
 fn witness_value(goal: Option<&str>, goal_id: usize, raw: &str) -> Value {
-    let assignments = quoted_assignments(raw);
+    let entries = quoted_assignments_ordered(raw);
+    let mut by_term: std::collections::BTreeMap<String, Vec<String>> =
+        std::collections::BTreeMap::new();
+    for (term, value) in &entries {
+        let values = by_term.entry(term.clone()).or_default();
+        if !values.contains(value) {
+            values.push(value.clone());
+        }
+    }
+    let mut assignments = serde_json::Map::new();
+    let mut conflicts = serde_json::Map::new();
+    for (term, values) in &by_term {
+        if values.len() == 1 {
+            assignments.insert(term.clone(), Value::String(values[0].clone()));
+        } else {
+            conflicts.insert(term.clone(), json!(values));
+        }
+    }
+    let ambiguous = !conflicts.is_empty();
     let mut inputs = serde_json::Map::new();
     for (term, value) in &assignments {
         let pure_arg = term
@@ -128,16 +150,24 @@ fn witness_value(goal: Option<&str>, goal_id: usize, raw: &str) -> Value {
                     .chars()
                     .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '.')
             {
-                inputs.insert(name.to_string(), Value::String(value.clone()));
+                inputs.insert(name.to_string(), value.clone());
             }
         }
     }
     let kind = if !inputs.is_empty() {
         "concrete_input"
-    } else if !assignments.is_empty() {
+    } else if !assignments.is_empty() || ambiguous {
         "symbolic_assignment"
     } else {
         "constant_contradiction"
+    };
+    let verifier_caveat = raw.contains("may not break the goal");
+    let explicitly_confirmed = raw.contains("The hypotheses hold, and the goal fails")
+        || raw.contains("All of that holds, and the goal fails");
+    let witness_confidence = if verifier_caveat || ambiguous || !explicitly_confirmed {
+        "candidate"
+    } else {
+        "verifier_confirmed"
     };
     let raw: String = raw.chars().take(2000).collect();
     json!({
@@ -146,6 +176,11 @@ fn witness_value(goal: Option<&str>, goal_id: usize, raw: &str) -> Value {
         "kind": kind,
         "inputs": inputs,
         "assignments": assignments,
+        "assignment_entries": entries.iter().map(|(term, value)| json!({"term": term, "value": value})).collect::<Vec<_>>(),
+        "conflicts": conflicts,
+        "ambiguous": ambiguous,
+        "witness_confidence": witness_confidence,
+        "verifier_caveat": verifier_caveat,
         "raw": raw,
         "preconditions_validated": false,
         "independently_replayed": false,
@@ -157,7 +192,7 @@ fn extract_witnesses(output: &str) -> Vec<Value> {
         .into_iter()
         .filter(|(_, raw)| {
             raw.contains("The hypotheses hold, and the goal fails")
-                || !quoted_assignments(raw).is_empty()
+                || !quoted_assignments_ordered(raw).is_empty()
         })
         .enumerate()
         .map(|(index, (goal, raw))| witness_value(goal.as_deref(), index + 1, &raw))
@@ -257,13 +292,36 @@ fn count_status(rows: &[Value], status: &str) -> usize {
         .count()
 }
 
+fn witness_has_confirmed(row: &Value) -> bool {
+    row.get("witnesses")
+        .and_then(|v| v.as_array())
+        .map(|witnesses| {
+            witnesses.iter().any(|witness| {
+                matches!(
+                    witness.get("witness_confidence").and_then(|v| v.as_str()),
+                    Some("verifier_confirmed" | "replayed")
+                )
+            })
+        })
+        .unwrap_or(false)
+}
+
 fn summarize_rows(rows: &[Value]) -> Value {
     let counterexample = count_status(rows, "counterexample");
+    let counterexample_confirmed = rows
+        .iter()
+        .filter(|row| {
+            row.get("status").and_then(|v| v.as_str()) == Some("counterexample")
+                && witness_has_confirmed(row)
+        })
+        .count();
     let proof_rejected = count_status(rows, "proof_rejected");
     let proof_inconclusive = count_status(rows, "proof_inconclusive");
     json!({
         "total": rows.len(),
         "counterexample": counterexample,
+        "counterexample_confirmed": counterexample_confirmed,
+        "counterexample_candidate": counterexample - counterexample_confirmed,
         "proof_rejected": proof_rejected,
         "proof_inconclusive": proof_inconclusive,
         "proof_failures": counterexample + proof_rejected + proof_inconclusive,
@@ -326,10 +384,12 @@ fn enforce_strength_exit(summary: &Value, switches: &[String]) -> Result<(), Str
     let strict = switches.iter().any(|switch| switch == "--strict");
     if require_counterexample {
         let without_counterexample = semantic["proof_rejected"].as_u64().unwrap_or(0)
-            + semantic["proof_inconclusive"].as_u64().unwrap_or(0);
+            + semantic["proof_inconclusive"].as_u64().unwrap_or(0)
+            + semantic["counterexample_candidate"].as_u64().unwrap_or(0);
         if without_counterexample > 0 {
             return Err(format!(
-                "strength check: --require-counterexample: {without_counterexample} semantic mutant(s) lack a confirmed counterexample (proof_rejected={}, proof_inconclusive={})",
+                "strength check: --require-counterexample: {without_counterexample} semantic mutant(s) lack a verifier-confirmed counterexample (candidate={}, proof_rejected={}, proof_inconclusive={})",
+                semantic["counterexample_candidate"],
                 semantic["proof_rejected"],
                 semantic["proof_inconclusive"]
             ));
@@ -1015,6 +1075,9 @@ mod tests {
         assert_eq!(witnesses[0]["inputs"]["sum"], "65536");
         assert_eq!(witnesses[0]["assignments"]["known.args.sum"], "65536");
         assert_eq!(witnesses[0]["kind"], "concrete_input");
+        assert_eq!(witnesses[0]["witness_confidence"], "verifier_confirmed");
+        assert_eq!(witnesses[0]["verifier_caveat"], false);
+        assert_eq!(witnesses[0]["ambiguous"], false);
         assert_eq!(witnesses[0]["preconditions_validated"], false);
         assert_eq!(witnesses[0]["independently_replayed"], false);
         let (status, category, _) = classify_strength_output(None, true, "", 60);
@@ -1044,10 +1107,34 @@ mod tests {
         assert_eq!(witnesses[0]["assignments"]["expr"], "3");
         assert_eq!(witnesses[1]["goal"], "g-two");
         assert_eq!(witnesses[1]["goal_id"], 2);
-        assert_eq!(witnesses[1]["inputs"]["x"], "10");
+        assert!(witnesses[1]["inputs"].get("x").is_none());
+        assert_eq!(witnesses[1]["conflicts"]["known.args.x"], json!(["9", "10"]));
+        assert_eq!(witnesses[1]["ambiguous"], true);
+        assert_eq!(witnesses[1]["witness_confidence"], "candidate");
         assert_eq!(witnesses[1]["assignments"]["other"], "4");
         assert!(!witnesses[0]["raw"].as_str().unwrap().contains("g-two"));
         assert!(!witnesses[1]["raw"].as_str().unwrap().contains("g-one"));
+    }
+
+    #[test]
+    fn parses_assignments_split_across_lines_and_marks_verifier_caveats() {
+        let output = concat!(
+            "Checking the theorem of //x:y failed\n",
+            "error: list a lemma about the terms that it did not look into — `grind` found no proof.\n",
+            "      the goal fails, where it asks for `goal`\n",
+            "      at `differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n",
+            "      = `0`, `known.count.result` = `1`\n",
+            "      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal\n",
+        );
+        let witnesses = extract_witnesses(output);
+        assert_eq!(witnesses.len(), 1, "{witnesses:?}");
+        assert_eq!(
+            witnesses[0]["assignments"]["differing generics.T-PartialEq.eq known.args.a.now known.args.b.now"],
+            "0"
+        );
+        assert_eq!(witnesses[0]["assignments"]["known.count.result"], "1");
+        assert_eq!(witnesses[0]["witness_confidence"], "candidate");
+        assert_eq!(witnesses[0]["verifier_caveat"], true);
     }
 
     #[test]
@@ -1105,8 +1192,23 @@ mod tests {
         assert!(enforce_strength_exit(&rejected, &strict).is_ok());
         assert!(enforce_strength_exit(&rejected, &require).is_err());
 
-        let witnessed = summarize_plan(&[json!({"id": "m", "kind": "semantic", "status": "counterexample"})]);
-        assert!(enforce_strength_exit(&witnessed, &require).is_ok());
+        let confirmed = summarize_plan(&[json!({
+            "id": "m",
+            "kind": "semantic",
+            "status": "counterexample",
+            "witnesses": [{"witness_confidence": "verifier_confirmed"}]
+        })]);
+        assert!(enforce_strength_exit(&confirmed, &require).is_ok());
+        let candidate = summarize_plan(&[json!({
+            "id": "m",
+            "kind": "semantic",
+            "status": "counterexample",
+            "witnesses": [{"witness_confidence": "candidate"}]
+        })]);
+        assert!(enforce_strength_exit(&candidate, &[]).is_ok());
+        assert!(enforce_strength_exit(&candidate, &strict).is_ok());
+        let error = enforce_strength_exit(&candidate, &require).unwrap_err();
+        assert!(error.contains("candidate=1"), "{error}");
     }
 
     #[test]

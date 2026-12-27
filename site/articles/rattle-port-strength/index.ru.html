@@ -117,12 +117,20 @@
         <code>proof_inconclusive</code>; <code>--require-counterexample</code> принимает только
         семантические контрпримеры. Строки counterexample в публичном отчёте содержат массив
         <code>witnesses</code> по целям (<code>goal_id</code>, <code>goal</code>, <code>kind</code>,
-        <code>inputs</code>, <code>assignments</code>, <code>raw</code>) с
+        <code>inputs</code>, <code>assignments</code>, <code>assignment_entries</code>,
+        <code>conflicts</code>, <code>ambiguous</code>, <code>witness_confidence</code>,
+        <code>verifier_caveat</code>, <code>raw</code>) с
         <code>preconditions_validated: false</code>, <code>independently_replayed: false</code> и
         <code>witness_source: "verifier"</code>. Несколько провалившихся целей хранятся отдельно,
-        а не сливаются. Поле <code>kind</code> различает <code>concrete_input</code> (аргументы
-        функции), <code>symbolic_assignment</code> (только внутренние выражения) и
-        <code>constant_contradiction</code> (без присваиваний). Конкретные значения видны и
+        а не сливаются; конфликтующие присваивания внутри одной цели сохраняются в
+        <code>conflicts</code> и помечают witness как неоднозначный. Поле <code>kind</code>
+        различает <code>concrete_input</code> (аргументы функции),
+        <code>symbolic_assignment</code> (только внутренние выражения) и
+        <code>constant_contradiction</code> (без присваиваний). Уверенность различает
+        <code>candidate</code>, <code>verifier_confirmed</code> и <code>replayed</code>; witness
+        <code>strsim-rattle</code> — <code>candidate</code>, потому что сам Rattle предупреждает,
+        что его символические присваивания «may not break the goal», поэтому
+        <code>--require-counterexample</code> его не принимает. Конкретные значения видны и
         перепроверяемы, но автоматический native-тест для witness пока не генерируется.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle

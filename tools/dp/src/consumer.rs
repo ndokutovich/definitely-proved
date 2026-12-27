@@ -821,6 +821,10 @@ fn baseline_regressions(
         if remaining.is_empty() {
             continue;
         }
+        remaining.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| a.0.cmp(&b.0))
+        });
         let package_items = current_by_package.get(package.as_str()).cloned().unwrap_or_default();
         let mut candidates: Vec<&ConsumerProperty> = package_items
             .iter()
@@ -1477,6 +1481,21 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
             assert!(regressions[0].contains("proved -> stale on 1.1.0"));
         }
         let _ = fs::remove_file(update_baseline);
+
+        let mixed_baseline = write_baseline(
+            "mixed-ranks",
+            json!([
+                {"package": "demo", "version": "1.0.0", "property": "P", "status": "tested", "method": "rattle"},
+                {"package": "demo", "version": "2.0.0", "property": "P", "status": "proved", "method": "rattle"}
+            ]),
+        );
+        let low = prop("demo", "1.1.0", "P", EvidenceStatus::Tested, "rattle");
+        let high = prop("demo", "2.1.0", "P", EvidenceStatus::Proved, "rattle");
+        for current in [vec![low.clone(), high.clone()], vec![high.clone(), low.clone()]] {
+            let regressions = baseline_regressions(&mixed_baseline, &current).unwrap();
+            assert!(regressions.is_empty(), "{regressions:?}");
+        }
+        let _ = fs::remove_file(mixed_baseline);
     }
 
     #[test]

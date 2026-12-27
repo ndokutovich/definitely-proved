@@ -21,9 +21,13 @@ GitHub Release notes.
   `counterexample`/`proof_rejected`/`proof_inconclusive`/`survived`/`compile_error`/`timeout`/
   `tool_error` accounting, per-row `function`/`kind`, reasons, evidence excerpts and log hashes.
   Counterexample rows keep a per-goal `witnesses` array (`goal_id`, `goal`, `kind`, `inputs`,
-  `assignments`, `raw`, `preconditions_validated`, `independently_replayed`) so multi-goal
-  diagnostics are not merged; witness kinds distinguish `concrete_input`, `symbolic_assignment`,
-  and `constant_contradiction`. Equivalent behavior-preserving controls (`kind: equivalent`) are
+  `assignments`, `assignment_entries`, `conflicts`, `ambiguous`, `witness_confidence`,
+  `verifier_caveat`, `raw`, `preconditions_validated`, `independently_replayed`) so multi-goal
+  diagnostics are not merged; multiline assignments are parsed, conflicting values are preserved
+  in `conflicts`, and witness confidence separates `candidate` from `verifier_confirmed` and
+  `replayed`. Witness kinds distinguish `concrete_input`, `symbolic_assignment`, and
+  `constant_contradiction`. `--require-counterexample` requires a verified witness, not a
+  candidate. Equivalent behavior-preserving controls (`kind: equivalent`) are
   summarized separately and fail the run when a control does not survive. `rattle-ledger-core`
   ships `strength.json` with 12 semantic mutants plus one surviving equivalent control.
 - Split `dp check --locked` CI policies: default blocks `FAILED`/`BUILD_ERROR`/`TOOL_ERROR` but
