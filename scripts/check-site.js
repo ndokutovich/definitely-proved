@@ -125,6 +125,8 @@ for (const target of [
   "articles/rattle-ledger/",
   "articles/rattle-proof-stability/",
   "articles/rattle-beginners-proofs/",
+  "articles/rattle-beginners-first-proof/",
+  "articles/rattle-beginners-symbols/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
