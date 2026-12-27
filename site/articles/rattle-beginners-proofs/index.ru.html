@@ -68,6 +68,41 @@
 </table></div>
 <p>Rattle превращает контракты в обязательства доказательства над промежуточным представлением программы (MIR). Проверка доказательств идёт в <strong>AnTT</strong> — помощнике для доказательств. Пакет считается проверенным, когда проверяющий принял все обязательства. В нашем репозитории <code>dp verify</code> запускает закреплённый тулчейн Rattle и записывает результат в <code>out/verify.json</code>.</p>
 <p>Rattle — не волшебный искатель багов. Это аккуратный бухгалтер: ты формулируешь правила, а он проверяет, следует ли твой аргумент этим правилам.</p>
+<h2>Маленький пример на Rattle</h2>
+<p>Вот полный проверенный пример из нашего репозитория (<code>contracts/clamp/</code>): функция, которая удерживает число внутри отрезка. Программа в <code>src/lib.rt</code>:</p>
+<pre><code>#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    if value &lt; low {
+        low
+    } else if value &gt; high {
+        high
+    } else {
+        value
+    }
+}</code></pre>
+<p>Математический смысл в <code>specs/Lib.antt</code>:</p>
+<pre><code>from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp low value high =
+  cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
+<p>А инструкция для доказательства в <code>proofs/Lib.antt</code>:</p>
+<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<p>Запуск <code>dp verify --package contracts/clamp --rattle-dir "$RATTLE"</code> даёт <code>accepted / theorem_verified</code>. Для всех допустимых троек <code>u32</code> с <code>low ≤ high</code> Rattle проверил, что результат функции равен <code>specs.clamp</code>: это не выборка тестовых случаев.</p>
+<p>Поменяй в первой ветке <code>low</code> на <code>high</code> — и доказательство для <code>clamp</code> перестанет закрываться. Сделай условие в <code>requires</code> невозможным — и доказательство потеряет смысл: из невозможного предусловия проходит любое <code>ensures</code>. Поэтому мы смотрим и на сам контракт, и на доказательство.</p>
+<h2>Что это даёт</h2>
+<ul>
+  <li><strong>Утверждение обо всех допустимых входах.</strong> Тест проверяет написанные тобой случаи. Доказательство <code>clamp</code> проверяет все пары значений <code>u32</code> при <code>low ≤ high</code>.</li>
+  <li><strong>Точное обещание.</strong> <code>requires</code>, <code>ensures</code>, область и границы доверия записаны. Потребитель видит, какое свойство доказано, для какой подстановки типа и при каких допущениях.</li>
+  <li><strong>Понятные провалы.</strong> Когда неверная правка ломает proof-проверку, наш инструмент классифицирует отказ. В порте Adler-32 изменение одного модуля дало конкретный witness: <code>sum = 65536</code>, где <code>65 536 mod 65 536 = 0</code>, но <code>65 536 mod 65 535 = 1</code>. Из такого witness можно сделать тест.</li>
+  <li><strong>Защита от слабой спецификации.</strong> Доказательство может пройти с неверной реализацией, если спецификация слишком слаба: функция распределения бюджета возвращала ноль и всё равно удовлетворяла двум верхним ограничениям. Точное равенство и мутационные проверки вскрыли пробел.</li>
+  <li><strong>Место в обычном CI.</strong> <code>dp check --locked</code> читает <code>Cargo.lock</code> Cargo-проекта, сопоставляет точные версии и контрольные суммы с реестром и сообщает статус и метод каждого свойства. Зависимости не нужно переписывать, чтобы пользоваться свидетельствами.</li>
+</ul>
 <h2>Чего доказательство НЕ обещает</h2>
 <p>Этот список не менее важен, чем само доказательство.</p>
 <ul>

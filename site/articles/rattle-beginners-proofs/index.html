@@ -68,6 +68,41 @@
 </table></div>
 <p>Rattle turns contracts into proof obligations over an intermediate representation of the program (its MIR). The proof checker works in <strong>AnTT</strong>, a proof assistant. A package is verified when the checker accepts every proof obligation. In our repository, <code>dp verify</code> runs the pinned Rattle toolchain and writes the result to <code>out/verify.json</code>.</p>
 <p>Rattle is not a magic bug detector. It is a careful bookkeeper: you state the rules, and it checks whether your argument follows those rules.</p>
+<h2>A small Rattle example</h2>
+<p>Here is the whole verified example from our repository (<code>contracts/clamp/</code>): a function that keeps a number inside an interval. The program in <code>src/lib.rt</code>:</p>
+<pre><code>#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    if value &lt; low {
+        low
+    } else if value &gt; high {
+        high
+    } else {
+        value
+    }
+}</code></pre>
+<p>The mathematical meaning in <code>specs/Lib.antt</code>:</p>
+<pre><code>from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp low value high =
+  cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
+<p>And the proof instruction in <code>proofs/Lib.antt</code>:</p>
+<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<p>Running <code>dp verify --package contracts/clamp --rattle-dir "$RATTLE"</code> gives <code>accepted / theorem_verified</code>. For every allowed <code>u32</code> triple with <code>low ≤ high</code>, Rattle checked that the function's result equals <code>specs.clamp</code>: this is not a sample of test cases.</p>
+<p>Change the first branch to return <code>high</code> instead of <code>low</code>, and the proof for <code>clamp</code> stops closing. Make the condition in <code>requires</code> impossible, and the proof becomes meaningless: an impossible precondition lets any <code>ensures</code> pass. That is why we inspect the contract as well as the proof.</p>
+<h2>What this gives you</h2>
+<ul>
+  <li><strong>A statement about all allowed inputs.</strong> A test checks the cases you wrote. The <code>clamp</code> proof checks every pair of <code>u32</code> values with <code>low ≤ high</code>.</li>
+  <li><strong>A precise promise.</strong> <code>requires</code>, <code>ensures</code>, scope, and trust boundaries are written down. A consumer sees which property is proved, for which type instantiation, and under which assumptions.</li>
+  <li><strong>Actionable failures.</strong> When a wrong edit breaks proof checking, our runner classifies the failure. For the Adler-32 port, changing one modulus produced a concrete witness: <code>sum = 65536</code>, where <code>65,536 mod 65,536 = 0</code> but <code>65,536 mod 65,535 = 1</code>. That witness can be turned into a test.</li>
+  <li><strong>Protection against a weak specification.</strong> A proof can pass a wrong implementation when the specification is too weak: the budgeting function returned zero and still satisfied two upper-bound clauses. Exact equality and mutation checks exposed the gap.</li>
+  <li><strong>A place in ordinary CI.</strong> <code>dp check --locked</code> reads a Cargo project's <code>Cargo.lock</code>, matches exact crate versions and checksums against the registry, and reports each property's status and method. You do not rewrite your dependencies to use the evidence.</li>
+</ul>
 <h2>What a proof does NOT promise</h2>
 <p>This list is as important as the proof itself.</p>
 <ul>

@@ -227,6 +227,9 @@ const articleMarkers = {
     "Bounded model checking",
     "What a proof does NOT promise",
     "counterexample",
+    "A small Rattle example",
+    "theorem_verified",
+    "What this gives you",
     "rattle-beginners-first-proof",
   ],
   "articles/rattle-beginners-first-proof/index.html": [
