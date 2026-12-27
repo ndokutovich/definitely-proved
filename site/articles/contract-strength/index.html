@@ -59,7 +59,7 @@
         external <code>rounded-div</code> and <code>checked_ops</code> contracts. Its public function
         is:
       </p>
-      <pre><code>pub fn capped_rounded_share(budget: u32, parts: u32, cap: u32) -&gt; u32
+      <pre><code class="language-rattle">pub fn capped_rounded_share(budget: u32, parts: u32, cap: u32) -&gt; u32
     requires { 0 &lt; parts × budget ≤ 1000000 }</code></pre>
       <p>
         The intended behavior is simple to state: compute the nearest rounded share
@@ -75,7 +75,7 @@ ensures { result ≤ specs.rounded_div_u32 budget parts }</code></pre>
         proof of the real implementation. But they do not pin the result from below. The implementation
         below satisfies both postconditions for every input in scope:
       </p>
-      <pre><code>{
+      <pre><code class="language-json">{
     0
 }</code></pre>
       <p>
@@ -88,7 +88,7 @@ ensures { result ≤ specs.rounded_div_u32 budget parts }</code></pre>
       <p>
         The fix was to state the composition directly in the specification:
       </p>
-      <pre><code>abbrev pub capped_rounded_share : ℕ → ℕ → ℕ → ℕ
+      <pre><code class="language-antt">abbrev pub capped_rounded_share : ℕ → ℕ → ℕ → ℕ
 capped_rounded_share budget parts cap =
   cond (leb cap (rounded_div_u32 budget parts)) cap (rounded_div_u32 budget parts)
 
@@ -177,5 +177,6 @@ ensures { result ≡ specs.capped_rounded_share budget parts cap }</code></pre>
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

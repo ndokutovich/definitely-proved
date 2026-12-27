@@ -41,7 +41,7 @@
       <p class="note"><strong>Rattle for Beginners · Part 1 of 3.</strong>
         <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
         <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
-        <a href="../rattle-beginners-symbols/">3. AnTT symbols</a></p>
+        <a href="../rattle-beginners-symbols/">3. AnTT overview</a></p>
 
       <h2>Start with a school example</h2>
 <p>You want to know whether a machine always returns the larger of two numbers.</p>
@@ -70,7 +70,7 @@
 <p>Rattle is not a magic bug detector. It is a careful bookkeeper: you state the rules, and it checks whether your argument follows those rules.</p>
 <h2>A small Rattle example</h2>
 <p>Here is the whole verified example from our repository (<code>contracts/clamp/</code>): a function that keeps a number inside an interval. The program in <code>src/lib.rt</code>:</p>
-<pre><code>#[total]
+<pre><code class="language-rattle">#[total]
 pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
     requires { low ≤ high }
     ensures { result ≡ specs.clamp low value high }
@@ -84,7 +84,7 @@ pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
     }
 }</code></pre>
 <p>The mathematical meaning in <code>specs/Lib.antt</code>:</p>
-<pre><code>from Prim.Native.Nat use ℕ
+<pre><code class="language-antt">from Prim.Native.Nat use ℕ
 from native.Bool use ltb
 from std.Bool use cond
 
@@ -92,7 +92,7 @@ abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
 clamp low value high =
   cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
 <p>And the proof instruction in <code>proofs/Lib.antt</code>:</p>
-<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<pre><code class="language-antt">pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
 <p>Running <code>dp verify --package contracts/clamp --rattle-dir "$RATTLE"</code> gives <code>accepted / theorem_verified</code>. For every allowed <code>u32</code> triple with <code>low ≤ high</code>, Rattle checked that the function's result equals <code>specs.clamp</code>: this is not a sample of test cases.</p>
 <p>Change the first branch to return <code>high</code> instead of <code>low</code>, and the proof for <code>clamp</code> stops closing. Make the condition in <code>requires</code> impossible, and the proof becomes meaningless: an impossible precondition lets any <code>ensures</code> pass. That is why we inspect the contract as well as the proof.</p>
 <h2>What this gives you</h2>
@@ -116,7 +116,7 @@ clamp low value high =
 <p>A failed proof check is also not automatically a bug. The checker can fail because the program is wrong, because the specification is wrong, because a hypothesis is missing, or because the tactic ran out of ideas. Our tooling separates those outcomes: <code>counterexample</code>, <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>compile_error</code>, <code>timeout</code>, and <code>tool_error</code>.</p>
 <h2>The short version</h2>
 <p>A proof is a checked argument, not a pile of examples. Its power comes from covering all allowed inputs; its limits come from the specification, preconditions, and trusted tools. A useful proof is one whose statement you actually want.</p>
-<p><em>Rattle for Beginners, part 1 of 3. Next: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-symbols/">AnTT Symbols Cheat Sheet</a>.</em></p>
+<p><em>Rattle for Beginners, part 1 of 3. Next: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-symbols/">AnTT Overview: Symbols and Proof Methods</a>.</em></p>
     </article>
   </main>
 
@@ -126,5 +126,6 @@ clamp low value high =
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

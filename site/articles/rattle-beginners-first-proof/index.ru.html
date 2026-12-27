@@ -41,7 +41,7 @@
       <p class="note"><strong>Rattle для новичков · часть 2 из 3.</strong>
         <a href="../rattle-beginners-proofs/index.ru.html">1. Основы доказательств</a> ·
         <a href="../rattle-beginners-first-proof/index.ru.html">2. Первое доказательство</a> ·
-        <a href="../rattle-beginners-symbols/index.ru.html">3. Символы AnTT</a></p>
+        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a></p>
 
       <h2>Что должна делать функция</h2>
 <p><code>clamp</code> получает три числа: нижнюю границу, значение и верхнюю границу. Она возвращает:</p>
@@ -53,7 +53,7 @@
 <p>Мы требуем <code>low ≤ high</code>, чтобы отрезок не был перевёрнут. Если <code>low = 10</code>, <code>value = 4</code>, <code>high = 20</code>, ответ — <code>10</code>. Если <code>value = 25</code>, ответ — <code>20</code>. Если <code>value = 12</code>, ответ — <code>12</code>.</p>
 <p>Настоящий проверенный пример из нашего репозитория лежит в <code>contracts/clamp/</code>. В нём три маленьких файла. Прочитаем их по очереди.</p>
 <h2>Шаг 1: программа (<code>src/lib.rt</code>)</h2>
-<pre><code>#[total]
+<pre><code class="language-rattle">#[total]
 pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
     requires { low ≤ high }
     ensures { result ≡ specs.clamp low value high }
@@ -75,7 +75,7 @@ pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
 <p>Обрати внимание: в одном файле живут два разных языка. Тело функции использует Rust-сравнения (<code>&lt;</code>, <code>&gt;</code>). Условия контракта используют AnTT (<code>≤</code>, <code>≡</code>). Перепутать их — самая частая ошибка новичка.</p>
 <h2>Шаг 2: математический смысл (<code>specs/Lib.antt</code>)</h2>
 <p>Программу можно написать по-разному. Спецификация говорит, что <em>означает</em> ответ, не говоря, как его вычислять.</p>
-<pre><code>from Prim.Native.Nat use ℕ
+<pre><code class="language-antt">from Prim.Native.Nat use ℕ
 from native.Bool use ltb
 from std.Bool use cond
 
@@ -94,13 +94,13 @@ clamp low value high =
 <p><code>abbrev pub</code> даёт определению публичное имя и позволяет тактикам доказательства его раскрывать. Импорты в начале нужны потому, что AnTT не импортирует <code>ℕ</code>, <code>ltb</code> или <code>cond</code> сам. Копировать блок импортов из рабочего файла — нормальная практика новичка.</p>
 <h2>Шаг 3: доказательство (<code>proofs/Lib.antt</code>)</h2>
 <p>Для этой маленькой функции доказательство — одна строка:</p>
-<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<pre><code class="language-antt">pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
 <p><code>auto</code> — автоматическая тактика доказательства. Она знает простую арифметику, сравнения и <code>cond</code>, поэтому сама закрывает цели, которые порождает <code>clamp</code>. Если цель не решается автоматически, Rattle печатает открытую цель; тогда можно добавить лемму или ответить на эту цель вручную.</p>
 <h2>Как запустить</h2>
 <p>Из корня репозитория с закреплённым checkout'ом Rattle:</p>
-<pre><code>dp verify --package contracts/clamp --rattle-dir &quot;$RATTLE&quot;</code></pre>
+<pre><code class="language-sh">dp verify --package contracts/clamp --rattle-dir &quot;$RATTLE&quot;</code></pre>
 <p>Команда проверяет пакет через Rattle и записывает <code>out/verify.json</code>. Важная часть выглядит так:</p>
-<pre><code>{
+<pre><code class="language-json">{
   &quot;build&quot;: {
     &quot;status&quot;: &quot;accepted&quot;,
     &quot;category&quot;: &quot;theorem_verified&quot;
@@ -113,7 +113,7 @@ clamp low value high =
 <p><code>accepted / theorem_verified</code> означает, что Rattle принял обязательства доказательства для этого пакета и этого контракта. Это <strong>не</strong> значит, что проверены все функции крейта: в <code>contract.json</code> записана область (<code>clamp</code> при <code>u32</code>), а рядом с результатом — границы доверия.</p>
 <h2>Как попробовать сломать</h2>
 <p>Поменяй первую ветку так, чтобы она возвращала <code>high</code> вместо <code>low</code>:</p>
-<pre><code>if value &lt; low {
+<pre><code class="language-rattle">if value &lt; low {
     high        // неправильно нарочно
 }</code></pre>
 <p>Теперь функция не совпадает со <code>specs.clamp</code>, например при <code>low = 10</code>, <code>value = 4</code>, <code>high = 20</code>. Rattle должен отклонить доказательство. Ту же идею автоматизирует <code>dp strength</code>: он применяет объявленную правку, запускает Rattle и записывает, упала ли proof-проверка и есть ли в отчёте пригодный контрпример.</p>
@@ -133,7 +133,7 @@ clamp low value high =
   <li>Запусти <code>dp verify</code>; исправляй код, спецификацию или доказательство по открытой цели.</li>
   <li>Попробуй намеренно внести баг и убедись, что доказательство его ловит.</li>
 </ol>
-<p><em>Rattle для новичков, часть 2 из 3. Назад: <a href="../rattle-beginners-proofs/index.ru.html">Что такое доказательство?</a> · Дальше: <a href="../rattle-beginners-symbols/index.ru.html">Символы AnTT</a>.</em></p>
+<p><em>Rattle для новичков, часть 2 из 3. Назад: <a href="../rattle-beginners-proofs/index.ru.html">Что такое доказательство?</a> · Дальше: <a href="../rattle-beginners-symbols/index.ru.html">Обзор AnTT: символы и виды доказательств</a>.</em></p>
     </article>
   </main>
 
@@ -143,5 +143,6 @@ clamp low value high =
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

@@ -372,6 +372,15 @@ td:first-child { color: var(--muted); }
 td code { white-space: nowrap; }
 .table-scroll { margin: 18px 0; max-width: 100%; overflow-x: auto; }
 .table-scroll table { margin: 0; }
+.tok-kw { color: #0b5d7a; font-weight: 600; }
+.tok-type { color: #7a3b8c; }
+.tok-op { color: #a9352c; }
+.tok-fn { color: #1b6a56; }
+.tok-path { color: #4b5f93; }
+.tok-string { color: #176b46; }
+.tok-number { color: #936017; }
+.tok-comment { color: #728277; font-style: italic; }
+.tok-annotation { color: #936017; font-weight: 600; }
 
 .callout {
   border-left: 3px solid var(--amber);

@@ -41,7 +41,7 @@
       <p class="note"><strong>Rattle для новичков · часть 1 из 3.</strong>
         <a href="../rattle-beginners-proofs/index.ru.html">1. Основы доказательств</a> ·
         <a href="../rattle-beginners-first-proof/index.ru.html">2. Первое доказательство</a> ·
-        <a href="../rattle-beginners-symbols/index.ru.html">3. Символы AnTT</a></p>
+        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a></p>
 
       <h2>Начнём со школьного примера</h2>
 <p>Ты хочешь узнать, всегда ли автомат возвращает большее из двух чисел.</p>
@@ -70,7 +70,7 @@
 <p>Rattle — не волшебный искатель багов. Это аккуратный бухгалтер: ты формулируешь правила, а он проверяет, следует ли твой аргумент этим правилам.</p>
 <h2>Маленький пример на Rattle</h2>
 <p>Вот полный проверенный пример из нашего репозитория (<code>contracts/clamp/</code>): функция, которая удерживает число внутри отрезка. Программа в <code>src/lib.rt</code>:</p>
-<pre><code>#[total]
+<pre><code class="language-rattle">#[total]
 pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
     requires { low ≤ high }
     ensures { result ≡ specs.clamp low value high }
@@ -84,7 +84,7 @@ pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
     }
 }</code></pre>
 <p>Математический смысл в <code>specs/Lib.antt</code>:</p>
-<pre><code>from Prim.Native.Nat use ℕ
+<pre><code class="language-antt">from Prim.Native.Nat use ℕ
 from native.Bool use ltb
 from std.Bool use cond
 
@@ -92,7 +92,7 @@ abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
 clamp low value high =
   cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
 <p>А инструкция для доказательства в <code>proofs/Lib.antt</code>:</p>
-<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<pre><code class="language-antt">pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
 <p>Запуск <code>dp verify --package contracts/clamp --rattle-dir "$RATTLE"</code> даёт <code>accepted / theorem_verified</code>. Для всех допустимых троек <code>u32</code> с <code>low ≤ high</code> Rattle проверил, что результат функции равен <code>specs.clamp</code>: это не выборка тестовых случаев.</p>
 <p>Поменяй в первой ветке <code>low</code> на <code>high</code> — и доказательство для <code>clamp</code> перестанет закрываться. Сделай условие в <code>requires</code> невозможным — и доказательство потеряет смысл: из невозможного предусловия проходит любое <code>ensures</code>. Поэтому мы смотрим и на сам контракт, и на доказательство.</p>
 <h2>Что это даёт</h2>
@@ -116,7 +116,7 @@ clamp low value high =
 <p>Провал proof-проверки — тоже не автоматически баг. Проверка может упасть из-за ошибки в программе, ошибки в спецификации, нехватки гипотезы или потому что тактика не справилась. Наш инструмент различает исходы: <code>counterexample</code>, <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>compile_error</code>, <code>timeout</code> и <code>tool_error</code>.</p>
 <h2>Коротко</h2>
 <p>Доказательство — это проверенный аргумент, а не куча примеров. Его сила в том, что оно покрывает все допустимые входы; его ограничения — в спецификации, предусловиях и доверенных инструментах. Полезно то доказательство, чьё утверждение тебе действительно нужно.</p>
-<p><em>Rattle для новичков, часть 1 из 3. Дальше: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-symbols/index.ru.html">Символы AnTT</a>.</em></p>
+<p><em>Rattle для новичков, часть 1 из 3. Дальше: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-symbols/index.ru.html">Обзор AnTT: символы и виды доказательств</a>.</em></p>
     </article>
   </main>
 
@@ -126,5 +126,6 @@ clamp low value high =
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

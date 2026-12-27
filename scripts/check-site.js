@@ -11,6 +11,7 @@ function check(condition, message) {
 const files = [
   "index.html",
   "assets/site.css",
+  "assets/syntax.js",
   "assets/rounded-div-cover.png",
   "assets/rounded-div-error-map.png",
   "assets/lost-bit.png",
@@ -240,11 +241,16 @@ const articleMarkers = {
     "Rattle for Beginners · Part 2",
   ],
   "articles/rattle-beginners-symbols/index.html": [
-    "AnTT Symbols for Beginners: A Rattle Cheat Sheet",
+    "AnTT for Beginners: Overview, Symbols, and Proof Methods",
+    "What AnTT is and why Rattle uses it",
     "U+2261",
     "logical AND",
     "&lt;ℤ",
     "◌+◌",
+    "What kinds of proofs exist",
+    "Structural induction",
+    "below-append",
+    "assets/syntax.js",
     "rattle-beginners-first-proof",
   ],
   "articles/rattle-ecosystem/index.html": [

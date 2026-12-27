@@ -106,7 +106,7 @@
 <p>
         The experiment was not a manual Bazel session. Each port has a JSON mutation plan; one command proves the baseline, applies each edit in an isolated copy, runs Rattle with a timeout, and writes the report. For the <code>byteorder</code> port:
       </p>
-<pre><code>dp strength --workspace ./byteorder-rattle \
+<pre><code class="language-sh">dp strength --workspace ./byteorder-rattle \
   --plan plans/byteorder.json --rattle-dir &quot;$RATTLE&quot; --out byteorder.json</code></pre>
 <p>
         Actual console output, with long diagnostic lines trimmed:
@@ -119,7 +119,7 @@ dp: strength check: 1 equivalent control(s) caused proof checking to fail ... - 
 <p>
         For <code>adler2</code>, the JSON report contains the structured witness quoted above:
       </p>
-<pre><code>{
+<pre><code class="language-json">{
   &quot;id&quot;: &quot;from_checksum_wrong_mask&quot;,
   &quot;status&quot;: &quot;counterexample&quot;,
   &quot;witnesses&quot;: [{
@@ -184,5 +184,6 @@ dp: strength check: 1 equivalent control(s) caused proof checking to fail ... - 
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

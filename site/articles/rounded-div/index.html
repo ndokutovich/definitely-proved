@@ -286,7 +286,7 @@ remainder + remainder &gt;= divisor
       <p>but the precondition is now only:</p>
       <pre><code>requires { 0 &lt; divisor }</code></pre>
       <p>No upper bound, no excluded divisor range. With <code>build/rattle</code> pinned at commit <code>3237c149</code> (SHA-256 <code>f33002fb…</code>), repeat the proof with:</p>
-      <pre><code>cargo run --bin dp -- verify \
+      <pre><code class="language-sh">cargo run --bin dp -- verify \
   --package spikes/rounded-div-fix --target rounded_div_fix \
   --rattle-dir /path/to/rattle-repo/rattle</code></pre>
       <p><code>dp verify</code> reports:</p>
@@ -303,7 +303,7 @@ remainder + remainder &gt;= divisor
 
       <h2>Reproducing it natively</h2>
       <p>The public repository contains a small native Rust reproducer that depends on the vendored upstream source:</p>
-      <pre><code>cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
+      <pre><code class="language-sh">cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
       <p>
         It fails on all six unsigned integer types against 0.1.4 (<code>0</code> instead of
         <code>1</code>). At the time of discovery, the same bug was also present on upstream
@@ -379,5 +379,6 @@ remainder + remainder &gt;= divisor
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

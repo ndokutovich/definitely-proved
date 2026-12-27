@@ -101,7 +101,7 @@
         В AnTT оно записано через сравнение натуральных чисел, чтобы спецификация не зависела от
         машинного переполнения:
       </p>
-      <pre><code>abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → Bool
+      <pre><code class="language-antt">abbrev pub trial_balance : ℕ → ℕ → ℕ → ℕ → Bool
 trial_balance cash expense payable revenue =
   leb (cash + expense) (payable + revenue) &&
   leb (payable + revenue) (cash + expense)</code></pre>
@@ -154,7 +154,7 @@ trial_balance cash expense payable revenue =
       <p>
         Например, контракт <code>post_payment</code> в <code>src/lib.rt</code> выглядит так:
       </p>
-      <pre><code>#[total]
+      <pre><code class="language-rattle">#[total]
 pub fn post_payment(cash, expense, payable, revenue, amount: u32) -&gt; (u32, u32, u32, u32)
     requires { amount ≤ cash × cash ≤ 1000000 × expense + amount ≤ 1000000 }
     requires { cash + expense ≡ payable + revenue }
@@ -187,11 +187,11 @@ pub fn post_payment(cash, expense, payable, revenue, amount: u32) -&gt; (u32, u3
         <code>rattle-ledger</code> автономен: у него нет зависимостей от других пакетов реестра.
         Проверьте пакет напрямую:
       </p>
-      <pre><code>dp verify --package rattle-libs/rattle-ledger --rattle-dir /path/to/rattle</code></pre>
+      <pre><code class="language-sh">dp verify --package rattle-libs/rattle-ledger --rattle-dir /path/to/rattle</code></pre>
       <p>
         Или установите его в Rattle-проект:
       </p>
-      <pre><code>dp new my-app
+      <pre><code class="language-sh">dp new my-app
 cd my-app
 dp add rattle-ledger@0.1.0
 dp prove
@@ -243,5 +243,6 @@ dp build</code></pre>
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

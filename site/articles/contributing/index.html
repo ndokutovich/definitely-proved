@@ -74,7 +74,7 @@
       </p>
 
       <h2>Authoring and verifying</h2>
-      <pre><code># 1. inspect and pin a crate
+      <pre><code class="language-sh"># 1. inspect and pin a crate
 dp import crate@version --out /tmp/crate-probe
 dp analyze crate@version --archive /path/to/crate-version.crate
 
@@ -113,7 +113,7 @@ dp check-contribution contracts/&lt;crate&gt;-&lt;version&gt; --replay-kani --js
         <code>adler32_streaming_resume_matches_single_pass</code>. Reproduce it from a clean clone,
         then follow the same path for a new property:
       </p>
-      <pre><code>git clone https://github.com/ndokutovich/definitely-proved
+      <pre><code class="language-sh">git clone https://github.com/ndokutovich/definitely-proved
 cd definitely-proved
 cargo build --release -p definitely-proved --locked
 export PATH="$PWD/target/release:$PATH"
@@ -195,5 +195,6 @@ git push -u origin feat/adler2-example-property
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

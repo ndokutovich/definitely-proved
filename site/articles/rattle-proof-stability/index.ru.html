@@ -106,7 +106,7 @@
 <p>
         Это был не ручной запуск Bazel. Для каждого порта есть JSON-план мутаций; одна команда доказывает baseline, применяет правку в изолированной копии, запускает Rattle с таймаутом и записывает отчёт. Для порта <code>byteorder</code>:
       </p>
-<pre><code>dp strength --workspace ./byteorder-rattle \
+<pre><code class="language-sh">dp strength --workspace ./byteorder-rattle \
   --plan plans/byteorder.json --rattle-dir &quot;$RATTLE&quot; --out byteorder.json</code></pre>
 <p>
         Фактический вывод в консоль, длинные диагностические строки обрезаны:
@@ -119,7 +119,7 @@ dp: strength check: 1 equivalent control(s) caused proof checking to fail ... - 
 <p>
         А для <code>adler2</code> в JSON-отчёте лежит структурированный witness, который мы цитируем выше:
       </p>
-<pre><code>{
+<pre><code class="language-json">{
   &quot;id&quot;: &quot;from_checksum_wrong_mask&quot;,
   &quot;status&quot;: &quot;counterexample&quot;,
   &quot;witnesses&quot;: [{
@@ -184,5 +184,6 @@ dp: strength check: 1 equivalent control(s) caused proof checking to fail ... - 
       <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>

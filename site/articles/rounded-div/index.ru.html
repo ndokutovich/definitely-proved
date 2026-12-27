@@ -288,7 +288,7 @@ remainder + remainder &gt;= divisor
       <p>но предусловие теперь только такое:</p>
       <pre><code>requires { 0 &lt; divisor }</code></pre>
       <p>Без верхней границы, без исключённых диапазонов делителя. С закреплённым <code>build/rattle</code> на коммите <code>3237c149</code> (SHA-256 <code>f33002fb…</code>) повторите доказательство командой:</p>
-      <pre><code>cargo run --bin dp -- verify \
+      <pre><code class="language-sh">cargo run --bin dp -- verify \
   --package spikes/rounded-div-fix --target rounded_div_fix \
   --rattle-dir /path/to/rattle-repo/rattle</code></pre>
       <p><code>dp verify</code> сообщает:</p>
@@ -305,7 +305,7 @@ remainder + remainder &gt;= divisor
 
       <h2>Воспроизведение нативно</h2>
       <p>В публичном репозитории есть небольшой нативный репродьюсер на Rust, зависящий от вендоренного upstream-исходника:</p>
-      <pre><code>cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
+      <pre><code class="language-sh">cargo test --manifest-path contracts/rounded-div/repro/Cargo.toml --offline --locked</code></pre>
       <p>
         Он падает на всех шести типах беззнаковых целых против 0.1.4 (<code>0</code> вместо
         <code>1</code>). На момент обнаружения тот же баг присутствовал и в upstream
@@ -670,5 +670,6 @@ remainder + remainder &gt;= divisor
   update();
 })();
   </script>
+  <script src="../../assets/syntax.js" defer></script>
 </body>
 </html>
