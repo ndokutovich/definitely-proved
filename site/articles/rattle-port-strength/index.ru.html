@@ -115,12 +115,15 @@
         контрпример. Политика выхода выбирается флагом: по умолчанию <code>proof_rejected</code> и
         <code>proof_inconclusive</code> считаются proof-отказами; <code>--strict</code> отклоняет
         <code>proof_inconclusive</code>; <code>--require-counterexample</code> принимает только
-        семантические контрпримеры. Строки counterexample в публичном отчёте содержат структурный
-        <code>witness</code> (<code>inputs</code>, <code>assignments</code>, nullable
-        <code>expected</code>/<code>actual</code>, <code>raw</code>) с
-        <code>witness_source: "verifier"</code> и <code>independently_replayed: false</code>:
-        конкретные значения видны и перепроверяемы, но автоматический native-тест для witness пока
-        не генерируется.
+        семантические контрпримеры. Строки counterexample в публичном отчёте содержат массив
+        <code>witnesses</code> по целям (<code>goal_id</code>, <code>goal</code>, <code>kind</code>,
+        <code>inputs</code>, <code>assignments</code>, <code>raw</code>) с
+        <code>preconditions_validated: false</code>, <code>independently_replayed: false</code> и
+        <code>witness_source: "verifier"</code>. Несколько провалившихся целей хранятся отдельно,
+        а не сливаются. Поле <code>kind</code> различает <code>concrete_input</code> (аргументы
+        функции), <code>symbolic_assignment</code> (только внутренние выражения) и
+        <code>constant_contradiction</code> (без присваиваний). Конкретные значения видны и
+        перепроверяемы, но автоматический native-тест для witness пока не генерируется.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle
 dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</code></pre>

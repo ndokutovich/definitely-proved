@@ -4,10 +4,12 @@ This directory publishes the sanitized results of a semantic-mutation probe agai
 third-party Rattle ports, run with the public `dp strength` runner on 2026-12-26.
 
 - `report.json` — per-port commit, target, mutation id, function, description, status,
-  diagnostic reason, structured `witness` metadata for counterexamples, full-log SHA-256 and
-  toolchain metadata. `witness` carries verifier-derived `inputs`, `assignments`, nullable
-  `expected`/`actual` and a `raw` excerpt; `witness_source` is `"verifier"` and
-  `independently_replayed` is `false` (no separate native replay test yet).
+  diagnostic reason, structured per-goal `witnesses` metadata for counterexamples, full-log
+  SHA-256 and toolchain metadata. Each witness carries `goal_id`, `goal`, `kind`, verifier-derived
+  `inputs`, `assignments`, a `raw` excerpt, `preconditions_validated: false` and
+  `independently_replayed: false`; `witness_source` is `"verifier"`. Witness kinds distinguish
+  `concrete_input` (function arguments), `symbolic_assignment` (internal expressions only), and
+  `constant_contradiction` (no assignments).
 - Method and limits are summarized below. Link to the engineering article:
   <https://ndokutovich.github.io/definitely-proved/articles/rattle-port-strength/>.
 
@@ -35,8 +37,10 @@ cargo/rustc 1.93.1.
 
 Only `counterexample` is a displayed semantic witness. A proof-check failure is not automatically
 a semantic counterexample: it can also mean the proof term or tactic depends on the old
-implementation form. Counterexample rows include a structured `witness` extracted from verifier
-output; `witness_source` is `"verifier"` and `independently_replayed` is `false`.
+implementation form. Counterexample rows include a `witnesses` array extracted from verifier
+output, one entry per failed goal (`witness_source` is `"verifier"`; `independently_replayed` is
+`false`). Multiple goals are never merged, so repeated variable names in separate goals stay
+separate.
 
 Exit policy in `dp strength`: default accepts `proof_rejected` and `proof_inconclusive`; `--strict`
 also rejects `proof_inconclusive`; `--require-counterexample` accepts only semantic counterexamples.
@@ -86,4 +90,4 @@ non-zero exit when a control does not survive.
   score or a random sample.
 - The report records metadata and sanitized diagnostics; it does not redistribute GPL source.
 - Proof trust boundaries remain those of Rattle/AnTT and the pinned toolchain.
-- `report.json` schema: `definitely-proved.port-strength-report.v1`.
+- `report.json` schema: `definitely-proved.port-strength-report.v2`.

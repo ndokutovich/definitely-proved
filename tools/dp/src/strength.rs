@@ -41,19 +41,6 @@ fn has_proof_context(output: &str) -> bool {
         || output.contains("this-call")
 }
 
-fn witness_slice(output: &str) -> Option<&str> {
-    let start = output
-        .find("The hypotheses hold, and the goal fails")
-        .or_else(|| output.find("the goal fails"))
-        .or_else(|| output.find("-- at `"))?;
-    let tail = &output[start..];
-    let end = tail
-        .find("if a goal is false")
-        .or_else(|| tail.find("found 1 error"))
-        .unwrap_or(tail.len());
-    Some(tail[..end].trim())
-}
-
 fn quoted_assignments(text: &str) -> std::collections::BTreeMap<String, String> {
     let mut assignments = std::collections::BTreeMap::new();
     let mut rest = text;
@@ -77,9 +64,59 @@ fn quoted_assignments(text: &str) -> std::collections::BTreeMap<String, String> 
     assignments
 }
 
-fn extract_witness(output: &str) -> Option<Value> {
-    let slice = witness_slice(output)?;
-    let assignments = quoted_assignments(slice);
+fn is_goal_header(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    trimmed.starts_with("goal ") && trimmed.contains(", line ")
+}
+
+fn is_witness_stop(line: &str) -> bool {
+    let trimmed = line.trim();
+    trimmed.starts_with("if a goal is false")
+        || trimmed.starts_with("found ")
+        || trimmed.starts_with("Target ")
+        || line.starts_with("ERROR:")
+        || is_goal_header(line)
+        || trimmed.is_empty()
+}
+
+fn witness_blocks(output: &str) -> Vec<(Option<String>, String)> {
+    let lines: Vec<&str> = output.lines().collect();
+    let mut blocks = Vec::new();
+    let mut current_goal: Option<String> = None;
+    let mut i = 0;
+    while i < lines.len() {
+        let line = lines[i];
+        if is_goal_header(line) {
+            let trimmed = line.trim_start();
+            let name = trimmed
+                .strip_prefix("goal ")
+                .unwrap_or(trimmed)
+                .split(',')
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            current_goal = if name.is_empty() { None } else { Some(name) };
+            i += 1;
+            continue;
+        }
+        if line.contains("the goal fails") {
+            let mut j = i + 1;
+            while j < lines.len() && !is_witness_stop(lines[j]) {
+                j += 1;
+            }
+            let raw = lines[i..j].join("\n").trim().to_string();
+            blocks.push((current_goal.clone(), raw));
+            i = j;
+            continue;
+        }
+        i += 1;
+    }
+    blocks
+}
+
+fn witness_value(goal: Option<&str>, goal_id: usize, raw: &str) -> Value {
+    let assignments = quoted_assignments(raw);
     let mut inputs = serde_json::Map::new();
     for (term, value) in &assignments {
         let pure_arg = term
@@ -95,14 +132,36 @@ fn extract_witness(output: &str) -> Option<Value> {
             }
         }
     }
-    let raw: String = slice.chars().take(2000).collect();
-    Some(json!({
+    let kind = if !inputs.is_empty() {
+        "concrete_input"
+    } else if !assignments.is_empty() {
+        "symbolic_assignment"
+    } else {
+        "constant_contradiction"
+    };
+    let raw: String = raw.chars().take(2000).collect();
+    json!({
+        "goal_id": goal_id,
+        "goal": goal,
+        "kind": kind,
         "inputs": inputs,
         "assignments": assignments,
-        "expected": Value::Null,
-        "actual": Value::Null,
         "raw": raw,
-    }))
+        "preconditions_validated": false,
+        "independently_replayed": false,
+    })
+}
+
+fn extract_witnesses(output: &str) -> Vec<Value> {
+    witness_blocks(output)
+        .into_iter()
+        .filter(|(_, raw)| {
+            raw.contains("The hypotheses hold, and the goal fails")
+                || !quoted_assignments(raw).is_empty()
+        })
+        .enumerate()
+        .map(|(index, (goal, raw))| witness_value(goal.as_deref(), index + 1, &raw))
+        .collect()
 }
 
 fn first_error_line(output: &str) -> Option<&str> {
@@ -133,17 +192,12 @@ pub fn classify_strength_output(
         );
     }
     let theorem_failed = in_theorem_context(output);
-    let witness = extract_witness(output);
-    let witness_has_assignments = witness
-        .as_ref()
-        .and_then(|value| value["assignments"].as_object())
-        .map(|assignments| !assignments.is_empty())
-        .unwrap_or(false);
+    let witnesses = extract_witnesses(output);
     let has_witness = theorem_failed
         && (COUNTEREXAMPLE_MARKERS
             .iter()
             .any(|needle| output.contains(needle))
-            || witness_has_assignments);
+            || !witnesses.is_empty());
     let proof_rejected = theorem_failed
         && (PROOF_REJECTED_MARKERS
             .iter()
@@ -556,10 +610,10 @@ fn cmd_strength_workspace(
                 classify_strength_output(code, timed_out, &output, timeout_secs)
             };
             let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &work);
-            let witness = if status == "counterexample" {
-                extract_witness(&output)
+            let witnesses = if status == "counterexample" {
+                extract_witnesses(&output)
             } else {
-                None
+                Vec::new()
             };
             rows.push(json!({
                 "id": id,
@@ -570,7 +624,7 @@ fn cmd_strength_workspace(
                 "status": status,
                 "category": category,
                 "reason": reason,
-                "witness": witness,
+                "witnesses": witnesses,
                 "witness_source": if status == "counterexample" { json!("verifier") } else { Value::Null },
                 "independently_replayed": false,
                 "seconds": (ms as f64) / 1000.0,
@@ -581,7 +635,7 @@ fn cmd_strength_workspace(
         }
         let summary = summarize_plan(&rows);
         Ok(json!({
-            "schema": "definitely-proved.strength.v2",
+            "schema": "definitely-proved.strength.v3",
             "package": format!("external/{basename}"),
             "workspace": basename,
             "target": target,
@@ -794,10 +848,10 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
             classify_strength_output(code, timed_out, &output, timeout_secs)
         };
         let evidence = sanitize_diagnostics(&extract_diagnostics(&output), &rattle_dir);
-        let witness = if status == "counterexample" {
-            extract_witness(&output)
+        let witnesses = if status == "counterexample" {
+            extract_witnesses(&output)
         } else {
-            None
+            Vec::new()
         };
         rows.push(json!({
             "id": id,
@@ -808,7 +862,7 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
             "status": status,
             "category": category,
             "reason": reason,
-            "witness": witness,
+            "witnesses": witnesses,
             "witness_source": if status == "counterexample" { json!("verifier") } else { Value::Null },
             "independently_replayed": false,
             "seconds": (ms as f64) / 1000.0,
@@ -820,7 +874,7 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
 
     let summary = summarize_plan(&rows);
     let report = json!({
-        "schema": "definitely-proved.strength.v2",
+        "schema": "definitely-proved.strength.v3",
         "package": rel,
         "crate": contract.get("crate").cloned().unwrap_or(Value::Null),
         "version": contract.get("version").cloned().unwrap_or(Value::Null),
@@ -950,26 +1004,77 @@ mod tests {
             (status.as_str(), category.as_str()),
             ("compile_error", "compile_error")
         );
-        let (status, category, _) = classify_strength_output(
-            Some(1),
-            false,
-            "Checking the theorem of //x:y failed\nerror: `x` has goals that its tactic doesn't prove\n      -- The hypotheses hold, and the goal fails, where it asks for `g`\n      -- at `known.args.sum` = `65536`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`\n",
-            60,
-        );
+        let output = "Checking the theorem of //x:y failed\nerror: `x` has goals that its tactic doesn't prove\n      -- The hypotheses hold, and the goal fails, where it asks for `g`\n      -- at `known.args.sum` = `65536`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`\n";
+        let (status, category, _) = classify_strength_output(Some(1), false, output, 60);
         assert_eq!(
             (status.as_str(), category.as_str()),
             ("counterexample", "counterexample")
         );
-        let witness = extract_witness(
-            "      -- at `known.args.sum` = `65536`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`\n",
-        )
-        .unwrap();
-        assert_eq!(witness["inputs"]["sum"], "65536");
-        assert_eq!(witness["assignments"]["known.args.sum"], "65536");
+        let witnesses = extract_witnesses(output);
+        assert_eq!(witnesses.len(), 1);
+        assert_eq!(witnesses[0]["inputs"]["sum"], "65536");
+        assert_eq!(witnesses[0]["assignments"]["known.args.sum"], "65536");
+        assert_eq!(witnesses[0]["kind"], "concrete_input");
+        assert_eq!(witnesses[0]["preconditions_validated"], false);
+        assert_eq!(witnesses[0]["independently_replayed"], false);
         let (status, category, _) = classify_strength_output(None, true, "", 60);
         assert_eq!((status.as_str(), category.as_str()), ("timeout", "timeout"));
         let (status, category, _) = classify_strength_output(Some(0), false, "ok", 60);
         assert_eq!((status.as_str(), category.as_str()), ("survived", "accepted"));
+    }
+
+    #[test]
+    fn keeps_multi_goal_counterexamples_and_multiline_assignments_separate() {
+        let output = concat!(
+            "Checking the theorem of //x:y failed\n",
+            "error: `rev` has goals that its tactic doesn't prove\n",
+            "    goal g-one, line 10 : ⟦first goal⟧\n",
+            "      -- The hypotheses hold, and the goal fails, where it asks for `A`, at `known.args.x` = `1`,\n",
+            "      -- `known.args.y` = `2`, `expr` = `3`, and 4 more terms\n",
+            "    goal g-two, line 20 : ⟦second goal⟧\n",
+            "      -- The hypotheses hold, and the goal fails, where it asks for `B`, at `known.args.x` = `9`,\n",
+            "      -- `known.args.x` = `10`, `other` = `4`\n",
+        );
+        let witnesses = extract_witnesses(output);
+        assert_eq!(witnesses.len(), 2, "{witnesses:?}");
+        assert_eq!(witnesses[0]["goal"], "g-one");
+        assert_eq!(witnesses[0]["goal_id"], 1);
+        assert_eq!(witnesses[0]["inputs"]["x"], "1");
+        assert_eq!(witnesses[0]["inputs"]["y"], "2");
+        assert_eq!(witnesses[0]["assignments"]["expr"], "3");
+        assert_eq!(witnesses[1]["goal"], "g-two");
+        assert_eq!(witnesses[1]["goal_id"], 2);
+        assert_eq!(witnesses[1]["inputs"]["x"], "10");
+        assert_eq!(witnesses[1]["assignments"]["other"], "4");
+        assert!(!witnesses[0]["raw"].as_str().unwrap().contains("g-two"));
+        assert!(!witnesses[1]["raw"].as_str().unwrap().contains("g-one"));
+    }
+
+    #[test]
+    fn witness_categories_and_truncation_are_explicit() {
+        let symbolic = extract_witnesses(concat!(
+            "Checking the theorem of //x:y failed\n",
+            "the goal fails, where it asks for `A`\n",
+            "      at `differing eq known.args.a.now` = `0`, `known.count.result` = `1`\n",
+        ));
+        assert_eq!(symbolic[0]["kind"], "symbolic_assignment");
+        assert!(symbolic[0]["inputs"].as_object().unwrap().is_empty());
+        assert_eq!(symbolic[0]["assignments"]["known.count.result"], "1");
+
+        let constant = extract_witnesses(concat!(
+            "Checking the theorem of //x:y failed\n",
+            "      -- The hypotheses hold, and the goal fails, where it asks for `14695981039346656039 ≡ offset_basis`\n",
+        ));
+        assert_eq!(constant[0]["kind"], "constant_contradiction");
+        assert!(constant[0]["assignments"].as_object().unwrap().is_empty());
+
+        let padding = "x".repeat(2500);
+        let long = format!(
+            "Checking the theorem of //x:y failed\n      -- The hypotheses hold, and the goal fails, where it asks for `{padding}`\n      -- at `known.args.deep` = `7`\n"
+        );
+        let truncated = extract_witnesses(&long);
+        assert_eq!(truncated[0]["inputs"]["deep"], "7");
+        assert!(truncated[0]["raw"].as_str().unwrap().chars().count() <= 2000);
     }
 
     #[test]

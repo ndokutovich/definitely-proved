@@ -218,21 +218,25 @@ dp native-tests <package>
 - `strength <package>` runs a declared semantic-mutation plan (`strength.json` in the package):
   it first proves the unmodified package, then copies it for each mutant, applies the declared
   exact replacement, and runs Bazel/Rattle with a timeout. Results are written to
-  `out/strength.json` (`definitely-proved.strength.v2`) with statuses `counterexample`,
+  `out/strength.json` (`definitely-proved.strength.v3`) with statuses `counterexample`,
   `proof_rejected`, `proof_inconclusive`, `survived`, `compile_error`, `timeout`, `tool_error`.
   `counterexample` requires an explicit Rattle witness/goal-failure assignment and requires theorem
   checking context; weak markers such as `has no field` only count with proof-file/record context,
-  and ordinary compiler errors remain `compile_error`. Counterexample rows keep a structured
-  `witness` (`inputs`, `assignments`, `expected`, `actual`, `raw`) with
-  `witness_source: "verifier"` and `independently_replayed: false`; the witness is not yet replayed
-  as a native test automatically. Mutant plans may mark `kind: "equivalent"` behavior-preserving
+  and ordinary compiler errors remain `compile_error`. Counterexample rows keep a `witnesses` array,
+  one entry per failed goal (`goal_id`, `goal`, `kind`, `inputs`, `assignments`, `raw`,
+  `preconditions_validated: false`, `independently_replayed: false`), with
+  `witness_source: "verifier"`. Multi-goal diagnostics are never merged: repeated variable names in
+  different goals stay separate. Witness `kind` is `concrete_input` for concrete function
+  arguments, `symbolic_assignment` for internal terms only, or `constant_contradiction` when no
+  assignments are present. The witness is not yet replayed as a native test automatically. Mutant
+  plans may mark `kind: "equivalent"` behavior-preserving
   controls; their outcomes are summarized separately under `summary.controls` and must survive,
   otherwise the command exits non-zero to flag proof sensitivity to implementation form. Exit
   policies: default accepts `proof_rejected` and `proof_inconclusive` as proof-check failures;
   `--strict` also rejects `proof_inconclusive`; `--require-counterexample` accepts only semantic
   `counterexample` results. Each mutant row keeps its `function`, `kind`, `description`, reason,
-  witness, evidence excerpt, label, duration and full-log SHA-256. The report is a fixed suite, not
-  an exhaustive mutation score.
+  witnesses, evidence excerpt, label, duration and full-log SHA-256. The report is a fixed suite,
+  not an exhaustive mutation score.
 - `strength --workspace <port-repo> --plan <file>` supports a standalone Bazel/Rattle workspace
   outside the registry (for example a third-party port with `MODULE.bazel`). The runner copies the
   workspace to a sibling directory so relative Rattle module overrides keep working, mutates one

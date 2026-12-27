@@ -706,6 +706,20 @@ fn status_rank(status: &str) -> u8 {
     }
 }
 
+fn known_baseline_status(status: &str) -> bool {
+    matches!(
+        status,
+        "proved"
+            | "model_checked"
+            | "tested"
+            | "failed"
+            | "unchecked"
+            | "stale"
+            | "build_error"
+            | "tool_error"
+    )
+}
+
 fn baseline_regressions(
     baseline_path: &Path,
     items: &[ConsumerProperty],
@@ -736,15 +750,20 @@ fn baseline_regressions(
             .or_default()
             .push(item);
     }
-    let mut regressions = Vec::new();
-    let mut passing_baseline = 0usize;
+    let mut baseline_groups: BTreeMap<(String, String, String), Vec<(String, u8, String)>> =
+        BTreeMap::new();
     for item in baseline_items {
         let status = item.get("status").and_then(|v| v.as_str()).unwrap_or("");
+        if !known_baseline_status(status) {
+            return Err(format!(
+                "{}: baseline has unknown status {status:?}",
+                baseline_path.display()
+            ));
+        }
         let baseline_rank = status_rank(status);
         if baseline_rank == 0 {
             continue;
         }
-        passing_baseline += 1;
         let package = item.get("package").and_then(|v| v.as_str()).unwrap_or("");
         let version = item.get("version").and_then(|v| v.as_str()).unwrap_or("");
         let property = item.get("property").and_then(|v| v.as_str()).unwrap_or("");
@@ -755,63 +774,95 @@ fn baseline_regressions(
                 baseline_path.display()
             ));
         }
-        let label = format!("{package}@{version} `{property}` ({method})");
-        if let Some(same_instance) = current_by_instance.get(&(package, version)) {
-            if let Some(current) = same_instance
-                .iter()
-                .find(|current| current.property == property && current.method == method)
+        baseline_groups
+            .entry((package.to_string(), property.to_string(), method.to_string()))
+            .or_default()
+            .push((version.to_string(), baseline_rank, status.to_string()));
+    }
+    if baseline_groups.is_empty() {
+        return Err(format!(
+            "{}: baseline has no passing properties to compare",
+            baseline_path.display()
+        ));
+    }
+    let mut regressions = Vec::new();
+    for ((package, property, method), entries) in baseline_groups {
+        let mut exact_versions: BTreeSet<String> = BTreeSet::new();
+        let mut remaining = Vec::new();
+        for (version, rank, status) in entries {
+            let label = format!("{package}@{version} `{property}` ({method})");
+            if let Some(same_instance) = current_by_instance.get(&(package.as_str(), version.as_str()))
             {
-                let current_status = current.status.as_str();
-                if status_rank(current_status) < baseline_rank {
+                exact_versions.insert(version.clone());
+                if let Some(current) = same_instance
+                    .iter()
+                    .find(|current| current.property == property && current.method == method)
+                {
+                    let current_status = current.status.as_str();
+                    if status_rank(current_status) < rank {
+                        regressions.push(format!("{label}: {status} -> {current_status}"));
+                    }
+                } else if let Some(current) = same_instance
+                    .iter()
+                    .find(|current| current.property == property)
+                {
                     regressions.push(format!(
-                        "{label}: {status} -> {current_status}"
+                        "{label}: {status} -> method changed to {} ({})",
+                        current.method,
+                        current.status.as_str()
                     ));
+                } else {
+                    regressions.push(format!("{label}: {status} -> missing"));
                 }
-            } else if let Some(current) = same_instance
-                .iter()
-                .find(|current| current.property == property)
-            {
-                regressions.push(format!(
-                    "{label}: {status} -> method changed to {} ({})",
-                    current.method,
-                    current.status.as_str()
-                ));
             } else {
-                regressions.push(format!("{label}: {status} -> missing"));
+                remaining.push((version, rank, status, label));
             }
-        } else if let Some(package_items) = current_by_package.get(package) {
-            let matching: Vec<&ConsumerProperty> = package_items
-                .iter()
-                .copied()
-                .filter(|current| current.property == property)
-                .collect();
-            if matching.is_empty() {
-                regressions.push(format!(
-                    "{label}: {status} -> missing after version change"
-                ));
-            } else if let Some(current) = matching.iter().find(|current| current.method == method) {
+        }
+        if remaining.is_empty() {
+            continue;
+        }
+        let package_items = current_by_package.get(package.as_str()).cloned().unwrap_or_default();
+        let mut candidates: Vec<&ConsumerProperty> = package_items
+            .iter()
+            .copied()
+            .filter(|current| {
+                current.property == property
+                    && current.method == method
+                    && !exact_versions.contains(&current.version)
+            })
+            .collect();
+        candidates.sort_by(|a, b| {
+            status_rank(b.status.as_str())
+                .cmp(&status_rank(a.status.as_str()))
+                .then_with(|| a.version.cmp(&b.version))
+        });
+        for (index, (_, rank, status, label)) in remaining.into_iter().enumerate() {
+            if let Some(current) = candidates.get(index) {
                 let current_status = current.status.as_str();
-                if status_rank(current_status) < baseline_rank {
+                if status_rank(current_status) < rank {
                     regressions.push(format!(
                         "{label}: {status} -> {current_status} on {}",
                         current.version
                     ));
                 }
-            } else if let Some(current) = matching.first() {
-                regressions.push(format!(
-                    "{label}: {status} -> method changed to {} ({}) on {}",
-                    current.method,
-                    current.status.as_str(),
-                    current.version
-                ));
+            } else {
+                let alternative = package_items.iter().find(|current| {
+                    current.property == property && !exact_versions.contains(&current.version)
+                });
+                if let Some(current) = alternative {
+                    regressions.push(format!(
+                        "{label}: {status} -> method changed to {} ({}) on {}",
+                        current.method,
+                        current.status.as_str(),
+                        current.version
+                    ));
+                } else {
+                    regressions.push(format!(
+                        "{label}: {status} -> missing after version change"
+                    ));
+                }
             }
         }
-    }
-    if passing_baseline == 0 {
-        return Err(format!(
-            "{}: baseline has no passing properties to compare",
-            baseline_path.display()
-        ));
     }
     Ok(regressions)
 }
@@ -1409,6 +1460,37 @@ checksum = "11dc1f50dc7944fb82cb7ac01b2e0b2356bf7d8b176547b92cd462262d7f8ec3"
         assert!(regressions[0].contains("demo@1.0.0"));
         assert!(regressions[0].contains("proved -> tested"));
         let _ = fs::remove_file(multi_baseline);
+
+        let update_baseline = write_baseline(
+            "update-one",
+            json!([
+                {"package": "demo", "version": "1.0.0", "property": "P", "status": "proved", "method": "rattle"},
+                {"package": "demo", "version": "2.0.0", "property": "P", "status": "proved", "method": "rattle"}
+            ]),
+        );
+        let kept = prop("demo", "2.0.0", "P", EvidenceStatus::Proved, "rattle");
+        let updated = prop("demo", "1.1.0", "P", EvidenceStatus::Stale, "rattle");
+        for current in [vec![kept.clone(), updated.clone()], vec![updated.clone(), kept.clone()]] {
+            let regressions = baseline_regressions(&update_baseline, &current).unwrap();
+            assert_eq!(regressions.len(), 1, "{regressions:?}");
+            assert!(regressions[0].contains("demo@1.0.0"));
+            assert!(regressions[0].contains("proved -> stale on 1.1.0"));
+        }
+        let _ = fs::remove_file(update_baseline);
+    }
+
+    #[test]
+    fn unknown_baseline_status_is_rejected() {
+        let baseline = write_baseline(
+            "unknown-status",
+            json!([
+                {"package": "demo", "version": "1.0.0", "property": "P", "status": "proved", "method": "rattle"},
+                {"package": "demo", "version": "1.0.0", "property": "Q", "status": "mystery", "method": "rattle"}
+            ]),
+        );
+        let error = baseline_regressions(&baseline, &[]).unwrap_err();
+        assert!(error.contains("unknown status"), "{error}");
+        let _ = fs::remove_file(baseline);
     }
 
     #[test]

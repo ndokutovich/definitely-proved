@@ -1,5 +1,5 @@
 {
-  "schema": "definitely-proved.port-strength-report.v1",
+  "schema": "definitely-proved.port-strength-report.v2",
   "date": "2026-12-26",
   "method": "dp strength --workspace on shallow clones of nine public Rattle ports; baseline proved first, then one declared source replacement per mutant in an isolated sibling copy. Semantic mutants are wrong implementations; equivalent controls are behavior-preserving rewrites.",
   "toolchain": {
@@ -96,24 +96,29 @@
           "status": "counterexample",
           "category": "counterexample",
           "diagnostic": "error: `impl-Adler32-from_checksum` has goals that its tactic doesn't prove",
-          "witness": {
-            "actual": null,
-            "assignments": {
-              "Prim.Native.Nat.◌%◌ known.args.sum 65535": "1",
-              "Prim.Native.Nat.◌%◌ known.args.sum 65536": "0",
-              "Prim.Native.Nat.◌/◌ known.args.sum 65535": "1",
-              "Prim.Native.Nat.◌/◌ known.args.sum 65536": "1",
-              "known.args.sum": "65536"
-            },
-            "expected": null,
-            "inputs": {
-              "sum": "65536"
-            },
-            "raw": "The hypotheses hold, and the goal fails, where it asks for `Rattle.adler2.contracts.impl-Adler32-from_checksum-ensures-as-written {𝓁} record {} known.this-call known.args.sum (Rattle.adler2.contracts.Adler32-make-Adler32 {𝓁} (Prim.Native.Nat.◌%◌ known.args.sum 65535) (Prim.Native.Nat.◌/◌ known.args.sum (Prim.Native.Nat.◌^◌ 2 16)))`\n      -- at `Prim.Native.Nat.◌/◌ known.args.sum 65536` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`, `known.args.sum` = `65536`, `Prim.Native.Nat.◌/◌ known.args.sum 65535` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65536` = `0`"
-          },
+          "witnesses": [
+            {
+              "assignments": {
+                "Prim.Native.Nat.◌%◌ known.args.sum 65535": "1",
+                "Prim.Native.Nat.◌%◌ known.args.sum 65536": "0",
+                "Prim.Native.Nat.◌/◌ known.args.sum 65535": "1",
+                "Prim.Native.Nat.◌/◌ known.args.sum 65536": "1",
+                "known.args.sum": "65536"
+              },
+              "goal": "returns",
+              "goal_id": 1,
+              "independently_replayed": false,
+              "inputs": {
+                "sum": "65536"
+              },
+              "kind": "concrete_input",
+              "preconditions_validated": false,
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.adler2.contracts.impl-Adler32-from_checksum-ensures-as-written {𝓁} record {} known.this-call known.args.sum (Rattle.adler2.contracts.Adler32-make-Adler32 {𝓁} (Prim.Native.Nat.◌%◌ known.args.sum 65535) (Prim.Native.Nat.◌/◌ known.args.sum (Prim.Native.Nat.◌^◌ 2 16)))`\n      -- at `Prim.Native.Nat.◌/◌ known.args.sum 65536` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65535` = `1`, `known.args.sum` = `65536`, `Prim.Native.Nat.◌/◌ known.args.sum 65535` = `1`, `Prim.Native.Nat.◌%◌ known.args.sum 65536` = `0`"
+            }
+          ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "9cfcebaaf154a194070c5a2bada86e49b0bd67ae3a697fe218b1e16ac20a168a"
+          "log_sha256": "db5b2fe4febd5b56b951b986bc1509e271355b9e5093e10455459ea669e372f9"
         },
         {
           "id": "chunk_wrong_modulus",
@@ -123,10 +128,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: `sums-chunk` has goals that its tactic doesn't prove",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "651e51884a1c2de6ae4bf7415530234f41425ece3b92afda3fd80e6306ed8c56"
+          "log_sha256": "b815d1ddabafeff860428273630bac09058de446a30e101d1380bde20efd5c11"
         },
         {
           "id": "control_add_operands_commuted",
@@ -136,10 +141,10 @@
           "status": "survived",
           "category": "accepted",
           "diagnostic": "mutated package still passed proof checking",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "f723c7560b34f76a0ef0ea634a05f83ced45cee33eb5cf5e77f42a4aae7554ea"
+          "log_sha256": "4eef28fcf1a6468aa148f6d6aacf245ea1d869a5319ecb61eaefba3bb11c376e"
         }
       ]
     },
@@ -191,10 +196,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: as printed, the two types first differ where one has `(not known.args.big)` (expected), right after `generics.N-Number.of (number`, and the other has `known.args.big` (found)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "c623eae8a6a30ddf5ad4bf413950c67abe1d5a8cd00617278356fce36fca5c1a"
+          "log_sha256": "dc5b5eb4c1c68d5eb331f29654d7e0edae2bc68963f85c386b8e3e3f2079d2c1"
         },
         {
           "id": "swap_all_is_noop",
@@ -204,10 +209,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: record `Rattle.byteorder.crate.needs.slices-swap_all-known-5` has no field `swap-numbers`",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "b86d629dbcb2c6592bd91b63eac9701793ac1287002a32d22faccd1268711312"
+          "log_sha256": "23a84007040dd1095f59b3da07f72555ab0cd791ffc3128e9388192b3f0c29d4"
         },
         {
           "id": "control_alpha_rename_swap_loop",
@@ -217,10 +222,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: `loop-i` is not a field of record `slices-swap_all-given` (did you mean `loop-j`?) — its fields are `loop-j`, `loop-j-measure`",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "dbfc46817995384478d5ce1c73223131c2d65c8de83fb8aee9baff77ea46d48d"
+          "log_sha256": "4144e1f5f5873c5d106fe976e3e70d741fbf1d310e11e560eb23fd99daa45975"
         }
       ]
     },
@@ -272,10 +277,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: `step` has goals that its tactic doesn't prove",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "37bebd9dbfc0b0edfa5971082c0011f611de5a2ab41527eebebc4590d55343a1"
+          "log_sha256": "5ca0dd15f79f71468ccd57f9762175465fe40090fe1639d3c8e7f613e8398850"
         },
         {
           "id": "default_wrong_offset",
@@ -285,16 +290,21 @@
           "status": "counterexample",
           "category": "counterexample",
           "diagnostic": "error: `impl-Default-for-FnvHasher-default` has goals that its tactic doesn't prove",
-          "witness": {
-            "actual": null,
-            "assignments": {},
-            "expected": null,
-            "inputs": {},
-            "raw": "The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Rattle.fnv.crate.private.FnvHasher-make-FnvHasher {𝓁} 14695981039346656039) Rattle.fnv.specs.offset_basis`\n      -- long terms are shown computed here, as a hole's goal is"
-          },
+          "witnesses": [
+            {
+              "assignments": {},
+              "goal": "returns",
+              "goal_id": 1,
+              "independently_replayed": false,
+              "inputs": {},
+              "kind": "constant_contradiction",
+              "preconditions_validated": false,
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Rattle.fnv.crate.private.FnvHasher-make-FnvHasher {𝓁} 14695981039346656039) Rattle.fnv.specs.offset_basis`\n      -- long terms are shown computed here, as a hole's goal is"
+            }
+          ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "619e09460a58ebf0487656c85e3f55f77022210d21c25e6040d1df6bc4a9855b"
+          "log_sha256": "5c05a7bd075c76a8e9bb87f38ceb900285eef59b542b1ce3d4c99894a0d32c5e"
         },
         {
           "id": "control_xor_operands_commuted",
@@ -304,10 +314,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: `step` has goals that its tactic doesn't prove",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "54e61e3acb24dc3f1b8d389c8ecd21f10d741e295a96d07087550f54a22a8180"
+          "log_sha256": "612e8f4b398df1e247a466913946f59fe1c88b1b00c208c5398ac1373f8cac8b"
         }
       ]
     },
@@ -359,10 +369,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: as printed, the two types differ only where one has `known.carrying_mul-low.result.0`",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "73c6ad1004e0a28fda43f5f07cd93b20d3fa745a1a478cf97975a21c1867beb1"
+          "log_sha256": "ad9d54c8b2992f350dcdaa7bfa9b589f72b00ac5858f892912713849e0d3de6b"
         },
         {
           "id": "word_wrong_endian",
@@ -372,10 +382,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: `bytes-load` has goals that its tactic doesn't prove",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "55b274c30c78ce27da7aedc97910e612e8c3e06aeae3e84b6216c4c5f8c98663"
+          "log_sha256": "b4edf1dcb91734bb7651376b9e92411b659fece63f5b57abdf0830e767274731"
         },
         {
           "id": "control_xor_halves_commuted",
@@ -385,10 +395,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: computed as far as they go, the two types first differ where one has `known.carrying_mul-low.result.1` (expected) and the other has `known.carrying_mul-low.result.0` (found)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "884f244b8079361c01ac7c82e89825a5975967772019bf75f93b1c6e973fd87d"
+          "log_sha256": "c8f6490298b464b1d43dfdc4830f53a2fb27428fe0ad3677703663f018292566"
         }
       ]
     },
@@ -440,10 +450,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: computed as far as they go, the two types differ only where one has `4` (expected) and the other has `3` (found)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "f85291a9d7b96b086078df9f7480da9bc77d41f1ff95f8381b29d77d3b2d2026"
+          "log_sha256": "4b7463e8e35b2b9684cf7cda0270f4dd09bf0a19248c0c68956f5e91ea8707d1"
         },
         {
           "id": "decode_drops_high_nibble",
@@ -453,10 +463,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: computed as far as they go, the two types differ only where one has `known.value.result` (expected) and the other has `known.value.result * 16 % 256` (found)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "f68917650e6394c76028f402677675d464c5ccaea2c885e0bdc6b445a687bfdb"
+          "log_sha256": "789fcba0a44a2286d2420ccc94a9a0bb42b7a4a727eb5a4ee62181c27befde68"
         },
         {
           "id": "control_or_operands_commuted",
@@ -466,10 +476,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: computed as far as they go, the two types first differ where one has `known.value-2.result` (expected) and the other has `(known.value.result * 16 % 256)` (found)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "8293a3608b7905214f6856cb0c2289a83a800de8298788d5cdb193fe51e6ab6f"
+          "log_sha256": "2f7b3b3f25814087048c11264c71c2c15681d5f59d8967c778bd9372716aded2"
         }
       ]
     },
@@ -521,10 +531,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: computed as far as they go, the two types differ only where one has `bit_and known.args.addr (2 ^ (32 - known.args.prefix_len) - 1)`",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "1be6079721716ff13ef14b23169f4ab54afbe93d2c079129b1f644e8012102a3"
+          "log_sha256": "195654a82d59a261bc467451acb527be68a48e4a7cf62ca1b054556690cdd11c"
         },
         {
           "id": "netmask_always_all_ones",
@@ -534,23 +544,28 @@
           "status": "counterexample",
           "category": "counterexample",
           "diagnostic": "error: `v4-impl-Ipv4Net-netmask` has goals that its tactic doesn't prove",
-          "witness": {
-            "actual": null,
-            "assignments": {
-              "Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))": "3221225472",
-              "Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)": "1073741824",
-              "known.args.self.now.prefix_len": "2",
-              "known.from_bits.result": "4294967295"
-            },
-            "expected": null,
-            "inputs": {
-              "self.now.prefix_len": "2"
-            },
-            "raw": "The hypotheses hold, and the goal fails, where it asks for `Rattle.ipnet.contracts.v4-impl-Ipv4Net-netmask-ensures-as-written {𝓁} record {} known.this-call known.args.self known.from_bits.result`\n      -- at `Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))` = `3221225472`\n      -- `Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)` = `1073741824`, `known.from_bits.result` = `4294967295`, `known.args.self.now.prefix_len` = `2`"
-          },
+          "witnesses": [
+            {
+              "assignments": {
+                "Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))": "3221225472",
+                "Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)": "1073741824",
+                "known.args.self.now.prefix_len": "2",
+                "known.from_bits.result": "4294967295"
+              },
+              "goal": "returns",
+              "goal_id": 1,
+              "independently_replayed": false,
+              "inputs": {
+                "self.now.prefix_len": "2"
+              },
+              "kind": "concrete_input",
+              "preconditions_validated": false,
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.ipnet.contracts.v4-impl-Ipv4Net-netmask-ensures-as-written {𝓁} record {} known.this-call known.args.self known.from_bits.result`\n      -- at `Prim.Native.Nat.◌-◌ 4294967296 (Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len))` = `3221225472`\n      -- `Prim.Native.Nat.◌^◌ 2 (Prim.Native.Nat.◌-◌ 32 known.args.self.now.prefix_len)` = `1073741824`, `known.from_bits.result` = `4294967295`, `known.args.self.now.prefix_len` = `2`"
+            }
+          ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "96f99fce1072a75db6a75a9f7f9a9db292b2f8317a01ddd78e268414bbdb479d"
+          "log_sha256": "f90b25fb09a24551ab39f9cb2b09990523c7037534696ae4b04726ce78cd8576"
         },
         {
           "id": "control_netmask_local_binding",
@@ -560,10 +575,10 @@
           "status": "survived",
           "category": "accepted",
           "diagnostic": "mutated package still passed proof checking",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "fa21d8457d1a6390b8c436bb75cb82f4896fcc908e59bf486d1f68c7c3acb454"
+          "log_sha256": "4ec3cbb2b0f46621ca6e2fb336afce987ce4ccd14178a9d08df8cbcd539a3109"
         }
       ]
     },
@@ -615,10 +630,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: as printed, the two types differ only where one has `known.carrying_mul-low.result.0`",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "bbf804179d2f8111e752a46d20aaf650762ae133b80e8fdc3b18aebf5e7e36ec"
+          "log_sha256": "587eefed557174c213d4594c63c1ec05b4b3fdef97340379941f7e22790371a5"
         },
         {
           "id": "long_word_wrong_endian",
@@ -628,10 +643,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: `bytes-long_word` has goals that its tactic doesn't prove",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "2bdbd8452d99d27769e5abb29469109a5193a6870f17b353799868b5ac10802a"
+          "log_sha256": "161b69255ca9b1f55aa1fc4f64b924f678e24e315912bb71b1246c2f9332e6c1"
         },
         {
           "id": "control_xor_halves_commuted",
@@ -641,10 +656,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: computed as far as they go, the two types first differ where one has `known.carrying_mul-low.result.1` (expected) and the other has `known.carrying_mul-low.result.0` (found)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "bd399aaf96098093750865744d92f30620090b06fff866927877a2fb41b24e10"
+          "log_sha256": "91a63d4e49e5f3ac3b1fba46406f61ae6a8d79f906bdb64736c651d71742c1c1"
         }
       ]
     },
@@ -696,28 +711,33 @@
           "status": "counterexample",
           "category": "counterexample",
           "diagnostic": "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.",
-          "witness": {
-            "actual": null,
-            "assignments": {
-              "256 ^ word_bytes known.target": "18446744073709551616",
-              "cond {A = ℕ} known.eq.result 1 0": "1",
-              "differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)": "0",
-              "generics.T-PartialEq.eq known.element-a.value known.element-b.value": "true",
-              "known.count.result": "1",
-              "known.eq.result": "true",
-              "known.i.result": "1",
-              "known.len-3.result": "1",
-              "known.target.pointer_size": "bits64",
-              "length known.args.a.now": "1",
-              "word_bytes known.target": "8"
-            },
-            "expected": null,
-            "inputs": {},
-            "raw": "the goal fails, where it asks for `known.count.result + differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now) ≡ differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      at `differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)` = `0`, `differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      = `0`, `known.count.result` = `1`, `known.i.result` = `1`, `generics.T-PartialEq.eq known.element-a.value known.element-b.value` = `true`, `length known.args.a.now` = `1`\n      `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.eq.result` = `true`, `cond {A = ℕ} known.eq.result 1 0` = `1`, `known.len-3.result` = `1`, and 14 more terms\n      long terms are shown computed here, as a hole's goal is\n      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`\n      (to paste this, add: from RattleLanguage.Target use bits64, word_bytes; from native.List use drop; from std.Bool use cond)"
-          },
+          "witnesses": [
+            {
+              "assignments": {
+                "256 ^ word_bytes known.target": "18446744073709551616",
+                "cond {A = ℕ} known.eq.result 1 0": "1",
+                "differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)": "0",
+                "generics.T-PartialEq.eq known.element-a.value known.element-b.value": "true",
+                "known.count.result": "1",
+                "known.eq.result": "true",
+                "known.i.result": "1",
+                "known.len-3.result": "1",
+                "known.target.pointer_size": "bits64",
+                "length known.args.a.now": "1",
+                "word_bytes known.target": "8"
+              },
+              "goal": null,
+              "goal_id": 1,
+              "independently_replayed": false,
+              "inputs": {},
+              "kind": "symbolic_assignment",
+              "preconditions_validated": false,
+              "raw": "nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.count.result + differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now) ≡ differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      at `differing generics.T-PartialEq.eq (drop known.i.result known.args.a.now) (drop known.i.result known.args.b.now)` = `0`, `differing generics.T-PartialEq.eq known.args.a.now known.args.b.now`\n      = `0`, `known.count.result` = `1`, `known.i.result` = `1`, `generics.T-PartialEq.eq known.element-a.value known.element-b.value` = `true`, `length known.args.a.now` = `1`\n      `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.eq.result` = `true`, `cond {A = ℕ} known.eq.result 1 0` = `1`, `known.len-3.result` = `1`, and 14 more terms\n      long terms are shown computed here, as a hole's goal is\n      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`\n      (to paste this, add: from RattleLanguage.Target use bits64, word_bytes; from native.List use drop; from std.Bool use cond)"
+            }
+          ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "4a14911754e1c4378821a03abbd31e5d41d091b7c3534a9c2b7d972ab1db1873"
+          "log_sha256": "6d816a4e83cd99de7995a13e792e1da80c0b91b2bcacf4e81091bc96da888a67"
         },
         {
           "id": "levenshtein_drops_insert_delete",
@@ -727,10 +747,10 @@
           "status": "proof_rejected",
           "category": "proof_rejected",
           "diagnostic": "error: module `Rattle.strsim.crate.needs` has no `rows-next_levenshtein-overflow_add-left-2-goal` that can be named from here (did you mean `rows-next_levenshtein-overflow_add-left-goal`?). Further on in this line, not found: `rows-next_levenshtein-overflow_add-left-3-goal` (did you mean `rows-next_levenshtein-overflow_add-left-goal`?)",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "ef53adccf0081a633ef66304052bdd50f1fc14bcbbdcce5de8c92858546d6fd9"
+          "log_sha256": "eddcbd317f4da2d5968ee545a5a76222e9e9c1144a0ccaf49f7bb95e078cb61f"
         },
         {
           "id": "control_min_operands_commuted",
@@ -740,10 +760,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: under `only` the hypotheses are just those that the goal binds: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.columns.left` = 18446744073709551615, `address_space known.target` = 18446744073709551616. It read 4 hypotheses about numbers. 3 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "52e3f0f55ee85aeb380ecf1379f302b1436858ba91d292564e970c7697483fac"
+          "log_sha256": "c1ede75e5d7b65d72b0b43601462135d231d6189c8f0a8f7b9f106d7685ec9cb"
         }
       ]
     },
@@ -795,10 +815,10 @@
           "status": "proof_inconclusive",
           "category": "proof_inconclusive",
           "diagnostic": "error: `impl-Parser-advance` has goals that its tactic doesn't prove",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "faeff1dda50429c160fba1618f700ee1ad80b1985e67ef95fef1e190f1dec5ba"
+          "log_sha256": "9db6c58b21e38d07d06211f65b8153f6e2329b30f82acf7fce1008ad5fbb4e2b"
         },
         {
           "id": "tail_predicate_wrong_range",
@@ -808,23 +828,28 @@
           "status": "counterexample",
           "category": "counterexample",
           "diagnostic": "error: `slice-is_tail` has goals that its tactic doesn't prove",
-          "witness": {
-            "actual": null,
-            "assignments": {
-              "Prim.Native.Nat.◌%◌ known.args.byte 64": "0",
-              "Prim.Native.Nat.◌/◌ known.args.byte 64": "3",
-              "known.args.byte": "192",
-              "native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3": "std.Bool.true"
-            },
-            "expected": null,
-            "inputs": {
-              "byte": "192"
-            },
-            "raw": "The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.byte 192`, at `known.args.byte` = `192`, `Prim.Native.Nat.◌/◌ known.args.byte 64` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌/◌ known.args.byte 64) 3`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.byte 64` = `0`"
-          },
+          "witnesses": [
+            {
+              "assignments": {
+                "Prim.Native.Nat.◌%◌ known.args.byte 64": "0",
+                "Prim.Native.Nat.◌/◌ known.args.byte 64": "3",
+                "known.args.byte": "192",
+                "native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3": "std.Bool.true"
+              },
+              "goal": "returns",
+              "goal_id": 1,
+              "independently_replayed": false,
+              "inputs": {
+                "byte": "192"
+              },
+              "kind": "concrete_input",
+              "preconditions_validated": false,
+              "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ known.args.byte 192`, at `known.args.byte` = `192`, `Prim.Native.Nat.◌/◌ known.args.byte 64` = `3`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌/◌ known.args.byte 64) 3`\n      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌/◌ known.args.byte 64) 3` = `std.Bool.true`, `Prim.Native.Nat.◌%◌ known.args.byte 64` = `0`"
+            }
+          ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "382794094fb9a1b75d36620bb2a6c975dbae144c33d04376290cb36369aaafd6"
+          "log_sha256": "2e084a0bef8b817575a00c2a2f6c2c958ba2e848db18fa91b566d6f331ad7e3b"
         },
         {
           "id": "control_ascii_bound_rewritten",
@@ -834,10 +859,10 @@
           "status": "survived",
           "category": "accepted",
           "diagnostic": "mutated package still passed proof checking",
-          "witness": null,
+          "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "91f9d8226ffbe3da4634e0ec7bf350ef660f82e6215a030bd868585fde7000f6"
+          "log_sha256": "38c54a2429ef1d1f5a7e1686d1c611fd8175427611275b86ccb5029b76bde59b"
         }
       ]
     }

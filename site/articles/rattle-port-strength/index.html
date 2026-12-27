@@ -114,12 +114,15 @@
         Exit policy is selectable: by default <code>proof_rejected</code> and
         <code>proof_inconclusive</code> count as proof-check failures; <code>--strict</code> rejects
         <code>proof_inconclusive</code>; <code>--require-counterexample</code> accepts only semantic
-        counterexamples. Counterexample rows in the public report include a structured
-        <code>witness</code> (<code>inputs</code>, <code>assignments</code>, nullable
-        <code>expected</code>/<code>actual</code>, <code>raw</code>) with
-        <code>witness_source: "verifier"</code> and <code>independently_replayed: false</code>:
-        concrete values are visible and re-checkable, but automatic native-test replay is not
-        implemented yet.
+        counterexamples. Counterexample rows in the public report include a per-goal
+        <code>witnesses</code> array (<code>goal_id</code>, <code>goal</code>, <code>kind</code>,
+        <code>inputs</code>, <code>assignments</code>, <code>raw</code>) with
+        <code>preconditions_validated: false</code>, <code>independently_replayed: false</code> and
+        <code>witness_source: "verifier"</code>. Multiple failed goals are kept separately rather
+        than merged. Witness <code>kind</code> separates <code>concrete_input</code> (function
+        arguments), <code>symbolic_assignment</code> (internal expressions only), and
+        <code>constant_contradiction</code> (no assignments). Concrete values are visible and
+        re-checkable, but automatic native-test replay is not implemented yet.
       </p>
       <pre><code>dp strength rattle-ledger-core --rattle-dir /path/to/rattle
 dp strength --workspace /path/to/port-repo --plan plan.json --out result.json</code></pre>

@@ -579,7 +579,7 @@ fn check_locked_regression_isolates_multiple_versions_of_same_crate() {
 
 [[package]]
 name = "demo-crate"
-version = "1.0.0"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1111111111111111111111111111111111111111111111111111111111111111"
 
@@ -616,6 +616,12 @@ checksum = "2222222222222222222222222222222222222222222222222222222222222222"
             "items": [{
                 "package": "demo-crate",
                 "version": "1.0.0",
+                "property": "P",
+                "status": "proved",
+                "method": "rattle"
+            }, {
+                "package": "demo-crate",
+                "version": "2.0.0",
                 "property": "P",
                 "status": "proved",
                 "method": "rattle"
