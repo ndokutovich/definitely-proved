@@ -80,3 +80,17 @@ with separate `native_tests`, `bounded_enumeration`, `rattle_check`, `mutation_r
 Result: original — `accepted / theorem_verified`; all 6 mutants — `rejected / proof_failure`;
 0 build/tool errors. Concrete difference witnesses come from the bounded finite-domain enumeration
 (`witness.difference` and `witness.contract_violation`); Rattle rejection is universal under the contract.
+
+## Semantic mutation plan
+
+`strength.json` is the public `dp strength` plan for this package: three semantic mutants
+(`low_branch_returns_high`, `high_branch_returns_low`, `inside_returns_low`) and one
+behavior-preserving equivalent control (`equivalent_swap_low_comparison`).
+
+```sh
+dp strength contracts/clamp --rattle-dir /path/to/rattle
+```
+
+`out/strength.json` (schema `definitely-proved.strength.v3`) records all three semantic mutants as
+`counterexample` with concrete verifier witnesses (for example `inside_returns_low`:
+`low = 0`, `value = 1`, `high = 1`) and the equivalent control as `survived`.

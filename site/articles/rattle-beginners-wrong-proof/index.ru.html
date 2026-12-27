@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Первое неверное доказательство: контракт, который принимает сломанную реализацию · Definitely Proved</title>
+  <title>Твой первый слабый контракт: когда сломанная реализация проходит верификацию · Definitely Proved</title>
   <meta name="description" content="Пошаговый разбор слабого контракта Rattle, который принимает сломанную реализацию clamp, как исправить его точной спецификацией и как dp strength находит слабые контракты с помощью семантических мутантов и эквивалентных контролей.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Первое неверное доказательство: контракт, который принимает сломанную реализацию">
+  <meta property="og:title" content="Твой первый слабый контракт: когда сломанная реализация проходит верификацию">
   <meta property="og:description" content="Доказательство может пройти со сломанной реализацией, если контракт слишком слаб. Исправляем спецификацию и проверяем контракт через dp strength.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-wrong-proof/index.ru.html">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -35,7 +35,7 @@
         <span class="pill">СЛАБЫЕ КОНТРАКТЫ</span>
         <span class="pill green">МУТАЦИИ</span>
       </div>
-      <h1>Первое неверное доказательство: контракт, который принимает сломанную реализацию</h1>
+      <h1>Твой первый слабый контракт: когда сломанная реализация проходит верификацию</h1>
       <p class="lede">Доказательство может быть принято и всё равно не защищать тебя. Начнём с <code>clamp</code>, напишем контракт, который выглядит разумно, и увидим, как сломанная реализация его проходит. Затем исправим контракт и подключим <code>dp strength</code>, чтобы замкнуть цикл.</p>
       <p class="note"><strong>Главный вопрос:</strong> как доказательство может пройти со сломанной реализацией и как поймать слабый контракт?</p>
       <p class="note"><strong>Rattle для новичков · часть 4 из 4.</strong>
@@ -107,9 +107,16 @@ pub fn clamp(low: u32, value: u32, high: u32) -> u32
         <li><strong>Эквивалентный контроль</strong> (<code>kind: equivalent</code>) — переписывание, сохраняющее поведение: перестановка операндов <code>+</code> или переименование переменной цикла. Он должен проходить; если он валит proof-проверку, доказательство чувствительно к форме реализации, и команда завершается ненулевым кодом с отдельной диагностикой.</li>
       </ul>
       <p>Результаты учитываются раздельно: <code>counterexample</code> (со структурированным witness), <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>survived</code>, <code>compile_error</code>, <code>timeout</code>, <code>tool_error</code>. Упавший семантический мутант — полезный сигнал; упавший эквивалентный контроль — предупреждение о хрупкости доказательства.</p>
-      <p>Воспроизводимая публичная команда использует план ledger-core из реестра:</p>
-      <pre><code class="language-sh">dp strength rattle-ledger-core --rattle-dir "$RATTLE"</code></pre>
-      <p>Она читает <code>rattle-libs/rattle-ledger-core/strength.json</code> и записывает <code>rattle-libs/rattle-ledger-core/out/strength.json</code>. В нашей истории контракт бюджета для <code>rattle-budget</code> принял <code>return 0</code>, потому что оба условия были верхними границами; мутационная проверка вскрыла пробел, точное равенство отвергло мутанта, а текущий набор ledger-core содержит 12 семантических мутантов, уронивших proof-проверку, и один выживший эквивалентный контроль. (Смотри <a href="../contract-strength/index.ru.html">кейс силы контракта</a>.)</p>
+      <p>У пакета <code>clamp</code> из этой статьи теперь есть собственный публичный план мутаций:</p>
+      <pre><code class="language-sh">dp strength contracts/clamp --rattle-dir "$RATTLE"</code></pre>
+      <p>Он читает <code>contracts/clamp/strength.json</code> и записывает <code>contracts/clamp/out/strength.json</code>. План объявляет три семантических мутанта и один эквивалентный контроль:</p>
+      <ul>
+        <li><code>low_branch_returns_high</code> — при <code>value &lt; low</code> вернуть <code>high</code> вместо <code>low</code>;</li>
+        <li><code>high_branch_returns_low</code> — при <code>value &gt; high</code> вернуть <code>low</code> вместо <code>high</code>;</li>
+        <li><code>inside_returns_low</code> — при <code>low ≤ value ≤ high</code> вернуть <code>low</code> вместо <code>value</code>;</li>
+        <li><code>equivalent_swap_low_comparison</code> — переписать <code>value &lt; low</code> как <code>low &gt; value</code>.</li>
+      </ul>
+      <p>С точным контрактом все три семантических мутанта валят proof-проверку как <code>counterexample</code> с конкретными witness верификатора (для <code>inside_returns_low</code>: <code>low = 0</code>, <code>value = 1</code>, <code>high = 1</code>), а эквивалентный контроль выживает. Со слабым контрактом с двумя границами <code>inside_returns_low</code> удовлетворяет обоим ограничениям и прошёл бы proof-проверку как <code>survived</code>. Тот же запуск проверяет и пакет <a href="../rattle-ledger/index.ru.html">ledger-core</a> из реестра (12 семантических мутантов и один эквивалентный контроль). (Смотри также <a href="../contract-strength/index.ru.html">кейс силы контракта</a> и <a href="https://github.com/ndokutovich/definitely-proved/blob/main/contracts/clamp/out/strength.json">отчёт clamp strength</a>.)</p>
 
       <h2>Чек-лист перед доверием зелёному доказательству</h2>
       <ol>
