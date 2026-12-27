@@ -32,6 +32,8 @@ const files = [
   "articles/rattle-ecosystem/index.ru.html",
   "articles/rattle-port-strength/index.html",
   "articles/rattle-port-strength/index.ru.html",
+  "articles/rattle-proof-stability/index.html",
+  "articles/rattle-proof-stability/index.ru.html",
   "favicon.svg",
   "metrics.json",
   "compat/index.html",
@@ -103,7 +105,7 @@ check(index.includes('id="articles"'), "landing page missing articles section");
 check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
 
 const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
-for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/"]) {
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/", "./rattle-proof-stability/"]) {
   check(catalog.includes(marker), "articles catalog missing marker: " + marker);
 }
 for (const target of [
@@ -114,6 +116,7 @@ for (const target of [
   "articles/check-locked/",
   "articles/kani-vs-rattle/",
   "articles/rattle-ledger/",
+  "articles/rattle-proof-stability/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
@@ -202,6 +205,15 @@ const articleMarkers = {
     "third-party ports rebuilt and probed", "18/18", "adler2-rattle", "utf8parse-rattle",
     "dp strength", "compile_error", "semantic mutants failed proof checking", "Equivalent controls",
     "Not an exhaustive score",
+  ],
+  "articles/rattle-proof-stability/index.html": [
+    "How Well Do Formal Proofs Survive Refactoring? We Tested Nine Rattle Ports",
+    "verifier_confirmed",
+    "candidate",
+    "witness_confidence",
+    "dp strength",
+    "equivalent control",
+    "five of those nine pairs",
   ],
   "articles/rattle-ecosystem/index.html": [
     "A week of Rattle: 900 repositories, 78 port candidates, and what is actually proved",

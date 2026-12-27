@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Well Do Formal Proofs Survive Refactoring? We Tested Nine Rattle Ports · Definitely Proved</title>
+  <meta name="description" content="We tried 18 deliberate bugs and nine refactorings across nine Rattle ports. Proof checking failed on every bug and six of the refactorings.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How Well Do Formal Proofs Survive Refactoring? We Tested Nine Rattle Ports">
+  <meta property="og:description" content="We tried 18 deliberate bugs and nine refactorings across nine Rattle ports. Proof checking failed on every bug and six of the refactorings.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-proof-stability/">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">PROOF STABILITY</span>
+        <span class="pill">NINE PORTS</span>
+        <span class="pill">REFACTORING</span>
+        <span class="pill green">MEASURED</span>
+      </div>
+      <h1>How Well Do Formal Proofs Survive Refactoring? We Tested Nine Rattle Ports</h1>
+      <p class="lede">We tried 18 deliberate bugs and nine refactorings across nine Rattle ports. Proof checking failed on every bug and six of the refactorings.</p>
+      <p class="note"><strong>Main question:</strong> how fragile are existing Rattle proofs when behavior-preserving code changes?</p>
+      <p>We edited the same function twice in a third-party Rattle port of the Rust library <code>byteorder</code>. In one copy, we made <code>swap_all</code> skip the byte swap entirely. In the other, we just renamed the loop index from <code>i</code> to <code>j</code>. Rattle rejected the port author’s original proof both times.</p>
+
+      <p class="note"><em>We use AI agents to develop Definitely Proved, our tooling for Rattle. An AI assistant drafted this article from our experiment reports.</em></p>
+<p>
+        The missing byte swap was easy to explain. But why did the rename matter? The loop still visited the same elements in the same order. The proof, though, referred to <code>loop-i</code> by name. After the rename, that reference no longer resolved.
+      </p>
+<p>
+        If you were reviewing those two changes, you’d want to send them back for very different reasons. One needs a working byte swap. The other needs a proof that can find its loop again.
+      </p>
+<h2>Why we tried breaking the ports</h2>
+<p>
+        We started <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> to explore whether people could maintain correctness contracts for Rust dependencies outside the crates themselves. Along the way we found a collection of independently maintained <a href="https://github.com/anthropics/rattle">Rattle</a> ports of popular Rust libraries.
+      </p>
+<p>
+        A port gives you a new implementation with its own specification. Rattle turns contracts into proof obligations over an intermediate representation of the program. When a proof passes, the interesting question for a caller is what the author actually asked the checker to establish.
+      </p>
+<p>
+        We’d already learned this lesson in our own code. A budgeting function was supposed to return a rounded share, capped at a limit. Our first contract said the result couldn’t exceed the cap or the rounded share.
+      </p>
+<p>
+        For a budget of 100 split four ways with a cap of 20, the right answer is 20. Returning zero satisfies both upper bounds. In fact, for unsigned inputs, a function that always returns zero passes those two checks everywhere.
+      </p>
+<p>
+        We tried it. The proof passed. Once we required the result to equal the smaller of the two values, the zero implementation stopped passing.
+      </p>
+<p>
+        That gave us a question to ask about the ports. If we changed a calculation in a way that mattered to callers, would the existing proof still go through?
+      </p>
+<h2>Two bad edits and one control</h2>
+<p>
+        We picked eight crates that had both a contract in our registry and a matching Rattle port, plus a ninth from our compatibility experiments. All nine ports came from <a href="https://github.com/jiayaoqijia">one developer</a>. We chose them for their overlap with our work, so they share both a selection bias and an author.
+      </p>
+<p>
+        We first built the unchanged targets with the same Rattle commit and Bazel version. All nine passed. Then we made one edit at a time in an isolated copy, leaving the proofs in place.
+      </p>
+<p>
+        For each port, we chose two edits intended to break behavior. We changed a checksum modulus, reversed byte order, and made a Hamming distance routine count equal positions, among other changes.
+      </p>
+<p>
+        We also picked one edit per port that we expected to preserve behavior. We swapped operands of integer XOR, introduced a local binding, or rewrote a byte comparison. These were hand-selected controls. We didn’t independently prove their equivalence.
+      </p>
+<p>
+        We recorded compilation failures, timeouts, and tool errors separately. In the 27 mutated runs (nine baselines passed separately), none ended in a compilation failure, timeout, or tool error.
+      </p>
+<h2>What the checker told us</h2>
+<p>
+        <strong>All 18 deliberate bugs interrupted proof checking.</strong> The diagnostics fell into three groups.
+      </p>
+<ul>
+  <li><strong>5</strong> produced a structured verifier witness in our report: four are <code>verifier_confirmed</code>, and one is <code>candidate</code>.</li>
+  <li><strong>8</strong> triggered a rejected proof term, reference, or type (<code>proof_rejected</code>).</li>
+  <li><strong>5</strong> left the prover unable to close a goal (<code>proof_inconclusive</code>).</li>
+</ul>
+<p>
+        The first group deserves a closer look. In the Adler-32 port, we changed the modulus used to extract the low half of a checksum. The verifier supplied a particularly convenient input, 65,536.
+      </p>
+<pre><code>65,536 mod 65,536 = 0
+65,536 mod 65,535 = 1</code></pre>
+<p>
+        You can see the difference without installing the toolchain.
+      </p>
+<p>
+        The Hamming distance diagnostic was harder to interpret. It supplied values for intermediate expressions and warned that the assignments might not establish a violation. The report keeps it as a <code>symbolic_assignment</code> with <code>witness_confidence: candidate</code> and <code>verifier_caveat: true</code>, because Rattle itself says these assignments may not break the goal. The other four port witnesses are concrete inputs or a constant contradiction and are marked <code>verifier_confirmed</code>. We haven’t independently replayed any of the five, so <code>independently_replayed</code> is still <code>false</code> for all of them.
+      </p>
+<h2>What <code>dp strength</code> showed us</h2>
+<p>
+        The experiment was not a manual Bazel session. Each port has a JSON mutation plan; one command proves the baseline, applies each edit in an isolated copy, runs Rattle with a timeout, and writes the report. For the <code>byteorder</code> port:
+      </p>
+<pre><code>dp strength --workspace ./byteorder-rattle \
+  --plan plans/byteorder.json --rattle-dir &quot;$RATTLE&quot; --out byteorder.json</code></pre>
+<p>
+        Actual console output, with long diagnostic lines trimmed:
+      </p>
+<pre><code>strength external/byteorder-rattle: baseline=accepted total=3 counterexample=0 proof_rejected=3 proof_inconclusive=0 survived=0 compile_error=0 timeout=0 tool_error=0 controls_total=1 controls_survived=0
+  read_into_flips_endianness [semantic]: proof_rejected (proof_rejected) - error: as printed, the two types first differ ...
+  swap_all_is_noop [semantic]: proof_rejected (proof_rejected) - error: record `Rattle.byteorder.crate.needs.slices-swap_all-known-5` has no field `swap-numbers`
+  control_alpha_rename_swap_loop [equivalent]: proof_rejected (proof_rejected) - error: `loop-i` is not a field of record `slices-swap_all-given` (did you mean `loop-j`?)
+dp: strength check: 1 equivalent control(s) caused proof checking to fail ... - proof checking is sensitive to implementation form</code></pre>
+<p>
+        For <code>adler2</code>, the JSON report contains the structured witness quoted above:
+      </p>
+<pre><code>{
+  &quot;id&quot;: &quot;from_checksum_wrong_mask&quot;,
+  &quot;status&quot;: &quot;counterexample&quot;,
+  &quot;witnesses&quot;: [{
+    &quot;goal_id&quot;: 1,
+    &quot;goal&quot;: &quot;returns&quot;,
+    &quot;kind&quot;: &quot;concrete_input&quot;,
+    &quot;inputs&quot;: {&quot;sum&quot;: &quot;65536&quot;},
+    &quot;witness_confidence&quot;: &quot;verifier_confirmed&quot;,
+    &quot;verifier_caveat&quot;: false,
+    &quot;preconditions_validated&quot;: false,
+    &quot;independently_replayed&quot;: false
+  }]
+}</code></pre>
+<p>
+        The report does not collapse these into one “killed” number: <code>counterexample</code>, <code>proof_rejected</code>, and <code>proof_inconclusive</code> are separate; <code>witness_confidence</code> separates confirmed from candidate; and a failed equivalent control makes the command exit non-zero. That is the output we want a reviewer to see.
+      </p>
+<h2>The controls changed our interpretation</h2>
+<p>
+        Only three of the nine control edits passed with the existing proofs.
+      </p>
+<p>
+        The IPv4 netmask proof survived when we gave an intermediate value a name. The UTF-8 parser proof survived changing <code>byte &lt; 0x80</code> to <code>byte &lt;= 0x7f</code>. The Adler-32 proof survived swapping the operands of an addition.
+      </p>
+<p>
+        The other six failed. Four triggered proof rejections and two left unresolved goals.
+      </p>
+<p>
+        We could make a closer comparison because each control touched the same function as one deliberate bug. <strong>In five of those nine pairs, the two edits produced the same diagnostic category.</strong>
+      </p>
+<p>
+        The byte swap and the loop rename were one pair. In the FNV hash step, changing the multiplication constant and swapping the operands of XOR both left the proof inconclusive. In the IPv4 netmask function, the two outcomes were easier to tell apart. Ignoring the prefix length produced a witness. Introducing a local binding passed.
+      </p>
+<p>
+        Those are nine comparisons, far too few to estimate how often refactoring breaks Rattle proofs. They were enough to change how we read our own CI results.
+      </p>
+<h2>What we want a code reviewer to see</h2>
+<p>
+        Imagine asking an agent to simplify a function while keeping its contract intact. The agent returns a patch. CI says the proof failed.
+      </p>
+<p>
+        The first thing I’d want to know is whether there’s an input I can run. If there is, I can compare the original and edited functions on it. If the diagnostic names a missing proof reference, I can inspect that reference before asking the agent to rewrite the algorithm. If the tactic simply ran out of ideas, the verdict is still open.
+      </p>
+<p>
+        That’s why our mutation runner, <code>dp strength</code>, now reports the controls separately. A failed control makes the command exit unsuccessfully even if every deliberately broken implementation also failed proof checking. We want the reviewer to see both outcomes.
+      </p>
+<p>
+        The next experiment I’d like to run starts with the six failed controls. Freeze the refactored code and the specification. Let an agent change only the proof. Measure how often it succeeds, how long it takes, and whether the repaired proof still catches the original bug.
+      </p>
+<p>
+        For anyone maintaining verified software, I’m curious about one practical question. <strong>What’s the smallest behavior-preserving edit that forced you to repair a proof?</strong>
+      </p>
+<hr>
+<p>
+        <em>Experiment notes, December 26, 2026.</em> We used Rattle commit <code>3237c1496</code> and Bazel 9.3.1. We tested rewritten Rattle ports. We didn’t rerun the authors’ Rust comparison suites or establish equivalence to the upstream crates. The <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rattle-ports-strength">public report</a> lists port commits, targets, edit descriptions, diagnostics, and log hashes. The exact third-party mutation plans and full logs remain private. Our <a href="https://github.com/ndokutovich/definitely-proved/tree/main/rattle-libs/rattle-ledger-core">own ledger example</a> includes a mutation plan and the resulting report.
+      </p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · proof stability under refactoring</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>
