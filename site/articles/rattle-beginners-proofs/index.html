@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Is a Proof? A Rattle Guide for Absolute Beginners · Definitely Proved</title>
+  <meta name="description" content="Imagine a calculator that adds two numbers. A test checks 2 + 2 = 4. A proof explains why the rule works for every pair of numbers the calculator accepts, not just the ones we happened to try.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What Is a Proof? A Rattle Guide for Absolute Beginners">
+  <meta property="og:description" content="Imagine a calculator that adds two numbers. A test checks 2 + 2 = 4. A proof explains why the rule works for every pair of numbers the calculator accepts, not just the ones we happened to try.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-proofs/">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">RATTLE FOR BEGINNERS</span>
+        <span class="pill">PART 1 OF 3</span>
+        <span class="pill">PROOF BASICS</span>
+        <span class="pill green">START HERE</span>
+      </div>
+      <h1>What Is a Proof? A Rattle Guide for Absolute Beginners</h1>
+      <p class="lede">Imagine a calculator that adds two numbers. A test checks 2 + 2 = 4. A proof explains why the rule works for every pair of numbers the calculator accepts, not just the ones we happened to try.</p>
+      <p class="note"><strong>Main question:</strong> What is a proof, what kinds of checks exist, and what does a proof not promise?</p>
+      <p class="note"><strong>Rattle for Beginners · Part 1 of 3.</strong>
+        <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
+        <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
+        <a href="../rattle-beginners-symbols/">3. AnTT symbols</a></p>
+
+      <h2>Start with a school example</h2>
+<p>You want to know whether a machine always returns the larger of two numbers.</p>
+<p>One way is to try a few examples: <code>max(1, 2) = 2</code>, <code>max(7, 3) = 7</code>, <code>max(5, 5) = 5</code>. That is useful, but it is not a proof. Maybe the machine has a special bug at <code>max(10, 9)</code> that we never tried.</p>
+<p>A proof is different. You write down a rule that covers <em>all</em> allowed inputs. Then a proof checker verifies every logical step from the rule to the answer. If the checker accepts the proof, there is no untested input left inside the rule's scope.</p>
+<h2>Four ways to check a program</h2>
+<p>Here is the same question — “does this program do the right thing?” — answered four ways.</p>
+<div class="table-scroll"><table>
+<tr><th>Way</th><th>What it does</th><th>What it gives you</th><th>Where it can fail</th></tr>
+<tr><td>Example / test</td><td>Runs a few chosen inputs</td><td>Fast feedback: “these inputs worked”</td><td>Misses inputs nobody tried</td></tr>
+<tr><td>Property test</td><td>Runs many generated inputs</td><td>Better chance of catching a bug</td><td>Still a finite sample</td></tr>
+<tr><td>Bounded model checking (Kani)</td><td>Explores program paths within a bound and assumptions</td><td>A counterexample if one exists in the covered region; otherwise a bounded result</td><td>Larger inputs or longer runs are outside the bound</td></tr>
+<tr><td>Formal proof (Rattle / AnTT)</td><td>Checks a logical proof for every input allowed by the contract</td><td>A statement about the whole allowed domain</td><td>Depends on the contract being right and on trust boundaries</td></tr>
+</table></div>
+<p>None of these is “the best” in every situation. They answer different questions. A test asks “did this one input work?”. A bounded check asks “did every path up to this limit work?”. A proof asks “does the stated property follow from the stated assumptions for every allowed input?”.</p>
+<p>There is a fifth useful habit: <strong>mutation testing</strong>. You change the program on purpose and check whether the proof notices. If the proof still passes a wrong program, the specification may be too weak. If the proof fails even for a harmless rewrite, the proof may be tied to the code's shape. That is why our mutation runs report wrong edits and behavior-preserving controls separately.</p>
+<h2>What Rattle actually is</h2>
+<p>Rattle is a Rust-like language for writing programs together with their specifications and proofs. A small Rattle package has three kinds of files:</p>
+<div class="table-scroll"><table>
+<tr><th>File</th><th>What it contains</th></tr>
+<tr><td><code>src/lib.rt</code></td><td>The program. It looks like Rust, with <code>requires { ... }</code> before a function and <code>ensures { ... }</code> after it</td></tr>
+<tr><td><code>specs/Lib.antt</code></td><td>The mathematical meaning: small named functions such as <code>clamp low value high</code></td></tr>
+<tr><td><code>proofs/Lib.antt</code></td><td>Proof instructions. A simple package can start with one automatic tactic line</td></tr>
+</table></div>
+<p>Rattle turns contracts into proof obligations over an intermediate representation of the program (its MIR). The proof checker works in <strong>AnTT</strong>, a proof assistant. A package is verified when the checker accepts every proof obligation. In our repository, <code>dp verify</code> runs the pinned Rattle toolchain and writes the result to <code>out/verify.json</code>.</p>
+<p>Rattle is not a magic bug detector. It is a careful bookkeeper: you state the rules, and it checks whether your argument follows those rules.</p>
+<h2>What a proof does NOT promise</h2>
+<p>This list is as important as the proof itself.</p>
+<ul>
+  <li><strong>It does not prove your specification is what you wanted.</strong> A budgeting function once had a contract with only two upper bounds: “result is at most the cap” and “result is at most the fair share”. Returning zero satisfied both. Rattle proved the contract. The contract was simply too weak. Once we required the exact result, zero stopped passing.</li>
+  <li><strong>It does not prove the whole crate.</strong> A contract names a scope: one function, one instantiation, one declared assumption. <code>clamp</code> at <code>u32</code> does not automatically prove every generic instantiation or every other function in the crate.</li>
+  <li><strong>It does not prove that two programs are the same.</strong> A Rattle port may be rewritten or adapted from Rust. A proof about the port does not by itself prove that the port is equivalent to the upstream Rust crate.</li>
+  <li><strong>It does not prove performance, memory layout, or an entire application.</strong> It proves the property in the contract, under the stated preconditions, trust boundaries, and machine model.</li>
+  <li><strong>It does not prove the proof survives a refactor.</strong> A harmless rename can break a proof that refers to a loop variable by name. That is a proof-maintenance issue, not necessarily a bug in the program.</li>
+  <li><strong>It does not prove anything useful from an impossible precondition.</strong> If <code>requires</code> says <code>false</code> (or an unsatisfiable condition), the function can never be called legally, so every <code>ensures</code> is vacuously true.</li>
+</ul>
+<p>A failed proof check is also not automatically a bug. The checker can fail because the program is wrong, because the specification is wrong, because a hypothesis is missing, or because the tactic ran out of ideas. Our tooling separates those outcomes: <code>counterexample</code>, <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>compile_error</code>, <code>timeout</code>, and <code>tool_error</code>.</p>
+<h2>The short version</h2>
+<p>A proof is a checked argument, not a pile of examples. Its power comes from covering all allowed inputs; its limits come from the specification, preconditions, and trusted tools. A useful proof is one whose statement you actually want.</p>
+<p><em>Rattle for Beginners, part 1 of 3. Next: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-symbols/">AnTT Symbols Cheat Sheet</a>.</em></p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rattle for Beginners · proof basics</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

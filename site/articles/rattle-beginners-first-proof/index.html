@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your First Rattle Proof: Code, Contract, and Specification · Definitely Proved</title>
+  <meta name="description" content="In part 1 we saw why a proof is different from a test. Now let&#x27;s write one. We will use a tiny function that keeps a number inside an interval: `clamp(low, value, high)`.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Your First Rattle Proof: Code, Contract, and Specification">
+  <meta property="og:description" content="In part 1 we saw why a proof is different from a test. Now let&#x27;s write one. We will use a tiny function that keeps a number inside an interval: `clamp(low, value, high)`.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-first-proof/">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">RATTLE FOR BEGINNERS</span>
+        <span class="pill">PART 2 OF 3</span>
+        <span class="pill">FIRST PROOF</span>
+        <span class="pill green">CODE</span>
+      </div>
+      <h1>Your First Rattle Proof: Code, Contract, and Specification</h1>
+      <p class="lede">In part 1 we saw why a proof is different from a test. Now let's write one. We will use a tiny function that keeps a number inside an interval: <code>clamp(low, value, high)</code>.</p>
+      <p class="note"><strong>Main question:</strong> How do I write a tiny Rattle program, its contract, and its proof?</p>
+      <p class="note"><strong>Rattle for Beginners · Part 2 of 3.</strong>
+        <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
+        <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
+        <a href="../rattle-beginners-symbols/">3. AnTT symbols</a></p>
+
+      <h2>What the function should do</h2>
+<p><code>clamp</code> takes three numbers: a lower bound, a value, and an upper bound. It returns:</p>
+<ul>
+  <li><code>low</code> if <code>value</code> is too small;</li>
+  <li><code>high</code> if <code>value</code> is too large;</li>
+  <li><code>value</code> if it is already inside the interval.</li>
+</ul>
+<p>We require <code>low ≤ high</code>, so the interval is not backwards. If <code>low = 10</code>, <code>value = 4</code>, <code>high = 20</code>, the answer is <code>10</code>. If <code>value = 25</code>, the answer is <code>20</code>. If <code>value = 12</code>, the answer is <code>12</code>.</p>
+<p>The real, verified example in our repository lives in <code>contracts/clamp/</code>. It has three small files. Let's read them one by one.</p>
+<h2>Step 1: the program (<code>src/lib.rt</code>)</h2>
+<pre><code>#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -&gt; u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    if value &lt; low {
+        low
+    } else if value &gt; high {
+        high
+    } else {
+        value
+    }
+}</code></pre>
+<p>The body is ordinary Rust-like code: <code>if</code>, <code>&lt;</code>, <code>&gt;</code>, and a return value. The two special lines are the contract:</p>
+<ul>
+  <li><code>requires { low ≤ high }</code> — <strong>the caller's promise</strong>. “I only call you when the lower bound is not bigger than the upper bound.”</li>
+  <li><code>ensures { result ≡ specs.clamp low value high }</code> — <strong>the function's promise</strong>. “When I finish, my answer <code>result</code> equals this mathematical definition.”</li>
+</ul>
+<p><code>#[total]</code> says the function is meant to be total: it finishes and does not panic for the allowed inputs. For a simple branch-only function this is easy; loops will need an extra argument (a loop invariant and a measure) later.</p>
+<p>Notice the two different languages inside one file. The function body uses Rust comparisons (<code>&lt;</code>, <code>&gt;</code>). The contract clauses use AnTT (<code>≤</code>, <code>≡</code>). Mixing them up is the most common beginner mistake.</p>
+<h2>Step 2: the mathematical meaning (<code>specs/Lib.antt</code>)</h2>
+<p>A program can be written in many ways. A specification says what the answer <em>means</em>, without saying how to compute it.</p>
+<pre><code>from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp low value high =
+  cond (ltb value low) low
+    (cond (ltb high value) high value)</code></pre>
+<p>Read it from the inside out:</p>
+<ul>
+  <li><code>ℕ</code> means natural numbers: 0, 1, 2, and so on. A <code>u32</code> value is treated as a natural number inside the specification.</li>
+  <li><code>clamp : ℕ → ℕ → ℕ → ℕ</code> says: give me three natural numbers and I return one natural number.</li>
+  <li><code>ltb value low</code> returns a <code>Bool</code>: is <code>value</code> less than <code>low</code>? (<code>ltb</code> means “less-than Bool”.)</li>
+  <li><code>cond condition a b</code> is an expression for “if condition is true, return a; otherwise return b”.</li>
+  <li>So the definition says: if <code>value &lt; low</code>, return <code>low</code>; otherwise, if <code>high &lt; value</code>, return <code>high</code>; otherwise return <code>value</code>.</li>
+</ul>
+<p><code>abbrev pub</code> gives the definition a public name and lets the proof tactics unfold it. The imports at the top are needed because AnTT does not import <code>ℕ</code>, <code>ltb</code>, or <code>cond</code> automatically. Copying the import block from a working file is normal beginner practice.</p>
+<h2>Step 3: the proof (<code>proofs/Lib.antt</code>)</h2>
+<p>For this small function, the proof is one line:</p>
+<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<p><code>auto</code> is an automatic proof tactic. It knows simple arithmetic, comparisons, and <code>cond</code>, so it can close the goals generated by <code>clamp</code> by itself. If a goal is not solved automatically, Rattle prints the open goal; you can then add a lemma or answer that goal by hand.</p>
+<h2>How to run it</h2>
+<p>From the repository root, with a pinned Rattle checkout:</p>
+<pre><code>dp verify --package contracts/clamp --rattle-dir &quot;$RATTLE&quot;</code></pre>
+<p>The command checks the package with Rattle and writes <code>out/verify.json</code>. The important part looks like this:</p>
+<pre><code>{
+  &quot;build&quot;: {
+    &quot;status&quot;: &quot;accepted&quot;,
+    &quot;category&quot;: &quot;theorem_verified&quot;
+  },
+  &quot;contract&quot;: {
+    &quot;requires&quot;: &quot;low ≤ high&quot;,
+    &quot;ensures&quot;: &quot;result ≡ specs.clamp low value high&quot;
+  }
+}</code></pre>
+<p><code>accepted / theorem_verified</code> means Rattle accepted the proof obligations for this package and this contract. It does <strong>not</strong> mean every function in the crate was checked: <code>contract.json</code> records the scope (<code>clamp</code> instantiated at <code>u32</code>), and the trust boundaries are written next to the result.</p>
+<h2>How to try breaking it</h2>
+<p>Change the first branch so that it returns <code>high</code> instead of <code>low</code>:</p>
+<pre><code>if value &lt; low {
+    high        // wrong on purpose
+}</code></pre>
+<p>Now the function does not agree with <code>specs.clamp</code> for inputs such as <code>low = 10</code>, <code>value = 4</code>, <code>high = 20</code>. Rattle should reject the proof. The same idea is what <code>dp strength</code> automates: it applies a declared edit, runs Rattle, and records whether proof checking failed and whether the failure contains a usable counterexample.</p>
+<p>If a proof fails, ask three questions in order:</p>
+<ol>
+  <li>Is the code wrong on an allowed input?</li>
+  <li>Is the specification missing a condition or saying the wrong thing?</li>
+  <li>Is the proof missing a fact, a lemma, or a tactic?</li>
+</ol>
+<p>Do not “fix” a failing proof by weakening <code>ensures</code>, adding an impossible <code>requires</code>, or adding an axiom. That makes the proof pass while making the promise smaller or empty.</p>
+<h2>A beginner's recipe</h2>
+<ol>
+  <li>Write the simplest correct function body in <code>src/lib.rt</code>.</li>
+  <li>Write its mathematical meaning in <code>specs/Lib.antt</code>.</li>
+  <li>Add <code>requires</code> and <code>ensures</code> to the function, using <code>≡</code> for exact equality.</li>
+  <li>Start with the <code>auto</code> tactic in <code>proofs/Lib.antt</code>.</li>
+  <li>Run <code>dp verify</code>; fix code, spec, or proof based on the open goal.</li>
+  <li>Try a deliberate bug and make sure the proof catches it.</li>
+</ol>
+<p><em>Rattle for Beginners, part 2 of 3. Previous: <a href="../rattle-beginners-proofs/">What Is a Proof?</a> · Next: <a href="../rattle-beginners-symbols/">AnTT Symbols Cheat Sheet</a>.</em></p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rattle for Beginners · first proof</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

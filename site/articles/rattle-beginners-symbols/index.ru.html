@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Символы AnTT для новичков: шпаргалка по Rattle · Definitely Proved</title>
+  <meta name="description" content="Программы Rattle выглядят как Rust. Контракты, спецификации и доказательства пишутся на AnTT — небольшом математическом языке со своими символами. Эта шпаргалка объясняет те, что встречаются первыми.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Символы AnTT для новичков: шпаргалка по Rattle">
+  <meta property="og:description" content="Программы Rattle выглядят как Rust. Контракты, спецификации и доказательства пишутся на AnTT — небольшом математическом языке со своими символами. Эта шпаргалка объясняет те, что встречаются первыми.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-symbols/index.ru.html">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.ru.html">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../index.ru.html">Главная</a>
+        <a href="../../compat/index.ru.html">Совместимость</a>
+        <a href="../../articles/index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">RATTLE ДЛЯ НОВИЧКОВ</span>
+        <span class="pill">ЧАСТЬ 3 ИЗ 3</span>
+        <span class="pill">СИМВОЛЫ ANTT</span>
+        <span class="pill green">ШПАРГАЛКА</span>
+      </div>
+      <h1>Символы AnTT для новичков: шпаргалка по Rattle</h1>
+      <p class="lede">Программы Rattle выглядят как Rust. Контракты, спецификации и доказательства пишутся на AnTT — небольшом математическом языке со своими символами. Эта шпаргалка объясняет те, что встречаются первыми.</p>
+      <p class="note"><strong>Главный вопрос:</strong> Что означают символы в спецификациях и доказательствах AnTT и как их писать?</p>
+      <p class="note"><strong>Rattle для новичков · часть 3 из 3.</strong>
+        <a href="../rattle-beginners-proofs/index.ru.html">1. Основы доказательств</a> ·
+        <a href="../rattle-beginners-first-proof/index.ru.html">2. Первое доказательство</a> ·
+        <a href="../rattle-beginners-symbols/index.ru.html">3. Символы AnTT</a></p>
+
+      <h2>Два языка в одном пакете</h2>
+<p>Перед символами запомни, где ты пишешь:</p>
+<div class="table-scroll"><table>
+<tr><th>Место</th><th>Язык</th><th>Пример</th></tr>
+<tr><td>Тело функции в <code>src/lib.rt</code></td><td>Rust-подобный</td><td><code>if value &lt; low { low } else { value }</code></td></tr>
+<tr><td>Условия <code>requires</code> / <code>ensures</code></td><td>AnTT</td><td><code>requires { low ≤ high }</code></td></tr>
+<tr><td><code>specs/Lib.antt</code></td><td>AnTT</td><td><code>clamp low value high = cond (ltb value low) low ...</code></td></tr>
+<tr><td><code>proofs/Lib.antt</code></td><td>AnTT</td><td><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></td></tr>
+</table></div>
+<p>В AnTT применение функции пишется через пробел, без скобок: <code>f a b</code>, а не <code>f(a, b)</code>. Скобки только группируют выражения: <code>(a + b) * c</code>.</p>
+<h2>Основные символы</h2>
+<div class="table-scroll"><table>
+<tr><th>Символ</th><th>Unicode</th><th>Как читать</th><th>Пример</th></tr>
+<tr><td><code>≡</code></td><td>U+2261</td><td>«равно ровно»</td><td><code>result ≡ specs.clamp low value high</code></td></tr>
+<tr><td><code>≢</code></td><td>U+2262</td><td>«не равно»</td><td><code>id ≢ 0</code></td></tr>
+<tr><td><code>≤</code></td><td>U+2264</td><td>меньше или равно</td><td><code>low ≤ high</code></td></tr>
+<tr><td><code>≥</code></td><td>U+2265</td><td>больше или равно</td><td><code>amount ≤ 1000000</code></td></tr>
+<tr><td><code>&lt;</code>, <code>&gt;</code></td><td>ASCII</td><td>меньше / больше</td><td><code>0 &lt; parts</code></td></tr>
+<tr><td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code></td><td>ASCII</td><td>арифметика в спецификациях</td><td><code>a + b</code>, <code>a * b</code>, <code>a % b</code></td></tr>
+<tr><td><code>×</code></td><td>U+00D7</td><td><strong>логическое И</strong> (не умножение!)</td><td><code>0 &lt; parts × budget ≤ 1000000</code></td></tr>
+<tr><td><code>⊎</code></td><td>U+228E</td><td>логическое ИЛИ / два случая</td><td><code>(i &lt; k) ⊎ (k ≤ i)</code></td></tr>
+<tr><td><code>→</code></td><td>U+2192</td><td>«следует», или «для всех», или стрелка функции</td><td><code>P → Q</code>; <code>(x : ℕ) → P x</code>; <code>ℕ → ℕ</code></td></tr>
+<tr><td><code>↔</code></td><td>U+2194</td><td>«тогда и только тогда»</td><td><code>result ≡ true ↔ byte &lt; 192</code></td></tr>
+<tr><td><code>¬</code></td><td>U+00AC</td><td>не</td><td><code>¬ (args.id ≡ 0)</code></td></tr>
+<tr><td><code>⊥</code></td><td>U+22A5</td><td>ложь / невозможно</td><td><code>panics_only_if { ⊥ }</code></td></tr>
+<tr><td><code>⊤</code></td><td>U+22A4</td><td>истина / всегда верно</td><td><code>Some K ↦ ⊤</code></td></tr>
+</table></div>
+<p>Самая частая ловушка — <code>×</code>. В условии <code>a × b</code> означает «и a, и b истинны», а не «a умножить на b». Умножение пишется звёздочкой <code>*</code>.</p>
+<p>Вторая ловушка — <code>=</code>. В определении <code>clamp low value high = ...</code> знак <code>=</code> вводит определение. В условии или цели равенство — это <code>≡</code>. Не пиши <code>result = 0</code> в <code>ensures</code>; пиши <code>result ≡ 0</code>.</p>
+<h2>Типы и значения</h2>
+<div class="table-scroll"><table>
+<tr><th>Символ</th><th>Значение</th><th>Заметка новичку</th></tr>
+<tr><td><code>ℕ</code></td><td>Натуральные числа: 0, 1, 2, ...</td><td>Аргументы <code>u32</code> и <code>u64</code> в условиях видны как <code>ℕ</code></td></tr>
+<tr><td><code>ℤ</code></td><td>Целые числа со знаком</td><td>Аргументы <code>i32</code> видны как <code>ℤ</code>; там свои операторы вроде <code>&lt;ℤ</code></td></tr>
+<tr><td><code>Bool</code></td><td>Истина или ложь как значение</td><td><code>Bool</code> — не логическое утверждение; пиши <code>b ≡ true</code></td></tr>
+<tr><td><code>true</code>, <code>false</code></td><td>Булевы константы</td><td>Используются с <code>cond</code> и <code>Bool</code></td></tr>
+<tr><td><code>Option A</code></td><td>Либо <code>some x</code>, либо <code>none</code></td><td>Так устроена проверяемая арифметика в наших пакетах</td></tr>
+<tr><td><code>List A</code></td><td>Список значений типа <code>A</code></td><td><code>[]</code> — пусто, <code>x ∷ xs</code> — «прицепить x», <code>xs ++ ys</code> — склеить</td></tr>
+</table></div>
+<p>Беззнаковое число в условии — натуральное. Поэтому вычитание в <code>ℕ</code> останавливается на нуле: <code>0 - 1</code> равно <code>0</code>, а не <code>-1</code>. Если нужны отрицательные результаты, тип — <code>ℤ</code>, и операторы у него другие.</p>
+<p><code>Bool</code> — не утверждение. <code>if</code> в коде Rust берёт <code>bool</code>, но <code>requires { b }</code> для <code>b: bool</code> — неправильно. Пиши <code>requires { b ≡ true }</code> или используй помощник вроде <code>ltb a b</code>.</p>
+<h2>Слова-помощники в спецификациях</h2>
+<div class="table-scroll"><table>
+<tr><th>Слово</th><th>Значение</th><th>Пример</th></tr>
+<tr><td><code>cond b x y</code></td><td>Если <code>b</code> истинно, вернуть <code>x</code>; иначе <code>y</code></td><td><code>cond (ltb value low) low value</code></td></tr>
+<tr><td><code>ltb a b</code></td><td>Правда ли, что <code>a &lt; b</code>? Возвращает <code>Bool</code></td><td><code>ltb value low</code></td></tr>
+<tr><td><code>leb a b</code></td><td>Правда ли, что <code>a ≤ b</code>? Возвращает <code>Bool</code></td><td><code>leb 1 count</code></td></tr>
+<tr><td><code>eqb a b</code></td><td>Правда ли, что <code>a ≡ b</code>? Возвращает <code>Bool</code></td><td><code>eqb account 0</code></td></tr>
+<tr><td><code>length xs</code></td><td>Число элементов в списке</td><td><code>length bytes.now</code></td></tr>
+<tr><td><code>λ x. body</code></td><td>Функция, которая берёт <code>x</code> и возвращает <code>body</code></td><td><code>λ now. now.count ≡ 0</code></td></tr>
+<tr><td><code>specs.foo</code></td><td>Функция, определённая в <code>specs/Lib.antt</code></td><td><code>specs.clamp low value high</code></td></tr>
+</table></div>
+<p>Тогда определение <code>clamp</code> из части 2 читается так:</p>
+<pre><code>cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
+<p>«Если <code>value &lt; low</code>, верни <code>low</code>; иначе, если <code>high &lt; value</code>, верни <code>high</code>; иначе верни <code>value</code>».</p>
+<h2>Списки и мелкая нотация</h2>
+<div class="table-scroll"><table>
+<tr><th>Запись</th><th>Значение</th></tr>
+<tr><td><code>[]</code></td><td>Пустой список</td></tr>
+<tr><td><code>[x]</code></td><td>Список из одного элемента <code>x</code></td></tr>
+<tr><td><code>x ∷ xs</code></td><td>Прицепить <code>x</code> в начало списка <code>xs</code></td></tr>
+<tr><td><code>xs ++ ys</code></td><td>Склеить два списка</td></tr>
+<tr><td><code>l.now</code></td><td>Текущее значение заимствованного параметра <code>l</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Значение до и после перехода / изменяемой операции</td></tr>
+</table></div>
+<h2>Почему имена операторов выглядят странно</h2>
+<p>Ты можешь увидеть импорты вроде:</p>
+<pre><code>from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌, ◌≤◌</code></pre>
+<p>Кружочки <code>◌</code> (U+25CC) — это заглушки вокруг имени инфиксного оператора. <code>◌+◌</code> — имя, под которым импортируется <code>+</code>; <code>◌≤◌</code> — оператор <code>≤</code>. Вручную такие имена почти не печатают: копируй блок импортов из рабочей спецификации. AnTT не импортирует сам ничего, даже <code>ℕ</code>, <code>≡</code> или <code>&lt;</code>.</p>
+<h2>Слова в доказательствах</h2>
+<p>Файл доказательства — не часть программы, а рецепт для проверяющего доказательства. Скоро встретятся такие слова:</p>
+<div class="table-scroll"><table>
+<tr><th>Слово</th><th>Что делает</th></tr>
+<tr><td><code>auto</code></td><td>Автоматическая тактика по умолчанию; решает простую арифметику и сравнения</td></tr>
+<tr><td><code>grind</code></td><td>Ищет доказательство, при желании с леммами: <code>grind (lemma1, lemma2)</code></td></tr>
+<tr><td><code>grind_qf</code></td><td>Как <code>grind</code>, но только с явно переданными фактами</td></tr>
+<tr><td><code>omega</code></td><td>Линейная арифметика: неравенства и равенства над целыми</td></tr>
+<tr><td><code>rw lemma</code></td><td>Переписать выражение с помощью леммы-равенства</td></tr>
+<tr><td><code>refl</code></td><td>Доказать очевидное равенство вроде <code>x ≡ x</code></td></tr>
+<tr><td><code>prove! { ... }</code></td><td>Попросить Rattle проверить промежуточный факт прямо в теле функции</td></tr>
+</table></div>
+<p>Простой файл доказательства может состоять из одной строки:</p>
+<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<p>Большие доказательства собирают <code>default_tactic</code> из именованных лемм (<code>pub ruleset default_tactic = (auto, lemma1, ...)</code>) и отвечают на цели, которые остались.</p>
+<h2>Полное чтение контракта clamp</h2>
+<pre><code>requires { low ≤ high }
+ensures { result ≡ specs.clamp low value high }</code></pre>
+<p>Читаем вслух:</p>
+<ul>
+  <li><strong>Requires:</strong> «<code>low</code> меньше или равен <code>high</code>». Это должен обеспечить вызывающий.</li>
+  <li><strong>Ensures:</strong> «В конце <code>result</code> ровно равен математической функции <code>specs.clamp</code>, применённой к <code>low</code>, <code>value</code> и <code>high</code>».</li>
+</ul>
+<p>Скрытых символов нет: <code>requires</code> — условие на входе, <code>ensures</code> — обещание на выходе, <code>≡</code> — точное равенство, а <code>specs.clamp</code> — определение, которое ты написал в <code>specs/Lib.antt</code>.</p>
+<h2>Пять ошибок новичка</h2>
+<ol>
+  <li>Поставить <code>=</code> вместо <code>≡</code> внутри <code>requires</code> или <code>ensures</code>.</li>
+  <li>Принять <code>×</code> за умножение, хотя это логическое И.</li>
+  <li>Написать <code>Bool</code>-выражение прямо как утверждение вместо <code>b ≡ true</code>.</li>
+  <li>Забыть импорты AnTT (<code>ℕ</code>, <code>◌+◌</code>, <code>cond</code>) в начале спецификации или доказательства.</li>
+  <li>Пытаться протолкнуть упавшее доказательство ослаблением <code>ensures</code> или невозможным <code>requires</code>.</li>
+</ol>
+<p>Простое правило: <strong>код — в Rust-подобном синтаксисе, обещания и математика — в AnTT</strong>. Если символ удивляет, скопируй точную строку из существующего <code>.antt</code> и прочитай медленно.</p>
+<p><em>Rattle для новичков, часть 3 из 3. Назад: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-proofs/index.ru.html">Что такое доказательство?</a>.</em></p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rattle для новичков · символы AnTT</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>

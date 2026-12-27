@@ -34,6 +34,12 @@ const files = [
   "articles/rattle-port-strength/index.ru.html",
   "articles/rattle-proof-stability/index.html",
   "articles/rattle-proof-stability/index.ru.html",
+  "articles/rattle-beginners-proofs/index.html",
+  "articles/rattle-beginners-proofs/index.ru.html",
+  "articles/rattle-beginners-first-proof/index.html",
+  "articles/rattle-beginners-first-proof/index.ru.html",
+  "articles/rattle-beginners-symbols/index.html",
+  "articles/rattle-beginners-symbols/index.ru.html",
   "favicon.svg",
   "metrics.json",
   "compat/index.html",
@@ -105,7 +111,7 @@ check(index.includes('id="articles"'), "landing page missing articles section");
 check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
 
 const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
-for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/", "./rattle-proof-stability/"]) {
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/", "./rattle-proof-stability/", "./rattle-beginners-proofs/", "./rattle-beginners-first-proof/", "./rattle-beginners-symbols/"]) {
   check(catalog.includes(marker), "articles catalog missing marker: " + marker);
 }
 for (const target of [
@@ -117,6 +123,7 @@ for (const target of [
   "articles/kani-vs-rattle/",
   "articles/rattle-ledger/",
   "articles/rattle-proof-stability/",
+  "articles/rattle-beginners-proofs/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
@@ -214,6 +221,28 @@ const articleMarkers = {
     "dp strength",
     "equivalent control",
     "five of those nine pairs",
+  ],
+  "articles/rattle-beginners-proofs/index.html": [
+    "What Is a Proof? A Rattle Guide for Absolute Beginners",
+    "Bounded model checking",
+    "What a proof does NOT promise",
+    "counterexample",
+    "rattle-beginners-first-proof",
+  ],
+  "articles/rattle-beginners-first-proof/index.html": [
+    "Your First Rattle Proof: Code, Contract, and Specification",
+    "contracts/clamp",
+    "requires { low ≤ high }",
+    "theorem_verified",
+    "Rattle for Beginners · Part 2",
+  ],
+  "articles/rattle-beginners-symbols/index.html": [
+    "AnTT Symbols for Beginners: A Rattle Cheat Sheet",
+    "U+2261",
+    "logical AND",
+    "&lt;ℤ",
+    "◌+◌",
+    "rattle-beginners-first-proof",
   ],
   "articles/rattle-ecosystem/index.html": [
     "A week of Rattle: 900 repositories, 78 port candidates, and what is actually proved",

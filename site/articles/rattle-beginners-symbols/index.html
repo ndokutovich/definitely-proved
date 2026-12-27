@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AnTT Symbols for Beginners: A Rattle Cheat Sheet · Definitely Proved</title>
+  <meta name="description" content="Rattle programs look like Rust. Their contracts, specifications, and proofs use AnTT, a small mathematical language with its own symbols. This cheat sheet explains the symbols you will see first.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AnTT Symbols for Beginners: A Rattle Cheat Sheet">
+  <meta property="og:description" content="Rattle programs look like Rust. Their contracts, specifications, and proofs use AnTT, a small mathematical language with its own symbols. This cheat sheet explains the symbols you will see first.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-symbols/">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">RATTLE FOR BEGINNERS</span>
+        <span class="pill">PART 3 OF 3</span>
+        <span class="pill">ANtt SYMBOLS</span>
+        <span class="pill green">CHEAT SHEET</span>
+      </div>
+      <h1>AnTT Symbols for Beginners: A Rattle Cheat Sheet</h1>
+      <p class="lede">Rattle programs look like Rust. Their contracts, specifications, and proofs use AnTT, a small mathematical language with its own symbols. This cheat sheet explains the symbols you will see first.</p>
+      <p class="note"><strong>Main question:</strong> What do the symbols in Rattle&#x27;s AnTT specifications and proofs mean, and how do I write them?</p>
+      <p class="note"><strong>Rattle for Beginners · Part 3 of 3.</strong>
+        <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
+        <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
+        <a href="../rattle-beginners-symbols/">3. AnTT symbols</a></p>
+
+      <h2>Two languages in one package</h2>
+<p>Before the symbols, remember where you are writing:</p>
+<div class="table-scroll"><table>
+<tr><th>Place</th><th>Language</th><th>Example</th></tr>
+<tr><td>Function body in <code>src/lib.rt</code></td><td>Rust-like</td><td><code>if value &lt; low { low } else { value }</code></td></tr>
+<tr><td><code>requires</code> / <code>ensures</code> clauses</td><td>AnTT</td><td><code>requires { low ≤ high }</code></td></tr>
+<tr><td><code>specs/Lib.antt</code></td><td>AnTT</td><td><code>clamp low value high = cond (ltb value low) low ...</code></td></tr>
+<tr><td><code>proofs/Lib.antt</code></td><td>AnTT</td><td><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></td></tr>
+</table></div>
+<p>Inside AnTT, function application uses spaces, not parentheses: <code>f a b</code>, not <code>f(a, b)</code>. Parentheses only group expressions: <code>(a + b) * c</code>.</p>
+<h2>The basic symbols</h2>
+<div class="table-scroll"><table>
+<tr><th>Symbol</th><th>Unicode</th><th>How to read it</th><th>Example</th></tr>
+<tr><td><code>≡</code></td><td>U+2261</td><td>“is exactly equal to”</td><td><code>result ≡ specs.clamp low value high</code></td></tr>
+<tr><td><code>≢</code></td><td>U+2262</td><td>“is not equal to”</td><td><code>id ≢ 0</code></td></tr>
+<tr><td><code>≤</code></td><td>U+2264</td><td>less than or equal</td><td><code>low ≤ high</code></td></tr>
+<tr><td><code>≥</code></td><td>U+2265</td><td>greater than or equal</td><td><code>amount ≤ 1000000</code></td></tr>
+<tr><td><code>&lt;</code>, <code>&gt;</code></td><td>ASCII</td><td>less than / greater than</td><td><code>0 &lt; parts</code></td></tr>
+<tr><td><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code></td><td>ASCII</td><td>arithmetic in specs</td><td><code>a + b</code>, <code>a * b</code>, <code>a % b</code></td></tr>
+<tr><td><code>×</code></td><td>U+00D7</td><td><strong>logical AND</strong> (not multiplication!)</td><td><code>0 &lt; parts × budget ≤ 1000000</code></td></tr>
+<tr><td><code>⊎</code></td><td>U+228E</td><td>logical OR / two cases</td><td><code>(i &lt; k) ⊎ (k ≤ i)</code></td></tr>
+<tr><td><code>→</code></td><td>U+2192</td><td>“implies”, or “for all” / function arrow</td><td><code>P → Q</code>; <code>(x : ℕ) → P x</code>; <code>ℕ → ℕ</code></td></tr>
+<tr><td><code>↔</code></td><td>U+2194</td><td>“if and only if”</td><td><code>result ≡ true ↔ byte &lt; 192</code></td></tr>
+<tr><td><code>¬</code></td><td>U+00AC</td><td>not</td><td><code>¬ (args.id ≡ 0)</code></td></tr>
+<tr><td><code>⊥</code></td><td>U+22A5</td><td>false / impossible</td><td><code>panics_only_if { ⊥ }</code></td></tr>
+<tr><td><code>⊤</code></td><td>U+22A4</td><td>true / always holds</td><td><code>Some K ↦ ⊤</code></td></tr>
+</table></div>
+<p>The easiest trap is <code>×</code>. In a clause, <code>a × b</code> means “a and b are both true”, not “a times b”. Multiplication is written with <code>*</code>.</p>
+<p>The second trap is <code>=</code>. In a definition such as <code>clamp low value high = ...</code>, <code>=</code> introduces the definition. In a clause or a goal, equality is <code>≡</code>. Do not write <code>result = 0</code> in <code>ensures</code>; write <code>result ≡ 0</code>.</p>
+<h2>Types and values</h2>
+<div class="table-scroll"><table>
+<tr><th>Symbol</th><th>Meaning</th><th>Beginner note</th></tr>
+<tr><td><code>ℕ</code></td><td>Natural numbers: 0, 1, 2, ...</td><td><code>u32</code> and <code>u64</code> arguments appear as <code>ℕ</code> in clauses</td></tr>
+<tr><td><code>ℤ</code></td><td>Signed integers</td><td><code>i32</code> arguments appear as <code>ℤ</code>; use signed operators such as <code>&lt;ℤ</code></td></tr>
+<tr><td><code>Bool</code></td><td>True or false value</td><td>A <code>Bool</code> is not a logical proposition; write <code>b ≡ true</code></td></tr>
+<tr><td><code>true</code>, <code>false</code></td><td>Boolean constants</td><td>Used with <code>cond</code> and <code>Bool</code></td></tr>
+<tr><td><code>Option A</code></td><td>Either <code>some x</code> or <code>none</code></td><td>Used by checked arithmetic in our packages</td></tr>
+<tr><td><code>List A</code></td><td>A list of values of type <code>A</code></td><td><code>[]</code> is empty, <code>x ∷ xs</code> is cons, <code>xs ++ ys</code> appends</td></tr>
+</table></div>
+<p>An unsigned value in a clause is a natural number. That means subtraction in <code>ℕ</code> stops at zero: <code>0 - 1</code> is <code>0</code>, not <code>-1</code>. If you need negative results, the type is <code>ℤ</code> and the operators are different.</p>
+<p>A Boolean is not a proposition. <code>if</code> in Rust code takes a <code>bool</code>, but <code>requires { b }</code> is not right for <code>b: bool</code>. Write <code>requires { b ≡ true }</code> or use a helper such as <code>ltb a b</code>.</p>
+<h2>Helper words in specifications</h2>
+<div class="table-scroll"><table>
+<tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>cond b x y</code></td><td>If <code>b</code> is true, return <code>x</code>; otherwise <code>y</code></td><td><code>cond (ltb value low) low value</code></td></tr>
+<tr><td><code>ltb a b</code></td><td>Is <code>a &lt; b</code>? Returns <code>Bool</code></td><td><code>ltb value low</code></td></tr>
+<tr><td><code>leb a b</code></td><td>Is <code>a ≤ b</code>? Returns <code>Bool</code></td><td><code>leb 1 count</code></td></tr>
+<tr><td><code>eqb a b</code></td><td>Is <code>a ≡ b</code>? Returns <code>Bool</code></td><td><code>eqb account 0</code></td></tr>
+<tr><td><code>length xs</code></td><td>Number of elements in a list</td><td><code>length bytes.now</code></td></tr>
+<tr><td><code>λ x. body</code></td><td>A function that takes <code>x</code> and returns <code>body</code></td><td><code>λ now. now.count ≡ 0</code></td></tr>
+<tr><td><code>specs.foo</code></td><td>A function defined in <code>specs/Lib.antt</code></td><td><code>specs.clamp low value high</code></td></tr>
+</table></div>
+<p>So the <code>clamp</code> definition from part 2 reads like this:</p>
+<pre><code>cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
+<p>“If <code>value &lt; low</code>, give back <code>low</code>; otherwise, if <code>high &lt; value</code>, give back <code>high</code>; otherwise give back <code>value</code>.”</p>
+<h2>Lists and small notation</h2>
+<div class="table-scroll"><table>
+<tr><th>Notation</th><th>Meaning</th></tr>
+<tr><td><code>[]</code></td><td>Empty list</td></tr>
+<tr><td><code>[x]</code></td><td>List with one element <code>x</code></td></tr>
+<tr><td><code>x ∷ xs</code></td><td>Put <code>x</code> at the front of list <code>xs</code></td></tr>
+<tr><td><code>xs ++ ys</code></td><td>Concatenate two lists</td></tr>
+<tr><td><code>l.now</code></td><td>The current value of a borrowed parameter <code>l</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Value before and after a transition / mutable operation</td></tr>
+</table></div>
+<h2>Why operator names look odd</h2>
+<p>You may see imports such as:</p>
+<pre><code>from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌%◌, ◌≤◌</code></pre>
+<p>The circles <code>◌</code> (U+25CC) are placeholders around an infix operator's name. <code>◌+◌</code> is the name used when importing the <code>+</code> operator; <code>◌≤◌</code> is the operator <code>≤</code>. You rarely type these names by hand: copy the import block from a working spec. AnTT imports nothing automatically, not even <code>ℕ</code>, <code>≡</code>, or <code>&lt;</code>.</p>
+<h2>Words in proofs</h2>
+<p>A proof file is not part of the program. It is a recipe for the proof checker. You will meet these names early:</p>
+<div class="table-scroll"><table>
+<tr><th>Word</th><th>What it does</th></tr>
+<tr><td><code>auto</code></td><td>Default automatic tactic; solves simple arithmetic and comparisons</td></tr>
+<tr><td><code>grind</code></td><td>Searches for a proof, optionally using lemmas: <code>grind (lemma1, lemma2)</code></td></tr>
+<tr><td><code>grind_qf</code></td><td>Like <code>grind</code>, but only with the facts you explicitly give it</td></tr>
+<tr><td><code>omega</code></td><td>Linear arithmetic: inequalities and equalities over integers</td></tr>
+<tr><td><code>rw lemma</code></td><td>Rewrite using an equality lemma</td></tr>
+<tr><td><code>refl</code></td><td>Prove a reflexive equality such as <code>x ≡ x</code></td></tr>
+<tr><td><code>prove! { ... }</code></td><td>Ask Rattle to check an intermediate fact in a function body</td></tr>
+</table></div>
+<p>A simple proof file can be just:</p>
+<pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+<p>Larger proofs combine a <code>default_tactic</code> with named lemmas (<code>pub ruleset default_tactic = (auto, lemma1, ...)</code>) and answer the goals that remain.</p>
+<h2>A complete reading of the clamp contract</h2>
+<pre><code>requires { low ≤ high }
+ensures { result ≡ specs.clamp low value high }</code></pre>
+<p>Read it aloud as:</p>
+<ul>
+  <li><strong>Requires:</strong> “<code>low</code> is less than or equal to <code>high</code>.” The caller must provide this.</li>
+  <li><strong>Ensures:</strong> “At the end, <code>result</code> is exactly equal to the mathematical function <code>specs.clamp</code> applied to <code>low</code>, <code>value</code>, and <code>high</code>.”</li>
+</ul>
+<p>There are no hidden symbols: <code>requires</code> is the entry condition, <code>ensures</code> is the exit promise, <code>≡</code> is exact equality, and <code>specs.clamp</code> is the definition you wrote in <code>specs/Lib.antt</code>.</p>
+<h2>Five mistakes beginners make</h2>
+<ol>
+  <li>Using <code>=</code> instead of <code>≡</code> inside <code>requires</code> or <code>ensures</code>.</li>
+  <li>Reading <code>×</code> as multiplication when it means AND.</li>
+  <li>Writing a <code>Bool</code> expression directly as a proposition instead of <code>b ≡ true</code>.</li>
+  <li>Forgetting AnTT imports (<code>ℕ</code>, <code>◌+◌</code>, <code>cond</code>) at the top of a spec or proof.</li>
+  <li>Trying to make a failed proof pass by weakening <code>ensures</code> or adding an impossible <code>requires</code>.</li>
+</ol>
+<p>The rule of thumb: <strong>code in Rust-like syntax, promises and mathematics in AnTT</strong>. If a symbol looks surprising, copy the exact line from an existing <code>.antt</code> file and read it slowly.</p>
+<p><em>Rattle for Beginners, part 3 of 3. Previous: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-proofs/">What Is a Proof?</a>.</em></p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rattle for Beginners · AnTT symbols</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>
