@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Первое неверное доказательство: контракт, который принимает сломанную реализацию · Definitely Proved</title>
+  <meta name="description" content="Пошаговый разбор слабого контракта Rattle, который принимает сломанную реализацию clamp, как исправить его точной спецификацией и как dp strength находит слабые контракты с помощью семантических мутантов и эквивалентных контролей.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Первое неверное доказательство: контракт, который принимает сломанную реализацию">
+  <meta property="og:description" content="Доказательство может пройти со сломанной реализацией, если контракт слишком слаб. Исправляем спецификацию и проверяем контракт через dp strength.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-wrong-proof/index.ru.html">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../index.ru.html">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Сайт">
+        <a href="../../index.ru.html">Главная</a>
+        <a href="../../compat/index.ru.html">Совместимость</a>
+        <a href="../../articles/index.ru.html">Статьи</a>
+        <a href="../rounded-div/index.ru.html">Кейс</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Руководство</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">RATTLE ДЛЯ НОВИЧКОВ</span>
+        <span class="pill">ЧАСТЬ 4 ИЗ 4</span>
+        <span class="pill">СЛАБЫЕ КОНТРАКТЫ</span>
+        <span class="pill green">МУТАЦИИ</span>
+      </div>
+      <h1>Первое неверное доказательство: контракт, который принимает сломанную реализацию</h1>
+      <p class="lede">Доказательство может быть принято и всё равно не защищать тебя. Начнём с <code>clamp</code>, напишем контракт, который выглядит разумно, и увидим, как сломанная реализация его проходит. Затем исправим контракт и подключим <code>dp strength</code>, чтобы замкнуть цикл.</p>
+      <p class="note"><strong>Главный вопрос:</strong> как доказательство может пройти со сломанной реализацией и как поймать слабый контракт?</p>
+      <p class="note"><strong>Rattle для новичков · часть 4 из 4.</strong>
+        <a href="../rattle-beginners-proofs/index.ru.html">1. Основы доказательств</a> ·
+        <a href="../rattle-beginners-first-proof/index.ru.html">2. Первое доказательство</a> ·
+        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a> ·
+        <a href="../rattle-beginners-wrong-proof/index.ru.html">4. Слабые контракты</a></p>
+
+      <h2>Контракт, который выглядит разумно</h2>
+      <p>Вот сломанная реализация <code>clamp</code>. Она игнорирует <code>value</code> и всегда возвращает <code>low</code>:</p>
+      <pre><code class="language-rattle">#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -> u32
+    requires { low ≤ high }
+    ensures { low ≤ result }
+    ensures { result ≤ high }
+{
+    low
+}</code></pre>
+      <p>Контракт кажется разумным: отрезок корректен (<code>low ≤ high</code>), а результат должен лежать внутри него (<code>low ≤ result ≤ high</code>). Для <code>low = 10</code>, <code>value = 12</code>, <code>high = 20</code> правильный ответ — <code>12</code>, но эта функция возвращает <code>10</code>.</p>
+      <p>Заметит ли это доказательство? Подставим <code>result = low</code> в оба обещания:</p>
+      <ul>
+        <li><code>low ≤ result</code> превращается в <code>low ≤ low</code> — всегда истинно.</li>
+        <li><code>result ≤ high</code> превращается в <code>low ≤ high</code> — это уже условие <code>requires</code>.</li>
+      </ul>
+      <p>Значит, для каждого допустимого входа оба условия <code>ensures</code> выполняются. С той же тактикой <code>auto</code>, что и раньше, Rattle принимает доказательство, а <code>dp verify</code> сообщает <code>accepted / theorem_verified</code>.</p>
+      <div class="callout">
+        <strong>Что на самом деле говорит зелёное доказательство:</strong> «Если <code>low ≤ high</code>, то возвращённое значение лежит между <code>low</code> и <code>high</code>». Оно <em>не</em> говорит: «возвращённое значение равно <code>clamp(low, value, high)</code>». Тот же трюк работает с телом <code>{ high }</code>.
+      </div>
+
+      <h2>Где контракт слишком слаб</h2>
+      <p>Формальное доказательство проверяет импликацию: <code>requires → ensures</code>. Оно не проверяет, что <code>ensures</code> — именно то свойство, которое ты имел в виду. Два наших ограничения говорят лишь, что ответ где-то внутри отрезка. Они ничего не говорят о том:</p>
+      <ul>
+        <li>какое значение внутри отрезка вернуть, когда <code>low ≤ value ≤ high</code> (ответ должен быть <code>value</code>);</li>
+        <li>какую границу выбрать, когда значение вне отрезка;</li>
+        <li>использует ли реализация <code>value</code> вообще.</li>
+      </ul>
+      <p>Предусловие в порядке: <code>low ≤ high</code> — реальная область входов. Слабость в постусловии. Доказательство может быть полностью корректным и при этом доказывать слишком мало.</p>
+
+      <h2>Исправляем контракт точной спецификацией</h2>
+      <p>Вместо двух свободных ограничений запишем, что означает ответ: он должен быть ровно равен математической функции clamp из <code>specs/Lib.antt</code>:</p>
+      <pre><code class="language-antt">from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp low value high =
+  cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
+      <p>Теперь в заголовке функции одно точное обещание:</p>
+      <pre><code class="language-rattle">#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -> u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    if value < low {
+        low
+    } else if value > high {
+        high
+    } else {
+        value
+    }
+}</code></pre>
+      <p>С этим контрактом возврат <code>low</code> не проходит для <code>low = 10</code>, <code>value = 12</code>, <code>high = 20</code>: спецификация говорит <code>12</code>, реализация возвращает <code>10</code>. Возврат <code>high</code> не проходит на том же входе в другую сторону. Контракт с ограничениями не мог отличить эти реализации от настоящей; точное равенство может.</p>
+      <p>Дело не в том, чтобы писать больше условий, а в том, чтобы написать утверждение, которому удовлетворяет только нужное поведение.</p>
+
+      <h2>Подключаем <code>dp strength</code></h2>
+      <p>Как систематически ловить слабые контракты? Нужно намеренно ломать реализацию объявленными способами и смотреть, замечает ли это доказательство. Это и автоматизирует <code>dp strength</code>.</p>
+      <ul>
+        <li><strong>Семантический мутант</strong> — небольшая неверная реализация, например «вернуть <code>low</code>» в ветке или неверный модуль. При сильном контракте он должен уронить proof-проверку. При нашем слабом контракте с двумя границами мутант «вернуть <code>low</code>» проходит proof-проверку и получает статус <code>survived</code>.</li>
+        <li><strong>Эквивалентный контроль</strong> (<code>kind: equivalent</code>) — переписывание, сохраняющее поведение: перестановка операндов <code>+</code> или переименование переменной цикла. Он должен проходить; если он валит proof-проверку, доказательство чувствительно к форме реализации, и команда завершается ненулевым кодом с отдельной диагностикой.</li>
+      </ul>
+      <p>Результаты учитываются раздельно: <code>counterexample</code> (со структурированным witness), <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>survived</code>, <code>compile_error</code>, <code>timeout</code>, <code>tool_error</code>. Упавший семантический мутант — полезный сигнал; упавший эквивалентный контроль — предупреждение о хрупкости доказательства.</p>
+      <p>Воспроизводимая публичная команда использует план ledger-core из реестра:</p>
+      <pre><code class="language-sh">dp strength rattle-ledger-core --rattle-dir "$RATTLE"</code></pre>
+      <p>Она читает <code>rattle-libs/rattle-ledger-core/strength.json</code> и записывает <code>rattle-libs/rattle-ledger-core/out/strength.json</code>. В нашей истории контракт бюджета для <code>rattle-budget</code> принял <code>return 0</code>, потому что оба условия были верхними границами; мутационная проверка вскрыла пробел, точное равенство отвергло мутанта, а текущий набор ledger-core содержит 12 семантических мутантов, уронивших proof-проверку, и один выживший эквивалентный контроль. (Смотри <a href="../contract-strength/index.ru.html">кейс силы контракта</a>.)</p>
+
+      <h2>Чек-лист перед доверием зелёному доказательству</h2>
+      <ol>
+        <li><strong>Может ли очевидно неверная реализация удовлетворить все <code>ensures</code>?</strong> Если да, контракт слишком слаб. Добавь точные равенства или различение случаев.</li>
+        <li><strong>Описывает ли <code>requires</code> реальные допустимые входы?</strong> Не сужай его, чтобы спрятать ошибки, и не делай невозможным; из невыполнимого предусловия доказывается что угодно.</li>
+        <li><strong>Какая область доказана?</strong> Одна функция, одна подстановка типа, заявленные допущения. Проверь <code>scope</code> и границы доверия, прежде чем считать совпадение гарантией для всего крейта.</li>
+        <li><strong>Падают ли неверные реализации на proof-проверке?</strong> Запусти объявленные семантические мутанты через <code>dp strength</code>; <code>--strict</code> отклоняет неопределённые результаты, а <code>--require-counterexample</code> требует подтверждённый верификатором witness.</li>
+        <li><strong>Проходят ли безвредные переписывания?</strong> Проверь эквивалентные контроли; упавший контроль — не семантический контрпример, но он говорит о хрупкости доказательства.</li>
+      </ol>
+
+      <h2>Коротко</h2>
+      <p>Доказательство не сильнее своего контракта. Слабый контракт <code>clamp</code> прошёл со сломанной реализацией, потому что <code>low</code> удовлетворял обоим ограничениям. Точная спецификация её отвергла. <code>dp strength</code> превращает этот урок в повторяемую проверку: семантические мутанты проверяют, достаточно ли говорит контракт, а эквивалентные контроли — не зависит ли доказательство слишком сильно от формы реализации.</p>
+      <p><em>Rattle для новичков, часть 4 из 4. Назад: <a href="../rattle-beginners-symbols/index.ru.html">Обзор AnTT: символы и виды доказательств</a> · <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-proofs/index.ru.html">Что такое доказательство?</a>.</em></p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rattle для новичков · слабые контракты</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/syntax.js" defer></script>
+</body>
+</html>

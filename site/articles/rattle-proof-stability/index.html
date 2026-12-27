@@ -108,6 +108,16 @@
       </p>
 <pre><code class="language-sh">dp strength --workspace ./byteorder-rattle \
   --plan plans/byteorder.json --rattle-dir &quot;$RATTLE&quot; --out byteorder.json</code></pre>
+<p class="note">
+        The <code>plans/byteorder.json</code> file is an internal experiment plan and is not
+        published with this article. For a reproducible public run, use the ledger-core package
+        plan from the repository:
+      </p>
+<pre><code class="language-sh">dp strength rattle-ledger-core --rattle-dir &quot;$RATTLE&quot;</code></pre>
+<p class="note">
+        That command reads <code>rattle-libs/rattle-ledger-core/strength.json</code> and writes
+        <code>rattle-libs/rattle-ledger-core/out/strength.json</code>.
+      </p>
 <p>
         Actual console output, with long diagnostic lines trimmed:
       </p>

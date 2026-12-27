@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your First Wrong Proof: A Contract That Accepts a Broken Implementation · Definitely Proved</title>
+  <meta name="description" content="A beginner-friendly walkthrough of a weak Rattle contract that accepts a broken clamp implementation, how to fix it with an exact specification, and how dp strength detects weak contracts with semantic mutants and equivalent controls.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Your First Wrong Proof: A Contract That Accepts a Broken Implementation">
+  <meta property="og:description" content="A proof can pass a broken implementation when the contract is too weak. Fix the specification, then use dp strength to check the contract.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rattle-beginners-wrong-proof/">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">RATTLE FOR BEGINNERS</span>
+        <span class="pill">PART 4 OF 4</span>
+        <span class="pill">WEAK CONTRACTS</span>
+        <span class="pill green">MUTATIONS</span>
+      </div>
+      <h1>Your First Wrong Proof: A Contract That Accepts a Broken Implementation</h1>
+      <p class="lede">A proof can be accepted and still fail to protect you. Start with <code>clamp</code>, write a contract that looks reasonable, and watch a broken implementation pass. Then fix the contract and use <code>dp strength</code> to close the loop.</p>
+      <p class="note"><strong>Main question:</strong> How can a proof pass a broken implementation, and how do I catch a weak contract?</p>
+      <p class="note"><strong>Rattle for Beginners · Part 4 of 4.</strong>
+        <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
+        <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
+        <a href="../rattle-beginners-symbols/">3. AnTT overview</a> ·
+        <a href="../rattle-beginners-wrong-proof/">4. Weak contracts</a></p>
+
+      <h2>A contract that looks reasonable</h2>
+      <p>Here is a broken implementation of <code>clamp</code>. It ignores <code>value</code> and returns <code>low</code> in every case:</p>
+      <pre><code class="language-rattle">#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -> u32
+    requires { low ≤ high }
+    ensures { low ≤ result }
+    ensures { result ≤ high }
+{
+    low
+}</code></pre>
+      <p>The contract seems sensible: the interval is valid (<code>low ≤ high</code>) and the result should lie inside it (<code>low ≤ result ≤ high</code>). For <code>low = 10</code>, <code>value = 12</code>, <code>high = 20</code> the right answer is <code>12</code>, but this function returns <code>10</code>.</p>
+      <p>Does the proof notice? Substitute <code>result = low</code> into both guarantees:</p>
+      <ul>
+        <li><code>low ≤ result</code> becomes <code>low ≤ low</code>, which is always true.</li>
+        <li><code>result ≤ high</code> becomes <code>low ≤ high</code>, which is already the <code>requires</code> clause.</li>
+      </ul>
+      <p>So for every allowed input the two <code>ensures</code> clauses hold. With the same <code>auto</code> tactic as before, Rattle accepts the proof, and <code>dp verify</code> reports <code>accepted / theorem_verified</code>.</p>
+      <div class="callout">
+        <strong>What the green proof actually says:</strong> “If <code>low ≤ high</code>, then the returned value is between <code>low</code> and <code>high</code>.” It does <em>not</em> say “the returned value is <code>clamp(low, value, high)</code>”. The same trick works with <code>{ high }</code> as the body.
+      </div>
+
+      <h2>Where the contract is too weak</h2>
+      <p>Formal proof checks implication: <code>requires → ensures</code>. It does not check that <code>ensures</code> is the property you meant. Our two bounds say only that the answer is somewhere in the interval. They say nothing about:</p>
+      <ul>
+        <li>which value inside the interval to return when <code>low ≤ value ≤ high</code> (the answer must be <code>value</code>);</li>
+        <li>which boundary to choose when the value is outside the interval;</li>
+        <li>whether the implementation uses <code>value</code> at all.</li>
+      </ul>
+      <p>The precondition is fine: <code>low ≤ high</code> is the real domain. The weakness is in the postcondition. A proof can be completely correct and still prove too little.</p>
+
+      <h2>Fix the contract with an exact specification</h2>
+      <p>Instead of two loose bounds, state what the answer means: it must be exactly equal to the mathematical clamp function from <code>specs/Lib.antt</code>:</p>
+      <pre><code class="language-antt">from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp low value high =
+  cond (ltb value low) low (cond (ltb high value) high value)</code></pre>
+      <p>Now the function header carries one exact guarantee:</p>
+      <pre><code class="language-rattle">#[total]
+pub fn clamp(low: u32, value: u32, high: u32) -> u32
+    requires { low ≤ high }
+    ensures { result ≡ specs.clamp low value high }
+{
+    if value < low {
+        low
+    } else if value > high {
+        high
+    } else {
+        value
+    }
+}</code></pre>
+      <p>With this contract, returning <code>low</code> fails for <code>low = 10</code>, <code>value = 12</code>, <code>high = 20</code>: the specification says <code>12</code>, the implementation returns <code>10</code>. Returning <code>high</code> fails for the same input in the opposite direction. The bound contract could not tell those implementations apart from the real one; exact equality can.</p>
+      <p>This is not about writing longer clauses. It is about writing a statement that only the intended behavior satisfies.</p>
+
+      <h2>Bring in <code>dp strength</code></h2>
+      <p>How do you catch a weak contract systematically? You deliberately break the implementation in declared ways and check whether the proof notices. That is what <code>dp strength</code> automates.</p>
+      <ul>
+        <li>A <strong>semantic mutant</strong> is a small wrong implementation, such as “return <code>low</code>” in a branch or a wrong modulus. Under a strong contract it should fail proof checking. Under our weak two-bound contract, the “return <code>low</code>” mutant passes proof checking and is reported as <code>survived</code>.</li>
+        <li>An <strong>equivalent control</strong> (<code>kind: equivalent</code>) is a behavior-preserving rewrite, such as commuting operands of <code>+</code> or renaming a loop variable. It should pass; if it fails proof checking, the proof is sensitive to implementation form, and the command exits non-zero with a separate diagnostic.</li>
+      </ul>
+      <p>The results are reported separately: <code>counterexample</code> (with structured witness), <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>survived</code>, <code>compile_error</code>, <code>timeout</code>, <code>tool_error</code>. A failed semantic mutant is useful signal; a failed equivalent control is a warning about proof fragility.</p>
+      <p>A reproducible public command uses the registry's ledger-core plan:</p>
+      <pre><code class="language-sh">dp strength rattle-ledger-core --rattle-dir "$RATTLE"</code></pre>
+      <p>It reads <code>rattle-libs/rattle-ledger-core/strength.json</code> and writes <code>rattle-libs/rattle-ledger-core/out/strength.json</code>. In our own history, a budgeting contract for <code>rattle-budget</code> accepted <code>return 0</code> because both clauses were upper bounds; mutation review exposed the gap, exact equality rejected the mutant, and the current ledger-core suite records 12 semantic mutants failing proof checking plus one surviving equivalent control. (See the <a href="../contract-strength/">contract-strength case</a>.)</p>
+
+      <h2>Checklist before trusting a green proof</h2>
+      <ol>
+        <li><strong>Could an obviously wrong implementation satisfy every <code>ensures</code>?</strong> If yes, the contract is too weak. Add exact equalities or case distinctions.</li>
+        <li><strong>Does <code>requires</code> describe the real allowed inputs?</strong> Do not narrow it to hide errors, and do not make it impossible; an unsatisfiable precondition proves anything.</li>
+        <li><strong>What scope is proved?</strong> One function, one type instantiation, declared assumptions. Check <code>scope</code> and trust boundaries before treating a match as a whole-crate guarantee.</li>
+        <li><strong>Do wrong implementations fail proof checking?</strong> Run declared semantic mutants with <code>dp strength</code>; use <code>--strict</code> to reject inconclusive results and <code>--require-counterexample</code> when a verifier-confirmed witness is required.</li>
+        <li><strong>Do harmless rewrites still pass?</strong> Check equivalent controls; a failed control is not a semantic counterexample, but it tells you the proof is fragile.</li>
+      </ol>
+
+      <h2>The short version</h2>
+      <p>A proof is only as strong as its contract. The weak <code>clamp</code> contract passed a broken implementation because both bounds were satisfied by <code>low</code>. The exact specification rejected it. <code>dp strength</code> turns this lesson into a repeatable check: semantic mutants test whether the contract says enough, while equivalent controls test whether the proof depends too much on the implementation's shape.</p>
+      <p><em>Rattle for Beginners, part 4 of 4. Previous: <a href="../rattle-beginners-symbols/">AnTT Overview: Symbols and Proof Methods</a> · <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-proofs/">What Is a Proof?</a>.</em></p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · Rattle for Beginners · weak contracts</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/syntax.js" defer></script>
+</body>
+</html>

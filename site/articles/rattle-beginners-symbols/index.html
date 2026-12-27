@@ -38,10 +38,11 @@
       <h1>AnTT for Beginners: Overview, Symbols, and Proof Methods</h1>
       <p class="lede">Rattle programs look like Rust. Their contracts, specifications, and proofs are written in AnTT, a small proof assistant. This guide explains what AnTT is, why Rattle uses it, how its special symbols work, and what kinds of proofs you can write.</p>
       <p class="note"><strong>Main question:</strong> What is AnTT, what do its symbols mean, and what kinds of proofs does it support?</p>
-      <p class="note"><strong>Rattle for Beginners · Part 3 of 3.</strong>
+      <p class="note"><strong>Rattle for Beginners · Part 3 of 4.</strong>
         <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
         <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
-        <a href="../rattle-beginners-symbols/">3. AnTT overview</a></p>
+        <a href="../rattle-beginners-symbols/">3. AnTT overview</a> ·
+        <a href="../rattle-beginners-wrong-proof/">4. Weak contracts</a></p>
 
       <h2>What AnTT is and why Rattle uses it</h2>
       <p>AnTT is the language for specifications and proofs in Rattle. Rattle turns a function's contracts into proof obligations over the program's intermediate representation (MIR). AnTT is the proof assistant that checks those obligations. It is a small dependent type theory, close in spirit to Agda.</p>
@@ -246,7 +247,7 @@ ensures { result ≡ specs.clamp low value high }</code></pre>
 
       <p>The rule of thumb: <strong>code in Rust-like syntax, promises and mathematics in AnTT</strong>. If a symbol looks surprising, copy the exact line from an existing <code>.antt</code> file and read it slowly.</p>
 
-      <p><em>Rattle for Beginners, part 3 of 3. Previous: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-proofs/">What Is a Proof?</a>.</em></p>
+      <p><em>Rattle for Beginners, part 3 of 4. Previous: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · Next: <a href="../rattle-beginners-wrong-proof/">Your First Wrong Proof: A Contract That Accepts a Broken Implementation</a>.</em></p>
     </article>
   </main>
 

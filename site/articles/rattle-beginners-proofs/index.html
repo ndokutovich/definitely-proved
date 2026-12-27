@@ -38,10 +38,11 @@
       <h1>What Is a Proof? A Rattle Guide for Absolute Beginners</h1>
       <p class="lede">Imagine a calculator that adds two numbers. A test checks 2 + 2 = 4. A proof explains why the rule works for every pair of numbers the calculator accepts, not just the ones we happened to try.</p>
       <p class="note"><strong>Main question:</strong> What is a proof, what kinds of checks exist, and what does a proof not promise?</p>
-      <p class="note"><strong>Rattle for Beginners · Part 1 of 3.</strong>
+      <p class="note"><strong>Rattle for Beginners · Part 1 of 4.</strong>
         <a href="../rattle-beginners-proofs/">1. Proof basics</a> ·
         <a href="../rattle-beginners-first-proof/">2. First proof</a> ·
-        <a href="../rattle-beginners-symbols/">3. AnTT overview</a></p>
+        <a href="../rattle-beginners-symbols/">3. AnTT overview</a> ·
+        <a href="../rattle-beginners-wrong-proof/">4. Weak contracts</a></p>
 
       <h2>Start with a school example</h2>
 <p>You want to know whether a machine always returns the larger of two numbers.</p>
@@ -62,7 +63,7 @@
 <p>Rattle is a Rust-like language for writing programs together with their specifications and proofs. A small Rattle package has three kinds of files:</p>
 <div class="table-scroll"><table>
 <tr><th>File</th><th>What it contains</th></tr>
-<tr><td><code>src/lib.rt</code></td><td>The program. It looks like Rust, with <code>requires { ... }</code> before a function and <code>ensures { ... }</code> after it</td></tr>
+<tr><td><code>src/lib.rt</code></td><td>The program. It looks like Rust, with <code>requires { ... }</code> and <code>ensures { ... }</code> clauses between the function signature and its body</td></tr>
 <tr><td><code>specs/Lib.antt</code></td><td>The mathematical meaning: small named functions such as <code>clamp low value high</code></td></tr>
 <tr><td><code>proofs/Lib.antt</code></td><td>Proof instructions. A simple package can start with one automatic tactic line</td></tr>
 </table></div>
@@ -116,7 +117,7 @@ clamp low value high =
 <p>A failed proof check is also not automatically a bug. The checker can fail because the program is wrong, because the specification is wrong, because a hypothesis is missing, or because the tactic ran out of ideas. Our tooling separates those outcomes: <code>counterexample</code>, <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>compile_error</code>, <code>timeout</code>, and <code>tool_error</code>.</p>
 <h2>The short version</h2>
 <p>A proof is a checked argument, not a pile of examples. Its power comes from covering all allowed inputs; its limits come from the specification, preconditions, and trusted tools. A useful proof is one whose statement you actually want.</p>
-<p><em>Rattle for Beginners, part 1 of 3. Next: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-symbols/">AnTT Overview: Symbols and Proof Methods</a>.</em></p>
+<p><em>Rattle for Beginners, part 1 of 4. Next: <a href="../rattle-beginners-first-proof/">Your First Rattle Proof</a> · <a href="../rattle-beginners-symbols/">AnTT Overview: Symbols and Proof Methods</a> · <a href="../rattle-beginners-wrong-proof/">A Contract That Accepts a Broken Implementation</a>.</em></p>
     </article>
   </main>
 

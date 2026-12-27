@@ -41,6 +41,8 @@ const files = [
   "articles/rattle-beginners-first-proof/index.ru.html",
   "articles/rattle-beginners-symbols/index.html",
   "articles/rattle-beginners-symbols/index.ru.html",
+  "articles/rattle-beginners-wrong-proof/index.html",
+  "articles/rattle-beginners-wrong-proof/index.ru.html",
   "favicon.svg",
   "metrics.json",
   "compat/index.html",
@@ -112,7 +114,7 @@ check(index.includes('id="articles"'), "landing page missing articles section");
 check(index.includes('href="articles/"'), "landing page does not link the articles catalog");
 
 const catalog = fs.readFileSync(path.join(root, "articles", "index.html"), "utf8");
-for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/", "./rattle-proof-stability/", "./rattle-beginners-proofs/", "./rattle-beginners-first-proof/", "./rattle-beginners-symbols/"]) {
+for (const marker of ["ARTICLES &amp; EXPERIMENTS", "rounded-div", "rust-rattle-compatibility", "./contributing/", "./rattle-ecosystem/", "./rattle-port-strength/", "./rattle-proof-stability/", "./rattle-beginners-proofs/", "./rattle-beginners-first-proof/", "./rattle-beginners-symbols/", "./rattle-beginners-wrong-proof/"]) {
   check(catalog.includes(marker), "articles catalog missing marker: " + marker);
 }
 for (const target of [
@@ -127,6 +129,7 @@ for (const target of [
   "articles/rattle-beginners-proofs/",
   "articles/rattle-beginners-first-proof/",
   "articles/rattle-beginners-symbols/",
+  "articles/rattle-beginners-wrong-proof/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
@@ -224,6 +227,10 @@ const articleMarkers = {
     "dp strength",
     "equivalent control",
     "five of those nine pairs",
+    "plans/byteorder.json",
+    "is not",
+    "published with this article",
+    "dp strength rattle-ledger-core --rattle-dir",
   ],
   "articles/rattle-beginners-proofs/index.html": [
     "What Is a Proof? A Rattle Guide for Absolute Beginners",
@@ -254,6 +261,17 @@ const articleMarkers = {
     "below-append",
     "assets/syntax.js",
     "rattle-beginners-first-proof",
+    "rattle-beginners-wrong-proof",
+  ],
+  "articles/rattle-beginners-wrong-proof/index.html": [
+    "Your First Wrong Proof: A Contract That Accepts a Broken Implementation",
+    "requires { low ≤ high }",
+    "ensures { low ≤ result }",
+    "survived",
+    "equivalent control",
+    "dp strength rattle-ledger-core --rattle-dir",
+    "assets/syntax.js",
+    "contract-strength",
   ],
   "articles/rattle-ecosystem/index.html": [
     "A week of Rattle: 900 repositories, 78 port candidates, and what is actually proved",

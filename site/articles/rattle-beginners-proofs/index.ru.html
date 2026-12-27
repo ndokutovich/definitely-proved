@@ -38,10 +38,11 @@
       <h1>Что такое доказательство? Rattle для новичков</h1>
       <p class="lede">Представь калькулятор, который складывает два числа. Тест проверяет 2 + 2 = 4. Доказательство объясняет, почему правило работает для любой пары чисел, которую калькулятор принимает, а не только для тех, которые мы случайно попробовали.</p>
       <p class="note"><strong>Главный вопрос:</strong> Что такое доказательство, какие способы проверки бывают и чего доказательство не обещает?</p>
-      <p class="note"><strong>Rattle для новичков · часть 1 из 3.</strong>
+      <p class="note"><strong>Rattle для новичков · часть 1 из 4.</strong>
         <a href="../rattle-beginners-proofs/index.ru.html">1. Основы доказательств</a> ·
         <a href="../rattle-beginners-first-proof/index.ru.html">2. Первое доказательство</a> ·
-        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a></p>
+        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a> ·
+        <a href="../rattle-beginners-wrong-proof/index.ru.html">4. Слабые контракты</a></p>
 
       <h2>Начнём со школьного примера</h2>
 <p>Ты хочешь узнать, всегда ли автомат возвращает большее из двух чисел.</p>
@@ -62,7 +63,7 @@
 <p>Rattle — это язык, похожий на Rust, в котором программу пишут вместе со спецификацией и доказательством. У небольшого пакета Rattle есть три вида файлов:</p>
 <div class="table-scroll"><table>
 <tr><th>Файл</th><th>Что внутри</th></tr>
-<tr><td><code>src/lib.rt</code></td><td>Программа. Выглядит как Rust, с <code>requires { ... }</code> перед функцией и <code>ensures { ... }</code> после неё</td></tr>
+<tr><td><code>src/lib.rt</code></td><td>Программа. Выглядит как Rust, а условия <code>requires { ... }</code> и <code>ensures { ... }</code> стоят между сигнатурой функции и её телом</td></tr>
 <tr><td><code>specs/Lib.antt</code></td><td>Математический смысл: маленькие именованные функции вроде <code>clamp low value high</code></td></tr>
 <tr><td><code>proofs/Lib.antt</code></td><td>Инструкции для доказательства. Простому пакету достаточно одной строки с автоматической тактикой</td></tr>
 </table></div>
@@ -116,7 +117,7 @@ clamp low value high =
 <p>Провал proof-проверки — тоже не автоматически баг. Проверка может упасть из-за ошибки в программе, ошибки в спецификации, нехватки гипотезы или потому что тактика не справилась. Наш инструмент различает исходы: <code>counterexample</code>, <code>proof_rejected</code>, <code>proof_inconclusive</code>, <code>compile_error</code>, <code>timeout</code> и <code>tool_error</code>.</p>
 <h2>Коротко</h2>
 <p>Доказательство — это проверенный аргумент, а не куча примеров. Его сила в том, что оно покрывает все допустимые входы; его ограничения — в спецификации, предусловиях и доверенных инструментах. Полезно то доказательство, чьё утверждение тебе действительно нужно.</p>
-<p><em>Rattle для новичков, часть 1 из 3. Дальше: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-symbols/index.ru.html">Обзор AnTT: символы и виды доказательств</a>.</em></p>
+<p><em>Rattle для новичков, часть 1 из 4. Дальше: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-symbols/index.ru.html">Обзор AnTT: символы и виды доказательств</a> · <a href="../rattle-beginners-wrong-proof/index.ru.html">Контракт, который принимает сломанную реализацию</a>.</em></p>
     </article>
   </main>
 

@@ -38,10 +38,11 @@
       <h1>AnTT для новичков: обзор, символы и виды доказательств</h1>
       <p class="lede">Программы Rattle выглядят как Rust. Контракты, спецификации и доказательства пишутся на AnTT — небольшом помощнике для доказательств. Этот обзор объясняет, что такое AnTT, зачем он Rattle, как работают его специальные символы и какие виды доказательств можно писать.</p>
       <p class="note"><strong>Главный вопрос:</strong> что такое AnTT, что означают его символы и какие виды доказательств он поддерживает?</p>
-      <p class="note"><strong>Rattle для новичков · часть 3 из 3.</strong>
+      <p class="note"><strong>Rattle для новичков · часть 3 из 4.</strong>
         <a href="../rattle-beginners-proofs/index.ru.html">1. Основы доказательств</a> ·
         <a href="../rattle-beginners-first-proof/index.ru.html">2. Первое доказательство</a> ·
-        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a></p>
+        <a href="../rattle-beginners-symbols/index.ru.html">3. Обзор AnTT</a> ·
+        <a href="../rattle-beginners-wrong-proof/index.ru.html">4. Слабые контракты</a></p>
 
       <h2>Что такое AnTT и зачем он нужен Rattle</h2>
       <p>AnTT — это язык спецификаций и доказательств в Rattle. Rattle превращает контракты функции в обязательства доказательства над промежуточным представлением программы (MIR). AnTT — помощник, который проверяет эти обязательства. Это небольшая теория зависимых типов, близкая по духу к Agda.</p>
@@ -246,7 +247,7 @@ ensures { result ≡ specs.clamp low value high }</code></pre>
 
       <p>Простое правило: <strong>код — в Rust-подобном синтаксисе, обещания и математика — в AnTT</strong>. Если символ удивляет, скопируй точную строку из существующего <code>.antt</code> и прочитай медленно.</p>
 
-      <p><em>Rattle для новичков, часть 3 из 3. Назад: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · <a href="../rattle-beginners-proofs/index.ru.html">Что такое доказательство?</a>.</em></p>
+      <p><em>Rattle для новичков, часть 3 из 4. Назад: <a href="../rattle-beginners-first-proof/index.ru.html">Первое доказательство на Rattle</a> · Дальше: <a href="../rattle-beginners-wrong-proof/index.ru.html">Первое неверное доказательство: контракт, который принимает сломанную реализацию</a>.</em></p>
     </article>
   </main>
 

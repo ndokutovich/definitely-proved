@@ -119,6 +119,11 @@ fn witness_blocks(output: &str) -> Vec<(Option<String>, String)> {
     blocks
 }
 
+fn explicitly_confirmed_goal_failure(raw: &str) -> bool {
+    raw.contains("The hypotheses hold, and the goal fails")
+        || raw.contains("All of that holds, and the goal fails")
+}
+
 fn witness_value(goal: Option<&str>, goal_id: usize, raw: &str) -> Value {
     let entries = quoted_assignments_ordered(raw);
     let mut by_term: std::collections::BTreeMap<String, Vec<String>> =
@@ -162,8 +167,7 @@ fn witness_value(goal: Option<&str>, goal_id: usize, raw: &str) -> Value {
         "constant_contradiction"
     };
     let verifier_caveat = raw.contains("may not break the goal");
-    let explicitly_confirmed = raw.contains("The hypotheses hold, and the goal fails")
-        || raw.contains("All of that holds, and the goal fails");
+    let explicitly_confirmed = explicitly_confirmed_goal_failure(raw);
     let witness_confidence = if verifier_caveat || ambiguous || !explicitly_confirmed {
         "candidate"
     } else {
@@ -191,7 +195,7 @@ fn extract_witnesses(output: &str) -> Vec<Value> {
     witness_blocks(output)
         .into_iter()
         .filter(|(_, raw)| {
-            raw.contains("The hypotheses hold, and the goal fails")
+            explicitly_confirmed_goal_failure(raw)
                 || !quoted_assignments_ordered(raw).is_empty()
         })
         .enumerate()
@@ -1162,6 +1166,22 @@ mod tests {
         let truncated = extract_witnesses(&long);
         assert_eq!(truncated[0]["inputs"]["deep"], "7");
         assert!(truncated[0]["raw"].as_str().unwrap().chars().count() <= 2000);
+    }
+
+    #[test]
+    fn keeps_constant_contradiction_with_second_confirmation_phrase() {
+        let output = concat!(
+            "Checking the theorem of //x:y failed\n",
+            "error: `f` has goals that its tactic doesn't prove\n",
+            "    goal returns, line 10 : \u{27e6}result \u{2261} specs.offset_basis\u{27e7}\n",
+            "      -- All of that holds, and the goal fails, where it asks for `14695981039346656039 \u{2261} offset_basis`\n",
+        );
+        let witnesses = extract_witnesses(output);
+        assert_eq!(witnesses.len(), 1, "{witnesses:?}");
+        assert_eq!(witnesses[0]["kind"], "constant_contradiction");
+        assert_eq!(witnesses[0]["witness_confidence"], "verifier_confirmed");
+        assert!(witnesses[0]["inputs"].as_object().unwrap().is_empty());
+        assert!(witnesses[0]["assignments"].as_object().unwrap().is_empty());
     }
 
     #[test]
