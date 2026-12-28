@@ -147,6 +147,8 @@ const articleMarkers = {
   "articles/rust-rattle-compatibility/index.html": [
     "Can Anthropic’s Rattle Actually Use Rust Libraries? We Tested 300 Crates",
     "300/300",
+    "Try it yourself",
+    "issues/new",
     "55 compiled unproved",
     "33 also passed the proved build",
     "16 more unproved-accepted",

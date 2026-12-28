@@ -56,6 +56,9 @@
 
       <h2>Зачем этот эксперимент</h2>
       <p>
+        Мы строим <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> — открытый реестр машинно-проверяемых контрактов для Rust-библиотек. Это как DefinitelyTyped, но для формальной верификации. Чтобы это было полезно в масштабе, сначала нужно понять, какую часть существующей экосистемы Rust Rattle реально может использовать.
+      </p>
+      <p>
         Rattle может компилировать оригинальные Rust-исходники <code>.rs</code> в своём Rust-диалекте,
         а не только вручную адаптированные функции. Наш прежний workflow контрактов всё ещё опирался
         на ограниченный AST-адаптер и ручные порты, поэтому мы не знали, какую часть экосистемы Rattle
@@ -234,6 +237,15 @@
         Воспроизводимость: фиксированный список крейтов, runner, сырые результаты и генератор сайта
         находятся в
         <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">benchmarks/rust-rattle-compatibility</a>.
+      </p>
+
+      <h2>Попробовать самому</h2>
+      <p>
+        Изучите <a href="https://ndokutovich.github.io/definitely-proved/compat/index.ru.html">Индекс совместимости Rattle</a> или загляните в
+        <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved на GitHub</a>.
+        Если есть Rust-крейт, который вы хотели бы проверить,
+        <a href="https://github.com/ndokutovich/definitely-proved/issues/new">откройте issue</a>.
+        Нам особенно интересны реальные зависимости, которые блокируют ваши проекты.
       </p>
 </article>
 </body>

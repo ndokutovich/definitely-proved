@@ -55,6 +55,9 @@
 
       <h2>Why this experiment</h2>
       <p>
+        We’re building <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a>, an open-source registry of machine-checked contracts for Rust libraries. Think DefinitelyTyped, but for formal verification. To make that useful at scale, we first needed to understand how much of the existing Rust ecosystem Rattle could actually consume.
+      </p>
+      <p>
         Rattle can compile original Rust <code>.rs</code> sources in its Rust dialect, not only
         hand-written adapted functions. Our earlier contract workflow still relied on a restricted
         AST adapter and manual ports, so we did not know how much of the ecosystem Rattle could
@@ -238,6 +241,15 @@
       <p>
         Reproducibility: the fixed crate list, runner, raw results, and site generator are in
         <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">benchmarks/rust-rattle-compatibility</a>.
+      </p>
+
+      <h2>Try it yourself</h2>
+      <p>
+        Explore the <a href="https://ndokutovich.github.io/definitely-proved/compat/">Rattle Compatibility Index</a> or check out
+        <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved on GitHub</a>.
+        If there’s a Rust crate you’d like to see tested,
+        <a href="https://github.com/ndokutovich/definitely-proved/issues/new">open an issue</a>.
+        We’re particularly interested in real-world dependencies that block your projects.
       </p>
 </article>
 </body>
