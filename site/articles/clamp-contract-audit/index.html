@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Four Builds Passed. One Contract Caught Every Bug. Another Caught None. · Definitely Proved</title>
+  <meta name="description" content="We weakened a formally verified clamp function's specification four ways, measured what its proofs stopped guaranteeing with five predefined mutations, and added an SMT comparison plus native witness replay.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="All Four Builds Passed. One Contract Caught Every Bug. Another Caught None.">
+  <meta property="og:description" content="Contract weakening audit on clamp: five predefined mutations, five contract variants, dp diff, SMT comparison, and native witness replay.">
+  <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/clamp-contract-audit/">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../">Definitely Proved<span>.</span></a>
+      <nav class="nav" aria-label="Site">
+        <a href="../../">Home</a>
+        <a href="../../compat/">Compatibility</a>
+        <a href="../../articles/">Articles</a>
+        <a href="../rounded-div/">Case study</a>
+        <a href="https://github.com/ndokutovich/definitely-proved">GitHub</a>
+        <a href="https://github.com/ndokutovich/definitely-proved/blob/main/docs/guide.md">Guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article">
+      <div class="meta">
+        <span class="pill amber">CONTRACT AUDIT</span>
+        <span class="pill">CLAMP</span>
+        <span class="pill">FIVE MUTANTS</span>
+        <span class="pill green">MEASURED</span>
+      </div>
+      <h1>All Four Builds Passed. One Contract Caught Every Bug. Another Caught None.</h1>
+      <p class="lede">We weakened a formally verified function’s specification four ways and measured exactly what its proofs stopped guaranteeing.</p>
+      <p class="note"><strong>Main question:</strong> what does a passing proof stop guaranteeing when its contract is weakened?</p>
+      <p class="note">
+        <em>Scope up front: the measurements use five predefined semantic mutations and one
+        behavior-preserving control on one small function, <code>clamp</code>, with the same Rattle
+        compiler. This is a fixed audit suite, not an exhaustive mutation score.</em>
+      </p>
+
+      <h2>The setup</h2>
+      <p>
+        All variants use the same implementation: <code>#[total]</code> <code>clamp</code> with the
+        precondition <code>requires { low ≤ high }</code> and the body:
+      </p>
+      <pre><code class="language-rattle">if value &lt; low {
+    low
+} else if value &gt; high {
+    high
+} else {
+    value
+}</code></pre>
+      <p>Only the postcondition changes. The four-step ladder is:</p>
+      <div class="table-scroll"><table>
+        <tr><th>Variant</th><th>Contract (postcondition)</th><th>Rattle baseline</th></tr>
+        <tr><td><code>A_exact</code></td><td><code>result ≡ specs.clamp low value high</code></td><td>accepted</td></tr>
+        <tr><td><code>B_bounds</code></td><td><code>low ≤ result</code> and <code>result ≤ high</code></td><td>accepted</td></tr>
+        <tr><td><code>C_lower_bound</code></td><td><code>low ≤ result</code></td><td>accepted</td></tr>
+        <tr><td><code>D_terminates</code></td><td><code>result ≤ 4294967295</code> (tautology for <code>u32</code>; totality from <code>#[total]</code>)</td><td>accepted</td></tr>
+      </table></div>
+      <p>
+        We also added a fifth contract for a separate comparison:
+        <code>E_upper_bound</code> with <code>ensures { result ≤ high }</code>.
+      </p>
+      <p>
+        The same plan runs against every variant: five semantic mutants and one equivalent control.
+      </p>
+      <ul>
+        <li><code>low_branch_returns_high</code> — when <code>value &lt; low</code>, return <code>high</code>;</li>
+        <li><code>high_branch_returns_low</code> — when <code>value &gt; high</code>, return <code>low</code>;</li>
+        <li><code>inside_returns_low</code> — when <code>low ≤ value ≤ high</code>, return <code>low</code>;</li>
+        <li><code>low_branch_returns_value</code> — when <code>value &lt; low</code>, return <code>value</code> (below the interval);</li>
+        <li><code>high_branch_returns_value</code> — when <code>value &gt; high</code>, return <code>value</code> (above the interval);</li>
+        <li><code>equivalent_swap_low_comparison</code> — rewrite <code>value &lt; low</code> as <code>low &gt; value</code>; this must survive.</li>
+      </ul>
+
+      <h2>Four builds passed; the guarantees were not equal</h2>
+      <div class="table-scroll"><table>
+        <tr><th>Variant</th><th>Baseline</th><th>Semantic mutants caught</th><th>Semantic mutants survived</th><th>Equivalent control</th></tr>
+        <tr><td><code>A_exact</code></td><td>accepted</td><td><strong>5 / 5</strong></td><td>0</td><td>survived</td></tr>
+        <tr><td><code>B_bounds</code></td><td>accepted</td><td><strong>2 / 5</strong></td><td>3</td><td>survived</td></tr>
+        <tr><td><code>C_lower_bound</code></td><td>accepted</td><td><strong>1 / 5</strong></td><td>4</td><td>survived</td></tr>
+        <tr><td><code>D_terminates</code></td><td>accepted</td><td><strong>0 / 5</strong></td><td>5</td><td>survived</td></tr>
+        <tr><td><code>E_upper_bound</code></td><td>accepted</td><td><strong>1 / 5</strong></td><td>4</td><td>survived</td></tr>
+      </table></div>
+      <p>
+        Every build passed. <code>A_exact</code> rejected all five wrong implementations;
+        <code>D_terminates</code> rejected none. The weak two-bound contract <code>B_bounds</code>
+        still catches implementations that leave the interval, but it cannot tell the right value
+        inside the interval or the right boundary outside it.
+      </p>
+      <div class="table-scroll"><table>
+        <tr><th>Mutant</th><th>A_exact</th><th>B_bounds</th><th>C_lower_bound</th><th>D_terminates</th><th>E_upper_bound</th></tr>
+        <tr><td><code>low_branch_returns_high</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
+        <tr><td><code>high_branch_returns_low</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
+        <tr><td><code>inside_returns_low</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
+        <tr><td><code>low_branch_returns_value</code></td><td>caught</td><td>caught</td><td>caught</td><td>survived</td><td>survived</td></tr>
+        <tr><td><code>high_branch_returns_value</code></td><td>caught</td><td>caught</td><td>survived</td><td>survived</td><td>caught</td></tr>
+      </table></div>
+
+      <h2>Lost guarantees, with a witness</h2>
+      <p>
+        The difference between A and B is not just a pair of numbers. For
+        <code>inside_returns_low</code>, the verifier supplied concrete values
+        <code>low = 0</code>, <code>value = 1</code>, <code>high = 1</code>.
+      </p>
+      <div class="callout">
+        <strong>Witness:</strong> under the exact contract, <code>clamp(0, 1, 1)</code> must return
+        <code>1</code>; the mutant returns <code>0</code>. <code>A_exact</code> forbids this;
+        <code>B_bounds</code> permits it because <code>0 ≤ 0 ≤ 1</code>.
+      </div>
+      <p>
+        <code>dp diff</code> compares two saved <code>dp strength</code> reports and reports the
+        loss without rerunning Rattle:
+      </p>
+      <pre><code class="language-text">$ dp diff A_exact.json B_bounds.json
+clamp — CONTRACT WEAKENED
+previous: baseline=accepted proof_failures=5/5
+current:  baseline=accepted proof_failures=2/5
+3 previously rejected mutation(s) now survive:
+  high_branch_returns_low: counterexample -&gt; survived
+    witness: kind=concrete_input inputs={high=1, low=0, value=3} confidence=verifier_confirmed
+  inside_returns_low: counterexample -&gt; survived
+    witness: kind=concrete_input inputs={high=1, low=0, value=1} confidence=verifier_confirmed
+  low_branch_returns_high: counterexample -&gt; survived
+    witness: kind=concrete_input inputs={high=2, low=1, value=0} confidence=verifier_confirmed</code></pre>
+
+      <h2>Same score, opposite guarantees</h2>
+      <p>
+        Compare <code>C_lower_bound</code> and <code>E_upper_bound</code>. Both pass Rattle; both
+        have the same mutation score, 1/5. But they catch different mutants:
+      </p>
+      <ul>
+        <li><code>C</code> catches <code>low_branch_returns_value</code> (a result below <code>low</code>) and misses <code>high_branch_returns_value</code>;</li>
+        <li><code>E</code> catches <code>high_branch_returns_value</code> (a result above <code>high</code>) and misses <code>low_branch_returns_value</code>.</li>
+      </ul>
+      <pre><code class="language-text">$ dp diff C_lower_bound.json E_upper_bound.json
+clamp — CONTRACT INCOMPARABLE
+previous: baseline=accepted proof_failures=1/5
+current:  baseline=accepted proof_failures=1/5
+1 previously rejected mutation(s) now survive:
+  low_branch_returns_value: counterexample -&gt; survived
+    witness: kind=concrete_input inputs={high=1, low=1, value=0} confidence=verifier_confirmed
+1 previously surviving mutation(s) are now rejected:
+  high_branch_returns_value: survived -&gt; counterexample</code></pre>
+      <p>
+        A percentage score says “1 out of 5” for both. The per-mutant set and <code>dp diff</code>
+        show that one lost the lower bound and gained the upper bound.
+      </p>
+
+      <h2>Two independent checks</h2>
+      <p>
+        Rattle supplied the witnesses; we also checked the results without asking the same tool
+        again.
+      </p>
+      <h3>Native witness replay</h3>
+      <p>
+        A small Python script evaluated the mutated <code>clamp</code> body and each contract
+        predicate directly, with no Rattle or tactic. All <strong>9/9</strong> concrete witnesses
+        across the reports violated their contract; the A witness above replays as
+        <code>clamp(0, 1, 1) → 0</code>, violating <code>A_exact</code> while satisfying
+        <code>B_bounds</code>, <code>C_lower_bound</code>, <code>D_terminates</code>, and
+        <code>E_upper_bound</code>.
+      </p>
+      <h3>Direct SMT comparison</h3>
+      <p>
+        For this small relational specification, Z3 compared the contracts directly under the
+        shared precondition (<code>u32</code> ranges and <code>low ≤ high</code>). It asked whether
+        the new contract allows a result the old forbids, and whether the old allows a result the
+        new forbids:
+      </p>
+      <div class="table-scroll"><table>
+        <tr><th>Old → New</th><th>SMT result</th></tr>
+        <tr><td><code>A_exact</code> → <code>B_bounds</code></td><td><code>WEAKENED</code></td></tr>
+        <tr><td><code>A_exact</code> → <code>C_lower_bound</code></td><td><code>WEAKENED</code></td></tr>
+        <tr><td><code>A_exact</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td></tr>
+        <tr><td><code>B_bounds</code> → <code>C_lower_bound</code></td><td><code>WEAKENED</code></td></tr>
+        <tr><td><code>C_lower_bound</code> → <code>E_upper_bound</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>D_terminates</code> → <code>E_upper_bound</code></td><td><code>STRENGTHENED</code></td></tr>
+      </table></div>
+      <p>
+        For C → E, Z3 produced a model for each direction: <code>low=1, value=0, high=1,
+        result=0</code> is allowed by E but forbidden by C; <code>low=0, value=0, high=0,
+        result=1</code> is allowed by C but forbidden by E. The SMT result agrees with the mutation
+        evidence on every pair; a solver timeout or unknown answer would be reported as
+        <code>UNKNOWN</code>, not silently treated as equivalence. This direct route covers simple
+        contracts; complex loops and invariants still rely on <code>dp strength</code>.
+      </p>
+
+      <h2>Why this matters for a green CI</h2>
+      <p>
+        A green proof answers whether the implementation meets the written contract. It does not
+        tell a reviewer what the contract still guarantees after someone edits it. An AI agent that
+        cannot finish a proof, or a hurried change, can weaken a specification and still leave
+        every build green.
+      </p>
+      <p>
+        Comparing two saved mutation reports gives a concrete regression check: which mutants used
+        to be rejected, which now survive, and which witnesses the old contract had. For simple
+        contracts, an SMT query adds a stronger answer—<code>WEAKENED</code>, <code>STRENGTHENED</code>,
+        <code>INCOMPARABLE</code>, or <code>EQUIVALENT</code>—independent of the chosen mutants.
+        On this experiment both routes agree.
+      </p>
+
+      <h2>Limits</h2>
+      <ul>
+        <li>Five predefined mutations on one small function are a fixed audit suite, not an exhaustive mutation score.</li>
+        <li>The equivalent control is one rewrite; its survival in all five variants shows the differences are not caused by that proof-sensitivity check.</li>
+        <li><code>dp diff</code> is mutation evidence. Only the direct SMT comparison proves logical relationships for the modeled contract, and only for this simple relational fragment.</li>
+        <li><code>D_terminates</code> is not “no contract”: it keeps <code>#[total]</code> and a tautological output bound.</li>
+        <li>For large programs, proof trust boundaries and the specification quality remain human responsibilities; mutation and SMT checks narrow the gap, not erase it.</li>
+      </ul>
+      <p class="note">
+        Public artifacts: <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/clamp-contract-audit">benchmarks/clamp-contract-audit</a>
+        (plan, five variants, raw <code>dp strength</code> reports, SMT results, witness replay) and
+        the <a href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">dp diff docs</a>.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta primary" href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/clamp-contract-audit">Open the benchmark</a>
+        <a class="cta" href="../rattle-beginners-wrong-proof/">The weak-contract beginner guide</a>
+        <a class="cta" href="../rattle-proof-stability/">Proofs under refactoring</a>
+        <a class="cta" href="../../articles/">All articles</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Definitely Proved · contract weakening audit</span>
+      <span><a href="https://github.com/ndokutovich/definitely-proved/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+  <script src="../../assets/syntax.js" defer></script>
+</body>
+</html>

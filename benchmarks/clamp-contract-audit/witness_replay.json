@@ -1,0 +1,169 @@
+{
+  "schema": "definitely-proved.witness-replay.v1",
+  "method": "native Python evaluation of the clamp implementation and contract predicates; no Rattle/tactic/verifier involved",
+  "summary": {
+    "verified": 9,
+    "skipped_non_concrete": 0
+  },
+  "entries": [
+    {
+      "variant": "A_exact",
+      "mutant": "low_branch_returns_high",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 2
+      },
+      "replayed_result": 2,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "A_exact",
+      "mutant": "high_branch_returns_low",
+      "inputs": {
+        "low": 0,
+        "value": 3,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "A_exact",
+      "mutant": "inside_returns_low",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "A_exact",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "A_exact",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 2,
+        "high": 0
+      },
+      "replayed_result": 2,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "B_bounds",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "B_bounds",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 0
+      },
+      "replayed_result": 1,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "C_lower_bound",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "variant": "E_upper_bound",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 0
+      },
+      "replayed_result": 1,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    }
+  ]
+}

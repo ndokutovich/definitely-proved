@@ -1,0 +1,14 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "crate": "clamp",
+  "version": "0.1.0",
+  "symbol": "clamp",
+  "scope": {
+    "kind": "function",
+    "symbol": "clamp"
+  },
+  "contract": {
+    "requires": "low ≤ high",
+    "ensures": "result ≤ high"
+  }
+}

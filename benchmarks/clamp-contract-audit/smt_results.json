@@ -1,0 +1,199 @@
+{
+  "schema": "definitely-proved.contract-smt.v1",
+  "tool": "z3 5.5.0",
+  "domain": "u32 low, value, high, result; shared precondition low <= high",
+  "variants": {
+    "A_exact": "result == if value < low then low else if high < value then high else value",
+    "B_bounds": "low <= result and result <= high",
+    "C_lower_bound": "low <= result",
+    "D_terminates": "result <= 4294967295 (tautology for u32)",
+    "E_upper_bound": "result <= high"
+  },
+  "comparisons": [
+    {
+      "old": "A_exact",
+      "new": "B_bounds",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "1",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "A_exact",
+      "new": "C_lower_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "1",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "A_exact",
+      "new": "D_terminates",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "1",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "A_exact",
+      "new": "E_upper_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "1",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "B_bounds",
+      "new": "C_lower_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "0",
+          "high": "0",
+          "result": "1"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "B_bounds",
+      "new": "D_terminates",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "0",
+          "high": "0",
+          "result": "1"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "B_bounds",
+      "new": "E_upper_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "1",
+          "value": "0",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "D_terminates",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "1",
+          "value": "0",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": false,
+        "model": null
+      }
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "E_upper_bound",
+      "classification": "INCOMPARABLE",
+      "new_allows_old_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "1",
+          "value": "0",
+          "high": "1",
+          "result": "0"
+        }
+      },
+      "old_allows_new_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "0",
+          "high": "0",
+          "result": "1"
+        }
+      }
+    },
+    {
+      "old": "D_terminates",
+      "new": "E_upper_bound",
+      "classification": "STRENGTHENED",
+      "new_allows_old_forbidden": {
+        "sat": false,
+        "model": null
+      },
+      "old_allows_new_forbidden": {
+        "sat": true,
+        "model": {
+          "low": "0",
+          "value": "0",
+          "high": "0",
+          "result": "1"
+        }
+      }
+    }
+  ]
+}

@@ -43,6 +43,8 @@ const files = [
   "articles/rattle-beginners-symbols/index.ru.html",
   "articles/rattle-beginners-wrong-proof/index.html",
   "articles/rattle-beginners-wrong-proof/index.ru.html",
+  "articles/clamp-contract-audit/index.html",
+  "articles/clamp-contract-audit/index.ru.html",
   "articles/rust-rattle-compatibility/medium.html",
   "articles/rust-rattle-compatibility/medium.ru.html",
   "favicon.svg",
@@ -132,6 +134,7 @@ for (const target of [
   "articles/rattle-beginners-first-proof/",
   "articles/rattle-beginners-symbols/",
   "articles/rattle-beginners-wrong-proof/",
+  "articles/clamp-contract-audit/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
@@ -222,6 +225,17 @@ const articleMarkers = {
     "third-party ports rebuilt and probed", "18/18", "adler2-rattle", "utf8parse-rattle",
     "dp strength", "compile_error", "semantic mutants failed proof checking", "Equivalent controls",
     "Not an exhaustive score",
+  ],
+  "articles/clamp-contract-audit/index.html": [
+    "All Four Builds Passed. One Contract Caught Every Bug. Another Caught None.",
+    "five predefined semantic mutations",
+    "dp diff",
+    "CONTRACT WEAKENED",
+    "CONTRACT INCOMPARABLE",
+    "SMT comparison",
+    "Native witness replay",
+    "benchmarks/clamp-contract-audit",
+    "assets/syntax.js",
   ],
   "articles/rattle-proof-stability/index.html": [
     "How Well Do Formal Proofs Survive Refactoring? We Tested Nine Rattle Ports",

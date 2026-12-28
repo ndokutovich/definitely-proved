@@ -1,0 +1,258 @@
+{
+  "baseline": {
+    "category": "accepted",
+    "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/baseline:clamp",
+    "seconds": 4.21,
+    "status": "accepted"
+  },
+  "boundaries": [
+    "This is a fixed, declared suite, not an exhaustive mutation score.",
+    "counterexample means Rattle displayed a concrete witness; proof_rejected means proof-term or proof-script rejection; proof_inconclusive means checking failed without a concrete witness; survived means the mutated package still passed proof checking.",
+    "compile_error, timeout and tool_error are infrastructure/build outcomes and never count as proof refutation.",
+    "Equivalent controls (kind=equivalent) are expected to survive; a proof failure on a control measures proof sensitivity to implementation form, not a semantic counterexample.",
+    "Proof trust boundaries remain those recorded in out/verify.json."
+  ],
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+  },
+  "crate": "clamp",
+  "mutants": [
+    {
+      "category": "accepted",
+      "description": "when value < low, return high instead of low",
+      "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "low_branch_returns_high",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_high:clamp",
+      "log_sha256": "8e21f7b6df10c5e0567efee68ec16ece21f5fa84a7712c33d8766092cd03df33",
+      "reason": "mutated package still passed proof checking",
+      "seconds": 4.003,
+      "status": "survived",
+      "witness_source": null,
+      "witnesses": []
+    },
+    {
+      "category": "accepted",
+      "description": "when value > high, return low instead of high",
+      "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "high_branch_returns_low",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_low:clamp",
+      "log_sha256": "c15ffeefbbc0fc956671c8c10a331620fab6a82d1b3e15129ab4a5b98c2a6f60",
+      "reason": "mutated package still passed proof checking",
+      "seconds": 4.203,
+      "status": "survived",
+      "witness_source": null,
+      "witnesses": []
+    },
+    {
+      "category": "accepted",
+      "description": "when low <= value <= high, return low instead of value",
+      "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "inside_returns_low",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/inside_returns_low:clamp",
+      "log_sha256": "88690b4b1d7b098eaa16281ed5844d2d691af6aba011b4d11d954a6526d4b126",
+      "reason": "mutated package still passed proof checking",
+      "seconds": 4.406,
+      "status": "survived",
+      "witness_source": null,
+      "witnesses": []
+    },
+    {
+      "category": "counterexample",
+      "description": "when value < low, return value (below the lower bound) instead of low",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_value/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_value:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_value:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.value\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 13 : ⟦low ≤ result⟧ where low = args.low, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-value {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `known.args.low` = `1`, `known.if-value-low.value` = `0`, `known.args.high` = `1`, `known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_value:clamp failed to build\nUse --verbose_failures to see the command lines of failed build steps.",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "low_branch_returns_value",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/low_branch_returns_value:clamp",
+      "log_sha256": "95dc1f6338c7ec110724a076b0107012c6a38a993d5858e53431abf86c8af2cc",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 3.203,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "known.args.low",
+              "value": "1"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "0"
+            },
+            {
+              "term": "known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "known.args.value",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "known.args.high": "1",
+            "known.args.low": "1",
+            "known.args.value": "0",
+            "known.if-value-low.value": "0"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "1",
+            "low": "1",
+            "value": "0"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-value {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `known.args.low` = `1`, `known.if-value-low.value` = `0`, `known.args.high` = `1`, `known.args.value` = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "counterexample",
+      "description": "when value > high, return value (above the upper bound) instead of high",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_value/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_value:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_value:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n        }\n        value-is : if-value-low.value ≡ args.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns-clause-unnamed-2, line 13 : ⟦result ≤ high⟧ where high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-unnamed-2 {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `known.args.high` = `0`, `known.if-value-low.value` = `1`, `known.args.value` = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-clause-unnamed-2-goal\n      pub clamp-returns-clause-unnamed-2 {𝓁} : clamp-returns-clause-unnamed-2-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns-clause-unnamed-2 known = grind_qf\n\nfound 1 error\nTarget //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_value:clamp failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nERROR: Build did NOT complete successfully",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "high_branch_returns_value",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/high_branch_returns_value:clamp",
+      "log_sha256": "1c554871a581f5ab3fa53a17200b90521836a4c32815b490328a79cedd7e1f7c",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 3.003,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "known.args.high",
+              "value": "0"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "1"
+            },
+            {
+              "term": "known.args.value",
+              "value": "1"
+            },
+            {
+              "term": "known.args.low",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "known.args.high": "0",
+            "known.args.low": "0",
+            "known.args.value": "1",
+            "known.if-value-low.value": "1"
+          },
+          "conflicts": {},
+          "goal": "returns-clause-unnamed-2",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "0",
+            "low": "0",
+            "value": "1"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-unnamed-2 {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `known.args.high` = `0`, `known.if-value-low.value` = `1`, `known.args.value` = `1`, `known.args.low` = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "accepted",
+      "description": "rewrite value < low as low > value",
+      "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "equivalent_swap_low_comparison",
+      "independently_replayed": false,
+      "kind": "equivalent",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_B_bounds/equivalent_swap_low_comparison:clamp",
+      "log_sha256": "05d467e52d59cc40f7736705a69137cdfe1b05d8690e632c1c6b2545b3f290ae",
+      "reason": "mutated package still passed proof checking",
+      "seconds": 4.609,
+      "status": "survived",
+      "witness_source": null,
+      "witnesses": []
+    }
+  ],
+  "package": "benchmarks/clamp-contract-audit/variants/B_bounds",
+  "plan": "strength.json",
+  "schema": "definitely-proved.strength.v3",
+  "summary": {
+    "compile_error": 0,
+    "controls": {
+      "compile_error": 0,
+      "counterexample": 0,
+      "counterexample_candidate": 0,
+      "counterexample_confirmed": 0,
+      "proof_failures": 0,
+      "proof_inconclusive": 0,
+      "proof_rejected": 0,
+      "survived": 1,
+      "timeout": 0,
+      "tool_error": 0,
+      "total": 1
+    },
+    "counterexample": 2,
+    "counterexample_candidate": 0,
+    "counterexample_confirmed": 2,
+    "proof_failures": 2,
+    "proof_inconclusive": 0,
+    "proof_rejected": 0,
+    "semantic": {
+      "compile_error": 0,
+      "counterexample": 2,
+      "counterexample_candidate": 0,
+      "counterexample_confirmed": 2,
+      "proof_failures": 2,
+      "proof_inconclusive": 0,
+      "proof_rejected": 0,
+      "survived": 3,
+      "timeout": 0,
+      "tool_error": 0,
+      "total": 5
+    },
+    "survived": 4,
+    "timeout": 0,
+    "tool_error": 0,
+    "total": 6
+  },
+  "target": "clamp",
+  "version": "0.1.0"
+}
