@@ -187,10 +187,10 @@ async function exportPage(browser, baseLocal, pageInfo) {
     }
 
     const articleHtml = await page.evaluate(
-      ({ imageUrls: urls, sourceUrl: currentUrl }) => {
+      ({ imageUrls: urls, publicUrl }) => {
         function absolute(value) {
           try {
-            return new URL(value, currentUrl).href;
+            return new URL(value, publicUrl).href;
           } catch (error) {
             return value;
           }
@@ -262,7 +262,7 @@ async function exportPage(browser, baseLocal, pageInfo) {
         const title = titleNode ? titleNode.textContent.trim() : document.title.split("\u00b7")[0].trim();
         return { title, html: clone.innerHTML.trim() };
       },
-      { imageUrls, sourceUrl }
+      { imageUrls, publicUrl: canonical }
     );
 
     const html = `<!doctype html>

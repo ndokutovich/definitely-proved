@@ -329,6 +329,7 @@ for (const [file, canonical, lang, titleMarker] of [
   check(!/<table\b/i.test(medium), file + " still contains a table");
   check(!/<nav\b/i.test(medium) && !medium.includes("topbar") && !medium.includes("cta-row"), file + " contains site navigation");
   check(!medium.includes("tok-"), file + " still contains syntax-highlight spans");
+  check(!/127\.0\.0\.1|localhost/.test(medium), file + " contains a local server URL");
   const images = [...medium.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
   check(images.length === 5, file + " expected 5 table images, found " + images.length);
   for (const src of images) {
