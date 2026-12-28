@@ -42,6 +42,8 @@ def mutant_value(mutant_id, low, value, high):
         return value if value > high else clamp(low, value, high)
     if mutant_id == "value_42_returns_low":
         return low if value == 42 else clamp(low, value, high)
+    if mutant_id == "value_42_bypasses_clamping":
+        return value if value == 42 else clamp(low, value, high)
     if mutant_id == "equivalent_swap_low_comparison":
         return high if low > value else clamp(low, value, high)
     raise ValueError(f"unknown mutant {mutant_id}")

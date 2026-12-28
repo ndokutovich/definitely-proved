@@ -419,6 +419,21 @@ fn mutant_kind(mutant: &Value) -> Result<&'static str, String> {
     }
 }
 
+pub(crate) fn mutant_definition_sha256(mutant: &Value) -> String {
+    let mut definition = serde_json::Map::new();
+    definition.insert(
+        "kind".into(),
+        json!(mutant
+            .get("kind")
+            .and_then(|v| v.as_str())
+            .unwrap_or("semantic")),
+    );
+    for key in ["function", "file", "find", "replace"] {
+        definition.insert(key.into(), mutant.get(key).cloned().unwrap_or(Value::Null));
+    }
+    sha256_bytes(serde_json::to_string(&Value::Object(definition)).unwrap().as_bytes())
+}
+
 fn apply_replacement(source: &str, find: &str, replace: &str) -> Result<String, String> {
     let count = source.matches(find).count();
     if count != 1 {
@@ -685,6 +700,7 @@ fn cmd_strength_workspace(
                 "function": function,
                 "description": description,
                 "file": file,
+                "definition_sha256": mutant_definition_sha256(mutant),
                 "status": status,
                 "category": category,
                 "reason": reason,
@@ -931,6 +947,7 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
             "function": function,
             "description": description,
             "file": file,
+            "definition_sha256": mutant_definition_sha256(mutant),
             "status": status,
             "category": category,
             "reason": reason,

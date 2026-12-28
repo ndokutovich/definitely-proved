@@ -2,7 +2,7 @@
   "baseline": {
     "category": "accepted",
     "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/baseline:clamp",
-    "seconds": 4.408,
+    "seconds": 1.002,
     "status": "accepted"
   },
   "boundaries": [
@@ -26,6 +26,7 @@
   "mutants": [
     {
       "category": "counterexample",
+      "definition_sha256": "5e6af34b1d547642fa6d04e90f505ffe5b4e854027acdb41c333df92ed525273",
       "description": "when value < low, return high instead of low",
       "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_high/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_high:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_high:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_high/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.high\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦(value ≢ 42) → result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-value-low.value (Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high)`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `2`, `known.args.low` = `1`, `native.Bool.ltb known.args.value known.args.low`\n      -- = `std.Bool.true`, `known.args.high` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
       "file": "src/lib.rt",
@@ -34,9 +35,9 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_high:clamp",
-      "log_sha256": "8f2296fabb61ea5e25d11ab34e52ac5a900c31988c2837bef4aff54ff12fff54",
+      "log_sha256": "ae709c5b5f4bc5bd8dd4668e83c86be5c1a4594e8276499bc0154fb7ba08a0c0",
       "reason": "error: `clamp` has goals that its tactic doesn't prove",
-      "seconds": 3.203,
+      "seconds": 5.21,
       "status": "counterexample",
       "witness_source": "verifier",
       "witnesses": [
@@ -100,6 +101,7 @@
     },
     {
       "category": "counterexample",
+      "definition_sha256": "dc08eac1ff6d0b97159f205fe2cac198204d5b970add4f2d3e874ebc09853f47",
       "description": "when value > high, return low instead of high",
       "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_low/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_low:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_low:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.low\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦(value ≢ 42) → result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-value-low.value (Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high)`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.value` = `3`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
       "file": "src/lib.rt",
@@ -108,9 +110,9 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_low:clamp",
-      "log_sha256": "b68a4faec045a2bf08c7ee8e88c8e6e5106651a981ceaec6533d07693250456f",
+      "log_sha256": "01478fed38285ae21c94d083df8e885bbe0cbdc2cd3095d0ba608320747e3f80",
       "reason": "error: `clamp` has goals that its tactic doesn't prove",
-      "seconds": 3.805,
+      "seconds": 6.824,
       "status": "counterexample",
       "witness_source": "verifier",
       "witnesses": [
@@ -189,6 +191,7 @@
     },
     {
       "category": "counterexample",
+      "definition_sha256": "b1feb3168a1c561089311efda648023fac70c847415cc2c417bf76f35d7264e0",
       "description": "when low <= value <= high, return low instead of value",
       "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/inside_returns_low/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/inside_returns_low:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/inside_returns_low:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/inside_returns_low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.low\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦(value ≢ 42) → result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-value-low.value (Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high)`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.value` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
       "file": "src/lib.rt",
@@ -197,9 +200,9 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/inside_returns_low:clamp",
-      "log_sha256": "d87fb5af2bc170251822b8aa0a019884ef2bf41a4ec9f38c0ed8f3a65ce1fc2c",
+      "log_sha256": "540c8828c777712c6e60778b59d0e89c583fcdf69acb68cc8355a4ccf2e7f6aa",
       "reason": "error: `clamp` has goals that its tactic doesn't prove",
-      "seconds": 3.81,
+      "seconds": 5.898,
       "status": "counterexample",
       "witness_source": "verifier",
       "witnesses": [
@@ -278,6 +281,7 @@
     },
     {
       "category": "counterexample",
+      "definition_sha256": "2ddec2b1fe33aea9efae22d15ecc03b398d5affa576e87bd39ca84199fb3d637",
       "description": "when value < low, return value (below the lower bound) instead of low",
       "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_value/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_value:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_value:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.value\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦(value ≢ 42) → result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-value-low.value (Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high)`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.low` = `1`, `native.Bool.ltb known.args.value known.args.low`\n      -- = `std.Bool.true`, `known.args.high` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
       "file": "src/lib.rt",
@@ -286,9 +290,9 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/low_branch_returns_value:clamp",
-      "log_sha256": "d27697910a90a509322f9e06c4b955e6b9bdbf530549842758e68c6d85fb1752",
+      "log_sha256": "d9e2908387667d435ca55d0f5cbd914f3138f91fdfb495ba0fc728f275d29853",
       "reason": "error: `clamp` has goals that its tactic doesn't prove",
-      "seconds": 4.204,
+      "seconds": 6.22,
       "status": "counterexample",
       "witness_source": "verifier",
       "witnesses": [
@@ -352,6 +356,7 @@
     },
     {
       "category": "counterexample",
+      "definition_sha256": "95d5fd6a8728601872536fa538d14deb42f58982aca91ae9a5f09e166c5630cb",
       "description": "when value > high, return value (above the upper bound) instead of high",
       "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_value/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_value:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_value:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n        }\n        value-is : if-value-low.value ≡ args.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦(value ≢ 42) → result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.if-value-low.value (Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high)`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `0`, `known.if-value-low.value` = `2`, `known.args.value` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `known.args.low` = `0`\n      -- `known.args.high` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_value:clamp failed to build\nUse --verbose_failures to see the command lines of failed build steps.",
       "file": "src/lib.rt",
@@ -360,9 +365,9 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/high_branch_returns_value:clamp",
-      "log_sha256": "ba92c713aa5005f8d2d9c23c0702a3a73f2f74a728cbd75e67cbe11fd8fed895",
+      "log_sha256": "4aabc62e80b98d6ceb026a4fe73a0b245dfed3bc064a7321c579d7994219f34b",
       "reason": "error: `clamp` has goals that its tactic doesn't prove",
-      "seconds": 3.804,
+      "seconds": 6.852,
       "status": "counterexample",
       "witness_source": "verifier",
       "witnesses": [
@@ -441,6 +446,7 @@
     },
     {
       "category": "accepted",
+      "definition_sha256": "a317579fa72bf60c873268229732f05c3af41ea54b6c64345313c426ae3ef946",
       "description": "rewrite value < low as low > value",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -449,9 +455,9 @@
       "independently_replayed": false,
       "kind": "equivalent",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_F_almost_exact/equivalent_swap_low_comparison:clamp",
-      "log_sha256": "6d25ce4c7d0e506388f487f22e4a60fe69cb5283ded70f2940b567bbcb06a026",
+      "log_sha256": "70ae11053eff913b9a9853f7d491af6ff94d8ee904bd3c672d005f7c693e7b32",
       "reason": "mutated package still passed proof checking",
-      "seconds": 4.621,
+      "seconds": 4.218,
       "status": "survived",
       "witness_source": null,
       "witnesses": []

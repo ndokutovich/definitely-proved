@@ -2,7 +2,7 @@
   "baseline": {
     "category": "accepted",
     "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/baseline:clamp",
-    "seconds": 4.203,
+    "seconds": 2.221,
     "status": "accepted"
   },
   "boundaries": [
@@ -26,6 +26,7 @@
   "mutants": [
     {
       "category": "accepted",
+      "definition_sha256": "5e6af34b1d547642fa6d04e90f505ffe5b4e854027acdb41c333df92ed525273",
       "description": "when value < low, return high instead of low",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -34,15 +35,16 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_high:clamp",
-      "log_sha256": "1e755b3198f3188d66c62fd5f2a778ecd3d973478720c62f3a4b2b951429b9b8",
+      "log_sha256": "6c16b702c7fadef179f82c42547da307c2311d11132eaebe6933660e8a20772b",
       "reason": "mutated package still passed proof checking",
-      "seconds": 4.203,
+      "seconds": 2.624,
       "status": "survived",
       "witness_source": null,
       "witnesses": []
     },
     {
       "category": "accepted",
+      "definition_sha256": "dc08eac1ff6d0b97159f205fe2cac198204d5b970add4f2d3e874ebc09853f47",
       "description": "when value > high, return low instead of high",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -51,15 +53,16 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_low:clamp",
-      "log_sha256": "6e10125d55dcc553788f86f3eabbe66b6d0450c31bfc9dfe1d0cd86c2619af3c",
+      "log_sha256": "e3c0543d72a6e1f742c68da2c9f0e26631339aaaee127b55bf2460ed6a1cf0f7",
       "reason": "mutated package still passed proof checking",
-      "seconds": 4.403,
+      "seconds": 3.614,
       "status": "survived",
       "witness_source": null,
       "witnesses": []
     },
     {
       "category": "accepted",
+      "definition_sha256": "b1feb3168a1c561089311efda648023fac70c847415cc2c417bf76f35d7264e0",
       "description": "when low <= value <= high, return low instead of value",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -68,15 +71,16 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/inside_returns_low:clamp",
-      "log_sha256": "68081678d6b6cdd0c5019ac9ce9328097156cfbfcb640e9633e03bae8eb3a044",
+      "log_sha256": "5b731016bf357f96e8fde6935a13e41cab1c899e217ec730ffd48d4413fdbd2f",
       "reason": "mutated package still passed proof checking",
-      "seconds": 4.205,
+      "seconds": 3.814,
       "status": "survived",
       "witness_source": null,
       "witnesses": []
     },
     {
       "category": "accepted",
+      "definition_sha256": "2ddec2b1fe33aea9efae22d15ecc03b398d5affa576e87bd39ca84199fb3d637",
       "description": "when value < low, return value (below the lower bound) instead of low",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -85,15 +89,16 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/low_branch_returns_value:clamp",
-      "log_sha256": "16586a1582202b42a047625a185b4047e074048ccec18fda980f703028045943",
+      "log_sha256": "c6540604f662f3f2737d3f76c49785a357fb2c5613e48a84ec827081e6819959",
       "reason": "mutated package still passed proof checking",
-      "seconds": 4.008,
+      "seconds": 1.406,
       "status": "survived",
       "witness_source": null,
       "witnesses": []
     },
     {
       "category": "accepted",
+      "definition_sha256": "95d5fd6a8728601872536fa538d14deb42f58982aca91ae9a5f09e166c5630cb",
       "description": "when value > high, return value (above the upper bound) instead of high",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -102,15 +107,16 @@
       "independently_replayed": false,
       "kind": "semantic",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/high_branch_returns_value:clamp",
-      "log_sha256": "27e5ae9167eaab0ad4b61a8218ee8feb3c48fb9528e32505d4165173f8a250ca",
+      "log_sha256": "5e36b45abf337818e036a49c1194b69c63da7201d08e8f0625bb5eb441dee41d",
       "reason": "mutated package still passed proof checking",
-      "seconds": 4.405,
+      "seconds": 1.003,
       "status": "survived",
       "witness_source": null,
       "witnesses": []
     },
     {
       "category": "accepted",
+      "definition_sha256": "a317579fa72bf60c873268229732f05c3af41ea54b6c64345313c426ae3ef946",
       "description": "rewrite value < low as low > value",
       "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
       "file": "src/lib.rt",
@@ -119,9 +125,9 @@
       "independently_replayed": false,
       "kind": "equivalent",
       "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_D_terminates/equivalent_swap_low_comparison:clamp",
-      "log_sha256": "8069a0f7746ee70dc1d0dd7150a2d3b9880f0dbc8e06e2c2c7c2455a1d956d62",
+      "log_sha256": "c22124da5c8e7df7de7289a6c9c9a1d99bdb4af81ac084ebf4a182972f7ce72c",
       "reason": "mutated package still passed proof checking",
-      "seconds": 5.004,
+      "seconds": 1.203,
       "status": "survived",
       "witness_source": null,
       "witnesses": []

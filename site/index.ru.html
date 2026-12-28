@@ -245,10 +245,11 @@
           <div class="milestone-when"><b>18</b><span>Текущий край</span></div>
           <div class="milestone-marker" aria-hidden="true"></div>
           <div class="milestone-body">
-            <h2><a href="articles/clamp-contract-audit/index.ru.html">Все пять сборок прошли. Их доказательства гарантировали разное.</a></h2>
+            <h2><a href="articles/clamp-contract-audit/index.ru.html">Мы улучшили mutation score и потеряли формальную гарантию</a></h2>
             <p>
-              Пять заранее определённых мутаций и пять вариантов контракта: <code>dp diff</code>,
-              SMT-сравнение и независимый Python replay свидетелей показывают, какие гарантии потеряны.
+              Шесть контрактов и пять мутаций: мутационный <code>dp diff</code> совпал с Z3 на
+              10/10 парах, упал до 11/15 после одного исключения и вырос до 15/15 с мутантом,
+              выбранным через SMT — внутри выборки.
             </p>
           </div>
         </li>

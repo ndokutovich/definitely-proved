@@ -1,0 +1,70 @@
+{
+  "schema": "definitely-proved.strength-plan.v1",
+  "target": "clamp",
+  "timeout_seconds": 180,
+  "mutants": [
+    {
+      "id": "low_branch_returns_high",
+      "kind": "semantic",
+      "function": "clamp",
+      "description": "when value < low, return high instead of low",
+      "file": "src/lib.rt",
+      "find": "    if value < low {\n        low\n    }",
+      "replace": "    if value < low {\n        high\n    }"
+    },
+    {
+      "id": "high_branch_returns_low",
+      "kind": "semantic",
+      "function": "clamp",
+      "description": "when value > high, return low instead of high",
+      "file": "src/lib.rt",
+      "find": "    } else if value > high {\n        high\n    }",
+      "replace": "    } else if value > high {\n        low\n    }"
+    },
+    {
+      "id": "inside_returns_low",
+      "kind": "semantic",
+      "function": "clamp",
+      "description": "when low <= value <= high, return low instead of value",
+      "file": "src/lib.rt",
+      "find": "    } else {\n        value\n    }",
+      "replace": "    } else {\n        low\n    }"
+    },
+    {
+      "id": "low_branch_returns_value",
+      "kind": "semantic",
+      "function": "clamp",
+      "description": "when value < low, return value (below the lower bound) instead of low",
+      "file": "src/lib.rt",
+      "find": "    if value < low {\n        low\n    }",
+      "replace": "    if value < low {\n        value\n    }"
+    },
+    {
+      "id": "high_branch_returns_value",
+      "kind": "semantic",
+      "function": "clamp",
+      "description": "when value > high, return value (above the upper bound) instead of high",
+      "file": "src/lib.rt",
+      "find": "    } else if value > high {\n        high\n    }",
+      "replace": "    } else if value > high {\n        value\n    }"
+    },
+    {
+      "id": "value_42_bypasses_clamping",
+      "kind": "semantic",
+      "function": "clamp",
+      "description": "when value == 42, return value uncapped (bypasses clamp; SMT-selected regression probe)",
+      "file": "src/lib.rt",
+      "find": "{\n    if value < low {\n        low\n    } else if value > high {\n        high\n    } else {\n        value\n    }\n}",
+      "replace": "{\n    if value == 42 {\n        value\n    } else {\n        if value < low {\n            low\n        } else if value > high {\n            high\n        } else {\n            value\n        }\n    }\n}"
+    },
+    {
+      "id": "equivalent_swap_low_comparison",
+      "kind": "equivalent",
+      "function": "clamp",
+      "description": "rewrite value < low as low > value",
+      "file": "src/lib.rt",
+      "find": "    if value < low {",
+      "replace": "    if low > value {"
+    }
+  ]
+}

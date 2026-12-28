@@ -19,19 +19,25 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dp", required=True)
-    parser.add_argument("--results-dir", default=str(ROOT / "results"))
+    parser.add_argument("--results-dir", action="append", default=[])
     parser.add_argument("--smt", default=str(ROOT / "smt_results.json"))
     parser.add_argument("--out", default=str(ROOT / "diff_smt_agreement.json"))
     args = parser.parse_args()
     dp = os.path.abspath(args.dp)
-    results_dir = Path(args.results_dir)
+    results_dirs = [Path(item) for item in (args.results_dir or [str(ROOT / "results")])]
     smt = json.loads(Path(args.smt).read_text(encoding="utf-8"))
+    def find_report(variant):
+        for directory in results_dirs:
+            candidate = directory / f"{variant}.json"
+            if candidate.is_file():
+                return candidate
+        return None
     rows = []
     for comparison in smt["comparisons"]:
         old, new = comparison["old"], comparison["new"]
-        old_report = results_dir / f"{old}.json"
-        new_report = results_dir / f"{new}.json"
-        if not old_report.is_file() or not new_report.is_file():
+        old_report = find_report(old)
+        new_report = find_report(new)
+        if old_report is None or new_report is None:
             continue
         proc = subprocess.run(
             [dp, "diff", str(old_report), str(new_report), "--json"],
@@ -58,7 +64,7 @@ def main():
         "dp_diff_schema": "definitely-proved.diff.v2",
         "smt_schema": smt.get("schema"),
         "smt_tool": smt.get("tool"),
-        "results_dir": results_dir.name,
+        "results_dirs": [directory.as_posix() for directory in results_dirs],
         "summary": {"total": len(rows), "agree": agree, "disagree": len(rows) - agree},
         "comparisons": rows,
     }

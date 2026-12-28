@@ -1,0 +1,369 @@
+{
+  "schema": "definitely-proved.witness-replay.v1",
+  "method": "independent Python model of the clamp implementation and contract predicates; hand-written method, no Rattle/tactic/compiler code involved",
+  "summary": {
+    "verified": 19,
+    "skipped_non_concrete": 0
+  },
+  "entries": [
+    {
+      "report": "results-selective/A_exact.json",
+      "variant": "A_exact",
+      "mutant": "low_branch_returns_high",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 2
+      },
+      "replayed_result": 2,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/A_exact.json",
+      "variant": "A_exact",
+      "mutant": "high_branch_returns_low",
+      "inputs": {
+        "low": 0,
+        "value": 3,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/A_exact.json",
+      "variant": "A_exact",
+      "mutant": "inside_returns_low",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/A_exact.json",
+      "variant": "A_exact",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/A_exact.json",
+      "variant": "A_exact",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 2,
+        "high": 0
+      },
+      "replayed_result": 2,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/A_exact.json",
+      "variant": "A_exact",
+      "mutant": "value_42_bypasses_clamping",
+      "inputs": {
+        "low": 0,
+        "value": 42,
+        "high": 0
+      },
+      "replayed_result": 42,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates",
+        "F_almost_exact"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/B_bounds.json",
+      "variant": "B_bounds",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/B_bounds.json",
+      "variant": "B_bounds",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 0
+      },
+      "replayed_result": 1,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/B_bounds.json",
+      "variant": "B_bounds",
+      "mutant": "value_42_bypasses_clamping",
+      "inputs": {
+        "low": 43,
+        "value": 42,
+        "high": 43
+      },
+      "replayed_result": 42,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound",
+        "F_almost_exact"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/B_bounds.json",
+      "variant": "B_bounds",
+      "mutant": "value_42_bypasses_clamping",
+      "inputs": {
+        "low": 0,
+        "value": 42,
+        "high": 0
+      },
+      "replayed_result": 42,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates",
+        "F_almost_exact"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/C_lower_bound.json",
+      "variant": "C_lower_bound",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/C_lower_bound.json",
+      "variant": "C_lower_bound",
+      "mutant": "value_42_bypasses_clamping",
+      "inputs": {
+        "low": 43,
+        "value": 42,
+        "high": 43
+      },
+      "replayed_result": 42,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound",
+        "F_almost_exact"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/E_upper_bound.json",
+      "variant": "E_upper_bound",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 0
+      },
+      "replayed_result": 1,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/E_upper_bound.json",
+      "variant": "E_upper_bound",
+      "mutant": "value_42_bypasses_clamping",
+      "inputs": {
+        "low": 0,
+        "value": 42,
+        "high": 0
+      },
+      "replayed_result": 42,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates",
+        "F_almost_exact"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/F_almost_exact.json",
+      "variant": "F_almost_exact",
+      "mutant": "low_branch_returns_high",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 2
+      },
+      "replayed_result": 2,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/F_almost_exact.json",
+      "variant": "F_almost_exact",
+      "mutant": "high_branch_returns_low",
+      "inputs": {
+        "low": 0,
+        "value": 3,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/F_almost_exact.json",
+      "variant": "F_almost_exact",
+      "mutant": "inside_returns_low",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "B_bounds",
+        "C_lower_bound",
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/F_almost_exact.json",
+      "variant": "F_almost_exact",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-selective/F_almost_exact.json",
+      "variant": "F_almost_exact",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 2,
+        "high": 0
+      },
+      "replayed_result": 2,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    }
+  ]
+}

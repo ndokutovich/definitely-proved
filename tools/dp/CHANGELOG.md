@@ -35,11 +35,14 @@ GitHub Release notes.
   `contract_classification` (always `NOT_EVALUATED`; mutation evidence only, not an SMT proof).
   Infrastructure errors (`compile_error`, `timeout`, `tool_error`) never count as `survived` or as
   rejections; any new, resolved or persisting infrastructure error is `INCOMPARABLE` and fails.
-  Rejection evidence is ranked (`counterexample > proof_rejected > proof_inconclusive`) and a
-  downgrade fails as `EVIDENCE_DOWNGRADED`. Plans are fingerprinted from
-  `kind`/`function`/`file`/`find`/`replace`, and `target`/`crate`/schema/compiler mismatches make
-  the comparison `INCOMPARABLE` and fail. `--strict` also fails on any plan change, including a
-  removed mutation. Lost mutants carry previous witness summaries.
+  `counterexample_confirmed` is stronger than `counterexample_candidate` and a downgrade fails as
+  `EVIDENCE_DOWNGRADED`; `proof_rejected` and `proof_inconclusive` are not ranked against each
+  other. `dp strength` reports per-mutant `definition_sha256` computed from the source plan
+  (`kind`/`function`/`file`/`find`/`replace`); `dp diff` compares those fingerprints, detects
+  changed bodies with the same id, and treats missing fingerprints as `INCOMPARABLE` + failure
+  instead of assuming equality. `target`/`crate`/schema/compiler mismatches make the comparison
+  `INCOMPARABLE` and fail. `--strict` also fails on any plan change, including a removed mutation.
+  Lost mutants carry previous witness summaries.
 - Split `dp check --locked` CI policies: default blocks `FAILED`/`BUILD_ERROR`/`TOOL_ERROR` but
   reports `STALE` without failing; `--strict` adds `STALE`; `--fail-on <list>` chooses blocking
   statuses explicitly; `--fail-on-regression --baseline <file>` blocks lost previously passing

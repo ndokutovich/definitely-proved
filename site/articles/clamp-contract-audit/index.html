@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All Five Builds Passed. Their Proofs Guaranteed Different Things. · Definitely Proved</title>
-  <meta name="description" content="We changed one function's contract, tested five mutations, and checked every pair of specifications with Z3. All five builds passed with different guarantees; SMT and mutation diff agreed on all 10 pairs.">
+  <title>We Improved Our Mutation Score and Lost a Formal Guarantee · Definitely Proved</title>
+  <meta name="description" content="Six clamp contracts, five mutations, and an SMT counterexample: mutation-only diff agreed with Z3 on 10/10 A-E pairs, then fell to 11/15 after one small exception. An SMT-selected sixth mutant reached 15/15 in-sample.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="All Five Builds Passed. Their Proofs Guaranteed Different Things.">
-  <meta property="og:description" content="Contract weakening audit on clamp: five predefined mutations, five contract variants, dp diff, SMT comparison, and independent Python witness replay.">
+  <meta property="og:title" content="We Improved Our Mutation Score and Lost a Formal Guarantee">
+  <meta property="og:description" content="Six contracts, five mutations, and a counterexample that exposed the limits of mutation-only contract diff.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/clamp-contract-audit/">
   <link rel="stylesheet" href="../../assets/site.css">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -32,19 +32,22 @@
       <div class="meta">
         <span class="pill amber">CONTRACT AUDIT</span>
         <span class="pill">CLAMP</span>
-        <span class="pill">FIVE MUTANTS</span>
+        <span class="pill">SIX CONTRACTS</span>
         <span class="pill green">MEASURED</span>
       </div>
-      <h1>All Five Builds Passed. Their Proofs Guaranteed Different Things.</h1>
-      <p class="lede">We changed one function’s contract, tested five mutations, and checked every pair of specifications with Z3.</p>
-      <p class="note"><strong>Main question:</strong> what does a passing proof stop guaranteeing when its contract is weakened?</p>
+      <h1>We Improved Our Mutation Score and Lost a Formal Guarantee</h1>
+      <p class="lede">Six contracts, five mutations, and a counterexample that exposed the limits of our own verification tool.</p>
+      <p class="note"><strong>Main question:</strong> can a mutation score show that a contract got stronger when it actually lost a formal guarantee?</p>
       <p class="note">
-        <em>Scope up front: the measurements use five predefined semantic mutations and one
+        <em>Scope up front: the base measurements use five predefined semantic mutations and one
         behavior-preserving control on one small function, <code>clamp</code>, with the same Rattle
-        compiler. This is a fixed audit suite, not an exhaustive mutation score.</em>
+        compiler. The sixth-contract follow-up and the two enlarged mutation sets were also
+        measured with Rattle on all six variants; the SMT comparison uses Z3. The improved mutant
+        was selected by looking at these same six contracts, so its 15/15 agreement is in-sample
+        and not yet validated on independent functions or contracts.</em>
       </p>
 
-      <h2>The setup</h2>
+      <h2>The setup: six contracts, one implementation</h2>
       <p>
         All variants use the same implementation: <code>#[total]</code> <code>clamp</code> with the
         precondition <code>requires { low ≤ high }</code> and the body:
@@ -56,7 +59,7 @@
 } else {
     value
 }</code></pre>
-      <p>Only the postcondition changes. Five contract variants:</p>
+      <p>Only the postcondition changes. The first five contracts are A–E:</p>
       <div class="table-scroll"><table>
         <tr><th>Variant</th><th>Contract (postcondition)</th><th>Rattle baseline</th></tr>
         <tr><td><code>A_exact</code></td><td><code>result ≡ specs.clamp low value high</code></td><td>accepted</td></tr>
@@ -67,10 +70,14 @@
       </table></div>
       <p>
         <code>A_exact</code> → <code>D_terminates</code> is the weakening ladder;
-        <code>E_upper_bound</code> is a separate branch used to compare two one-sided contracts.
+        <code>E_upper_bound</code> is a separate one-sided branch. Then we added a sixth contract,
+        <code>F_almost_exact</code>, which keeps the exact postcondition for every input except
+        <code>value = 42</code>:
       </p>
+      <pre><code class="language-rattle">ensures { (value ≢ 42) → result ≡ specs.clamp low value high }</code></pre>
       <p>
-        The same plan runs against every variant: five semantic mutants and one equivalent control.
+        Rattle accepts all six baselines. Each variant runs against the same initial plan: five
+        semantic mutants and one equivalent control:
       </p>
       <ul>
         <li><code>low_branch_returns_high</code> — when <code>value &lt; low</code>, return <code>high</code>;</li>
@@ -81,7 +88,10 @@
         <li><code>equivalent_swap_low_comparison</code> — rewrite <code>value &lt; low</code> as <code>low &gt; value</code>; this must survive.</li>
       </ul>
 
-      <h2>Five builds passed; the guarantees were not equal</h2>
+      <h2>First result: 10/10 on the first five contracts</h2>
+      <p>
+        With the original five-mutant plan, the scores across A–E were:
+      </p>
       <div class="table-scroll"><table>
         <tr><th>Variant</th><th>Baseline</th><th>Semantic mutants caught</th><th>Semantic mutants survived</th><th>Equivalent control</th></tr>
         <tr><td><code>A_exact</code></td><td>accepted</td><td><strong>5 / 5</strong></td><td>0</td><td>survived</td></tr>
@@ -91,34 +101,8 @@
         <tr><td><code>E_upper_bound</code></td><td>accepted</td><td><strong>1 / 5</strong></td><td>4</td><td>survived</td></tr>
       </table></div>
       <p>
-        Every build passed. <code>A_exact</code> rejected all five wrong implementations;
-        <code>D_terminates</code> rejected none. The weak two-bound contract <code>B_bounds</code>
-        still catches implementations that leave the interval, but it cannot tell the right value
-        inside the interval or the right boundary outside it.
-      </p>
-      <div class="table-scroll"><table>
-        <tr><th>Mutant</th><th>A_exact</th><th>B_bounds</th><th>C_lower_bound</th><th>D_terminates</th><th>E_upper_bound</th></tr>
-        <tr><td><code>low_branch_returns_high</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>high_branch_returns_low</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>inside_returns_low</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>low_branch_returns_value</code></td><td>caught</td><td>caught</td><td>caught</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>high_branch_returns_value</code></td><td>caught</td><td>caught</td><td>survived</td><td>survived</td><td>caught</td></tr>
-      </table></div>
-
-      <h2>Lost guarantees, with a witness</h2>
-      <p>
-        The difference between A and B is not just a pair of numbers. For
-        <code>inside_returns_low</code>, the verifier supplied concrete values
-        <code>low = 0</code>, <code>value = 1</code>, <code>high = 1</code>.
-      </p>
-      <div class="callout">
-        <strong>Witness:</strong> under the exact contract, <code>clamp(0, 1, 1)</code> must return
-        <code>1</code>; the mutant returns <code>0</code>. <code>A_exact</code> forbids this;
-        <code>B_bounds</code> permits it because <code>0 ≤ 0 ≤ 1</code>.
-      </div>
-      <p>
-        <code>dp diff</code> compares two saved <code>dp strength</code> reports and reports the
-        loss without rerunning Rattle:
+        <code>dp diff</code> compares two saved <code>dp strength</code> reports without rerunning
+        Rattle. For A → B it found the three lost rejections and printed their witnesses:
       </p>
       <pre><code class="language-text">$ dp diff A_exact.json B_bounds.json
 clamp — MUTATIONS WEAKENED
@@ -133,22 +117,12 @@ current:  baseline=accepted proof_failures=2/5 survived=3 errors=0
   low_branch_returns_high: counterexample -&gt; survived
     witness: kind=concrete_input inputs={high=2, low=1, value=0} confidence=verifier_confirmed</code></pre>
       <p>
-        The tool reports mutation evidence separately from the logical contract relation. The line
-        <code>contract relation: NOT_EVALUATED</code> is deliberate: mutation results do not prove
-        equivalence or weakening on their own. Infrastructure errors such as a timeout never count
-        as “survived”; a lost witness strength or a changed plan is reported explicitly, and
-        <code>dp diff --strict</code> also fails when a mutation is dropped from the plan.
+        C and E both score 1/5 but catch opposite mutants, so <code>dp diff</code> reports them as
+        incomparable. Z3 compared the contracts directly under the shared precondition
+        (<code>u32</code> ranges and <code>low ≤ high</code>): on all <strong>10/10</strong>
+        ordered pairs among A–E, the mutation classification and SMT agreed. That was the
+        encouraging result—and it did not survive contact with contract F.
       </p>
-
-      <h2>Same score, opposite guarantees</h2>
-      <p>
-        Compare <code>C_lower_bound</code> and <code>E_upper_bound</code>. Both pass Rattle; both
-        have the same mutation score, 1/5. But they catch different mutants:
-      </p>
-      <ul>
-        <li><code>C</code> catches <code>low_branch_returns_value</code> (a result below <code>low</code>) and misses <code>high_branch_returns_value</code>;</li>
-        <li><code>E</code> catches <code>high_branch_returns_value</code> (a result above <code>high</code>) and misses <code>low_branch_returns_value</code>.</li>
-      </ul>
       <pre><code class="language-text">$ dp diff C_lower_bound.json E_upper_bound.json
 clamp — MUTATIONS INCOMPARABLE
 contract relation: NOT_EVALUATED (mutation evidence only)
@@ -159,86 +133,170 @@ current:  baseline=accepted proof_failures=1/5 survived=4 errors=0
     witness: kind=concrete_input inputs={high=1, low=1, value=0} confidence=verifier_confirmed
 1 previously surviving mutation(s) are now rejected:
   high_branch_returns_value: survived -&gt; counterexample</code></pre>
+
+      <h2>The sixth contract: improving the mutation score, losing a guarantee</h2>
       <p>
-        A percentage score says “1 out of 5” for both. The per-mutant set and <code>dp diff</code>
-        show that one lost the lower bound and gained the upper bound.
+        <code>F_almost_exact</code> differs from <code>A_exact</code> in a single exception:
+        when <code>value = 42</code>, it says nothing about the result. On the original five-mutant
+        plan, F rejects all <strong>5/5</strong> semantic mutants with counterexamples, and the
+        equivalent control survives. So by mutation score, F looks just like A.
+      </p>
+      <p>
+        But Z3 finds the hole immediately: A → F is <code>WEAKENED</code>, with model
+        <code>low=0, value=42, high=42, result=0</code>. <code>clamp(0, 42, 42)</code> must return
+        <code>42</code>; F allows <code>0</code>—or any other value—when <code>value = 42</code>.
+        <code>dp diff</code>, seeing only the five saved mutants, reports
+        <code>MUTATIONS UNCHANGED</code> and exits 0.
+      </p>
+      <p>F disagrees with mutation-only diff in four of its five comparisons:</p>
+      <div class="table-scroll"><table>
+        <tr><th>Pair</th><th><code>dp diff</code> (five mutants)</th><th>Z3 (SMT)</th></tr>
+        <tr><td><code>A_exact</code> → <code>F_almost_exact</code></td><td><code>UNCHANGED</code></td><td><code>WEAKENED</code></td></tr>
+        <tr><td><code>B_bounds</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>C_lower_bound</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>E_upper_bound</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>D_terminates</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code> (agrees)</td></tr>
+      </table></div>
+      <p>
+        <code>B_bounds</code> → <code>F_almost_exact</code> is the sharpest case. The mutation score
+        rises from <strong>2/5</strong> to <strong>5/5</strong>, so <code>dp diff</code> reports
+        <code>STRENGTHENED</code>. Yet SMT reports <code>INCOMPARABLE</code>: F permits arbitrary
+        out-of-bounds results at <code>value = 42</code> that B forbids, while for
+        <code>value ≠ 42</code> F forbids wrong in-range results that B allowed. A better mutation
+        score coexists with a lost formal guarantee. Across all 15 pairs A–F, the original
+        five-mutant set agrees with SMT on only <strong>11/15</strong>.
+      </p>
+      <pre><code class="language-text">$ dp diff A_exact.json F_almost_exact.json
+clamp — MUTATIONS UNCHANGED
+contract relation: NOT_EVALUATED (mutation evidence only)
+previous: baseline=accepted proof_failures=5/5 survived=0 errors=0
+current:  baseline=accepted proof_failures=5/5 survived=0 errors=0</code></pre>
+
+      <h2>Repairing the suite with SMT-derived mutations</h2>
+      <p>
+        The Z3 model for A → F pointed at <code>value = 42</code>. The first attempt,
+        <code>value_42_returns_low</code>, returns <code>low</code> when <code>value = 42</code>
+        and otherwise runs the original clamp. Real Rattle runs on all six variants give semantic
+        caught counts A 6/6, B 2/6, C 1/6, D 0/6, E 1/6, F 5/6. It fixes A → F, but B, C, and E
+        still report <code>STRENGTHENED</code>: agreement reaches <strong>12/15</strong>.
+      </p>
+      <p>
+        We then selected a different mutant using the SMT comparison,
+        <code>value_42_bypasses_clamping</code>:
+      </p>
+      <pre><code class="language-rattle">if value == 42 {
+    value
+} else {
+    // original clamp
+}</code></pre>
+      <p>
+        It is rejected by A, B, C, and E, and survives D (any <code>u32</code> result terminates
+        within the bound) and F (which imposes no result when <code>value = 42</code>). Real Rattle
+        measurements on all six variants:
+      </p>
+      <div class="table-scroll"><table>
+        <tr><th>Variant</th><th>Baseline</th><th>Semantic mutants caught (selective plan)</th><th><code>value_42_bypasses_clamping</code></th><th>Equivalent control</th></tr>
+        <tr><td><code>A_exact</code></td><td>accepted</td><td><strong>6 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>B_bounds</code></td><td>accepted</td><td><strong>3 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>C_lower_bound</code></td><td>accepted</td><td><strong>2 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>D_terminates</code></td><td>accepted</td><td><strong>0 / 6</strong></td><td>survived</td><td>survived</td></tr>
+        <tr><td><code>E_upper_bound</code></td><td>accepted</td><td><strong>2 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>F_almost_exact</code></td><td>accepted</td><td><strong>5 / 6</strong></td><td>survived</td><td>survived</td></tr>
+      </table></div>
+      <div class="table-scroll"><table>
+        <tr><th>Mutation set (plus control)</th><th>Agreement with SMT</th><th>A → F</th><th>B → F</th><th>C → F</th><th>E → F</th></tr>
+        <tr><td>Original five</td><td>11 / 15</td><td><code>UNCHANGED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td></tr>
+        <tr><td>Five + <code>value_42_returns_low</code></td><td>12 / 15</td><td><code>WEAKENED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td></tr>
+        <tr><td>Five + <code>value_42_bypasses_clamping</code></td><td><strong>15 / 15</strong></td><td><code>WEAKENED</code></td><td><code>INCOMPARABLE</code></td><td><code>INCOMPARABLE</code></td><td><code>INCOMPARABLE</code></td></tr>
+      </table></div>
+      <p>
+        With that one additional mutant, every pair A–F agrees with Z3:
+        <strong>15/15</strong>. <code>D</code> → <code>F</code> agrees in all three plans
+        (<code>STRENGTHENED</code>), and the other ten A–E pairs remain 10/10. The honest caveat:
+        <code>value_42_bypasses_clamping</code> was chosen by looking at the SMT comparisons on
+        these same six contracts. The 15/15 result is an in-sample fit, not independent validation.
       </p>
 
       <h2>Two independent checks</h2>
       <p>
-        Rattle supplied the witnesses; we also checked the results without asking the same tool
-        again.
+        Rattle supplied the witnesses; we checked them and the contract relations without asking
+        the same tool again.
       </p>
       <h3>Independent Python witness replay</h3>
       <p>
         A small hand-written Python script modeled the mutated <code>clamp</code> bodies and each
-        contract predicate directly, without Rattle, its tactic, or any compiled Rattle code. All
-        <strong>9/9</strong> concrete witnesses across the five reports violated their contract;
-        the A witness above replays as <code>clamp(0, 1, 1) → 0</code>, violating
-        <code>A_exact</code> while satisfying <code>B_bounds</code>,
-        <code>C_lower_bound</code>, <code>D_terminates</code>, and <code>E_upper_bound</code>.
+        contract predicate directly, without Rattle, its tactic, or any compiled Rattle code. It
+        verified <strong>9/9</strong> concrete witnesses in the original A–E reports,
+        <strong>20/20</strong> across F and all six regression-plan reports, and
+        <strong>19/19</strong> in the selective-plan reports. For example, the A witness replays as
+        <code>clamp(0, 1, 1) → 0</code>: it violates <code>A_exact</code> while satisfying
+        <code>B_bounds</code>, <code>C_lower_bound</code>, <code>D_terminates</code>, and
+        <code>E_upper_bound</code>.
       </p>
       <h3>Direct SMT comparison</h3>
       <p>
         For this small relational specification, Z3 compared the contracts directly under the
         shared precondition (<code>u32</code> ranges and <code>low ≤ high</code>). It asked whether
         the new contract allows a result the old forbids, and whether the old allows a result the
-        new forbids:
+        new forbids. The tool compared all 15 pairs A–F; for C → E it returned models in both
+        directions (<code>low=1, value=0, high=1, result=0</code> allowed by E but not C;
+        <code>low=0, value=0, high=0, result=1</code> allowed by C but not E). A solver timeout or
+        unknown answer is reported as <code>UNKNOWN</code>, not silently treated as equivalence.
+        This direct route covers simple contracts; complex loops and invariants still rely on
+        <code>dp strength</code>.
       </p>
-      <div class="table-scroll"><table>
-        <tr><th>Old → New</th><th><code>dp diff</code> (mutation)</th><th>Z3 (SMT)</th></tr>
-        <tr><td><code>A_exact</code> → <code>B_bounds</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>A_exact</code> → <code>C_lower_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>A_exact</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>A_exact</code> → <code>E_upper_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>B_bounds</code> → <code>C_lower_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>B_bounds</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>B_bounds</code> → <code>E_upper_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>C_lower_bound</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>C_lower_bound</code> → <code>E_upper_bound</code></td><td><code>INCOMPARABLE</code></td><td><code>INCOMPARABLE</code></td></tr>
-        <tr><td><code>D_terminates</code> → <code>E_upper_bound</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td></tr>
-      </table></div>
+
+      <h2>What <code>dp diff</code> reports now</h2>
       <p>
-        <strong>10/10 agreement:</strong> the two independent routes agreed on every ordered pair
-        of the five contracts. For C → E, Z3 produced a model for each direction:
-        <code>low=1, value=0, high=1, result=0</code> is allowed by E but forbidden by C;
-        <code>low=0, value=0, high=0, result=1</code> is allowed by C but forbidden by E. A solver
-        timeout or unknown answer would be reported as <code>UNKNOWN</code>, not silently treated
-        as equivalence.
+        Review of this experiment tightened the tool. Human output now says
+        <code>MUTATIONS WEAKENED</code>, not <code>CONTRACT WEAKENED</code>: the JSON separates
+        <code>mutation_classification</code> from <code>contract_classification</code>, which stays
+        <code>NOT_EVALUATED</code> unless an independent logical method such as SMT is supplied.
+        Infrastructure errors such as a timeout never count as <code>survived</code>; a drop from a
+        verifier-confirmed counterexample to a candidate witness fails as
+        <code>EVIDENCE_DOWNGRADED</code>; <code>proof_rejected</code> and
+        <code>proof_inconclusive</code> are not ranked against each other.
       </p>
       <p>
-        Ten out of ten is a sanity check on a deliberately small suite: one function, five selected
-        mutations, and simple arithmetic contracts. It is not evidence that mutation analysis and
-        SMT agree in general; the agreement is measured only on this set.
+        Each mutant row in a <code>dp strength</code> report now carries
+        <code>definition_sha256</code>, computed from the source plan's
+        <code>kind</code>/<code>function</code>/<code>file</code>/<code>find</code>/<code>replace</code>.
+        <code>dp diff</code> compares those fingerprints, so changing a mutation body while keeping
+        its id is detected; a report with no verifiable fingerprint is <code>INCOMPARABLE</code>
+        and fails instead of assuming equality. <code>--strict</code> also fails when the plan
+        changes, including when a previously rejected mutation is removed.
       </p>
 
       <h2>Why this matters for a green CI</h2>
       <p>
-        A green proof answers whether the implementation meets the written contract. It does not
-        tell a reviewer what the contract still guarantees after someone edits it. An AI agent that
-        cannot finish a proof, or a hurried change, can weaken a specification and still leave
-        every build green.
+        A green proof answers whether the implementation meets the written contract. A green
+        mutation diff answers only whether the current mutant set still catches the same bugs. The
+        sixth contract shows the gap: a small exception in a specification can make the mutation
+        score go up while the contract becomes logically incomparable or weaker. Treating
+        <code>STRENGTHENED</code> from a fixed mutation suite as a formal guarantee is unsafe.
       </p>
       <p>
-        Comparing two saved mutation reports gives a concrete regression check: which mutants used
-        to be rejected, which now survive, and which witnesses the old contract had. For simple
-        contracts, an SMT query adds a stronger answer—<code>WEAKENED</code>, <code>STRENGTHENED</code>,
-        <code>INCOMPARABLE</code>, or <code>EQUIVALENT</code>—independent of the chosen mutants.
-        On this experiment both routes agree on all 10 pairs, within the limits of the selected suite.
+        The productive loop is to let SMT find a distinguishing input, turn it into a regression
+        mutation, rerun Rattle, and keep that mutation in CI. The experiment demonstrates one turn
+        of that loop—contract changed → SMT found <code>value = 42</code> → mutation added →
+        agreement went from 11/15 to 15/15. Automatically selecting mutants that distinguish the
+        most contract versions, and automatically turning arbitrary SMT models into source-level
+        mutations, remain product work; both mutations here were derived by hand from the model.
       </p>
 
       <h2>Limits</h2>
       <ul>
-        <li>Five predefined mutations on one small function are a fixed audit suite, not an exhaustive mutation score.</li>
-        <li>The equivalent control is one rewrite; its survival in all five variants shows the differences are not caused by that proof-sensitivity check.</li>
-        <li><code>dp diff</code> reports mutation classification only (<code>contract_classification: NOT_EVALUATED</code>). Only the direct SMT comparison proves logical relationships for the modeled contract, and only for this simple relational fragment.</li>
-        <li>The 10/10 agreement between mutation diff and SMT covers five small contracts and five selected mutations; it is not a general equivalence between the two methods.</li>
+        <li>One small function, six hand-written contracts, five base mutations; the suite is not an exhaustive mutation score.</li>
+        <li>The 10/10 agreement on A–E is a sanity check on a deliberately small set, not a general equivalence between mutation analysis and SMT.</li>
+        <li>The selective mutant was chosen using the SMT comparisons on the same six contracts; 15/15 is in-sample. It has not been validated on independent functions or contracts.</li>
+        <li><code>dp diff</code> is mutation evidence only (<code>contract_classification: NOT_EVALUATED</code>). Only the direct SMT comparison proves logical relationships for the modeled contract, and only for this simple relational fragment.</li>
+        <li>The equivalent control survived in all six variants; the equivalent swap is one rewrite, not proof against every proof-sensitivity effect.</li>
         <li><code>D_terminates</code> is not “no contract”: it keeps <code>#[total]</code> and a tautological output bound.</li>
-        <li>For large programs, proof trust boundaries and the specification quality remain human responsibilities; mutation and SMT checks narrow the gap, not erase it.</li>
+        <li>Automatic mutant selection and automatic source-level mutation generation from SMT models are not implemented; both follow-up mutants were derived by hand.</li>
       </ul>
       <p class="note">
         Public artifacts: <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/clamp-contract-audit">benchmarks/clamp-contract-audit</a>
-        (plan, five variants, raw <code>dp strength</code> reports, SMT results, witness replay) and
+        (six variants, base/regression/selective reports, SMT results, agreement reports, witness replays) and
         the <a href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">dp diff docs</a>.
       </p>
 

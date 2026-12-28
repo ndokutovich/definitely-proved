@@ -3,7 +3,9 @@
   "dp_diff_schema": "definitely-proved.diff.v2",
   "smt_schema": "definitely-proved.contract-smt.v1",
   "smt_tool": "z3 5.5.0",
-  "results_dir": "results",
+  "results_dirs": [
+    "results"
+  ],
   "summary": {
     "total": 10,
     "agree": 10,

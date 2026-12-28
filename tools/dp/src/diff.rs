@@ -1,5 +1,5 @@
 use crate::util::{read_text, sha256_bytes};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -14,12 +14,45 @@ fn infra_error(status: &str) -> bool {
     INFRA_STATUSES.contains(&status) || (!caught(status) && status != "survived")
 }
 
-fn evidence_rank(status: &str) -> Option<u8> {
-    match status {
-        "counterexample" => Some(2),
-        "proof_rejected" => Some(1),
-        "proof_inconclusive" => Some(0),
+fn confirmed_witness(row: &Value) -> bool {
+    row.get("witnesses")
+        .and_then(|v| v.as_array())
+        .is_some_and(|witnesses| {
+            witnesses.iter().any(|witness| {
+                matches!(
+                    witness.get("witness_confidence").and_then(|v| v.as_str()),
+                    Some("verifier_confirmed") | Some("replayed")
+                )
+            })
+        })
+}
+
+fn has_witnesses(row: &Value) -> bool {
+    row.get("witnesses")
+        .and_then(|v| v.as_array())
+        .is_some_and(|witnesses| !witnesses.is_empty())
+}
+
+fn evidence_rank(row: &Value) -> Option<u8> {
+    match row.get("status").and_then(|v| v.as_str())? {
+        "counterexample" => {
+            if confirmed_witness(row) {
+                Some(4)
+            } else {
+                Some(3)
+            }
+        }
+        "proof_rejected" | "proof_inconclusive" => Some(1),
         _ => None,
+    }
+}
+
+fn evidence_label(row: &Value) -> String {
+    match row.get("status").and_then(|v| v.as_str()).unwrap_or("?") {
+        "counterexample" if confirmed_witness(row) => "counterexample_confirmed".to_string(),
+        "counterexample" if has_witnesses(row) => "counterexample_candidate".to_string(),
+        "counterexample" => "counterexample_unverified".to_string(),
+        other => other.to_string(),
     }
 }
 
@@ -39,21 +72,37 @@ fn mutant_map(report: &Value) -> Result<BTreeMap<String, Value>, String> {
     Ok(map)
 }
 
-fn mutant_fingerprint(row: &Value) -> String {
-    let mut definition = Map::new();
-    for key in ["kind", "function", "file", "find", "replace"] {
-        definition.insert(
-            key.to_string(),
-            row.get(key).cloned().unwrap_or(Value::Null),
-        );
+fn mutant_fingerprint(row: &Value) -> Option<String> {
+    if let Some(fingerprint) = row.get("definition_sha256").and_then(|v| v.as_str()) {
+        if !fingerprint.is_empty() {
+            return Some(fingerprint.to_string());
+        }
     }
-    sha256_bytes(serde_json::to_string(&Value::Object(definition)).unwrap().as_bytes())
+    let has_body_definition = ["find", "replace"].iter().all(|key| {
+        row.get(*key)
+            .is_some_and(|value| !value.is_null() && value.as_str() != Some(""))
+    });
+    if has_body_definition {
+        Some(crate::strength::mutant_definition_sha256(row))
+    } else {
+        None
+    }
 }
 
-fn definition_fingerprints(map: &BTreeMap<String, Value>) -> BTreeMap<String, String> {
-    map.iter()
-        .map(|(id, row)| (id.clone(), mutant_fingerprint(row)))
-        .collect()
+fn definition_fingerprints(
+    map: &BTreeMap<String, Value>,
+) -> (BTreeMap<String, String>, Vec<String>) {
+    let mut fingerprints = BTreeMap::new();
+    let mut missing = Vec::new();
+    for (id, row) in map {
+        match mutant_fingerprint(row) {
+            Some(fingerprint) => {
+                fingerprints.insert(id.clone(), fingerprint);
+            }
+            None => missing.push(id.clone()),
+        }
+    }
+    (fingerprints, missing)
 }
 
 fn plan_fingerprint(definitions: &BTreeMap<String, String>) -> String {
@@ -218,14 +267,22 @@ pub fn compare_reports(
     let base_ids = semantic(&base_mutants);
     let head_ids = semantic(&head_mutants);
 
-    let base_defs = definition_fingerprints(&base_mutants);
-    let head_defs = definition_fingerprints(&head_mutants);
+    let (base_defs, base_missing_defs) = definition_fingerprints(&base_mutants);
+    let (head_defs, head_missing_defs) = definition_fingerprints(&head_mutants);
+    let missing_definition_mutants: Vec<String> = base_missing_defs
+        .into_iter()
+        .chain(head_missing_defs)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
     let changed_mutants: Vec<String> = base_defs
         .iter()
         .filter(|(id, fingerprint)| head_defs.get(*id).is_some_and(|head_fp| head_fp != *fingerprint))
         .map(|(id, _)| id.clone())
         .collect();
-    let plan_changed = base_ids != head_ids || base_defs != head_defs;
+    let plan_changed = base_ids != head_ids
+        || base_defs != head_defs
+        || !missing_definition_mutants.is_empty();
     let comparability_reasons = comparability_reasons(base, head);
 
     let mut lost = Vec::new();
@@ -267,13 +324,15 @@ pub fn compare_reports(
         let base_caught = caught(base_status);
         let head_caught = caught(head_status);
         if base_caught && head_caught {
-            match (evidence_rank(base_status), evidence_rank(head_status)) {
+            match (evidence_rank(base_row), evidence_rank(head_row)) {
                 (Some(base_rank), Some(head_rank)) if head_rank < base_rank => {
                     downgraded.push(json!({
                         "id": id,
                         "description": head_row.get("description").cloned().unwrap_or(Value::Null),
                         "previous_status": base_status,
                         "current_status": head_status,
+                        "previous_evidence": evidence_label(base_row),
+                        "current_evidence": evidence_label(head_row),
                         "previous_witness": witness_summary(base_row),
                         "current_witness": witness_summary(head_row),
                     }));
@@ -284,6 +343,8 @@ pub fn compare_reports(
                         "description": head_row.get("description").cloned().unwrap_or(Value::Null),
                         "previous_status": base_status,
                         "current_status": head_status,
+                        "previous_evidence": evidence_label(base_row),
+                        "current_evidence": evidence_label(head_row),
                         "previous_witness": witness_summary(base_row),
                         "current_witness": witness_summary(head_row),
                     }));
@@ -381,6 +442,7 @@ pub fn compare_reports(
             "head_fingerprint": plan_fingerprint(&head_defs),
             "changed": plan_changed,
             "changed_mutants": changed_mutants,
+            "definition_missing_mutants": missing_definition_mutants,
         },
         "plan_changed": plan_changed,
         "mutation_classification": classification,
@@ -480,6 +542,16 @@ fn render_human(report: &Value) -> String {
                 changed.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", ")
             ));
         }
+        let missing = report["plan"]["definition_missing_mutants"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        if !missing.is_empty() {
+            out.push_str(&format!(
+                "  definition fingerprint missing (regenerate reports with current dp): {}\n",
+                missing.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", ")
+            ));
+        }
     }
     let lost = report["lost"].as_array().cloned().unwrap_or_default();
     if !lost.is_empty() {
@@ -529,8 +601,8 @@ fn render_human(report: &Value) -> String {
             out.push_str(&format!(
                 "  {}: {} -> {}\n",
                 item["id"].as_str().unwrap_or("?"),
-                item["previous_status"].as_str().unwrap_or("?"),
-                item["current_status"].as_str().unwrap_or("?")
+                item["previous_evidence"].as_str().unwrap_or("?"),
+                item["current_evidence"].as_str().unwrap_or("?")
             ));
             if let Some(witness) = item.get("previous_witness").filter(|v| !v.is_null()) {
                 out.push_str(&format!("    previous witness: {}\n", render_witness(witness)));
@@ -547,8 +619,8 @@ fn render_human(report: &Value) -> String {
             out.push_str(&format!(
                 "  {}: {} -> {}\n",
                 item["id"].as_str().unwrap_or("?"),
-                item["previous_status"].as_str().unwrap_or("?"),
-                item["current_status"].as_str().unwrap_or("?")
+                item["previous_evidence"].as_str().unwrap_or("?"),
+                item["current_evidence"].as_str().unwrap_or("?")
             ));
         }
     }
@@ -610,10 +682,15 @@ pub fn cmd_diff(args: &[String]) -> Result<(), String> {
         + report["persisting_errors"].as_array().map(|v| v.len()).unwrap_or(0);
     let comparability_bad = !report["comparison"]["comparable"].as_bool().unwrap_or(false);
     let plan_changed = report["plan_changed"].as_bool().unwrap_or(false);
+    let missing_definitions = report["plan"]["definition_missing_mutants"]
+        .as_array()
+        .map(|v| v.len())
+        .unwrap_or(0);
     if lost > 0
         || downgraded > 0
         || errors > 0
         || comparability_bad
+        || missing_definitions > 0
         || (strict && plan_changed)
     {
         use std::io::Write;
@@ -630,6 +707,11 @@ pub fn cmd_diff(args: &[String]) -> Result<(), String> {
         }
         if errors > 0 {
             reasons.push(format!("{errors} infrastructure error(s) in mutation runs"));
+        }
+        if missing_definitions > 0 {
+            reasons.push(format!(
+                "{missing_definitions} mutation definition fingerprint(s) missing"
+            ));
         }
         if strict && plan_changed {
             reasons.push("mutant plan changed under --strict".to_string());
@@ -657,6 +739,10 @@ mod tests {
         json!({
             "id": id,
             "kind": kind,
+            "function": "clamp",
+            "file": "src/lib.rt",
+            "find": format!("find {id}"),
+            "replace": format!("replace {id}"),
             "status": status,
             "category": status,
             "description": format!("desc {id}")
@@ -760,6 +846,59 @@ mod tests {
         assert_eq!(downgrade["mutation_classification"], "EVIDENCE_DOWNGRADED");
         assert_eq!(downgrade["downgraded"].as_array().unwrap().len(), 1);
         assert_eq!(downgrade["unchanged_rejected"], 0);
+
+        let rejected = report(vec![row("m1", "semantic", "proof_rejected")]);
+        let inconclusive = report(vec![row("m1", "semantic", "proof_inconclusive")]);
+        let no_hierarchy = compare_reports("base.json", "head.json", &rejected, &inconclusive).unwrap();
+        assert_eq!(no_hierarchy["mutation_classification"], "UNCHANGED");
+        assert!(no_hierarchy["downgraded"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn detects_counterexample_confidence_downgrade() {
+        let mut confirmed = row("m1", "semantic", "counterexample");
+        confirmed["witnesses"] = json!([{"witness_confidence": "verifier_confirmed"}]);
+        let mut candidate = row("m1", "semantic", "counterexample");
+        candidate["witnesses"] = json!([{"witness_confidence": "candidate"}]);
+        let diff = compare_reports(
+            "base.json",
+            "head.json",
+            &report(vec![confirmed]),
+            &report(vec![candidate]),
+        )
+        .unwrap();
+        assert_eq!(diff["mutation_classification"], "EVIDENCE_DOWNGRADED");
+        assert_eq!(diff["downgraded"][0]["previous_evidence"], "counterexample_confirmed");
+        assert_eq!(diff["downgraded"][0]["current_evidence"], "counterexample_candidate");
+    }
+
+    #[test]
+    fn missing_definition_fingerprint_is_incomparable_not_unchanged() {
+        let legacy = |status: &str| {
+            json!({
+                "schema": "definitely-proved.strength.v3",
+                "package": "clamp",
+                "target": "//:clamp",
+                "baseline": {"status": "accepted"},
+                "mutants": [{
+                    "id": "m1",
+                    "kind": "semantic",
+                    "function": "clamp",
+                    "file": "src/lib.rt",
+                    "status": status,
+                    "category": status
+                }]
+            })
+        };
+        let base = legacy("counterexample");
+        let head = legacy("counterexample");
+        let diff = compare_reports("base.json", "head.json", &base, &head).unwrap();
+        assert_eq!(diff["mutation_classification"], "INCOMPARABLE");
+        assert_eq!(diff["plan_changed"], true);
+        assert_eq!(
+            diff["plan"]["definition_missing_mutants"],
+            json!(["m1"])
+        );
     }
 
     #[test]

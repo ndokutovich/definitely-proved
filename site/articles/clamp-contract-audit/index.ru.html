@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Все пять сборок прошли. Их доказательства гарантировали разное. · Definitely Proved</title>
-  <meta name="description" content="Мы изменили контракт одной функции, проверили пять мутаций и сверили все пары спецификаций через Z3. Все пять сборок прошли с разными гарантиями; SMT и мутационный diff совпали на всех 10 парах.">
+  <title>Мы улучшили mutation score и потеряли формальную гарантию · Definitely Proved</title>
+  <meta name="description" content="Шесть контрактов clamp, пять мутаций и SMT-контрпример: мутационный diff совпал с Z3 на 10/10 пар A–E, а после одного маленького исключения — только на 11/15. Шестой мутант, выбранный через SMT, дал 15/15 внутри выборки.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Все пять сборок прошли. Их доказательства гарантировали разное.">
-  <meta property="og:description" content="Аудит ослабления контракта clamp: пять мутаций, пять вариантов контракта, dp diff, SMT-сравнение и независимый Python replay свидетелей.">
+  <meta property="og:title" content="Мы улучшили mutation score и потеряли формальную гарантию">
+  <meta property="og:description" content="Шесть контрактов, пять мутаций и контрпример, обнаживший пределы мутационного diff контрактов.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/clamp-contract-audit/index.ru.html">
   <link rel="stylesheet" href="../../assets/site.css">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -32,20 +32,23 @@
       <div class="meta">
         <span class="pill amber">АУДИТ КОНТРАКТА</span>
         <span class="pill">CLAMP</span>
-        <span class="pill">ПЯТЬ МУТАЦИЙ</span>
+        <span class="pill">ШЕСТЬ КОНТРАКТОВ</span>
         <span class="pill green">ИЗМЕРЕНО</span>
       </div>
-      <h1>Все пять сборок прошли. Их доказательства гарантировали разное.</h1>
-      <p class="lede">Мы изменили контракт одной функции, проверили пять мутаций и сверили все пары спецификаций через Z3.</p>
-      <p class="note"><strong>Главный вопрос:</strong> что перестаёт гарантировать проходящее доказательство, когда его контракт ослабляют?</p>
+      <h1>Мы улучшили mutation score и потеряли формальную гарантию</h1>
+      <p class="lede">Шесть контрактов, пять мутаций и контрпример, который обнажил пределы нашего собственного инструмента верификации.</p>
+      <p class="note"><strong>Главный вопрос:</strong> может ли mutation score показать, что контракт стал сильнее, хотя на самом деле он потерял формальную гарантию?</p>
       <p class="note">
-        <em>Сразу о масштабе: измерения используют пять заранее определённых семантических
+        <em>Сразу о масштабе: базовые измерения используют пять заранее определённых семантических
         мутаций и один сохраняющий поведение контроль на одной маленькой функции
-        <code>clamp</code> с одним компилятором Rattle. Это фиксированный набор аудита, а не
-        исчерпывающая mutation score.</em>
+        <code>clamp</code> с одним компилятором Rattle. Follow-up шестого контракта и два
+        расширенных набора мутаций тоже измерены через Rattle на всех шести вариантах;
+        SMT-сравнение использует Z3. Улучшенный мутант выбран по этим же шести контрактам, поэтому
+        совпадение 15/15 — внутривыборочное и ещё не проверено на независимых функциях и
+        контрактах.</em>
       </p>
 
-      <h2>Постановка</h2>
+      <h2>Постановка: шесть контрактов, одна реализация</h2>
       <p>
         Во всех вариантах используется одна реализация: <code>#[total]</code>-функция
         <code>clamp</code> с предусловием <code>requires { low ≤ high }</code> и телом:
@@ -57,7 +60,7 @@
 } else {
     value
 }</code></pre>
-      <p>Меняется только постусловие. Пять вариантов контракта:</p>
+      <p>Меняется только постусловие. Первые пять контрактов — A–E:</p>
       <div class="table-scroll"><table>
         <tr><th>Вариант</th><th>Контракт (постусловие)</th><th>Baseline Rattle</th></tr>
         <tr><td><code>A_exact</code></td><td><code>result ≡ specs.clamp low value high</code></td><td>accepted</td></tr>
@@ -68,11 +71,14 @@
       </table></div>
       <p>
         <code>A_exact</code> → <code>D_terminates</code> — лестница ослабления;
-        <code>E_upper_bound</code> — отдельная ветка для сравнения двух односторонних контрактов.
+        <code>E_upper_bound</code> — отдельная односторонняя ветка. Затем мы добавили шестой
+        контракт <code>F_almost_exact</code>: он сохраняет точное постусловие для всех входов,
+        кроме <code>value = 42</code>:
       </p>
+      <pre><code class="language-rattle">ensures { (value ≢ 42) → result ≡ specs.clamp low value high }</code></pre>
       <p>
-        Один и тот же план применяется к каждому варианту: пять семантических мутантов и один
-        эквивалентный контроль.
+        Rattle принимает все шесть baseline. Каждый вариант запускается с одним исходным планом:
+        пять семантических мутантов и один эквивалентный контроль:
       </p>
       <ul>
         <li><code>low_branch_returns_high</code> — при <code>value &lt; low</code> вернуть <code>high</code>;</li>
@@ -83,7 +89,8 @@
         <li><code>equivalent_swap_low_comparison</code> — переписать <code>value &lt; low</code> как <code>low &gt; value</code>; он должен выжить.</li>
       </ul>
 
-      <h2>Пять сборок прошли; гарантии оказались разными</h2>
+      <h2>Первый результат: 10/10 на первых пяти контрактах</h2>
+      <p>С исходным набором из пяти мутантов счёт для A–E был таким:</p>
       <div class="table-scroll"><table>
         <tr><th>Вариант</th><th>Baseline</th><th>Поймано семантических мутантов</th><th>Выжило семантических мутантов</th><th>Эквивалентный контроль</th></tr>
         <tr><td><code>A_exact</code></td><td>accepted</td><td><strong>5 / 5</strong></td><td>0</td><td>survived</td></tr>
@@ -93,34 +100,9 @@
         <tr><td><code>E_upper_bound</code></td><td>accepted</td><td><strong>1 / 5</strong></td><td>4</td><td>survived</td></tr>
       </table></div>
       <p>
-        Все сборки прошли. <code>A_exact</code> отверг все пять неверных реализаций;
-        <code>D_terminates</code> не отверг ни одной. Слабый контракт с двумя границами
-        <code>B_bounds</code> ещё ловит выход за отрезок, но не отличает правильное значение внутри
-        отрезка или нужную границу снаружи.
-      </p>
-      <div class="table-scroll"><table>
-        <tr><th>Мутант</th><th>A_exact</th><th>B_bounds</th><th>C_lower_bound</th><th>D_terminates</th><th>E_upper_bound</th></tr>
-        <tr><td><code>low_branch_returns_high</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>high_branch_returns_low</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>inside_returns_low</code></td><td>caught</td><td>survived</td><td>survived</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>low_branch_returns_value</code></td><td>caught</td><td>caught</td><td>caught</td><td>survived</td><td>survived</td></tr>
-        <tr><td><code>high_branch_returns_value</code></td><td>caught</td><td>caught</td><td>survived</td><td>survived</td><td>caught</td></tr>
-      </table></div>
-
-      <h2>Потерянные гарантии и свидетель</h2>
-      <p>
-        Разница между A и B — не просто пара чисел. Для <code>inside_returns_low</code>
-        проверяющая система выдала конкретные значения: <code>low = 0</code>, <code>value = 1</code>,
-        <code>high = 1</code>.
-      </p>
-      <div class="callout">
-        <strong>Witness:</strong> по точному контракту <code>clamp(0, 1, 1)</code> должен вернуть
-        <code>1</code>; мутант возвращает <code>0</code>. <code>A_exact</code> это запрещает,
-        а <code>B_bounds</code> разрешает, потому что <code>0 ≤ 0 ≤ 1</code>.
-      </div>
-      <p>
-        <code>dp diff</code> сравнивает два сохранённых отчёта <code>dp strength</code> и сообщает
-        о потере без повторного запуска Rattle:
+        <code>dp diff</code> сравнивает два сохранённых отчёта <code>dp strength</code> без
+        повторного запуска Rattle. Для A → B он нашёл три потерянных отказа и напечатал их
+        свидетелей:
       </p>
       <pre><code class="language-text">$ dp diff A_exact.json B_bounds.json
 clamp — MUTATIONS WEAKENED
@@ -135,23 +117,12 @@ current:  baseline=accepted proof_failures=2/5 survived=3 errors=0
   low_branch_returns_high: counterexample -&gt; survived
     witness: kind=concrete_input inputs={high=2, low=1, value=0} confidence=verifier_confirmed</code></pre>
       <p>
-        Инструмент отдельно сообщает мутационное свидетельство и логическое отношение
-        контрактов. Строка <code>contract relation: NOT_EVALUATED</code> намеренна: результаты
-        мутаций сами по себе не доказывают эквивалентность или ослабление. Ошибки инфраструктуры,
-        например таймаут, никогда не считаются «выжившими»; потеря силы свидетеля или изменение
-        плана сообщаются явно, а <code>dp diff --strict</code> также падает, если мутация удалена
-        из плана.
+        C и E оба набирают 1/5, но ловят противоположных мутантов, поэтому
+        <code>dp diff</code> считает их несопоставимыми. Z3 сравнил контракты напрямую при общем
+        предусловии (диапазон <code>u32</code> и <code>low ≤ high</code>): на всех
+        <strong>10/10</strong> упорядоченных парах среди A–E мутационная классификация совпала с
+        SMT. Это был обнадёживающий результат — и он не пережил встречи с контрактом F.
       </p>
-
-      <h2>Одинаковый счёт, противоположные гарантии</h2>
-      <p>
-        Сравним <code>C_lower_bound</code> и <code>E_upper_bound</code>. Оба проходят Rattle; у обоих
-        одинаковая mutation score — 1/5. Но ловят они разных мутантов:
-      </p>
-      <ul>
-        <li><code>C</code> ловит <code>low_branch_returns_value</code> (результат ниже <code>low</code>) и пропускает <code>high_branch_returns_value</code>;</li>
-        <li><code>E</code> ловит <code>high_branch_returns_value</code> (результат выше <code>high</code>) и пропускает <code>low_branch_returns_value</code>.</li>
-      </ul>
       <pre><code class="language-text">$ dp diff C_lower_bound.json E_upper_bound.json
 clamp — MUTATIONS INCOMPARABLE
 contract relation: NOT_EVALUATED (mutation evidence only)
@@ -162,23 +133,105 @@ current:  baseline=accepted proof_failures=1/5 survived=4 errors=0
     witness: kind=concrete_input inputs={high=1, low=1, value=0} confidence=verifier_confirmed
 1 previously surviving mutation(s) are now rejected:
   high_branch_returns_value: survived -&gt; counterexample</code></pre>
+
+      <h2>Шестой контракт: mutation score вырос, гарантия потеряна</h2>
       <p>
-        Процент говорит «1 из 5» в обоих случаях. Набор мутантов и <code>dp diff</code> показывают,
-        что один контракт потерял нижнюю границу и приобрёл верхнюю.
+        <code>F_almost_exact</code> отличается от <code>A_exact</code> одним исключением: при
+        <code>value = 42</code> он ничего не говорит о результате. На исходном плане из пяти
+        мутантов F отвергает все <strong>5/5</strong> семантических мутантов контрпримерами, а
+        эквивалентный контроль выживает. По mutation score F выглядит так же, как A.
+      </p>
+      <p>
+        Но Z3 сразу находит дыру: A → F — это <code>WEAKENED</code>, модель
+        <code>low=0, value=42, high=42, result=0</code>. <code>clamp(0, 42, 42)</code> должен
+        вернуть <code>42</code>; F разрешает <code>0</code> — или любое другое значение — при
+        <code>value = 42</code>. <code>dp diff</code>, видя только пять сохранённых мутантов,
+        сообщает <code>MUTATIONS UNCHANGED</code> и завершается с кодом 0.
+      </p>
+      <p>F расходится с мутационным diff в четырёх сравнениях из пяти:</p>
+      <div class="table-scroll"><table>
+        <tr><th>Пара</th><th><code>dp diff</code> (пять мутантов)</th><th>Z3 (SMT)</th></tr>
+        <tr><td><code>A_exact</code> → <code>F_almost_exact</code></td><td><code>UNCHANGED</code></td><td><code>WEAKENED</code></td></tr>
+        <tr><td><code>B_bounds</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>C_lower_bound</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>E_upper_bound</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>INCOMPARABLE</code></td></tr>
+        <tr><td><code>D_terminates</code> → <code>F_almost_exact</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code> (совпадает)</td></tr>
+      </table></div>
+      <p>
+        <code>B_bounds</code> → <code>F_almost_exact</code> — самый острый случай. Mutation score
+        растёт с <strong>2/5</strong> до <strong>5/5</strong>, поэтому <code>dp diff</code>
+        сообщает <code>STRENGTHENED</code>. Но SMT сообщает <code>INCOMPARABLE</code>: F разрешает
+        произвольные результаты вне границ при <code>value = 42</code>, которые B запрещает, а при
+        <code>value ≠ 42</code> F запрещает неверные результаты внутри границ, которые B разрешал.
+        Лучший mutation score сосуществует с потерянной формальной гарантией. На всех 15 парах
+        A–F исходный набор из пяти мутантов совпадает с SMT только в <strong>11/15</strong>.
+      </p>
+      <pre><code class="language-text">$ dp diff A_exact.json F_almost_exact.json
+clamp — MUTATIONS UNCHANGED
+contract relation: NOT_EVALUATED (mutation evidence only)
+previous: baseline=accepted proof_failures=5/5 survived=0 errors=0
+current:  baseline=accepted proof_failures=5/5 survived=0 errors=0</code></pre>
+
+      <h2>Чиним набор мутаций с помощью SMT</h2>
+      <p>
+        Модель Z3 для A → F указала на <code>value = 42</code>. Первая попытка,
+        <code>value_42_returns_low</code>, возвращает <code>low</code> при <code>value = 42</code>
+        и иначе запускает исходный clamp. Реальные прогоны Rattle на всех шести вариантах дают
+        число пойманных семантических мутантов A 6/6, B 2/6, C 1/6, D 0/6, E 1/6, F 5/6. Она
+        исправляет A → F, но B, C и E по-прежнему сообщают <code>STRENGTHENED</code>: совпадение
+        достигает <strong>12/15</strong>.
+      </p>
+      <p>
+        Затем мы выбрали другой мутант по SMT-сравнению,
+        <code>value_42_bypasses_clamping</code>:
+      </p>
+      <pre><code class="language-rattle">if value == 42 {
+    value
+} else {
+    // original clamp
+}</code></pre>
+      <p>
+        Его отвергают A, B, C и E, он выживает у D (любой результат <code>u32</code> укладывается в
+        границу) и F (при <code>value = 42</code> контракт не ограничивает результат). Реальные
+        измерения Rattle на всех шести вариантах:
+      </p>
+      <div class="table-scroll"><table>
+        <tr><th>Вариант</th><th>Baseline</th><th>Поймано семантических мутантов (selective план)</th><th><code>value_42_bypasses_clamping</code></th><th>Эквивалентный контроль</th></tr>
+        <tr><td><code>A_exact</code></td><td>accepted</td><td><strong>6 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>B_bounds</code></td><td>accepted</td><td><strong>3 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>C_lower_bound</code></td><td>accepted</td><td><strong>2 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>D_terminates</code></td><td>accepted</td><td><strong>0 / 6</strong></td><td>survived</td><td>survived</td></tr>
+        <tr><td><code>E_upper_bound</code></td><td>accepted</td><td><strong>2 / 6</strong></td><td>counterexample</td><td>survived</td></tr>
+        <tr><td><code>F_almost_exact</code></td><td>accepted</td><td><strong>5 / 6</strong></td><td>survived</td><td>survived</td></tr>
+      </table></div>
+      <div class="table-scroll"><table>
+        <tr><th>Набор мутаций (плюс контроль)</th><th>Совпадение с SMT</th><th>A → F</th><th>B → F</th><th>C → F</th><th>E → F</th></tr>
+        <tr><td>Исходные пять</td><td>11 / 15</td><td><code>UNCHANGED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td></tr>
+        <tr><td>Пять + <code>value_42_returns_low</code></td><td>12 / 15</td><td><code>WEAKENED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td></tr>
+        <tr><td>Пять + <code>value_42_bypasses_clamping</code></td><td><strong>15 / 15</strong></td><td><code>WEAKENED</code></td><td><code>INCOMPARABLE</code></td><td><code>INCOMPARABLE</code></td><td><code>INCOMPARABLE</code></td></tr>
+      </table></div>
+      <p>
+        С одним дополнительным мутантом каждая пара A–F совпадает с Z3:
+        <strong>15/15</strong>. <code>D</code> → <code>F</code> совпадает во всех трёх планах
+        (<code>STRENGTHENED</code>), а остальные десять пар A–E остаются 10/10. Честная оговорка:
+        <code>value_42_bypasses_clamping</code> выбран по SMT-сравнениям на этих же шести
+        контрактах. Результат 15/15 — подгонка внутри выборки, а не независимая проверка.
       </p>
 
       <h2>Две независимые проверки</h2>
       <p>
-        Свидетели выдал Rattle; результаты мы проверили ещё и без повторного обращения к тому же
-        инструменту.
+        Свидетели получены от Rattle; мы проверили их и логические отношения контрактов без
+        повторного обращения к тому же инструменту.
       </p>
       <h3>Независимый replay свидетелей на Python</h3>
       <p>
-        Написанный вручную Python-скрипт смоделировал мутированные тела <code>clamp</code> и
-        предикаты контрактов напрямую, без Rattle, его тактик и скомпилированного кода Rattle. Все
-        <strong>9/9</strong> конкретных свидетелей из пяти отчётов нарушили свой контракт;
-        свидетель A выше воспроизводится как <code>clamp(0, 1, 1) → 0</code>: нарушает
-        <code>A_exact</code>, но удовлетворяет <code>B_bounds</code>, <code>C_lower_bound</code>,
+        Небольшой написанный вручную Python-скрипт смоделировал мутированные тела
+        <code>clamp</code> и предикаты контрактов напрямую, без Rattle, его тактик и
+        скомпилированного кода Rattle. Он подтвердил <strong>9/9</strong> конкретных свидетелей в
+        исходных отчётах A–E, <strong>20/20</strong> в отчёте F и всех шести отчётах
+        regression-плана и <strong>19/19</strong> в отчётах selective-плана. Например, свидетель A
+        воспроизводится как <code>clamp(0, 1, 1) → 0</code>: нарушает <code>A_exact</code>, но
+        удовлетворяет <code>B_bounds</code>, <code>C_lower_bound</code>,
         <code>D_terminates</code> и <code>E_upper_bound</code>.
       </p>
       <h3>Прямое SMT-сравнение</h3>
@@ -186,64 +239,67 @@ current:  baseline=accepted proof_failures=1/5 survived=4 errors=0
         Для этой маленькой реляционной спецификации Z3 сравнил контракты напрямую при общем
         предусловии (диапазон <code>u32</code> и <code>low ≤ high</code>). Он спросил, разрешает ли
         новый контракт результат, запрещённый старым, и разрешает ли старый результат, запрещённый
-        новым:
+        новым. Инструмент сравнил все 15 пар A–F; для C → E он вернул модели в обе стороны
+        (<code>low=1, value=0, high=1, result=0</code> разрешён E, но не C;
+        <code>low=0, value=0, high=0, result=1</code> разрешён C, но не E). Таймаут или неизвестный
+        ответ помечается как <code>UNKNOWN</code>, а не молча приравнивается к эквивалентности.
+        Этот прямой путь покрывает простые контракты; сложные циклы и инварианты по-прежнему
+        опираются на <code>dp strength</code>.
       </p>
-      <div class="table-scroll"><table>
-        <tr><th>Старый → Новый</th><th><code>dp diff</code> (мутации)</th><th>Z3 (SMT)</th></tr>
-        <tr><td><code>A_exact</code> → <code>B_bounds</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>A_exact</code> → <code>C_lower_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>A_exact</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>A_exact</code> → <code>E_upper_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>B_bounds</code> → <code>C_lower_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>B_bounds</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>B_bounds</code> → <code>E_upper_bound</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>C_lower_bound</code> → <code>D_terminates</code></td><td><code>WEAKENED</code></td><td><code>WEAKENED</code></td></tr>
-        <tr><td><code>C_lower_bound</code> → <code>E_upper_bound</code></td><td><code>INCOMPARABLE</code></td><td><code>INCOMPARABLE</code></td></tr>
-        <tr><td><code>D_terminates</code> → <code>E_upper_bound</code></td><td><code>STRENGTHENED</code></td><td><code>STRENGTHENED</code></td></tr>
-      </table></div>
+
+      <h2>Что теперь сообщает <code>dp diff</code></h2>
       <p>
-        <strong>Совпадение 10/10:</strong> два независимых пути совпали на каждой упорядоченной
-        паре из пяти контрактов. Для C → E Z3 выдал по модели в каждую сторону:
-        <code>low=1, value=0, high=1, result=0</code> разрешён E, но запрещён C;
-        <code>low=0, value=0, high=0, result=1</code> разрешён C, но запрещён E. Таймаут или
-        неизвестный ответ был бы помечен <code>UNKNOWN</code>, а не молча приравнен к
-        эквивалентности.
+        Ревью этого эксперимента ужесточило инструмент. Человекочитаемый вывод теперь говорит
+        <code>MUTATIONS WEAKENED</code>, а не <code>CONTRACT WEAKENED</code>: JSON разделяет
+        <code>mutation_classification</code> и <code>contract_classification</code>, который
+        остаётся <code>NOT_EVALUATED</code>, пока не передан независимый логический метод вроде
+        SMT. Ошибки инфраструктуры, например таймаут, никогда не считаются
+        <code>survived</code>; падение от подтверждённого контрпримера к кандидату даёт
+        <code>EVIDENCE_DOWNGRADED</code>; <code>proof_rejected</code> и
+        <code>proof_inconclusive</code> не ранжируются между собой.
       </p>
       <p>
-        Десять из десяти — проверка здравого смысла на намеренно маленьком наборе: одна функция,
-        пять выбранных мутаций и простые арифметические контракты. Это не свидетельство, что
-        мутационный анализ и SMT совпадают в общем случае; совпадение измерено только на этом
-        наборе.
+        Каждая строка мутанта в отчёте <code>dp strength</code> теперь содержит
+        <code>definition_sha256</code>, вычисленный из исходного плана по полям
+        <code>kind</code>/<code>function</code>/<code>file</code>/<code>find</code>/<code>replace</code>.
+        <code>dp diff</code> сравнивает эти отпечатки, поэтому изменение тела мутации с тем же id
+        обнаруживается; отчёт без проверяемого отпечатка получает <code>INCOMPARABLE</code> и
+        падает, а не предполагает равенство. <code>--strict</code> также падает при изменении
+        плана, включая удаление ранее отклонённой мутации.
       </p>
 
       <h2>Зачем это зелёному CI</h2>
       <p>
-        Зелёное доказательство отвечает, соответствует ли реализация записанному контракту. Оно не
-        говорит ревьюеру, какие гарантии остались после того, как кто-то отредактировал контракт.
-        AI-агент, который не смог завершить доказательство, или поспешная правка может ослабить
-        спецификацию, и все сборки всё равно останутся зелёными.
+        Зелёное доказательство отвечает, соответствует ли реализация записанному контракту.
+        Зелёный мутационный diff отвечает лишь на вопрос, ловит ли текущий набор мутантов те же
+        ошибки. Шестой контракт показывает разрыв: маленькое исключение в спецификации может
+        поднять mutation score, тогда как контракт становится логически несопоставимым или
+        слабее. Относиться к <code>STRENGTHENED</code> из фиксированного набора мутантов как к
+        формальной гарантии небезопасно.
       </p>
       <p>
-        Сравнение двух сохранённых отчётов мутаций даёт конкретную проверку регрессии: какие
-        мутанты раньше отвергались, какие теперь выживают и какие свидетели были у старого
-        контракта. Для простых контрактов SMT-запрос добавляет более сильный ответ —
-        <code>WEAKENED</code>, <code>STRENGTHENED</code>, <code>INCOMPARABLE</code> или
-        <code>EQUIVALENT</code> — независимо от выбранных мутантов. В этом эксперименте оба пути
-        совпали на всех 10 парах в пределах выбранного набора.
+        Продуктивный цикл — позволить SMT найти различающий вход, превратить его в регрессионную
+        мутацию, перезапустить Rattle и оставить эту мутацию в CI. Эксперимент демонстрирует один
+        виток этого цикла: контракт изменён → SMT нашёл <code>value = 42</code> → мутация
+        добавлена → совпадение выросло с 11/15 до 15/15. Автоматический выбор мутантов, которые
+        различают максимальное число версий контрактов, и автоматическое превращение произвольных
+        SMT-моделей в мутации исходного кода остаются продуктовой работой; обе мутации здесь
+        выведены вручную из модели.
       </p>
 
       <h2>Границы</h2>
       <ul>
-        <li>Пять заранее определённых мутаций на одной маленькой функции — фиксированный набор аудита, а не исчерпывающая mutation score.</li>
-        <li>Эквивалентный контроль — одна перепись; её выживание во всех пяти вариантах показывает, что различия вызваны не этой проверкой чувствительности доказательства.</li>
-        <li><code>dp diff</code> сообщает только мутационную классификацию (<code>contract_classification: NOT_EVALUATED</code>). Только прямое SMT-сравнение доказывает логические отношения для смоделированного контракта и только для этого простого реляционного фрагмента.</li>
-        <li>Совпадение 10/10 между мутационным diff и SMT относится к пяти маленьким контрактам и пяти выбранным мутациям; это не общая эквивалентность двух методов.</li>
+        <li>Одна маленькая функция, шесть написанных вручную контрактов, пять базовых мутаций; это не исчерпывающий mutation score.</li>
+        <li>Совпадение 10/10 на A–E — проверка здравого смысла на намеренно маленьком наборе, а не общая эквивалентность мутационного анализа и SMT.</li>
+        <li>Selective-мутант выбран по SMT-сравнениям на тех же шести контрактах; 15/15 — внутривыборочный результат. Он не проверен на независимых функциях и контрактах.</li>
+        <li><code>dp diff</code> — только мутационное свидетельство (<code>contract_classification: NOT_EVALUATED</code>). Только прямое SMT-сравнение доказывает логические отношения для смоделированного контракта и только для этого простого реляционного фрагмента.</li>
+        <li>Эквивалентный контроль выжил во всех шести вариантах; эквивалентная перепись — лишь одна перезапись, а не защита от всех эффектов чувствительности доказательства.</li>
         <li><code>D_terminates</code> — не «контракт отсутствует»: остаются <code>#[total]</code> и тавтологичная граница результата.</li>
-        <li>Для больших программ границы доверия доказательства и качество спецификации остаются ответственностью человека; мутации и SMT сужают разрыв, но не стирают его.</li>
+        <li>Автоматический выбор мутантов и автоматическая генерация мутаций исходного кода из SMT-моделей не реализованы; обе follow-up мутации выведены вручную.</li>
       </ul>
       <p class="note">
         Публичные артефакты: <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/clamp-contract-audit">benchmarks/clamp-contract-audit</a>
-        (план, пять вариантов, сырые отчёты <code>dp strength</code>, результаты SMT и replay свидетелей)
+        (шесть вариантов, отчёты base/regression/selective, результаты SMT, отчёты совпадения и replay свидетелей)
         и <a href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">документация <code>dp diff</code></a>.
       </p>
 

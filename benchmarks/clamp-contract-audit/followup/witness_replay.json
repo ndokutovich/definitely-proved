@@ -2,7 +2,7 @@
   "schema": "definitely-proved.witness-replay.v1",
   "method": "independent Python model of the clamp implementation and contract predicates; hand-written method, no Rattle/tactic/compiler code involved",
   "summary": {
-    "verified": 16,
+    "verified": 20,
     "skipped_non_concrete": 0
   },
   "entries": [
@@ -216,6 +216,78 @@
         "D_terminates",
         "E_upper_bound",
         "F_almost_exact"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-regression/B_bounds.json",
+      "variant": "B_bounds",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-regression/B_bounds.json",
+      "variant": "B_bounds",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 0
+      },
+      "replayed_result": 1,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-regression/C_lower_bound.json",
+      "variant": "C_lower_bound",
+      "mutant": "low_branch_returns_value",
+      "inputs": {
+        "low": 1,
+        "value": 0,
+        "high": 1
+      },
+      "replayed_result": 0,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "D_terminates",
+        "E_upper_bound"
+      ],
+      "independently_replayed": true
+    },
+    {
+      "report": "results-regression/E_upper_bound.json",
+      "variant": "E_upper_bound",
+      "mutant": "high_branch_returns_value",
+      "inputs": {
+        "low": 0,
+        "value": 1,
+        "high": 0
+      },
+      "replayed_result": 1,
+      "contract_holds": false,
+      "verifier_witness_confidence": "verifier_confirmed",
+      "accepted_by_weaker_contracts": [
+        "C_lower_bound",
+        "D_terminates"
       ],
       "independently_replayed": true
     },

@@ -1,0 +1,151 @@
+{
+  "schema": "definitely-proved.diff-smt-agreement.v1",
+  "dp_diff_schema": "definitely-proved.diff.v2",
+  "smt_schema": "definitely-proved.contract-smt.v1",
+  "smt_tool": "z3 5.5.0",
+  "results_dirs": [
+    "followup/results-regression"
+  ],
+  "summary": {
+    "total": 15,
+    "agree": 12,
+    "disagree": 3
+  },
+  "comparisons": [
+    {
+      "old": "A_exact",
+      "new": "B_bounds",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "A_exact",
+      "new": "C_lower_bound",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "A_exact",
+      "new": "D_terminates",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "A_exact",
+      "new": "E_upper_bound",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "A_exact",
+      "new": "F_almost_exact",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "B_bounds",
+      "new": "C_lower_bound",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "B_bounds",
+      "new": "D_terminates",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "B_bounds",
+      "new": "E_upper_bound",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "B_bounds",
+      "new": "F_almost_exact",
+      "mutation_classification": "STRENGTHENED",
+      "smt_classification": "INCOMPARABLE",
+      "agree": false,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "D_terminates",
+      "mutation_classification": "WEAKENED",
+      "smt_classification": "WEAKENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "E_upper_bound",
+      "mutation_classification": "INCOMPARABLE",
+      "smt_classification": "INCOMPARABLE",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "F_almost_exact",
+      "mutation_classification": "STRENGTHENED",
+      "smt_classification": "INCOMPARABLE",
+      "agree": false,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "D_terminates",
+      "new": "E_upper_bound",
+      "mutation_classification": "STRENGTHENED",
+      "smt_classification": "STRENGTHENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "D_terminates",
+      "new": "F_almost_exact",
+      "mutation_classification": "STRENGTHENED",
+      "smt_classification": "STRENGTHENED",
+      "agree": true,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    },
+    {
+      "old": "E_upper_bound",
+      "new": "F_almost_exact",
+      "mutation_classification": "STRENGTHENED",
+      "smt_classification": "INCOMPARABLE",
+      "agree": false,
+      "comparable": true,
+      "contract_classification": "NOT_EVALUATED"
+    }
+  ]
+}

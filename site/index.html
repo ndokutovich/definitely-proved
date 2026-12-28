@@ -241,10 +241,11 @@
           <div class="milestone-when"><b>18</b><span>Current edge</span></div>
           <div class="milestone-marker" aria-hidden="true"></div>
           <div class="milestone-body">
-            <h2><a href="articles/clamp-contract-audit/">All Five Builds Passed. Their Proofs Guaranteed Different Things.</a></h2>
+            <h2><a href="articles/clamp-contract-audit/">We Improved Our Mutation Score and Lost a Formal Guarantee</a></h2>
             <p>
-              Five predefined mutations and five contract variants: <code>dp diff</code>, SMT
-              comparison, and independent Python witness replay show exactly which guarantees were lost.
+              Six contracts and five mutations: mutation-only <code>dp diff</code> matched Z3 on
+              10/10 pairs, fell to 11/15 after one exception, and reached 15/15 with an SMT-selected
+              mutant—in-sample.
             </p>
           </div>
         </li>
