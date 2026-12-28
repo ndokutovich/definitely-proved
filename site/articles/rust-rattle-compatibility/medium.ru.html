@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Может ли Rattle от Anthropic реально использовать Rust-библиотеки? Мы проверили 300 крейтов · Definitely Proved</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/index.ru.html">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <style>
+    body { max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: Georgia, "Times New Roman", serif; line-height: 1.65; color: #1c2621; background: #f3efe4; }
+    h1, h2, h3 { line-height: 1.2; }
+    img { max-width: 100%; height: auto; border: 1px solid #d2cabb; border-radius: 8px; }
+    figure { margin: 24px 0; }
+    pre { overflow-x: auto; padding: 12px; background: #fbf8ef; border: 1px solid #d2cabb; border-radius: 8px; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+    blockquote { margin: 20px 0; padding: 10px 16px; border-left: 3px solid #176b46; background: #fbf3e3; }
+    table { border-collapse: collapse; width: 100%; }
+  </style>
+</head>
+<body>
+<article>
+<h1>Может ли Rattle от Anthropic реально использовать Rust-библиотеки? Мы проверили 300 крейтов</h1>
+      <p><em>55 скомпилировались без изменений. Ещё 16 понадобилась автоматическая адаптация. Главным препятствием оказались зависимости.</em></p>
+      <p><strong>Главный вопрос:</strong> какая доля выбранных 300 самых скачиваемых Rust-крейтов собирается в Rattle?</p>
+      <p><em>Definitely Proved разрабатывается с помощью ИИ-агентов. ИИ также помогал в подготовке этой статьи. Эксперименты, исходный код и результаты benchmark доступны публично для независимой проверки.</em></p>
+      <p>
+        Вместо догадок по ручным адаптерам мы импортировали 300 самых скачиваемых крейтов crates.io
+        из неизменённых <code>.rs</code>-исходников, собрали каждый сгенерированный пакет через
+        Rattle и вынесли автоматически адаптированные в отдельную корзину. Результат — конкретная
+        граница совместимости для этого снимка: что компилируется, что падает, какой пакет блокирует
+        больше всего крейтов и какие пробелы принадлежат импортёру, а не языку.
+      </p>
+
+      
+
+      
+
+      <h2>Короткий ответ</h2>
+      <blockquote>
+        <strong>Можно ли взять существующее Cargo-приложение и собрать его через Rattle?</strong>
+        По этому снимку перенос целого приложения пока нереалистичен: доминируют графы
+        зависимостей. Эксперимент подтверждает использование отдельных библиотек — доказанное
+        Rattle-приложение уже вызывает <strong>20 API</strong> в <code>fastrand</code>,
+        <code>rustc-hash</code> и <code>strsim</code>.
+      </blockquote>
+      <figure><img src="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/medium/ru/table-1.png" alt="Table: Категория | Unproved accepted | Доля"></figure>
+      <p>
+        Крейт без зависимостей в этом эксперименте собирался в unproved-режиме примерно в
+        <strong>13 раз чаще</strong>, чем крейт с зависимостями (38,5% против 2,9%). Второй главный
+        сигнал — в графе падений: из 147 упавших неизменённых многопакетных сборок у
+        <strong>138 корневой крейт отсутствовал среди диагностированных блокирующих пакетов</strong>.
+        Диагностика не доказывает, что корень собрался бы после починки зависимостей, но показывает,
+        где барьер.
+      </p>
+
+      <h2>Зачем этот эксперимент</h2>
+      <p>
+        Rattle может компилировать оригинальные Rust-исходники <code>.rs</code> в своём Rust-диалекте,
+        а не только вручную адаптированные функции. Наш прежний workflow контрактов всё ещё опирался
+        на ограниченный AST-адаптер и ручные порты, поэтому мы не знали, какую часть экосистемы Rattle
+        реально может взять без правки исходников. Вопрос был намеренно узким:
+      </p>
+      <blockquote>
+        <strong>Может ли Rattle собирать реальные пакеты crates.io без изменений, с обычным графом
+        зависимостей, и где именно он останавливается?</strong>
+      </blockquote>
+
+      <h2>Метод</h2>
+      <ol>
+        <li>Взять фиксированный снимок топ-300 <code>crate@version</code> из <code>crates-300.json</code> (топ-300 крейтов по суммарным скачиваниям на crates.io, снимок 2026-12-24; пересекающиеся крейты сохраняют более ранние закреплённые версии из топ-100).</li>
+        <li>Запустить <code>dp import &lt;crate&gt;@&lt;version&gt;</code>: разрешить нормальные Cargo-зависимости через <code>cargo metadata --filter-platform x86_64-unknown-linux-gnu</code>, скопировать исходники оригинального пакета без изменений и сгенерировать Bazel-пакет с <code>root = "src/lib.rs"</code>, edition, разрешёнными фичами, метками зависимостей и <code>const_eval = True</code>.</li>
+        <li>Собрать корневую цель в WSL с закреплённым checkout'ом Rattle (<code>3237c149</code>), Bazel 9.3.1 и общим Bazel disk cache. Каждому крейту даётся бюджет сборки 120 секунд, а его собственный Bazel output base очищается после.</li>
+        <li>Если unproved-сборка принята, импортировать заново с <code>--proved</code> и запустить proved-сборку с тем же бюджетом. Rattle также доказывает тесты <code>#[cfg(test)]</code> в proved-сборке.</li>
+        <li>Классифицировать каждый лог падения через <code>dp import --diagnose-log</code> и агрегировать затронутые крейты по категории и блокирующему пакету.</li>
+      </ol>
+      <p>
+        Этот benchmark измеряет совместимость сборки Rust-диалекта, а не функциональную корректность,
+        пригодность вызываемого API или поведение рантайма вне модели Rattle. <code>build.rs</code> не
+        исполняется; dev-зависимости вне нормального графа импорта; proved-сборки всё равно доказывают
+        тестовые модули upstream.
+      </p>
+
+      <h2>Что показал топ-300</h2>
+      <p>
+        Все 300 крейтов разрешили свои нормальные графы зависимостей через <code>dp import</code>; ни
+        один импортёр не упал на этапе метаданных Cargo. Двадцать были заблокированы до сборки, потому
+        что их корневой пакет — proc-macro крейт. Оставшиеся 280 дошли до сборки Bazel/Rattle:
+        <strong>55 скомпилировались в unproved-режиме</strong> и <strong>33 также прошли proved-сборку</strong>.
+        Отдельный проход с автоматической адаптацией добавил <strong>ещё 16 unproved-принятых крейтов</strong>
+        (1 из них, <code>ident_case</code>, также проходит proved-сборку): 71 принято в unproved-режиме и 34 в proved по двум корзинам.
+        Отдельное доказанное Rattle-приложение вызывает <strong>20 API</strong> в трёх принятых
+        крейтах (<code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>) — это
+        свидетельство для отдельных библиотек, а не для целых приложений.
+      </p>
+      <p>
+        Принятое множество достаточно широкое, чтобы показать реальность диалекта, но не настолько,
+        чтобы заявлять покрытие экосистемы. В него входят небольшие листовые крейты (<code>cfg-if</code>,
+        <code>equivalent</code>, <code>fastrand</code>, <code>rustc-hash</code>, <code>strsim</code>,
+        <code>unicode-ident</code>), <code>bitflags</code>, <code>ryu</code>, <code>semver</code>,
+        <code>scopeguard</code>, <code>toml_datetime</code>, <code>fnv</code>, набор платформенных
+        <code>windows-*</code> и другие небольшие чистые крейты вроде <code>adler2</code>,
+        <code>anstyle</code>, <code>base64ct</code>, <code>byteorder</code>, <code>httpdate</code>,
+        <code>num-conv</code>, <code>pin-utils</code>, <code>rustc-demangle</code> и
+        <code>static_assertions</code>. Структурные исправления вроде фильтрации целевой платформы,
+        <code>const_eval = True</code>, <code>crate_env</code>, фильтрации активных опциональных
+        зависимостей и копирования вложенного <code>src/tests</code> подвинули многих из них.
+      </p>
+
+      <h3>Где барьер: зависимости и платформенные пакеты</h3>
+      <p>
+        Разбиение тех же данных по графу зависимостей показывает, что главный практический барьер —
+        транзитивная совместимость, а не только диалект корневого крейта:
+      </p>
+      <figure><img src="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/medium/ru/table-2.png" alt="Table: Срез | Всего | Unproved accepted | Proved accepted"></figure>
+      <p>
+        Пять принятых неизменённых крейтов с зависимостями — <code>crc32fast</code>,
+        <code>utf8_iter</code>, <code>want</code>, <code>wasm-bindgen-shared</code> и
+        <code>windows-targets</code>; адаптированная корзина добавляет ещё пять сборок с зависимостями
+        (<code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
+        <code>libloading</code>, <code>thread_local</code>), всего <strong>10</strong>. Из 147 упавших
+        неизменённых многопакетных сборок у 138 в диагностированных блокирующих пакетах не было
+        корневого крейта: их блокировал сам граф зависимостей. Десять из 33 proved-результатов —
+        платформенные пакеты Windows; без 12 крейтов <code>windows*</code> остаётся 23/288 proved и
+        45/288 unproved accepted. Неплатформенный срез — более честный взгляд на переносимый Rust-код,
+        компилируемый на Linux.
+      </p>
+
+      <h3>Категории unproved-блокеров (затронутые крейты)</h3>
+      <figure><img src="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/medium/ru/table-3.png" alt="Table: Категория | Крейты | Что означает"></figure>
+      <p>
+        Категории перекрываются по крейтам; у крейта может быть больше одного блокера. Proved-проход
+        добавляет свои падения: 13 proof failures, 3 unresolved-name, 2 ограничения
+        auto-trait/Send-Sync, 2 other, 1 проблема разрешения файла тестового модуля, 1
+        неклассифицированное, 1 union-unsupported и 1 unsupported-macro.
+      </p>
+
+      <h3>Пакеты, блокирующие больше всего крейтов</h3>
+      <figure><img src="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/medium/ru/table-4.png" alt="Table: Блокирующий пакет | Крейты | Примеры"></figure>
+      <p>
+        Этот рейтинг — практический выход эксперимента: исправление одного высокорычажного пробела
+        диалекта или блокера зависимости может разблокировать несколько крейтов сразу. Он также
+        разделяет два вида работы: изменения языка Rattle (unions, unsized-значения, macro modules,
+        trait resolution) и работу импортёра в <code>dp</code> (обработка proc-macro зависимостей и
+        раскладка test-only модулей).
+      </p>
+
+      <h2>Что компилируется — не то же самое, что доказано</h2>
+      <p>
+        Unproved-сборка отвечает на ограниченный вопрос: Rust-диалект Rattle принимает крейт.
+        Proved-сборка сильнее для функций, которые Rattle умеет компилировать, но это всё ещё не
+        функциональный контракт: в этом benchmark не писалось ни одной по-крейтовой спецификации и не
+        правился ни один upstream-исходник. Крейт, прошедший proved-сборку, был принят проверяющим
+        Rattle, а не доказан как реализация API-контракта.
+      </p>
+      <p>
+        Поэтому benchmark записывает обе колонки и ставит
+        <code>functional_correctness: "unspecified"</code> в отчёте импорта. Индекс совместимости —
+        карта границы, а не сертификат корректности.
+      </p>
+
+      <h2 id="callable-apis">От совместимости сборки к вызываемым API</h2>
+      <p>
+        Прохождение proved-сборки не доказывает автоматически, что другой Rattle-пакет сможет
+        полезно вызвать крейт. Мы проверили следующий шаг на трёх принятых крейтах:
+        <code>fastrand</code> 2.5.0, <code>rustc-hash</code> 2.1.5 и <code>strsim</code> 0.11.1.
+        Proved <code>rattle_binary</code> линкует неизменённые импортированные библиотеки и выполняет
+        <strong>20 вызовов API</strong>:
+      </p>
+      <figure><img src="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/medium/ru/table-5.png" alt="Table: Крейт | Вызванные API | Количество"></figure>
+      <p>
+        С закреплённым checkout'ом Rattle proved-приложение успешно собралось, а бинарник
+        выполнился с кодом выхода <code>0</code> и детерминированным выводом, записанным в
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility/api-calls">api-calls/</a>
+        (seed <code>7</code>). Первая попытка также выявила небольшую репрезентативную проблему:
+        методам трейтов нужен был <code>use std::hash::Hasher;</code>, а результат <code>hamming</code>
+        пришлось сопоставлять, а не печатать напрямую. Это результат вызываемости для фиксированного
+        приложения, а не функциональный контракт над алгоритмами и не утверждение об эквивалентности
+        исходников.
+      </p>
+
+      <h2 id="automatically-adapted">Что считается выигрышем совместимости</h2>
+      <p>
+        Мы держим три корзины отдельно: <strong>unchanged</strong> (55/300 unproved, 33/300 proved,
+        без правок исходников), <strong>automatically adapted</strong> (16 целевых крейтов, все 16
+        unproved-accepted, 1 proved — <code>ident_case</code>; версионно-закреплённые детерминированные
+        переписывания только сгенерированной копии) и <strong>manually ported</strong> (0 засчитано).
+        16 адаптированных крейтов — <code>anstyle-parse</code>, <code>bit-set</code>,
+        <code>bit-vec</code>, <code>fixedbitset</code>, <code>foldhash</code>, <code>form_urlencoded</code>,
+        <code>ident_case</code>, <code>itoa</code>, <code>lazy_static</code>, <code>libloading</code>,
+        <code>once_cell</code>, <code>percent-encoding</code>, <code>pin-project-lite</code>,
+        <code>same-file</code>, <code>slab</code> и <code>thread_local</code>. У пяти из них есть
+        нормальные зависимости, и они поднимают объединённое число сборок с зависимостями с 5 до 10. Каждое правило
+        записывается в <code>adaptations</code>; публичный API не удаляется, <code>build.rs</code> и
+        proc-macro не эмулируются. <code>http</code> и <code>http-body</code> остаются
+        заблокированными <code>bytes</code> (реализации трейтов для срезов/str) даже после адаптации
+        <code>itoa</code>.
+      </p>
+
+      <h2 id="rattle-ports">Независимые Rattle-порты</h2>
+      <p>
+        Отдельный снимок crosswalk сопоставляет benchmark и реестр с независимыми публичными
+        Rattle-портами
+        (<a href="https://github.com/ndokutovich/definitely-proved/blob/main/benchmarks/rust-rattle-compatibility/port-crosswalk.md">port-crosswalk.md</a>).
+        У <strong>78/300</strong> крейтов benchmark есть Rattle-порт — <strong>78</strong> репозиториев,
+        все принадлежат <code>jiayaoqijia</code> (точное сравнение имён крейтов; инфраструктурные
+        флейки и совпадения с другим крейтом исключены). <strong>24</strong> из 71
+        unproved-принятого нами крейта и <strong>6</strong> из 34 proved-принятых также имеют порт.
+        Proved-прогоны для этих 78 крейтов: <strong>6</strong> принято, <strong>18</strong>
+        проверено и упало, <strong>54</strong> не запускалось. <strong>54</strong> портированных
+        крейта всё ещё блокируются нашей unproved-матрицей импорта. У восьми крейтов реестра
+        (14 пакетов) есть соответствующий порт. Порт — независимый проект переписывания и
+        доказательства, а не upstream-контракт и не сертификат эквивалентности исходников.
+      </p>
+
+      <h2>Открыть индекс</h2>
+      <p>
+        Поисковый снимок — в
+        <a href="http://127.0.0.1:51327/compat/index.ru.html">Индексе совместимости Rattle</a>: ищите по крейту, версии, категории
+        блокера или блокирующему пакету; фильтруйте по статусу unproved/proved; смотрите метод и
+        ограничения внизу страницы.
+      </p>
+
+      <h2>Что дальше</h2>
+      <ul>
+        <li>Продолжать публиковать <code>unchanged</code>, <code>automatically adapted</code> и <code>manually ported</code> отдельно; снимок на 300 крейтов теперь baseline.</li>
+        <li>Начать с самых рычажных блокеров зависимостей: <code>pin-project-lite</code> (15 крейтов), <code>displaydoc</code> (10), <code>libc</code> (10) и <code>itoa</code>/<code>memchr</code>/<code>serde_core</code>/<code>zeroize</code> (по 6). Для каждого сравнить исправление генерации Bazel, минимальную автоматическую адаптацию исходника и совместимую реализацию с контрактом.</li>
+        <li>Атаковать пробелы языка за ними: unresolved names, unsized types, proc-macro блокеры импортёра, unions, модули, раскрытые макросами, и переопределения финальных методов трейтов.</li>
+        <li>Уменьшать proved-блокеры: proof failures сейчас крупнейшая категория proved-прохода (13 крейтов).</li>
+        <li>Попробовать вызвать больше принятых API из Rattle-приложения, прежде чем заявлять более широкую вызываемость.</li>
+        <li>Накладывать функциональные контракты на принятые крейты вместо того, чтобы считать компиляцию финишной чертой.</li>
+      </ul>
+      <p>
+        Воспроизводимость: фиксированный список крейтов, runner, сырые результаты и генератор сайта
+        находятся в
+        <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/rust-rattle-compatibility">benchmarks/rust-rattle-compatibility</a>.
+      </p>
+</article>
+</body>
+</html>

@@ -43,6 +43,8 @@ const files = [
   "articles/rattle-beginners-symbols/index.ru.html",
   "articles/rattle-beginners-wrong-proof/index.html",
   "articles/rattle-beginners-wrong-proof/index.ru.html",
+  "articles/rust-rattle-compatibility/medium.html",
+  "articles/rust-rattle-compatibility/medium.ru.html",
   "favicon.svg",
   "metrics.json",
   "compat/index.html",
@@ -143,7 +145,7 @@ check(article.includes("What comes next?"), "rounded-div article missing next se
 
 const articleMarkers = {
   "articles/rust-rattle-compatibility/index.html": [
-    "How Many of the 300 Most Downloaded Rust Crates Can Rattle Compile?",
+    "Can Anthropic’s Rattle Actually Use Rust Libraries? We Tested 300 Crates",
     "300/300",
     "55 compiled unproved",
     "33 also passed the proved build",
@@ -302,6 +304,49 @@ for (const [file, markers] of Object.entries(articleMarkers)) {
   for (const marker of markers) {
     check(content.includes(marker), file + " missing marker: " + marker);
   }
+}
+
+const mediumBase = "https://ndokutovich.github.io/definitely-proved/";
+for (const [file, canonical, lang, titleMarker] of [
+  [
+    "articles/rust-rattle-compatibility/medium.html",
+    mediumBase + "articles/rust-rattle-compatibility/",
+    "en",
+    "We Tested 300 Crates",
+  ],
+  [
+    "articles/rust-rattle-compatibility/medium.ru.html",
+    mediumBase + "articles/rust-rattle-compatibility/index.ru.html",
+    "ru",
+    "300",
+  ],
+]) {
+  const medium = fs.readFileSync(path.join(root, file), "utf8");
+  check(medium.includes('name="robots" content="noindex"'), file + " is missing noindex");
+  check(medium.includes(`rel="canonical" href="${canonical}"`), file + " canonical is wrong");
+  check(medium.includes(titleMarker), file + " missing title marker: " + titleMarker);
+  check(medium.includes("55 compiled unchanged") || medium.includes("55"), file + " missing subtitle baseline");
+  check(!/<table\b/i.test(medium), file + " still contains a table");
+  check(!/<nav\b/i.test(medium) && !medium.includes("topbar") && !medium.includes("cta-row"), file + " contains site navigation");
+  check(!medium.includes("tok-"), file + " still contains syntax-highlight spans");
+  const images = [...medium.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+  check(images.length === 5, file + " expected 5 table images, found " + images.length);
+  for (const src of images) {
+    check(
+      src.startsWith(mediumBase + "articles/rust-rattle-compatibility/medium/" + lang + "/table-") && src.endsWith(".png"),
+      file + " image URL is not absolute or has wrong lang: " + src
+    );
+    const local = path.join(root, src.slice(mediumBase.length));
+    check(fs.existsSync(local), file + " missing image file: " + src);
+  }
+}
+{
+  const source = fs.readFileSync(path.join(root, "articles/rust-rattle-compatibility/index.html"), "utf8");
+  check(source.includes("Can Anthropic") && source.includes("We Tested 300 Crates"), "compatibility article title is stale");
+  check(source.includes("55 compiled unchanged. Another 16 needed automated adaptations."), "compatibility subtitle is missing");
+  check(source.includes("Definitely Proved is developed with AI coding agents."), "compatibility disclosure is missing");
+  const ru = fs.readFileSync(path.join(root, "articles/rust-rattle-compatibility/index.ru.html"), "utf8");
+  check(ru.includes("Rattle") && ru.includes("300"), "compatibility RU title is missing");
 }
 
 for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("index.html") && p !== "articles/index.html")) {

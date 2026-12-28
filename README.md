@@ -290,6 +290,31 @@ Loops, invariants, normalization, and Kani harnesses are added as manual package
 boundaries; [docs/contract-schema.md](docs/contract-schema.md) documents `contract.json` and the
 static index.
 
+## Medium export
+
+Medium's editor and importer do not support HTML tables. `npm run export:medium` is handled by the site
+export script: it renders every `<table>` in an article to a 2x PNG with Playwright, replaces the
+tables with images in a clean import-ready copy, converts relative links to absolute, and removes
+site navigation and page chrome. Original article pages stay unchanged.
+
+Requires Node and Playwright once:
+
+```sh
+npm install
+npx playwright install chromium
+npm run export:medium -- rust-rattle-compatibility
+```
+
+Outputs:
+
+- `site/articles/<slug>/medium.html` and `medium.ru.html` (for EN/RU source pages);
+- `site/articles/<slug>/medium/<lang>/table-N.png` at 2x device resolution.
+
+The export pages carry `noindex` and a canonical link to the original article, and can be published
+on Pages for Medium's import-by-URL flow. Set `CHROMIUM_PATH` to reuse an installed Chrome/Chromium
+instead of installing Playwright's bundled browser. With no slug argument, every article is
+exported.
+
 ## Repository layout
 
 | Path | Contents |

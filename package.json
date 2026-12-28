@@ -1,0 +1,10 @@
+{
+  "name": "definitely-proved-site-tools",
+  "private": true,
+  "scripts": {
+    "export:medium": "node scripts/export-medium.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

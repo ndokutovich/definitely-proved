@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle? · Definitely Proved</title>
+  <title>Может ли Rattle от Anthropic реально использовать Rust-библиотеки? Мы проверили 300 крейтов · Definitely Proved</title>
   <meta name="description" content="Benchmark совместимости топ-300 крейтов crates.io: 300 крейтов импортированы из неизменённых .rs, 55 unchanged плюс 16 автоматически адаптированных приняты в unproved-режиме, 34 proved-сборки приняты, а также блокеры диалекта Rattle за остальными.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle?">
+  <meta property="og:title" content="Может ли Rattle от Anthropic реально использовать Rust-библиотеки? Мы проверили 300 крейтов">
   <meta property="og:description" content="Benchmark совместимости топ-300 crates.io для Rust-диалекта Rattle с корзинами unchanged/adapted, категориями блокеров и публичным поисковым индексом.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -35,15 +35,17 @@
         <span class="pill">RUST-ДИАЛЕКТ</span>
         <span class="pill green">ПУБЛИЧНЫЙ ИНДЕКС</span>
       </div>
-      <h1>Сколько из 300 самых скачиваемых Rust-крейтов может скомпилировать Rattle?</h1>
-      <p class="lede">
+      <h1>Может ли Rattle от Anthropic реально использовать Rust-библиотеки? Мы проверили 300 крейтов</h1>
+      <p class="lede">55 скомпилировались без изменений. Ещё 16 понадобилась автоматическая адаптация. Главным препятствием оказались зависимости.</p>
+      <p class="note"><strong>Главный вопрос:</strong> какая доля выбранных 300 самых скачиваемых Rust-крейтов собирается в Rattle?</p>
+      <p class="note disclosure"><em>Definitely Proved разрабатывается с помощью ИИ-агентов. ИИ также помогал в подготовке этой статьи. Эксперименты, исходный код и результаты benchmark доступны публично для независимой проверки.</em></p>
+      <p>
         Вместо догадок по ручным адаптерам мы импортировали 300 самых скачиваемых крейтов crates.io
         из неизменённых <code>.rs</code>-исходников, собрали каждый сгенерированный пакет через
         Rattle и вынесли автоматически адаптированные в отдельную корзину. Результат — конкретная
         граница совместимости для этого снимка: что компилируется, что падает, какой пакет блокирует
         больше всего крейтов и какие пробелы принадлежат импортёру, а не языку.
       </p>
-      <p class="note"><strong>Главный вопрос:</strong> какая доля выбранных 300 самых скачиваемых Rust-крейтов собирается в Rattle?</p>
 
       <div class="hero-stats">
         <div class="stat"><b>300</b><span>крейтов исследовано с crates.io</span></div>
