@@ -195,6 +195,7 @@ dp generate <package-dir> | --all
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
 dp strength <package> --rattle-dir <dir> [--out FILE] [--json] [--strict] [--require-counterexample]
 dp strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]
+dp diff <base-strength-report.json> <head-strength-report.json> [--json]
 dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
@@ -248,6 +249,16 @@ dp native-tests <package>
   workspace to a sibling directory so relative Rattle module overrides keep working, mutates one
   declared file at a time, restores it, and writes the same report shape. The original workspace is
   never modified; `--rattle-dir` is optional and only fills compiler metadata.
+- `diff <base.json> <head.json>` compares two saved `dp strength` reports without rerunning Rattle
+  (schema `definitely-proved.diff.v1` with `--json`). It compares semantic `kind: semantic` mutants
+  by id: `UNCHANGED` when the rejected set is equal, `STRENGTHENED` when new rejections were added,
+  `WEAKENED` when rejected mutants now survive with no gains, and `INCOMPARABLE` when both a lost
+  and a gained rejection occur, when the mutant plan changed, or when a new run ended in
+  compile/timeout/tool error. Lost mutants carry the previous report's witness summary
+  (`kind`, `inputs`, `confidence`) when available. Human output lists lost/gained mutation ids and
+  exits non-zero when any mutant is no longer rejected or a new error appears. This is mutation
+  evidence, not an SMT proof of logical weakening or equivalence; a changed mutant plan compares
+  shared ids only and adds `added_mutants`/`removed_mutants`.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
 - `check-contribution` is the contributor gate: it checks package layout, path safety, manifest,

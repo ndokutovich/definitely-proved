@@ -9,6 +9,7 @@ mod contract;
 mod contribution;
 mod coverage;
 mod differential;
+mod diff;
 #[allow(dead_code)]
 mod evidence;
 mod import;
@@ -48,7 +49,7 @@ fn usage() -> &'static str {
        validate <package-dir> | --all\n\
        generate <package-dir> | --all\n\
        index [--check]\n\
-       verify --package <dir> --rattle-dir <dir> [--target NAME]\n       strength <package> --rattle-dir <dir> [--out FILE] [--json] [--strict] [--require-counterexample]\n       strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]\n\
+       verify --package <dir> --rattle-dir <dir> [--target NAME]\n       strength <package> --rattle-dir <dir> [--out FILE] [--json] [--strict] [--require-counterexample]\n       strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]\n       diff <base-strength-report.json> <head-strength-report.json> [--json]\n\
        verify --package <dir> --backend kani\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
@@ -620,6 +621,7 @@ fn main() {
             build_index(switches.iter().any(|s| s == "--check"))
         }
         "strength" => strength::cmd_strength(rest),
+        "diff" => diff::cmd_diff(rest),
         "verify" => {
             let (_, flags, _) = parse_flags(rest);
             let package = flags.get("package").ok_or_else(|| "--package is required".to_string());

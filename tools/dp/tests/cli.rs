@@ -1223,3 +1223,59 @@ fn import_boolean_switches_do_not_consume_diagnose_log() {
     }
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn diff_command_reports_weakened_and_incomparable_contracts() {
+    let tmp = temp_dir("dp-diff");
+    let report = |statuses: &[(&str, &str)]| {
+        let mutants: Vec<Value> = statuses
+            .iter()
+            .map(|(id, status)| {
+                serde_json::json!({
+                    "id": id,
+                    "kind": "semantic",
+                    "status": status,
+                    "category": status,
+                    "description": format!("mutant {id}")
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "schema": "definitely-proved.strength.v3",
+            "package": "clamp",
+            "crate": "clamp",
+            "target": "//:clamp",
+            "baseline": {"status": "accepted"},
+            "mutants": mutants
+        })
+    };
+    let a = tmp.join("a.json");
+    let b = tmp.join("b.json");
+    let c = tmp.join("c.json");
+    fs::write(&a, serde_json::to_string(&report(&[("m1", "counterexample"), ("m2", "counterexample")])).unwrap()).unwrap();
+    fs::write(&b, serde_json::to_string(&report(&[("m1", "survived"), ("m2", "counterexample")])).unwrap()).unwrap();
+    fs::write(&c, serde_json::to_string(&report(&[("m1", "counterexample"), ("m2", "survived")])).unwrap()).unwrap();
+
+    let (ok, stdout, stderr) = run(&[
+        "diff",
+        a.to_str().unwrap(),
+        b.to_str().unwrap(),
+        "--json",
+    ]);
+    assert!(!ok, "weakened contract should exit non-zero: {stderr}");
+    let diff: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(diff["schema"], "definitely-proved.diff.v1");
+    assert_eq!(diff["classification"], "WEAKENED");
+    assert_eq!(diff["lost"].as_array().unwrap().len(), 1);
+
+    let (ok, stdout, _) = run(&[
+        "diff",
+        b.to_str().unwrap(),
+        c.to_str().unwrap(),
+        "--json",
+    ]);
+    assert!(!ok, "incomparable change with a lost rejection still exits non-zero");
+    let diff: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(diff["classification"], "INCOMPARABLE");
+    let _ = fs::remove_dir_all(&tmp);
+}
