@@ -792,9 +792,17 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
             .ok_or_else(|| "--rattle-dir is required".to_string())?,
     );
     let (_root, package_dir, rel) = resolve_package(package_arg)?;
-    let plan_path = package_dir.join("strength.json");
+    let plan_path = match flags.get("plan") {
+        Some(path) => PathBuf::from(path),
+        None => package_dir.join("strength.json"),
+    };
+    let plan_name = plan_path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("strength.json")
+        .to_string();
     let plan: Value = serde_json::from_str(&read_text(&plan_path).map_err(|e| {
-        format!("{rel}/strength.json is required for dp strength: {e}")
+        format!("{} is required for dp strength: {e}", plan_path.display())
     })?)
     .map_err(|e| format!("invalid strength.json: {e}"))?;
     if plan.get("schema").and_then(|v| v.as_str()) != Some("definitely-proved.strength-plan.v1") {
@@ -943,7 +951,7 @@ pub fn cmd_strength(args: &[String]) -> Result<(), String> {
         "crate": contract.get("crate").cloned().unwrap_or(Value::Null),
         "version": contract.get("version").cloned().unwrap_or(Value::Null),
         "target": target,
-        "plan": "strength.json",
+        "plan": plan_name,
         "compiler": compiler_info(&rattle_dir),
         "baseline": {
             "status": baseline_status,

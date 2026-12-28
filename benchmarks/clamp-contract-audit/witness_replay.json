@@ -1,12 +1,13 @@
 {
   "schema": "definitely-proved.witness-replay.v1",
-  "method": "native Python evaluation of the clamp implementation and contract predicates; no Rattle/tactic/verifier involved",
+  "method": "independent Python model of the clamp implementation and contract predicates; hand-written method, no Rattle/tactic/compiler code involved",
   "summary": {
     "verified": 9,
     "skipped_non_concrete": 0
   },
   "entries": [
     {
+      "report": "results/A_exact.json",
       "variant": "A_exact",
       "mutant": "low_branch_returns_high",
       "inputs": {
@@ -26,6 +27,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/A_exact.json",
       "variant": "A_exact",
       "mutant": "high_branch_returns_low",
       "inputs": {
@@ -45,6 +47,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/A_exact.json",
       "variant": "A_exact",
       "mutant": "inside_returns_low",
       "inputs": {
@@ -64,6 +67,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/A_exact.json",
       "variant": "A_exact",
       "mutant": "low_branch_returns_value",
       "inputs": {
@@ -81,6 +85,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/A_exact.json",
       "variant": "A_exact",
       "mutant": "high_branch_returns_value",
       "inputs": {
@@ -98,6 +103,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/B_bounds.json",
       "variant": "B_bounds",
       "mutant": "low_branch_returns_value",
       "inputs": {
@@ -115,6 +121,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/B_bounds.json",
       "variant": "B_bounds",
       "mutant": "high_branch_returns_value",
       "inputs": {
@@ -132,6 +139,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/C_lower_bound.json",
       "variant": "C_lower_bound",
       "mutant": "low_branch_returns_value",
       "inputs": {
@@ -149,6 +157,7 @@
       "independently_replayed": true
     },
     {
+      "report": "results/E_upper_bound.json",
       "variant": "E_upper_bound",
       "mutant": "high_branch_returns_value",
       "inputs": {

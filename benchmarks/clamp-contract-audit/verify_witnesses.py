@@ -4,12 +4,17 @@
 Rattle gave witness inputs (low, value, high) for failing goals. This script evaluates the
 mutated clamp implementation and the contract predicate directly in Python, without Rattle or
 the verifier, and checks that the reported witness really violates that variant's contract.
+
+Run: python verify_witnesses.py [--out FILE] [FILE_OR_DIR ...]
+Default inputs: results/*.json; default output: witness_replay.json.
 """
+import argparse
 import json
 from pathlib import Path
 
 MAX = 2**32 - 1
 ROOT = Path(__file__).resolve().parent
+VARIANTS = ["A_exact", "B_bounds", "C_lower_bound", "D_terminates", "E_upper_bound", "F_almost_exact"]
 
 
 def clamp(low, value, high):
@@ -35,6 +40,8 @@ def mutant_value(mutant_id, low, value, high):
         return value if value < low else clamp(low, value, high)
     if mutant_id == "high_branch_returns_value":
         return value if value > high else clamp(low, value, high)
+    if mutant_id == "value_42_returns_low":
+        return low if value == 42 else clamp(low, value, high)
     if mutant_id == "equivalent_swap_low_comparison":
         return high if low > value else clamp(low, value, high)
     raise ValueError(f"unknown mutant {mutant_id}")
@@ -51,34 +58,54 @@ def contract_holds(variant, low, value, high, result):
         return result <= MAX
     if variant == "E_upper_bound":
         return result <= high
+    if variant == "F_almost_exact":
+        return value == 42 or result == clamp(low, value, high)
     raise ValueError(f"unknown variant {variant}")
 
 
+def report_paths(inputs):
+    paths = []
+    for item in inputs:
+        path = Path(item)
+        if path.is_dir():
+            paths.extend(sorted(path.glob("*.json")))
+        else:
+            paths.append(path)
+    return paths
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out")
+    parser.add_argument("inputs", nargs="*")
+    args = parser.parse_args()
+    inputs = args.inputs or [str(ROOT / "results")]
+    out_path = Path(args.out) if args.out else ROOT / "witness_replay.json"
     entries = []
     verified = 0
     skipped = 0
-    for report_path in sorted((ROOT / "results").glob("*.json")):
+    for report_path in report_paths(inputs):
         variant = report_path.stem
         report = json.loads(report_path.read_text(encoding="utf-8"))
         for mutant in report.get("mutants", []):
             for witness in mutant.get("witnesses", []):
-                inputs = witness.get("inputs") or {}
-                if witness.get("kind") != "concrete_input" or not all(k in inputs for k in ("low", "value", "high")):
+                inputs_map = witness.get("inputs") or {}
+                if witness.get("kind") != "concrete_input" or not all(k in inputs_map for k in ("low", "value", "high")):
                     skipped += 1
                     continue
-                low, value, high = (int(inputs[k]) for k in ("low", "value", "high"))
+                low, value, high = (int(inputs_map[k]) for k in ("low", "value", "high"))
                 result = mutant_value(mutant["id"], low, value, high)
                 holds = contract_holds(variant, low, value, high, result)
                 assert 0 <= low <= MAX and 0 <= value <= MAX and 0 <= high <= MAX and low <= high
-                assert not holds, (variant, mutant["id"], inputs, result)
+                assert not holds, (variant, mutant["id"], inputs_map, result)
                 accepted_by = [
                     name
-                    for name in ["B_bounds", "C_lower_bound", "D_terminates", "E_upper_bound"]
+                    for name in VARIANTS
                     if name != variant and contract_holds(name, low, value, high, result)
                 ]
                 verified += 1
                 entries.append({
+                    "report": f"{report_path.parent.name}/{report_path.name}",
                     "variant": variant,
                     "mutant": mutant["id"],
                     "inputs": {"low": low, "value": value, "high": high},
@@ -90,17 +117,16 @@ def main():
                 })
     output = {
         "schema": "definitely-proved.witness-replay.v1",
-        "method": "native Python evaluation of the clamp implementation and contract predicates; no Rattle/tactic/verifier involved",
+        "method": "independent Python model of the clamp implementation and contract predicates; hand-written method, no Rattle/tactic/compiler code involved",
         "summary": {"verified": verified, "skipped_non_concrete": skipped},
         "entries": entries,
     }
-    out = ROOT / "witness_replay.json"
-    out.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(output["summary"]))
     for entry in entries:
-        print(entry["variant"], entry["mutant"], entry["inputs"], "->", entry["replayed_result"],
+        print(entry["report"], entry["variant"], entry["mutant"], entry["inputs"], "->", entry["replayed_result"],
               "accepted_by", entry["accepted_by_weaker_contracts"])
-    print(f"wrote {out}")
+    print(f"wrote {out_path}")
 
 
 if __name__ == "__main__":

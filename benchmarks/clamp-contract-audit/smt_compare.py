@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Direct SMT comparison of the clamp contract variants A-E.
+"""Direct SMT comparison of the clamp contract variants A-F.
 
 Queries, for each ordered pair (old, new) under the shared precondition
 `0 <= low,value,high,result < 2^32` and `low <= high`:
@@ -40,6 +40,7 @@ def contracts(low, value, high, result):
         "C_lower_bound": low <= result,
         "D_terminates": result <= MAX,
         "E_upper_bound": result <= high,
+        "F_almost_exact": z3.Implies(value != 42, result == clamp_spec(low, value, high)),
     }
 
 
@@ -111,7 +112,7 @@ pre = z3.And(
     low <= high,
 )
 contracts_cur = contracts(low, value, high, result)
-order = ["A_exact", "B_bounds", "C_lower_bound", "D_terminates", "E_upper_bound"]
+order = ["A_exact", "B_bounds", "C_lower_bound", "D_terminates", "E_upper_bound", "F_almost_exact"]
 pairs = []
 for i, old in enumerate(order):
     for new in order[i + 1:]:
@@ -127,6 +128,7 @@ output = {
         "C_lower_bound": "low <= result",
         "D_terminates": "result <= 4294967295 (tautology for u32)",
         "E_upper_bound": "result <= high",
+        "F_almost_exact": "value != 42 -> result == if value < low then low else if high < value then high else value",
     },
     "comparisons": pairs,
 }

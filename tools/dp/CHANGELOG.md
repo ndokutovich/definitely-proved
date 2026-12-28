@@ -30,11 +30,16 @@ GitHub Release notes.
   candidate. Equivalent behavior-preserving controls (`kind: equivalent`) are
   summarized separately and fail the run when a control does not survive. `rattle-ledger-core`
   ships `strength.json` with 12 semantic mutants plus one surviving equivalent control.
-- Added `dp diff <base-strength-report.json> <head-strength-report.json> [--json]` to compare two
-  `definitely-proved.strength.*` reports by semantic mutant ids: `UNCHANGED`, `STRENGTHENED`,
-  `WEAKENED`, or `INCOMPARABLE`; reports lost/gained rejections, previous witness summaries, plan
-  changes and new infrastructure errors, and exits non-zero on lost rejections. Mutation evidence
-  only, not an SMT equivalence/weakening proof.
+- Added `dp diff <base-strength-report.json> <head-strength-report.json> [--json] [--strict]`
+  (schema `definitely-proved.diff.v2`). It separates `mutation_classification` from
+  `contract_classification` (always `NOT_EVALUATED`; mutation evidence only, not an SMT proof).
+  Infrastructure errors (`compile_error`, `timeout`, `tool_error`) never count as `survived` or as
+  rejections; any new, resolved or persisting infrastructure error is `INCOMPARABLE` and fails.
+  Rejection evidence is ranked (`counterexample > proof_rejected > proof_inconclusive`) and a
+  downgrade fails as `EVIDENCE_DOWNGRADED`. Plans are fingerprinted from
+  `kind`/`function`/`file`/`find`/`replace`, and `target`/`crate`/schema/compiler mismatches make
+  the comparison `INCOMPARABLE` and fail. `--strict` also fails on any plan change, including a
+  removed mutation. Lost mutants carry previous witness summaries.
 - Split `dp check --locked` CI policies: default blocks `FAILED`/`BUILD_ERROR`/`TOOL_ERROR` but
   reports `STALE` without failing; `--strict` adds `STALE`; `--fail-on <list>` chooses blocking
   statuses explicitly; `--fail-on-regression --baseline <file>` blocks lost previously passing

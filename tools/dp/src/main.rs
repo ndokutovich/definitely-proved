@@ -49,7 +49,7 @@ fn usage() -> &'static str {
        validate <package-dir> | --all\n\
        generate <package-dir> | --all\n\
        index [--check]\n\
-       verify --package <dir> --rattle-dir <dir> [--target NAME]\n       strength <package> --rattle-dir <dir> [--out FILE] [--json] [--strict] [--require-counterexample]\n       strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]\n       diff <base-strength-report.json> <head-strength-report.json> [--json]\n\
+       verify --package <dir> --rattle-dir <dir> [--target NAME]\n       strength <package> --rattle-dir <dir> [--plan FILE] [--out FILE] [--json] [--strict] [--require-counterexample]\n       strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]\n       diff <base-strength-report.json> <head-strength-report.json> [--json] [--strict]\n\
        verify --package <dir> --backend kani\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\

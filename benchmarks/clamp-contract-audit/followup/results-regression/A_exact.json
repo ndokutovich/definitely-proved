@@ -1,0 +1,593 @@
+{
+  "baseline": {
+    "category": "accepted",
+    "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/baseline:clamp",
+    "seconds": 0.601,
+    "status": "accepted"
+  },
+  "boundaries": [
+    "This is a fixed, declared suite, not an exhaustive mutation score.",
+    "counterexample means Rattle displayed a concrete witness; proof_rejected means proof-term or proof-script rejection; proof_inconclusive means checking failed without a concrete witness; survived means the mutated package still passed proof checking.",
+    "compile_error, timeout and tool_error are infrastructure/build outcomes and never count as proof refutation.",
+    "Equivalent controls (kind=equivalent) are expected to survive; a proof failure on a control measures proof sensitivity to implementation form, not a semantic counterexample.",
+    "Proof trust boundaries remain those recorded in out/verify.json."
+  ],
+  "compiler": {
+    "bazel": "bazel 9.3.1",
+    "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
+    "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+    "rattle_binary": "build/rattle",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+  },
+  "crate": "clamp",
+  "mutants": [
+    {
+      "category": "counterexample",
+      "description": "when value < low, return high instead of low",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_high/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_high:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_high:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_high/clamp.theorem ... (remaining 112 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_high/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.high\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `2`, `known.args.low` = `1`, `native.Bool.ltb known.args.value known.args.low`\n      -- = `std.Bool.true`, `known.args.high` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "low_branch_returns_high",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_high:clamp",
+      "log_sha256": "224f1b2810da8fa5a66f8691772aae2eb21eb0f793147ac480c757665ebd1aa2",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 2.205,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "2"
+            },
+            {
+              "term": "known.args.low",
+              "value": "1"
+            },
+            {
+              "term": "known.args.high",
+              "value": "2"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.high known.args.value",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "known.args.value",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value": "Prim.Native.Nat.gt",
+            "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high": "1",
+            "known.args.high": "2",
+            "known.args.low": "1",
+            "known.args.value": "0",
+            "known.if-value-low.value": "2",
+            "native.Bool.ltb known.args.high known.args.value": "std.Bool.false"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "2",
+            "low": "1",
+            "value": "0"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `2`, `known.args.low` = `1`, `native.Bool.ltb known.args.value known.args.low`\n      -- = `std.Bool.true`, `known.args.high` = `2`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "counterexample",
+      "description": "when value > high, return low instead of high",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_low/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_low:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_low:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_low/clamp.theorem ... (remaining 112 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.low\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.value` = `3`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "high_branch_returns_low",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_low:clamp",
+      "log_sha256": "0445d9b677edba3e103e0cde9b5c5f88184cde233802541d8741ec4fd6c1fae8",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 2.203,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "0"
+            },
+            {
+              "term": "known.args.value",
+              "value": "3"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.value known.args.low",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value",
+              "value": "Prim.Native.Nat.lt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.high known.args.value",
+              "value": "std.Bool.true"
+            },
+            {
+              "term": "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value",
+              "value": "1"
+            },
+            {
+              "term": "known.args.low",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value": "Prim.Native.Nat.lt",
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low": "Prim.Native.Nat.gt",
+            "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high": "1",
+            "known.args.high": "1",
+            "known.args.low": "0",
+            "known.args.value": "3",
+            "known.if-value-low.value": "0",
+            "native.Bool.ltb known.args.high known.args.value": "std.Bool.true",
+            "native.Bool.ltb known.args.value known.args.low": "std.Bool.false",
+            "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value": "1"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "1",
+            "low": "0",
+            "value": "3"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.value` = `3`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "counterexample",
+      "description": "when low <= value <= high, return low instead of value",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/inside_returns_low/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/inside_returns_low:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/inside_returns_low:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/inside_returns_low/clamp.theorem ... (remaining 112 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/inside_returns_low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.low\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.value` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "inside_returns_low",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/inside_returns_low:clamp",
+      "log_sha256": "8754aa0c3de6e1a94222cad2a0b75569dfc455de429fc443b5c13f1f1edb58f6",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 2.001,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "0"
+            },
+            {
+              "term": "known.args.value",
+              "value": "1"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.value known.args.low",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.high known.args.value",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value",
+              "value": "1"
+            },
+            {
+              "term": "known.args.low",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value": "Prim.Native.Nat.gt",
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low": "Prim.Native.Nat.gt",
+            "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high": "1",
+            "known.args.high": "1",
+            "known.args.low": "0",
+            "known.args.value": "1",
+            "known.if-value-low.value": "0",
+            "native.Bool.ltb known.args.high known.args.value": "std.Bool.false",
+            "native.Bool.ltb known.args.value known.args.low": "std.Bool.false",
+            "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value": "1"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "1",
+            "low": "0",
+            "value": "1"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.value` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "counterexample",
+      "description": "when value < low, return value (below the lower bound) instead of low",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_value/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_value:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_value:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_value/clamp.theorem ... (remaining 112 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.value\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { value : ℕ; branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n          value-is : if-value-high.value ≡ args.high\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n          value-is : if-value-high.value ≡ args.value\n        }\n        ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n        value-is : if-value-low.value ≡ if-value-high.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.low` = `1`, `native.Bool.ltb known.args.value known.args.low`\n      -- = `std.Bool.true`, `known.args.high` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "low_branch_returns_value",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/low_branch_returns_value:clamp",
+      "log_sha256": "1f81c34945160c63225481957efe96efe7b4b52cbf97f13c522fe8870ba7313a",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 2.204,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "0"
+            },
+            {
+              "term": "known.args.low",
+              "value": "1"
+            },
+            {
+              "term": "known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.high known.args.value",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "known.args.value",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value": "Prim.Native.Nat.gt",
+            "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high": "1",
+            "known.args.high": "1",
+            "known.args.low": "1",
+            "known.args.value": "0",
+            "known.if-value-low.value": "0",
+            "native.Bool.ltb known.args.high known.args.value": "std.Bool.false"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "1",
+            "low": "1",
+            "value": "0"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-low.value` = `0`, `known.args.low` = `1`, `native.Bool.ltb known.args.value known.args.low`\n      -- = `std.Bool.true`, `known.args.high` = `1`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.gt`\n      -- `native.Bool.ltb known.args.high known.args.value` = `std.Bool.false`, `known.args.value` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value`\n      -- = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "counterexample",
+      "description": "when value > high, return value (above the upper bound) instead of high",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_value/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_value:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_value:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output ... (remaining 113 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_value/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-low : { value : ℕ; branch :\n      | inl way\n        if-value-low : { is : args.value < args.low; }\n        value-is : if-value-low.value ≡ args.low\n      | inr way\n        if-value-low : { is : args.low ≤ args.value; }\n        if-value-high : { branch :\n        | inl way\n          if-value-high : { is : args.high < args.value; }\n        | inr way\n          if-value-high : { is : args.value ≤ args.high; }\n        }\n        value-is : if-value-low.value ≡ args.value\n      }\n      ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n    goal returns, line 12 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-low.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `0`, `known.if-value-low.value` = `2`, `known.args.value` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `known.args.low` = `0`\n      -- `known.args.high` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.clamp.crate.needs use clamp-returns-goal\n      pub clamp-returns {𝓁} : clamp-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp-returns known = grind_qf\n\nfound 1 error\nTarget //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_value:clamp failed to build\nUse --verbose_failures to see the command lines of failed build steps.",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "high_branch_returns_value",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/high_branch_returns_value:clamp",
+      "log_sha256": "a726b99bf5be5e69ad4a05b7a1119ffda180482b00ade863b9a480b2a5afdbb4",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 2.407,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high",
+              "value": "0"
+            },
+            {
+              "term": "known.if-value-low.value",
+              "value": "2"
+            },
+            {
+              "term": "known.args.value",
+              "value": "2"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.value known.args.low",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value",
+              "value": "Prim.Native.Nat.lt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.high known.args.value",
+              "value": "std.Bool.true"
+            },
+            {
+              "term": "known.args.low",
+              "value": "0"
+            },
+            {
+              "term": "known.args.high",
+              "value": "0"
+            },
+            {
+              "term": "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value": "Prim.Native.Nat.lt",
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low": "Prim.Native.Nat.gt",
+            "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high": "0",
+            "known.args.high": "0",
+            "known.args.low": "0",
+            "known.args.value": "2",
+            "known.if-value-low.value": "2",
+            "native.Bool.ltb known.args.high known.args.value": "std.Bool.true",
+            "native.Bool.ltb known.args.value known.args.low": "std.Bool.false",
+            "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value": "0"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "0",
+            "low": "0",
+            "value": "2"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-low.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `0`, `known.if-value-low.value` = `2`, `known.args.value` = `2`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`, `known.args.low` = `0`\n      -- `known.args.high` = `0`, `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "counterexample",
+      "description": "when value == 42, return low (SMT-derived regression probe for F_almost_exact)",
+      "evidence": "ERROR: _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/value_42_returns_low/BUILD.bazel:3:15: Checking the theorem of //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/value_42_returns_low:clamp failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/value_42_returns_low:clamp) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name clamp --output bazel-out/k8-fastbuild/bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/value_42_returns_low/clamp.theorem ... (remaining 112 arguments skipped)\n\nerror: `clamp` has goals that its tactic doesn't prove\n --> _tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/value_42_returns_low/src/lib.rt:2:1\n  |\n2 | pub fn clamp(low: u32, value: u32, high: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { low : ℕ; value : ℕ; high : ℕ; }\n      requires : ⟦low ≤ high⟧ where low = args.low, high = args.high\n      ranges : { low : args.low < (2 ^ 32); value : args.value < (2 ^ 32); high : args.high < (2 ^ 32); }\n      if-value-eq42 : { value : ℕ; branch :\n      | inl way\n        if-value-eq42 : { is : args.value ≡ 42; }\n        value-is : if-value-eq42.value ≡ args.low\n      | inr way\n        if-value-eq42 : { is : ¬ (args.value ≡ 42); }\n        if-value-low : { value : ℕ; branch :\n        | inl way\n          if-value-low : { is : args.value < args.low; }\n          value-is : if-value-low.value ≡ args.low\n        | inr way\n          if-value-low : { is : args.low ≤ args.value; }\n          if-value-high : { value : ℕ; branch :\n          | inl way\n            if-value-high : { is : args.high < args.value; }\n            value-is : if-value-high.value ≡ args.high\n          | inr way\n            if-value-high : { is : args.value ≤ args.high; }\n            value-is : if-value-high.value ≡ args.value\n          }\n          ranges-if-value-high : { value : if-value-high.value < (2 ^ 32); }\n          value-is : if-value-low.value ≡ if-value-high.value\n        }\n        ranges-if-value-low : { value : if-value-low.value < (2 ^ 32); }\n        value-is : if-value-eq42.value ≡ if-value-low.value\n      }\n      ranges-if-value-eq42 : { value : if-value-eq42.value < (2 ^ 32); }\n    goal returns, line 16 : ⟦result ≡ specs.clamp low value high⟧ where low = args.low, value = args.value, high = args.high, result = if-value-eq42.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-eq42.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-eq42.value` = `0`, `known.args.value` = `42`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "value_42_returns_low",
+      "independently_replayed": false,
+      "kind": "semantic",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/value_42_returns_low:clamp",
+      "log_sha256": "d6a5d0cd891d1f815ebbb3c94fc2e5597d3d9fe4cac2e024d676ee22fdd0320d",
+      "reason": "error: `clamp` has goals that its tactic doesn't prove",
+      "seconds": 3.602,
+      "status": "counterexample",
+      "witness_source": "verifier",
+      "witnesses": [
+        {
+          "ambiguous": false,
+          "assignment_entries": [
+            {
+              "term": "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "known.if-value-eq42.value",
+              "value": "0"
+            },
+            {
+              "term": "known.args.value",
+              "value": "42"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low",
+              "value": "Prim.Native.Nat.gt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.value known.args.low",
+              "value": "std.Bool.false"
+            },
+            {
+              "term": "known.args.high",
+              "value": "1"
+            },
+            {
+              "term": "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value",
+              "value": "Prim.Native.Nat.lt"
+            },
+            {
+              "term": "native.Bool.ltb known.args.high known.args.value",
+              "value": "std.Bool.true"
+            },
+            {
+              "term": "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value",
+              "value": "1"
+            },
+            {
+              "term": "known.args.low",
+              "value": "0"
+            }
+          ],
+          "assignments": {
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value": "Prim.Native.Nat.lt",
+            "Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low": "Prim.Native.Nat.gt",
+            "Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high": "1",
+            "known.args.high": "1",
+            "known.args.low": "0",
+            "known.args.value": "42",
+            "known.if-value-eq42.value": "0",
+            "native.Bool.ltb known.args.high known.args.value": "std.Bool.true",
+            "native.Bool.ltb known.args.value known.args.low": "std.Bool.false",
+            "std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value": "1"
+          },
+          "conflicts": {},
+          "goal": "returns",
+          "goal_id": 1,
+          "independently_replayed": false,
+          "inputs": {
+            "high": "1",
+            "low": "0",
+            "value": "42"
+          },
+          "kind": "concrete_input",
+          "preconditions_validated": false,
+          "raw": "-- The hypotheses hold, and the goal fails, where it asks for `Rattle.clamp.contracts.clamp-ensures-as-written {𝓁} record {} known.this-call known.args.low known.args.value known.args.high known.if-value-eq42.value`\n      -- at `Rattle.clamp.specs.clamp known.args.low known.args.value known.args.high` = `1`, `known.if-value-eq42.value` = `0`, `known.args.value` = `42`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.value) known.args.low` = `Prim.Native.Nat.gt`, `native.Bool.ltb known.args.value known.args.low` = `std.Bool.false`, `known.args.high` = `1`\n      -- `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.high) known.args.value` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.high known.args.value` = `std.Bool.true`\n      -- `std.Bool.cond (native.Bool.ltb known.args.high known.args.value) known.args.high known.args.value` = `1`, `known.args.low` = `0`",
+          "verifier_caveat": false,
+          "witness_confidence": "verifier_confirmed"
+        }
+      ]
+    },
+    {
+      "category": "accepted",
+      "description": "rewrite value < low as low > value",
+      "evidence": "Target //_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison:clamp up-to-date:\n  bazel-bin/library/core/core.rtb\n  bazel-bin/library/os/os.rtb\n  bazel-bin/library/access/access.rtb\n  bazel-bin/library/global/global.rtb\n  bazel-bin/library/alloc/alloc.rtb\n  bazel-bin/library/heap/heap.rtb\n  bazel-bin/library/std/std.rtb\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison/clamp.rtb\n  bazel-bin/library/core/core.rts\n  bazel-bin/library/os/os.rts\n  bazel-bin/library/access/access.rts\n  bazel-bin/library/global/global.rts\n  bazel-bin/library/alloc/alloc.rts\n  bazel-bin/library/heap/heap.rts\n  bazel-bin/library/std/std.rts\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison/clamp.rts\n  bazel-bin/library/core/core.rtg\n  bazel-bin/library/os/os.rtg\n  bazel-bin/library/access/access.rtg\n  bazel-bin/library/global/global.rtg\n  bazel-bin/library/alloc/alloc.rtg\n  bazel-bin/library/heap/heap.rtg\n  bazel-bin/library/std/std.rtg\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison/clamp.rtg\n  bazel-bin/library/core/core.rto\n  bazel-bin/library/os/os.rto\n  bazel-bin/library/access/access.rto\n  bazel-bin/library/global/global.rto\n  bazel-bin/library/alloc/alloc.rto\n  bazel-bin/library/heap/heap.rto\n  bazel-bin/library/std/std.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison/clamp.rto\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison/clamp.rti\n  bazel-bin/_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison/clamp.rtc\n  bazel-bin/library/core/core.tests.theorem\n  bazel-bin/library/core/core.typing\n  bazel-bin/library/os/os.tests.theorem\n  bazel-bin/library/os/os.typing\n  bazel-bin/library/access/access.tests.theorem\n  bazel-bin/library/access/access.typing\n  bazel-bin/library/global/global.tests.theorem\n  bazel-bin/library/global/global.typing\n  bazel-bin/library/alloc/alloc.tests.theorem\n  bazel-bin/library/alloc/alloc.typing",
+      "file": "src/lib.rt",
+      "function": "clamp",
+      "id": "equivalent_swap_low_comparison",
+      "independently_replayed": false,
+      "kind": "equivalent",
+      "label": "//_tmp/dp-strength/benchmarks_clamp-contract-audit_variants_A_exact/equivalent_swap_low_comparison:clamp",
+      "log_sha256": "ec57c27ee9af1aae544dee61313b755f8c84ba3d93207705ef48bfc9967560d4",
+      "reason": "mutated package still passed proof checking",
+      "seconds": 0.602,
+      "status": "survived",
+      "witness_source": null,
+      "witnesses": []
+    }
+  ],
+  "package": "benchmarks/clamp-contract-audit/variants/A_exact",
+  "plan": "strength-regression.json",
+  "schema": "definitely-proved.strength.v3",
+  "summary": {
+    "compile_error": 0,
+    "controls": {
+      "compile_error": 0,
+      "counterexample": 0,
+      "counterexample_candidate": 0,
+      "counterexample_confirmed": 0,
+      "proof_failures": 0,
+      "proof_inconclusive": 0,
+      "proof_rejected": 0,
+      "survived": 1,
+      "timeout": 0,
+      "tool_error": 0,
+      "total": 1
+    },
+    "counterexample": 6,
+    "counterexample_candidate": 0,
+    "counterexample_confirmed": 6,
+    "proof_failures": 6,
+    "proof_inconclusive": 0,
+    "proof_rejected": 0,
+    "semantic": {
+      "compile_error": 0,
+      "counterexample": 6,
+      "counterexample_candidate": 0,
+      "counterexample_confirmed": 6,
+      "proof_failures": 6,
+      "proof_inconclusive": 0,
+      "proof_rejected": 0,
+      "survived": 0,
+      "timeout": 0,
+      "tool_error": 0,
+      "total": 6
+    },
+    "survived": 1,
+    "timeout": 0,
+    "tool_error": 0,
+    "total": 7
+  },
+  "target": "clamp",
+  "version": "0.1.0"
+}

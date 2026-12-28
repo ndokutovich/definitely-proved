@@ -1234,6 +1234,10 @@ fn diff_command_reports_weakened_and_incomparable_contracts() {
                 serde_json::json!({
                     "id": id,
                     "kind": "semantic",
+                    "function": "clamp",
+                    "file": "src/lib.rt",
+                    "find": format!("find {id}"),
+                    "replace": format!("replace {id}"),
                     "status": status,
                     "category": status,
                     "description": format!("mutant {id}")
@@ -1252,9 +1256,15 @@ fn diff_command_reports_weakened_and_incomparable_contracts() {
     let a = tmp.join("a.json");
     let b = tmp.join("b.json");
     let c = tmp.join("c.json");
+    let removed = tmp.join("removed.json");
+    let timeout = tmp.join("timeout.json");
+    let downgraded = tmp.join("downgraded.json");
     fs::write(&a, serde_json::to_string(&report(&[("m1", "counterexample"), ("m2", "counterexample")])).unwrap()).unwrap();
     fs::write(&b, serde_json::to_string(&report(&[("m1", "survived"), ("m2", "counterexample")])).unwrap()).unwrap();
     fs::write(&c, serde_json::to_string(&report(&[("m1", "counterexample"), ("m2", "survived")])).unwrap()).unwrap();
+    fs::write(&removed, serde_json::to_string(&report(&[("m1", "counterexample")])).unwrap()).unwrap();
+    fs::write(&timeout, serde_json::to_string(&report(&[("m1", "timeout"), ("m2", "counterexample")])).unwrap()).unwrap();
+    fs::write(&downgraded, serde_json::to_string(&report(&[("m1", "proof_inconclusive"), ("m2", "counterexample")])).unwrap()).unwrap();
 
     let (ok, stdout, stderr) = run(&[
         "diff",
@@ -1264,8 +1274,9 @@ fn diff_command_reports_weakened_and_incomparable_contracts() {
     ]);
     assert!(!ok, "weakened contract should exit non-zero: {stderr}");
     let diff: Value = serde_json::from_str(&stdout).unwrap();
-    assert_eq!(diff["schema"], "definitely-proved.diff.v1");
-    assert_eq!(diff["classification"], "WEAKENED");
+    assert_eq!(diff["schema"], "definitely-proved.diff.v2");
+    assert_eq!(diff["mutation_classification"], "WEAKENED");
+    assert_eq!(diff["contract_classification"], "NOT_EVALUATED");
     assert_eq!(diff["lost"].as_array().unwrap().len(), 1);
 
     let (ok, stdout, _) = run(&[
@@ -1276,6 +1287,48 @@ fn diff_command_reports_weakened_and_incomparable_contracts() {
     ]);
     assert!(!ok, "incomparable change with a lost rejection still exits non-zero");
     let diff: Value = serde_json::from_str(&stdout).unwrap();
-    assert_eq!(diff["classification"], "INCOMPARABLE");
+    assert_eq!(diff["mutation_classification"], "INCOMPARABLE");
+
+    let (ok, stdout, _) = run(&[
+        "diff",
+        a.to_str().unwrap(),
+        removed.to_str().unwrap(),
+        "--json",
+    ]);
+    assert!(ok, "plan shrinkage is reported as incomparable but requires --strict to fail");
+    let diff: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(diff["mutation_classification"], "INCOMPARABLE");
+    assert_eq!(diff["removed_mutants"], serde_json::json!(["m2"]));
+    assert_eq!(diff["removed_rejected_mutants"], serde_json::json!(["m2"]));
+    let (ok, _, _) = run(&[
+        "diff",
+        a.to_str().unwrap(),
+        removed.to_str().unwrap(),
+        "--json",
+        "--strict",
+    ]);
+    assert!(!ok, "--strict must reject a shrunken mutant plan");
+
+    let (ok, stdout, _) = run(&[
+        "diff",
+        a.to_str().unwrap(),
+        timeout.to_str().unwrap(),
+        "--json",
+    ]);
+    assert!(!ok, "new infrastructure error must fail the diff check");
+    let diff: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(diff["mutation_classification"], "INCOMPARABLE");
+    assert_eq!(diff["current"]["survived"], 0);
+    assert_eq!(diff["current"]["errors"], 1);
+
+    let (ok, stdout, _) = run(&[
+        "diff",
+        a.to_str().unwrap(),
+        downgraded.to_str().unwrap(),
+        "--json",
+    ]);
+    assert!(!ok, "weakened witness strength must fail the diff check");
+    let diff: Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(diff["mutation_classification"], "EVIDENCE_DOWNGRADED");
     let _ = fs::remove_dir_all(&tmp);
 }

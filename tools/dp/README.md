@@ -193,9 +193,9 @@ dp contract add crate@version --symbol NAME --ensures "..." [--requires "..."]
 dp validate <package-dir> | --all
 dp generate <package-dir> | --all
 dp verify --package <dir> --rattle-dir <dir> [--target NAME]
-dp strength <package> --rattle-dir <dir> [--out FILE] [--json] [--strict] [--require-counterexample]
+dp strength <package> --rattle-dir <dir> [--plan FILE] [--out FILE] [--json] [--strict] [--require-counterexample]
 dp strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]
-dp diff <base-strength-report.json> <head-strength-report.json> [--json]
+dp diff <base-strength-report.json> <head-strength-report.json> [--json] [--strict]
 dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
@@ -216,7 +216,8 @@ dp native-tests <package>
   `cargo kani` on PATH). For Rattle packages with `rattle.dependencies`, their transitive package
   trees are copied into the Rattle checkout before building; `dp check all` verifies the
   Rattle-native libraries as well as contract packages.
-- `strength <package>` runs a declared semantic-mutation plan (`strength.json` in the package):
+- `strength <package>` runs a declared semantic-mutation plan (`strength.json` in the package;
+  `--plan FILE` overrides it):
   it first proves the unmodified package, then copies it for each mutant, applies the declared
   exact replacement, and runs Bazel/Rattle with a timeout. Results are written to
   `out/strength.json` (`definitely-proved.strength.v3`) with statuses `counterexample`,
@@ -250,15 +251,23 @@ dp native-tests <package>
   declared file at a time, restores it, and writes the same report shape. The original workspace is
   never modified; `--rattle-dir` is optional and only fills compiler metadata.
 - `diff <base.json> <head.json>` compares two saved `dp strength` reports without rerunning Rattle
-  (schema `definitely-proved.diff.v1` with `--json`). It compares semantic `kind: semantic` mutants
-  by id: `UNCHANGED` when the rejected set is equal, `STRENGTHENED` when new rejections were added,
-  `WEAKENED` when rejected mutants now survive with no gains, and `INCOMPARABLE` when both a lost
-  and a gained rejection occur, when the mutant plan changed, or when a new run ended in
-  compile/timeout/tool error. Lost mutants carry the previous report's witness summary
-  (`kind`, `inputs`, `confidence`) when available. Human output lists lost/gained mutation ids and
-  exits non-zero when any mutant is no longer rejected or a new error appears. This is mutation
-  evidence, not an SMT proof of logical weakening or equivalence; a changed mutant plan compares
-  shared ids only and adds `added_mutants`/`removed_mutants`.
+  (schema `definitely-proved.diff.v2` with `--json`). It reports two separate dimensions:
+  `mutation_classification` from the rejected semantic mutant set (`UNCHANGED`, `STRENGTHENED`,
+  `WEAKENED`, `INCOMPARABLE`, `EVIDENCE_DOWNGRADED`, `EVIDENCE_STRENGTHENED`) and
+  `contract_classification`, which is always `NOT_EVALUATED` because mutation results are not an
+  SMT proof of the logical relation between contracts. Rejection strength is ranked
+  `counterexample > proof_rejected > proof_inconclusive`; a downgrade fails the check even though
+  the mutant is still rejected. Infrastructure outcomes (`compile_error`, `timeout`, `tool_error`)
+  are never treated as `survived` or as proof rejections: a new, resolved or persisting
+  infrastructure error makes the comparison `INCOMPARABLE` and exits non-zero. Reports must have
+  the same `target`, compatible `crate` metadata, schema and compiler metadata; a mismatch is
+  `INCOMPARABLE` and exits non-zero. The mutant plan is fingerprinted from each mutant's
+  `kind`, `function`, `file`, `find` and `replace`; changed definitions with the same id are
+  reported in `plan.changed_mutants`. By default a plan change reports `INCOMPARABLE` but exits
+  zero; `--strict` also fails on any plan change, including removed previously rejected mutants.
+  Lost mutants carry the previous report's witness summary (`kind`, `inputs`, `confidence`) when
+  available. Human output lists lost/gained/downgraded/upgraded mutation ids, plan changes and
+  infrastructure errors.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
 - `check-contribution` is the contributor gate: it checks package layout, path safety, manifest,
