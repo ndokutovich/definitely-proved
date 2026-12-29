@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>We Formally Verified the Wrong Function · Definitely Proved</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://ndokutovich.github.io/definitely-proved/articles/discount-contract-audit/">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <style>
+    body { max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: Georgia, "Times New Roman", serif; line-height: 1.65; color: #1c2621; background: #f3efe4; }
+    h1, h2, h3 { line-height: 1.2; }
+    img { max-width: 100%; height: auto; border: 1px solid #d2cabb; border-radius: 8px; }
+    figure { margin: 24px 0; }
+    pre { overflow-x: auto; padding: 12px; background: #fbf8ef; border: 1px solid #d2cabb; border-radius: 8px; }
+    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+    blockquote { margin: 20px 0; padding: 10px 16px; border-left: 3px solid #176b46; background: #fbf3e3; }
+    table { border-collapse: collapse; width: 100%; }
+  </style>
+</head>
+<body>
+<article>
+<h1>We Formally Verified the Wrong Function</h1>
+      <p><em>Seven contracts, three implementations, and 2⁹⁹ valid ways to calculate a discount.</em></p>
+      <p><strong>Main question:</strong> how can we tell whether a specification describes what the developer actually intended?</p>
+      <p>
+        <em>Scope up front: one integer function, seven hand-written contracts, and three
+        implementations. Rattle checks individual calls; the cross-call family properties and
+        underspecification checks were modeled in Z3 with a script written for this experiment,
+        not a general product feature yet. The improved schedule counts are exact for the stated
+        domain.</em>
+      </p>
+      <figure>
+        <img src="https://ndokutovich.github.io/definitely-proved/assets/discount-cover.png" width="1200" height="630" alt="Cover: a crab cashier holds two verified receipts, 20 cents and 80 cents.">
+        <figcaption>Both receipts pass the proof. One still charges the wrong quantity.</figcaption>
+      </figure>
+
+      <p><strong>Our checkout calculated 20 cents instead of 80.</strong> Rattle accepted the proof, and our own tool reported an improvement.</p>
+      <p>Take 20% off a dollar. How much should the customer pay?</p>
+      <p>We deliberately wrote a function that returns 20 cents. Then we changed just its contract. Our mutation score went from 0/4 to 4/4. The bill still came to 20 cents.</p>
+      <p><em>Disclosure — Definitely Proved is developed with AI coding agents. We used AI to help develop the tools, run the experiment and write this article. The checkout is a toy example. No money changed hands.</em></p>
+      <p>We borrowed the discount example from <a href="https://medium.com/ai-in-plain-english/did-anthropic-just-kill-rust-read-the-warning-label-first-3a144a0f4def">Faisal Haque’s article on Rattle</a>. In the comments, Keith Hughes asked how you know whether a specification captures what you meant. We build <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a>, a toolkit for working with contracts. We wanted to know how far our own tools could get us on that question.</p>
+
+      <h2>What improved?</h2>
+      <p>Let <code>p</code> be the price in cents and <code>d</code> an integer percentage from 0 to 100. Division rounds down. Our buggy implementation returns <code>p * d / 100</code>. That’s how much the customer saves.</p>
+      <p>Our first contract required the result to be between zero and the original price. Rattle proved it. Then we used <code>dp strength</code> to make four changes to the implementation, one at a time. We tried dividing by 200, 400 and 1,000, and replacing the discount with zero. All four versions still passed.</p>
+      <p>So we tightened the contract. We required the result to equal <code>floor(p × d / 100)</code> exactly. Rattle proved that too. This time all four modified versions failed to get a proof. A control that swapped the multiplication operands still passed.</p>
+      <p>Comparing the two runs, <code>dp diff</code> reported <strong>MUTATIONS STRENGTHENED</strong>. Fair enough. We’d made it harder to change the amount saved. We’d also specified the wrong quantity down to the cent.</p>
+      <p>There’s a caveat to that 4/4. In all four cases the proof attempt was inconclusive. Rattle didn’t produce a counterexample. We’ll see shortly why that distinction matters.</p>
+
+      <h2>Can we leave the formula out?</h2>
+      <p>Imagine reviewing a pull request where an AI agent wrote both the code and the contract. You spot the same expression on both sides. You ask for a few rules you can check against the checkout screen instead.</p>
+      <ul>
+        <li>The customer pays between zero and the original price.</li>
+        <li>At 0% off, they pay full price. At 100% off, they pay nothing.</li>
+        <li>Increasing the discount can never increase the bill.</li>
+      </ul>
+      <p>That second rule already catches our bug. At 0% off, our function gives everything away.</p>
+      <p>Now take 50% off 101 cents. Which answers do those three rules allow?</p>
+      <p><strong>Every integer from 0 to 101.</strong></p>
+      <p>Pick any number in that range. Charge full price at 0%, charge your chosen number for every discount from 1% through 50%, then charge zero from 51% onward. The bill never goes up. All three rules hold.</p>
+      <p>We checked this with Z3. For each candidate bill we asked whether it could fit into a complete list of 101 prices, one per discount. Checking a single call in isolation would miss the relationship between neighboring discounts.</p>
+
+      <h2>The penny that changes everything</h2>
+      <p>We added one more rule. The bill must differ from the exact fractional price by strictly less than one cent. In integer arithmetic, with <code>r</code> as the bill, that’s <code>|100r − p(100 − d)| &lt; 100</code>.</p>
+      <p>At 101 cents and 50% off, we’re down to two answers. Charge 51 if you round the savings down before subtracting. Charge 50 if you round the final bill down. Both policies satisfy all four rules.</p>
+      <p>Incidentally, our original bug also returns 50. Half off is a remarkably bad test for confusing the amount saved with the amount paid.</p>
+      <p>Then we counted how many complete lists of bills satisfy the rules. Start with a dollar. Every percentage point takes exactly one cent off the bill. There’s only one possible list.</p>
+      <p><strong>Raise the price by one cent and the same rules allow 2⁹⁹ different lists.</strong></p>
+      <p>At 101 cents, every discount from 1% through 99% gives a fractional price. Each can round up or down. The exact bill drops by 1.01 cents per step, so even rounding one bill down and the next one up can’t make the bill increase. All 99 choices are independent.</p>
+      <p>That’s a count of distinct outputs across the 101 discounts at one fixed price. For any price <code>p ≥ 100</code>, the exact count is:</p>
+      <p><code>N(p) = 2^(100 − gcd(p, 100))</code></p>
+      <p>We verified the formula with an exact dynamic program for every one of the 902 integer prices from 100 through 1001, with no mismatches. The only difference between neighboring prices is how many fractional steps they contain.</p>
+      <figure>
+        <img src="https://ndokutovich.github.io/definitely-proved/assets/discount-schedules-by-price.png" width="1000" height="480" loading="lazy" alt="Line chart of admissible F discount schedules by price from 100 to 200 cents on a log2 scale, with deep dips at 100, 125, 150, and 200.">
+        <figcaption>Admissible F schedules for prices 100–200¢ on a log₂ scale. Round prices 100¢ and 200¢ allow one list; 101¢ allows 2⁹⁹; 125¢ and 150¢ dip with gcd 25 and 50.</figcaption>
+      </figure>
+      <div><figure><img src="https://ndokutovich.github.io/definitely-proved/articles/discount-contract-audit/medium/en/table-1.png" alt="Table: Price | Admissible F schedules"></figure></div>
+      <p>The same surprise appears on both sides of every round price: 100, 200, 500 and 1000 cents all allow one list, while adding one cent to any of them yields 2⁹⁹ lists and leaves the specification unchanged.</p>
+
+      <h2>How much freedom each rule leaves</h2>
+      <p>We counted the admissible schedules for all seven contracts at price 101 cents, over all 101 discounts. Each additional requirement shrinks the space of permitted behavior, from 10²⁰² down to one:</p>
+      <figure>
+        <img src="https://ndokutovich.github.io/definitely-proved/assets/discount-contract-space.png" width="1000" height="560" loading="lazy" alt="Log-scale bar chart of admissible discount schedules at price 101 for contracts C, D, E, F, A, B, and G, from 102^101 down to 1.">
+        <figcaption>Logarithmic scale of admissible schedules at price 101. C → D → E → F is a strengthening chain; A, B, and G are separate deterministic branches and pairwise incomparable as specifications. D and E look identical for one call (101¢, 50% allows 102 outputs), but monotonicity shrinks the whole family by about 10¹⁴⁰×.</figcaption>
+      </figure>
+      <div><figure><img src="https://ndokutovich.github.io/definitely-proved/articles/discount-contract-audit/medium/en/table-2.png" alt="Table: Contract | Rules | Admissible schedules at 101¢"></figure></div>
+      <blockquote>
+        <strong>Key point:</strong> monotonicity reduces the space of admissible behaviors roughly 10¹⁴⁰ times while leaving the number of allowed results for any single call completely unchanged. That is a strong argument for analyzing contracts that relate several calls of a function.
+      </blockquote>
+      <p>C → D → E → F is the strengthening chain. A, B, and G are separate deterministic branches, not further steps in that chain: A and B encode different rounding policies, G encodes the wrong quantity, and A, B, and G are pairwise incomparable as specifications even though each leaves one admissible schedule.</p>
+      <p>This exposes a limit of per-call determinacy checks. At 101 cents and 50% off, D and E both allow 102 values, so one call cannot tell them apart. Yet E permits roughly 10¹⁴⁰ times fewer schedules. A single-call check can find ambiguity from one witness, but the absence of a witness at one input cannot prove the whole family is determined; a sampled search gets a status such as <code>NO_AMBIGUITY_FOUND_IN_SAMPLE</code>, not a proof of determinacy.</p>
+      <p>And the final bar is the punchline: after seven contracts and every reduction, we can arrive at exactly one permitted behavior — and that one behavior can still be the wrong one. <code>G_wrong_exact</code> is deterministic, its proof passes on the buggy implementation, and its mutation score is 4/4. Being unique is not the same as being right.</p>
+
+      <h2>Where the proof stopped</h2>
+      <p>We tried three implementations and seven contracts in 12 selected combinations. For the two rounding policies, we modeled all four rules in Z3 using integers with explicit range constraints. Prices were unsigned 32-bit values and we widened the arithmetic to 64 bits. Both policies satisfied the model.</p>
+      <p>In Rattle we checked the rules about individual calls. We left the comparison across calls to Z3. Rattle proved the rounding bound for the version that rounds the final bill down. For the version that rounds the savings down, two inequalities remained open, even after an explicit proof attempt.</p>
+      <p>That’s why we keep the proof status next to the mutation score. Here we had a true property in our model and a failed proof attempt in the same experiment.</p>
+      <p>The Z3 formulas were hand-written for this study. The counting script was separate too. Today, <code>dp strength</code> and <code>dp diff</code> cover the mutation part of the experiment. The determinacy analysis is not a general <code>dp audit</code> command yet; it is a research script with explicit boundaries.</p>
+      <p>One more limitation: <code>dp strength</code> only runs when the baseline proof is accepted. Rattle accepted 7 of the 12 states and did not accept 5. Of those five, two reject a buggy implementation (<code>buggy_A</code> and <code>buggy_D</code>); the others are <code>correct_F</code> (a proof-automation failure on a true property), <code>correct_B</code> (rounding policy A checked against alternative policy B), and <code>correct_G</code> (the correct implementation checked against the wrong-quantity G). We ran <code>dp strength</code> on four of the accepted states; the remaining accepted states were checked directly with Rattle, and the five non-accepted states could not have a strength report.</p>
+
+      <h2>Two questions for the person reviewing the checkout</h2>
+      <p>If I were reviewing that pull request tomorrow, I’d bring two examples to whoever owns the pricing policy.</p>
+      <p><strong>“A dollar, 20% off. Do you expect 80 cents or 20?”</strong> This settles which quantity the function returns.</p>
+      <p><strong>“101 cents, 50% off. Do you expect 50 cents or 51?”</strong> This forces a decision about rounding. If either answer is acceptable, I’d want to know whether checkout and refunds have to agree.</p>
+      <p>I’d keep those decisions in tests reviewed separately from the implementation. If an agent later changes the code and its proof together, it still has to explain why the customer’s bill changed.</p>
+      <p>That’s the part of Keith’s question I think we can automate. A solver can put two different receipts on the table, both allowed by the contract. Someone who knows the business has to say which one they’d send.</p>
+      <p>
+        Public artifacts: <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">benchmarks/discount-contract-audit</a>
+        (scripts, twelve Rattle states, mutation plan and reports, Z3 determinacy and pair results, exact schedule counts) and
+        the <a href="https://github.com/ndokutovich/definitely-proved/blob/main/tools/dp/README.md">dp tool docs</a>.
+      </p>
+</article>
+</body>
+</html>

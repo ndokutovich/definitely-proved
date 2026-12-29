@@ -52,6 +52,12 @@ const files = [
   "articles/discount-contract-audit/index.ru.html",
   "articles/rust-rattle-compatibility/medium.html",
   "articles/rust-rattle-compatibility/medium.ru.html",
+  "articles/discount-contract-audit/medium.html",
+  "articles/discount-contract-audit/medium.ru.html",
+  "articles/discount-contract-audit/medium/en/table-1.png",
+  "articles/discount-contract-audit/medium/en/table-2.png",
+  "articles/discount-contract-audit/medium/ru/table-1.png",
+  "articles/discount-contract-audit/medium/ru/table-2.png",
   "favicon.svg",
   "metrics.json",
   "compat/index.html",
@@ -399,6 +405,40 @@ for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("i
 for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("index.ru.html") && p !== "articles/index.ru.html")) {
   const html = fs.readFileSync(path.join(root, rel), "utf8");
   check(html.includes('<p class="note"><strong>\u0413\u043b\u0430\u0432\u043d\u044b\u0439 \u0432\u043e\u043f\u0440\u043e\u0441:</strong>'), rel + " missing RU main-question block");
+}
+
+for (const [file, canonical, lang, titleMarker] of [
+  [
+    "articles/discount-contract-audit/medium.html",
+    mediumBase + "articles/discount-contract-audit/",
+    "en",
+    "We Formally Verified the Wrong Function",
+  ],
+  [
+    "articles/discount-contract-audit/medium.ru.html",
+    mediumBase + "articles/discount-contract-audit/index.ru.html",
+    "ru",
+    "\u041c\u044b \u0434\u043e\u043a\u0430\u0437\u0430\u043b\u0438 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e\u0441\u0442\u044c \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u0441 \u043e\u0448\u0438\u0431\u043a\u043e\u0439",
+  ],
+]) {
+  const medium = fs.readFileSync(path.join(root, file), "utf8");
+  check(medium.includes('name="robots" content="noindex"'), file + " is missing noindex");
+  check(medium.includes(`rel="canonical" href="${canonical}"`), file + " canonical is wrong");
+  check(medium.includes(titleMarker), file + " missing title marker: " + titleMarker);
+  check(!/<table\b/i.test(medium), file + " still contains a table");
+  check(!/<nav\b/i.test(medium) && !medium.includes("topbar") && !medium.includes("cta-row"), file + " contains site navigation");
+  check(!medium.includes("tok-"), file + " still contains syntax-highlight spans");
+  check(!/127\.0\.0\.1|localhost/.test(medium), file + " contains a local server URL");
+  const images = [...medium.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+  check(images.length === 5, file + " expected 5 images (cover, two charts, and two tables) found " + images.length);
+  for (const src of images) {
+    check(src.startsWith(mediumBase), file + " image URL is not absolute: " + src);
+    const local = path.join(root, src.slice(mediumBase.length));
+    check(fs.existsSync(local), file + " missing image file: " + src);
+    if (src.includes("/medium/" + lang + "/table-")) {
+      check(src.endsWith(".png"), file + " table image is not PNG: " + src);
+    }
+  }
 }
 
 // One source for dynamic site counters, derived from the registry and benchmark JSON.
