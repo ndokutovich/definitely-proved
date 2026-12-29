@@ -115,6 +115,92 @@
 
       <p>Ещё одно ограничение: <code>dp strength</code> запускается только когда базовое доказательство принято. Rattle принял 7 из 12 состояний и не принял 5. Из этих пяти два отклоняют ошибочную реализацию (<code>buggy_A</code> и <code>buggy_D</code>); остальные — <code>correct_F</code> (сбой автоматизации доказательства на истинном свойстве), <code>correct_B</code> (политика округления A против альтернативной политики B) и <code>correct_G</code> (корректная реализация против контракта G с неверной величиной). <code>dp strength</code> мы запускали на четырёх принятых состояниях; остальные принятые состояния проверяли напрямую через Rattle, а для пяти непринятых отчёт strength невозможен.</p>
 
+      <h2>Напиши и сломай доказательство сам</h2>
+      <p>Все файлы ниже лежат в <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">публичном benchmark</a>. Самый короткий полный путь — три файла: одна функция Rattle, одна спецификация и однострочный скрипт доказательства.</p>
+      <p><strong>1. Правильная реализация и точный контракт.</strong></p>
+      <pre><code>#[total]
+pub fn discount(price: u32, percent: u32) -&gt; u64
+    requires { percent ≤ 100 }
+    ensures { result ≡ specs.discount_exact price percent }
+{
+    let p = price as u64;
+    let d = percent as u64;
+    p - p * d / 100
+}</code></pre>
+      <p>В <code>specs/Lib.antt</code> заданы три политики, использованные в эксперименте:</p>
+      <pre><code>from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌
+
+abbrev pub discount_exact : ℕ → ℕ → ℕ
+discount_exact price percent = price - price * percent / 100
+
+abbrev pub discount_alternative : ℕ → ℕ → ℕ
+discount_alternative price percent = price * (100 - percent) / 100
+
+abbrev pub discount_wrong_exact : ℕ → ℕ → ℕ
+discount_wrong_exact price percent = price * percent / 100</code></pre>
+      <p>Файл <code>proofs/Lib.antt</code> состоит из одной строки и подключает автоматическую тактику Rattle:</p>
+      <pre><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre>
+      <p><strong>2. Меняем только контракт.</strong> Ошибочное тело — <code>p * d / 100</code>. Со слабым контрактом C оно проходит Rattle; с неправильным точным контрактом G — тоже:</p>
+      <pre><code>// buggy_C: same body, weak contract
+requires { percent ≤ 100 }
+ensures { result ≤ price }
+
+// buggy_G: same body, wrong exact contract
+requires { percent ≤ 100 }
+ensures { result ≡ specs.discount_wrong_exact price percent }</code></pre>
+      <p><strong>3. Пишем F и смотрим, где останавливается доказательство.</strong> У альтернативной политики округления пять постусловий:</p>
+      <pre><code>#[total]
+pub fn discount(price: u32, percent: u32) -&gt; u64
+    requires { percent ≤ 100 }
+    ensures { result ≤ price }
+    ensures { percent ≡ 0 → result ≡ price }
+    ensures { percent ≡ 100 → result ≡ 0 }
+    ensures { 100 * result ≤ price * (100 - percent) + 99 }
+    ensures { price * (100 - percent) ≤ 100 * result + 99 }
+{
+    let p = price as u64;
+    let d = percent as u64;
+    p * (100 - d) / 100
+}</code></pre>
+      <p>Rattle её принимает. Политика с вычитанием (<code>correct_F</code>) получает тот же контракт, но автоматическая тактика останавливается на двух неравенствах округления:</p>
+      <pre><code>error: `discount` has goals that its tactic doesn't prove
+  goal returns-clause-unnamed-4: 100 * result ≤ price * (100 - percent) + 99
+  goal returns-clause-unnamed-5: price * (100 - percent) ≤ 100 * result + 99
+  ... answer each goal in proofs/, like this: ... grind_qf</code></pre>
+      <p>Мы попробовали и предложенное явное доказательство <code>grind_qf</code>; сохранённый лог фиксирует, что оно не находит доказательство. Это граница автоматизации доказательств, а не отказ реализации.</p>
+      <p><strong>4. Ломаем реализацию мутациями.</strong> В <code>plans/shared-plan.json</code> четыре семантических мутанта по общей подстроке <code>p * d / 100</code> и один эквивалентный контроль. Фрагмент с первой и последней записями:</p>
+      <pre><code>{
+  "id": "half_discount_amount",
+  "kind": "semantic",
+  "file": "src/lib.rt",
+  "find": "p * d / 100",
+  "replace": "p * d / 200"
+},
+...
+{
+  "id": "equivalent_commute_product",
+  "kind": "equivalent",
+  "find": "p * d / 100",
+  "replace": "d * p / 100"
+}</code></pre>
+      <p><strong>5. Проходим путь.</strong> После клонирования репозитория и сборки <code>dp</code>:</p>
+      <pre><code>cargo build -p definitely-proved --locked
+
+# Сохранённые отчёты: Rattle не нужен.
+target/debug/dp diff \
+  benchmarks/discount-contract-audit/results/strength/buggy_C.json \
+  benchmarks/discount-contract-audit/results/strength/buggy_G.json
+
+# Живой прогон Rattle: нужен закреплённый checkout Rattle и Bazel.
+export RATTLE=/path/to/rattle
+target/debug/dp strength benchmarks/discount-contract-audit/variants/correct_A \
+  --plan benchmarks/discount-contract-audit/plans/shared-plan.json \
+  --rattle-dir "$RATTLE" --out /tmp/correct_A.json
+
+# Отчёт неоднозначности: нужен z3 в PATH или --solver /path/to/z3.
+target/debug/dp audit benchmarks/discount-contract-audit/variants/alternative_F --json</code></pre>
+      <p>Первая команда печатает <code>MUTATIONS STRENGTHENED</code> по сохранённым отчётам buggy-реализаций; живой прогон <code>correct_A</code> сообщает <code>baseline=accepted</code>, четыре семантических мутанта <code>proof_inconclusive</code>, одного выжившего семантического мутанта и выживший контроль; аудит сообщает <code>AMBIGUOUS</code> с конкретным свидетелем. Полные команды и сохранённые выводы — в README benchmark.</p>
+
       <h2>Два вопроса перед тем, как принять пул-реквест</h2>
       <p>Если бы завтра мне на ревью пришёл такой код, я бы показал тому, кто отвечает за цены, два примера.</p>
       <p><strong>«Доллар, скидка 20%. Ты ждёшь от функции 80 центов или 20?»</strong> Так мы договоримся, какую величину она возвращает.</p>
