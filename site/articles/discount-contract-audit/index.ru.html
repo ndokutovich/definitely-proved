@@ -132,7 +132,7 @@
       <p>Формулы для межвызовных правил в Z3 мы написали вручную под этот эксперимент. Таблицы считали отдельным скриптом. В самом Definitely Proved команды <code>dp strength</code> и <code>dp diff</code> отвечают за часть с мутациями, а ограниченный прототип <code>dp audit</code> умеет разбирать простые целочисленные/булевы контракты и передавать их во внешний SMT-решатель; анализ семейств E/F здесь по-прежнему делает исследовательский скрипт с явными границами.</p>
 
       <h3>Запустить команду аудита</h3>
-      <p>Если исполняемый файл <code>z3</code> доступен в PATH (или указан <code>--solver /path/to/z3</code>), контракт F можно проверить прямо из публичного benchmark. Ключевые поля отчёта:</p>
+      <p>Если исполняемый файл <code>z3</code> доступен в PATH (или указан <code>--solver /path/to/z3</code>), поточечные свойства контракта F можно проверить прямо из публичного benchmark. Ключевые поля отчёта:</p>
       <pre><code class="language-text">$ dp audit benchmarks/discount-contract-audit/variants/alternative_F --json
 {
   "package": "alternative_F",
@@ -149,7 +149,7 @@
       <p>Ещё одно ограничение: <code>dp strength</code> запускается только когда базовое доказательство принято. Rattle принял 7 из 12 состояний и не принял 5. Из этих пяти два отклоняют ошибочную реализацию (<code>buggy_A</code> и <code>buggy_D</code>); остальные — <code>correct_F</code> (сбой автоматизации доказательства на истинном свойстве), <code>correct_B</code> (политика округления A против альтернативной политики B) и <code>correct_G</code> (корректная реализация против контракта G с неверной величиной). <code>dp strength</code> мы запускали на четырёх принятых состояниях; остальные принятые состояния проверяли напрямую через Rattle, а для пяти непринятых отчёт strength невозможен.</p>
 
       <h2>Напиши и сломай доказательство сам</h2>
-      <p>Все файлы ниже лежат в <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">публичном benchmark</a>. Самый короткий полный путь — три файла: одна функция Rattle, одна спецификация и однострочный скрипт доказательства.</p>
+      <p>Все файлы ниже лежат в <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">публичном benchmark</a>. Само доказательство сводится к трём файлам: одна функция Rattle, одна спецификация и однострочный скрипт доказательства.</p>
       <p><strong>1. Правильная реализация и точный контракт.</strong></p>
       <pre><code class="language-rattle">#[total]
 pub fn discount(price: u32, percent: u32) -> u64
@@ -232,7 +232,7 @@ target/debug/dp strength benchmarks/discount-contract-audit/variants/correct_A \
 
 # Отчёт неоднозначности: нужен z3 в PATH или --solver /path/to/z3.
 target/debug/dp audit benchmarks/discount-contract-audit/variants/alternative_F --json</code></pre>
-      <p>Первая команда печатает <code>MUTATIONS STRENGTHENED</code> по сохранённым отчётам buggy-реализаций; живой прогон <code>correct_A</code> сообщает <code>baseline=accepted</code>, четыре семантических мутанта <code>proof_inconclusive</code>, одного выжившего семантического мутанта и выживший контроль; аудит сообщает <code>AMBIGUOUS</code> с конкретным свидетелем. Полные команды и сохранённые выводы — в README benchmark.</p>
+      <p>Первая команда печатает <code>MUTATIONS STRENGTHENED</code> по сохранённым отчётам buggy-реализаций; живой прогон <code>correct_A</code> сообщает <code>baseline=accepted</code>, четыре семантических мутанта <code>proof_inconclusive</code> и один выживший эквивалентный контроль; аудит сообщает <code>AMBIGUOUS</code> с конкретным свидетелем. Полные команды и сохранённые выводы — в README benchmark.</p>
 
       <h2>Два вопроса перед тем, как принять пул-реквест</h2>
       <p>Если бы завтра мне на ревью пришёл такой код, я бы показал тому, кто отвечает за цены, два примера.</p>

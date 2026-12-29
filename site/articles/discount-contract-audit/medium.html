@@ -99,7 +99,7 @@
       <p>The Z3 formulas for the cross-call rules were hand-written for this study. The counting script was separate too. Today, <code>dp strength</code> and <code>dp diff</code> cover the mutation part of the experiment, and a restricted single-call <code>dp audit</code> prototype can parse simple integer/boolean contracts into SMT through an external solver; the cross-call E/F family analysis here remains a research script with explicit boundaries.</p>
 
       <h3>Run the audit command</h3>
-      <p>With a <code>z3</code> executable on PATH (or <code>--solver /path/to/z3</code>), the F contract can be audited directly from the public benchmark. Key fields of the report:</p>
+      <p>With a <code>z3</code> executable on PATH (or <code>--solver /path/to/z3</code>), the single-call properties of contract F can be audited directly from the public benchmark. Key fields of the report:</p>
       <pre><code>$ dp audit benchmarks/discount-contract-audit/variants/alternative_F --json
 {
   "package": "alternative_F",
@@ -116,7 +116,7 @@
       <p>One more limitation: <code>dp strength</code> only runs when the baseline proof is accepted. Rattle accepted 7 of the 12 states and did not accept 5. Of those five, two reject a buggy implementation (<code>buggy_A</code> and <code>buggy_D</code>); the others are <code>correct_F</code> (a proof-automation failure on a true property), <code>correct_B</code> (rounding policy A checked against alternative policy B), and <code>correct_G</code> (the correct implementation checked against the wrong-quantity G). We ran <code>dp strength</code> on four of the accepted states; the remaining accepted states were checked directly with Rattle, and the five non-accepted states could not have a strength report.</p>
 
       <h2>Write and break the proof yourself</h2>
-      <p>Every file below lives in the <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">public benchmark</a>. The shortest complete path is three files: one Rattle function, one specification, and a one-line proof script.</p>
+      <p>Every file below lives in the <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">public benchmark</a>. The proof itself comes down to three files: one Rattle function, one specification, and a one-line proof script.</p>
       <p><strong>1. The correct implementation and exact contract.</strong></p>
       <pre><code>#[total]
 pub fn discount(price: u32, percent: u32) -&gt; u64
@@ -199,7 +199,7 @@ target/debug/dp strength benchmarks/discount-contract-audit/variants/correct_A \
 
 # Ambiguity report: needs z3 on PATH or --solver /path/to/z3.
 target/debug/dp audit benchmarks/discount-contract-audit/variants/alternative_F --json</code></pre>
-      <p>The first command reports <code>MUTATIONS STRENGTHENED</code> from the saved buggy reports; the live <code>correct_A</code> run reports <code>baseline=accepted</code>, four <code>proof_inconclusive</code> semantic mutants, one surviving semantic mutant, and a surviving control; the audit reports <code>AMBIGUOUS</code> with a concrete witness. The benchmark README records the complete commands and saved outputs.</p>
+      <p>The first command reports <code>MUTATIONS STRENGTHENED</code> from the saved buggy reports; the live <code>correct_A</code> run reports <code>baseline=accepted</code>, four <code>proof_inconclusive</code> semantic mutants, and one surviving equivalent control; the audit reports <code>AMBIGUOUS</code> with a concrete witness. The benchmark README records the complete commands and saved outputs.</p>
 
       <h2>Two questions for the person reviewing the checkout</h2>
       <p>If I were reviewing that pull request tomorrow, I’d bring two examples to whoever owns the pricing policy.</p>
