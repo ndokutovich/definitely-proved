@@ -266,6 +266,14 @@ pub fn compare_reports(
     };
     let base_ids = semantic(&base_mutants);
     let head_ids = semantic(&head_mutants);
+    let equivalent = |map: &BTreeMap<String, Value>| -> BTreeSet<String> {
+        map.iter()
+            .filter(|(_, row)| row.get("kind").and_then(|v| v.as_str()) == Some("equivalent"))
+            .map(|(id, _)| id.clone())
+            .collect()
+    };
+    let base_controls = equivalent(&base_mutants);
+    let head_controls = equivalent(&head_mutants);
 
     let (base_defs, base_missing_defs) = definition_fingerprints(&base_mutants);
     let (head_defs, head_missing_defs) = definition_fingerprints(&head_mutants);
@@ -292,6 +300,8 @@ pub fn compare_reports(
     let mut new_errors = Vec::new();
     let mut resolved_errors = Vec::new();
     let mut persisting_errors = Vec::new();
+    let mut control_failures = Vec::new();
+    let mut previous_control_failures = Vec::new();
     let mut unchanged_rejected = 0usize;
     let mut survived_in_both = 0usize;
 
@@ -375,10 +385,41 @@ pub fn compare_reports(
         }
     }
 
+    for id in base_controls.intersection(&head_controls) {
+        let base_row = &base_mutants[id];
+        let head_row = &head_mutants[id];
+        let base_status = base_row.get("status").and_then(|v| v.as_str()).unwrap_or("?");
+        let head_status = head_row.get("status").and_then(|v| v.as_str()).unwrap_or("?");
+        if head_status != "survived" {
+            control_failures.push(json!({
+                "id": id,
+                "description": head_row.get("description").cloned().unwrap_or(Value::Null),
+                "previous_status": base_status,
+                "current_status": head_status,
+                "reason": head_row.get("reason").cloned().unwrap_or(Value::Null),
+                "witnesses": head_row.get("witnesses").and_then(|v| v.as_array()).map(|v| v.len()).unwrap_or(0),
+            }));
+        }
+        if base_status != "survived" {
+            previous_control_failures.push(json!({
+                "id": id,
+                "description": head_row.get("description").cloned().unwrap_or(Value::Null),
+                "previous_status": base_status,
+                "current_status": head_status,
+                "reason": base_row.get("reason").cloned().unwrap_or(Value::Null),
+                "witnesses": base_row.get("witnesses").and_then(|v| v.as_array()).map(|v| v.len()).unwrap_or(0),
+            }));
+        }
+    }
     let any_infra = !new_errors.is_empty()
         || !resolved_errors.is_empty()
         || !persisting_errors.is_empty();
-    let classification = if !comparability_reasons.is_empty() || plan_changed || any_infra {
+    let any_control_failure = !control_failures.is_empty() || !previous_control_failures.is_empty();
+    let classification = if !comparability_reasons.is_empty()
+        || plan_changed
+        || any_infra
+        || any_control_failure
+    {
         "INCOMPARABLE"
     } else if !lost.is_empty() && !gained.is_empty() {
         "INCOMPARABLE"
@@ -459,6 +500,8 @@ pub fn compare_reports(
         "new_errors": new_errors,
         "resolved_errors": resolved_errors,
         "persisting_errors": persisting_errors,
+        "control_failures": control_failures,
+        "previous_control_failures": previous_control_failures,
         "unchanged_rejected": unchanged_rejected,
         "survived_in_both": survived_in_both,
     }))
@@ -642,6 +685,23 @@ fn render_human(report: &Value) -> String {
             }
         }
     }
+    for (key, label) in [
+        ("control_failures", "equivalent control(s) failed"),
+        ("previous_control_failures", "previous equivalent control(s) had failed"),
+    ] {
+        let controls = report[key].as_array().cloned().unwrap_or_default();
+        if !controls.is_empty() {
+            out.push_str(&format!("{} {label}:\n", controls.len()));
+            for item in &controls {
+                out.push_str(&format!(
+                    "  {}: {} -> {}\n",
+                    item["id"].as_str().unwrap_or("?"),
+                    item["previous_status"].as_str().unwrap_or("?"),
+                    item["current_status"].as_str().unwrap_or("?")
+                ));
+            }
+        }
+    }
     out
 }
 
@@ -686,9 +746,18 @@ pub fn cmd_diff(args: &[String]) -> Result<(), String> {
         .as_array()
         .map(|v| v.len())
         .unwrap_or(0);
+    let control_failures = report["control_failures"]
+        .as_array()
+        .map(|v| v.len())
+        .unwrap_or(0)
+        + report["previous_control_failures"]
+            .as_array()
+            .map(|v| v.len())
+            .unwrap_or(0);
     if lost > 0
         || downgraded > 0
         || errors > 0
+        || control_failures > 0
         || comparability_bad
         || missing_definitions > 0
         || (strict && plan_changed)
@@ -707,6 +776,9 @@ pub fn cmd_diff(args: &[String]) -> Result<(), String> {
         }
         if errors > 0 {
             reasons.push(format!("{errors} infrastructure error(s) in mutation runs"));
+        }
+        if control_failures > 0 {
+            reasons.push(format!("{control_failures} equivalent control failure(s)"));
         }
         if missing_definitions > 0 {
             reasons.push(format!(
@@ -931,5 +1003,25 @@ mod tests {
             compare_reports("base.json", "head.json", &base_toolchain, &other_toolchain).unwrap();
         assert_eq!(toolchain["comparison"]["comparable"], false);
         assert_eq!(toolchain["mutation_classification"], "INCOMPARABLE");
+    }
+    #[test]
+    fn equivalent_control_failure_blocks_unchanged_classification() {
+        let base = report(vec![
+            row("m1", "semantic", "counterexample"),
+            row("control", "equivalent", "survived"),
+        ]);
+        let head = report(vec![
+            row("m1", "semantic", "counterexample"),
+            row("control", "equivalent", "proof_inconclusive"),
+        ]);
+        let diff = compare_reports("base.json", "head.json", &base, &head).unwrap();
+        assert_eq!(diff["mutation_classification"], "INCOMPARABLE");
+        assert_eq!(diff["control_failures"].as_array().unwrap().len(), 1);
+        assert_eq!(diff["control_failures"][0]["id"], "control");
+        assert!(diff["lost"].as_array().unwrap().is_empty());
+
+        let recovered = compare_reports("base.json", "head.json", &head, &base).unwrap();
+        assert_eq!(recovered["mutation_classification"], "INCOMPARABLE");
+        assert_eq!(recovered["previous_control_failures"].as_array().unwrap().len(), 1);
     }
 }

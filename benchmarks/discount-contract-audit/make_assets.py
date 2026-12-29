@@ -43,7 +43,7 @@ def svg_cover():
     <text x="60" y="316" font-size="24" fill="#c9d8d2">Seven contracts, three implementations, and</text>
     <text x="60" y="350" font-size="24" fill="#c9d8d2"><tspan fill="{GREEN}" font-weight="700">2⁹⁹</tspan> valid ways to calculate a discount.</text>
     <line x1="60" y1="396" x2="560" y2="396" stroke="#314b45" stroke-width="1"/>
-    <text x="60" y="434" font-size="22" fill="{CORAL}" font-family="'DejaVu Sans Mono', Consolas, monospace">10% off $1.00 → 20¢ instead of 80¢</text>
+    <text x="60" y="434" font-size="22" fill="{CORAL}" font-family="'DejaVu Sans Mono', Consolas, monospace">20% off $1.00 → 20¢ instead of 80¢</text>
     <text x="60" y="472" font-size="18" fill="#9fb8b1">Rattle accepted the proof. dp diff reported an improvement.</text>
 
     <!-- crab cashier -->
@@ -139,6 +139,10 @@ def svg_contract_space():
     bars = []
     for i, (name, formula, logv, note) in enumerate(items):
         y = top + i * (bar_h + gap)
+        if i == 4:
+            sep_y = y - gap / 2
+            bars.append(f'<line x1="{x0}" y1="{sep_y}" x2="{x1}" y2="{sep_y}" stroke="#8a3d09" stroke-width="1" stroke-dasharray="5 4"/>')
+            bars.append(f'<text x="{x1}" y="{sep_y - 4}" text-anchor="end" font-size="10.5" fill="#8a3d09">exact branches — pairwise incomparable</text>')
         w = max(3, px(logv) - x0)
         color = "#b45309" if name == "G_wrong_exact" else ("#4ade80" if logv == 0 else ("#2f7d6b" if name.startswith(("A", "B")) else "#3f8f7b"))
         bars.append(f'<text x="232" y="{y + 23}" text-anchor="end" font-size="13" font-weight="700" fill="{INK}">{name}</text>')
@@ -159,7 +163,7 @@ def svg_contract_space():
   <rect width="1000" height="560" fill="{PAPER}"/>
   <g font-family="'DejaVu Sans', Arial, sans-serif">
     <text x="40" y="42" font-size="22" font-weight="800" fill="{INK}">How many discount schedules does each contract allow?</text>
-    <text x="40" y="68" font-size="14" fill="#55635e">Price 101 cents, all 101 discounts (0%..100%), logarithmic scale · log₁₀ of admissible functions</text>
+    <text x="40" y="68" font-size="14" fill="#55635e">Price 101 cents, all 101 discounts (0%..100%), logarithmic scale · C→D→E→F is a chain; A, B, G are separate deterministic branches</text>
     {''.join(grid)}
     {''.join(bars)}
     <text x="40" y="538" font-size="12.5" fill="#55635e">D and E both allow 102 outputs at a single call (101¢, 50%), but across all discounts E shrinks the space ~10¹⁴⁰×.</text>

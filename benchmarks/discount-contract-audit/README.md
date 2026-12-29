@@ -142,7 +142,7 @@ Concrete ambiguity witnesses:
 
 All seven contracts are satisfiable (`satisfiable: true`, backed by a dedicated general SMT
 satisfiability query per contract, not by one selected input). For E/F, ambiguity is checked at
-two prices (101 and 100), each with its own witness; on `UNKNOWN`/timeout `ambiguous` is `null`
+two sampled prices (101 and 100): E is ambiguous at both prices; F has an ambiguity witness at 101 and no ambiguity at 100 (`unsat`). On `UNKNOWN`/timeout `ambiguous` is `null`
 (not `false`) and determinacy is `UNKNOWN`. If both sampled prices find no ambiguity for E/F,
 the status is `NO_AMBIGUITY_FOUND_IN_SAMPLE`, not a global determinacy proof; only a pointwise
 unsat proof is labeled `DETERMINISTIC`.

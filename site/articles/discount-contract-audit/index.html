@@ -106,7 +106,7 @@
       <p>We counted the admissible schedules for all seven contracts at price 101 cents, over all 101 discounts. Each additional requirement shrinks the space of permitted behavior, from 10²⁰² down to one:</p>
       <figure>
         <img src="../../assets/discount-contract-space.png" width="1000" height="560" loading="lazy" alt="Log-scale bar chart of admissible discount schedules at price 101 for contracts C, D, E, F, A, B, and G, from 102^101 down to 1.">
-        <figcaption>Logarithmic scale of admissible schedules at price 101. D and E look identical for one call (101¢, 50% allows 102 outputs), but monotonicity shrinks the whole family by about 10¹⁴⁰×.</figcaption>
+        <figcaption>Logarithmic scale of admissible schedules at price 101. C → D → E → F is a strengthening chain; A, B, and G are separate deterministic branches and pairwise incomparable as specifications. D and E look identical for one call (101¢, 50% allows 102 outputs), but monotonicity shrinks the whole family by about 10¹⁴⁰×.</figcaption>
       </figure>
       <div class="table-scroll"><table>
         <tr><th>Contract</th><th>Rules</th><th>Admissible schedules at 101¢</th></tr>
@@ -118,6 +118,10 @@
         <tr><td><code>B_alternative</code></td><td>round down final bill</td><td>1</td></tr>
         <tr><td><code>G_wrong_exact</code></td><td>exact, deterministic — wrong quantity</td><td>1</td></tr>
       </table></div>
+      <div class="callout">
+        <strong>Key point:</strong> monotonicity reduces the space of admissible behaviors roughly 10¹⁴⁰ times while leaving the number of allowed results for any single call completely unchanged. That is a strong argument for analyzing contracts that relate several calls of a function.
+      </div>
+      <p>C → D → E → F is the strengthening chain. A, B, and G are separate deterministic branches, not further steps in that chain: A and B encode different rounding policies, G encodes the wrong quantity, and A, B, and G are pairwise incomparable as specifications even though each leaves one admissible schedule.</p>
       <p>This exposes a limit of per-call determinacy checks. At 101 cents and 50% off, D and E both allow 102 values, so one call cannot tell them apart. Yet E permits roughly 10¹⁴⁰ times fewer schedules. A single-call check can find ambiguity from one witness, but the absence of a witness at one input cannot prove the whole family is determined; a sampled search gets a status such as <code>NO_AMBIGUITY_FOUND_IN_SAMPLE</code>, not a proof of determinacy.</p>
       <p>And the final bar is the punchline: after seven contracts and every reduction, we can arrive at exactly one permitted behavior — and that one behavior can still be the wrong one. <code>G_wrong_exact</code> is deterministic, its proof passes on the buggy implementation, and its mutation score is 4/4. Being unique is not the same as being right.</p>
 
@@ -126,7 +130,7 @@
       <p>In Rattle we checked the rules about individual calls. We left the comparison across calls to Z3. Rattle proved the rounding bound for the version that rounds the final bill down. For the version that rounds the savings down, two inequalities remained open, even after an explicit proof attempt.</p>
       <p>That’s why we keep the proof status next to the mutation score. Here we had a true property in our model and a failed proof attempt in the same experiment.</p>
       <p>The Z3 formulas were hand-written for this study. The counting script was separate too. Today, <code>dp strength</code> and <code>dp diff</code> cover the mutation part of the experiment. The determinacy analysis is not a general <code>dp audit</code> command yet; it is a research script with explicit boundaries.</p>
-      <p>One more limitation: <code>dp strength</code> only runs when the baseline proof is accepted. For the three wrong-implementation/baseline combinations where Rattle rejected the baseline, we compared them directly with Rattle and Z3, not through a strength report.</p>
+      <p>One more limitation: <code>dp strength</code> only runs when the baseline proof is accepted. Rattle accepted 7 of the 12 states and did not accept 5. Of those five, two reject a buggy implementation (<code>buggy_A</code> and <code>buggy_D</code>); the others are <code>correct_F</code> (a proof-automation failure on a true property), <code>correct_B</code> (rounding policy A checked against alternative policy B), and <code>correct_G</code> (the correct implementation checked against the wrong-quantity G). We ran <code>dp strength</code> on four of the accepted states; the remaining accepted states were checked directly with Rattle, and the five non-accepted states could not have a strength report.</p>
 
       <h2>Two questions for the person reviewing the checkout</h2>
       <p>If I were reviewing that pull request tomorrow, I’d bring two examples to whoever owns the pricing policy.</p>

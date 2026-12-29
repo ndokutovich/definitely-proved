@@ -18,7 +18,7 @@
     <text x="60" y="316" font-size="24" fill="#c9d8d2">Seven contracts, three implementations, and</text>
     <text x="60" y="350" font-size="24" fill="#c9d8d2"><tspan fill="#4ade80" font-weight="700">2⁹⁹</tspan> valid ways to calculate a discount.</text>
     <line x1="60" y1="396" x2="560" y2="396" stroke="#314b45" stroke-width="1"/>
-    <text x="60" y="434" font-size="22" fill="#e76f51" font-family="'DejaVu Sans Mono', Consolas, monospace">10% off $1.00 → 20¢ instead of 80¢</text>
+    <text x="60" y="434" font-size="22" fill="#e76f51" font-family="'DejaVu Sans Mono', Consolas, monospace">20% off $1.00 → 20¢ instead of 80¢</text>
     <text x="60" y="472" font-size="18" fill="#9fb8b1">Rattle accepted the proof. dp diff reported an improvement.</text>
 
     <!-- crab cashier -->

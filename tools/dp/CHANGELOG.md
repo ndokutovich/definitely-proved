@@ -49,6 +49,9 @@ GitHub Release notes.
   instead of assuming equality. `target`/`crate`/schema/compiler mismatches make the comparison
   `INCOMPARABLE` and fail. `--strict` also fails on any plan change, including a removed mutation.
   Lost mutants carry previous witness summaries.
+- `dp diff` now checks equivalent controls (`kind: equivalent`): a control that does not
+  survive in the current or previous report makes the comparison `INCOMPARABLE`, is listed in
+  `control_failures`/`previous_control_failures`, and exits non-zero.
 - Split `dp check --locked` CI policies: default blocks `FAILED`/`BUILD_ERROR`/`TOOL_ERROR` but
   reports `STALE` without failing; `--strict` adds `STALE`; `--fail-on <list>` chooses blocking
   statuses explicitly; `--fail-on-regression --baseline <file>` blocks lost previously passing

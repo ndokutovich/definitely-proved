@@ -268,7 +268,10 @@ dp native-tests <package>
   `proof_inconclusive` are not ranked against each other. Infrastructure outcomes
   (`compile_error`, `timeout`, `tool_error`) are never treated as `survived` or as proof
   rejections: a new, resolved or persisting infrastructure error makes the comparison
-  `INCOMPARABLE` and exits non-zero. Reports must have the same `target`, compatible `crate`
+  `INCOMPARABLE` and exits non-zero. Equivalent controls (`kind: equivalent`) that do not
+  survive in either report also make the comparison `INCOMPARABLE` and exit non-zero via
+  `control_failures`/`previous_control_failures`; a semantic score cannot be trusted when the
+  control failed. Reports must have the same `target`, compatible `crate`
   metadata, schema and compiler metadata; a mismatch is `INCOMPARABLE` and exits non-zero.
   `dp strength` writes a per-mutant `definition_sha256` computed from the source plan
   (`kind`, `function`, `file`, `find`, `replace`); `dp diff` compares those fingerprints, so a
