@@ -244,6 +244,7 @@ const articleMarkers = {
     "MUTATIONS STRENGTHENED",
     "NO_AMBIGUITY_FOUND_IN_SAMPLE",
     "G_wrong_exact",
+    "dp audit benchmarks/discount-contract-audit/variants/alternative_F --json",
     "discount-cover.png",
     "discount-contract-space.png",
     "discount-schedules-by-price.png",
