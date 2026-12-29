@@ -50,12 +50,15 @@ compile under Rattle's Rust dialect, `dp import crate@version --out <dir>` resol
 Cargo dependency graph (default `x86_64-unknown-linux-gnu`, override with `--platform`) and
 generates Bazel packages with original sources, edition, active features, normal dependency labels,
 Cargo `crate_env`, and `const_eval = True`; active-only dependency resolution skips optional
-dependencies not enabled by resolved features. Add `--proved` or `--build` with
-`--rattle-dir`/`RATTLE_DIR` to build through Rattle (`--proved` implies a build). It reports
-`build.rs` and dependency aliases as warnings and proc-macro/no-library/duplicate names as blockers;
-failed builds record deduplicated `build.diagnostics` categories with package/file/line, and
-`dp import --diagnose-log FILE [--json]` classifies a saved log offline. `--strict` exits non-zero
-when a requested build is not accepted; the report keeps `proof_requested`, `build_status`,
+dependencies not enabled by resolved features. `dp import` only resolves, copies, and writes the
+workspace; it never invokes Bazel or Rattle, and rejects `--build`, `--strict`, and `--rattle-dir`.
+`--proved` only sets `proved = True` in the generated rules. Build the workspace in a separate
+step with `dp import-build <out-dir> --rattle-dir DIR` (or `RATTLE_DIR`); that command runs Bazel
+with the pinned Rattle checkout and updates the report. It reports `build.rs` and dependency
+aliases as warnings and proc-macro/no-library/duplicate names as blockers; failed builds record
+deduplicated `build.diagnostics` categories with package/file/line, and
+`dp import --diagnose-log FILE [--json]` classifies a saved log offline. `dp import-build --strict`
+exits non-zero when the build is not accepted; the report keeps `proof_requested`, `build_status`,
 `verification_status`, and `functional_correctness: "unspecified"` separate. `--out` refuses to
 overwrite a non-empty directory unless it is a prior `dp import` workspace. `--adapt` applies
 version-pinned deterministic rewrites only to the generated copy and records them under

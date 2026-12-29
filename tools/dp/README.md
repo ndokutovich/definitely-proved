@@ -119,8 +119,9 @@ composed Rattle-native graph (`rattle-budget` -> `rattle-allocation` -> `rattle-
 ## Import an upstream crate (experimental)
 
 ```text
-dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--json]
+dp import <crate>@<version> [--out DIR] [--platform TARGET] [--proved] [--adapt] [--json]
 dp import --diagnose-log FILE [--json]
+dp import-build <out-dir> [--rattle-dir DIR] [--strict] [--json]
 ```
 
 `dp import` runs `cargo fetch` and `cargo metadata --filter-platform` for an exact crates.io
@@ -136,9 +137,15 @@ non-empty directory unless it is identified as a previous `dp import` workspace
 (`definitely-proved.import.v1`) records the graph, features, warnings, blockers, and build status.
 `build.rs` is reported as a warning because Rattle does not execute custom build scripts;
 proc-macro-only crates, missing library targets, and duplicate target names are blockers.
-`--rattle-dir`/`RATTLE_DIR`, `--build`, or `--proved` invokes Bazel with the pinned Rattle checkout
-on Linux x86-64 or WSL2; `--proved` implies a build. Only active normal Cargo dependencies are
-imported (optional dependencies not enabled by resolved features are skipped). Generated rules also expose standard Cargo
+`dp import` only fetches and writes the workspace: it never invokes Bazel or Rattle, and rejects
+`--build`, `--strict`, and `--rattle-dir` with a hint to run the build as a separate command.
+`--proved` only sets `proved = True` in generated rules and leaves `build_status` as `skipped`.
+After importing, run `dp import-build <out-dir> [--rattle-dir DIR] [--strict] [--json]` as a
+separate process: it reads `import-report.json`, runs Bazel with the pinned Rattle checkout on
+Linux x86-64 or WSL2 (required `--rattle-dir`/`RATTLE_DIR`), updates `build_status`,
+`verification_status`, and `build` in the report, and fails non-zero with `--strict` unless the
+build is accepted. That second step does not download crates or resolve Cargo metadata.
+Only active normal Cargo dependencies are imported (optional dependencies not enabled by resolved features are skipped). Generated rules also expose standard Cargo
 `CARGO_PKG_*`/`CARGO_CRATE_NAME`/`CARGO_MANIFEST_DIR` values through `crate_env`, copy nested
 `src/tests` source modules (skipping only package-root `tests`/`benches`/`examples`), and include
 all package files via `srcs` when the library root lives outside `src/`. `--adapt` applies known
@@ -158,11 +165,11 @@ file, line, and message; known Rattle dialect categories include `macro-module`,
 `importer-blocked-dependency`, `toolchain-crash`, `auto-trait-unsupported`,
 `pointer-type-mismatch`, and `syntax-unsupported`. `dp import --diagnose-log FILE [--json]` classifies
 an existing Rattle/Bazel build log offline. The report separates `proof_requested`,
-`build_status` (`accepted`/`failed`/`skipped`/`no_rattle`), `verification_status`
+`build_status` (`accepted`/`failed`/`skipped`), `verification_status`
 (`theorem_verified`, `rattle_build_accepted`, `rejected`, or `not_run`), and
 `functional_correctness: "unspecified"`; compilation or a Rattle build does not imply functional
-correctness without a contract. `--strict` makes the command exit non-zero when a requested build
-is not accepted. Import is intended for compatibility diagnostics and as a starting point for
+correctness without a contract. `dp import-build --strict` makes the build step exit non-zero
+when the build is not accepted. Import is intended for compatibility diagnostics and as a starting point for
 contract packages: dev-dependencies are excluded, while Rattle proved builds also prove
 `#[cfg(test)]` tests, so test-only dev-dependencies can still block a proved build.
 

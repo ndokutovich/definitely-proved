@@ -159,8 +159,9 @@ independent metrics â€” **verification coverage** and **Rattle compatibility** â
 crate's public functions into `directly_adaptable`, `requires_std_models`,
 `requires_trait_reasoning`, `requires_heap_reasoning`, `requires_unsafe_models`, and `unsupported`
 for measuring real coverage obstacles before adding models. `dp import crate@version` resolves a
-crate's normal Cargo dependency graph, generates an experimental Rattle Bazel workspace from
-unmodified `.rs` sources, and classifies build failures into deduplicated Rust-dialect diagnostics
+crate's normal Cargo dependency graph and generates an experimental Rattle Bazel workspace from
+unmodified `.rs` sources without executing a build; a separate `dp import-build <dir> --rattle-dir
+DIR` step builds it and classifies failures into deduplicated Rust-dialect diagnostics
 (`dp import --diagnose-log FILE` classifies saved logs offline). The public
 [Rattle Compatibility Index](https://ndokutovich.github.io/definitely-proved/compat/) shows the
 current top-300 snapshot: 300/300 crates imported, **55/300 unchanged** plus **16/16 automatically

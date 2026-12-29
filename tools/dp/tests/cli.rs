@@ -1225,6 +1225,25 @@ fn import_boolean_switches_do_not_consume_diagnose_log() {
 }
 
 #[test]
+fn import_separates_fetch_from_build_execution() {
+    let tmp = temp_dir("dp-import-separated");
+    let out = tmp.join("out");
+    for args in [
+        vec!["import", "nonexistent@0.0.0", "--out", out.to_str().unwrap(), "--build"],
+        vec!["import", "nonexistent@0.0.0", "--out", out.to_str().unwrap(), "--strict"],
+        vec!["import", "nonexistent@0.0.0", "--out", out.to_str().unwrap(), "--rattle-dir", tmp.to_str().unwrap()],
+    ] {
+        let (ok, _, stderr) = run(&args);
+        assert!(!ok, "import must reject build options: {args:?}");
+        assert!(stderr.contains("dp import-build"), "stderr: {stderr}");
+    }
+    let (ok, _, stderr) = run(&["import-build", out.to_str().unwrap()]);
+    assert!(!ok, "import-build needs an existing import workspace");
+    assert!(stderr.contains("not a dp import workspace"), "stderr: {stderr}");
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
 fn diff_command_reports_weakened_and_incomparable_contracts() {
     let tmp = temp_dir("dp-diff");
     let report = |statuses: &[(&str, &str)]| {

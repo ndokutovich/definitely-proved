@@ -870,8 +870,8 @@ fn diagnostic_summary(diagnostics: &[Value]) -> String {
 
 fn build_probe(
     out_dir: &Path,
-    plan: &PackagePlan,
-    _proved: bool,
+    root_dir: &str,
+    target_name: &str,
     rattle_dir: &Path,
 ) -> Result<(String, String, i64), String> {
     let canonical = rattle_dir.canonicalize().map_err(|e| e.to_string())?;
@@ -884,7 +884,7 @@ fn build_probe(
     if let Some(cache) = bazel_disk_cache() {
         command.arg(format!("--disk_cache={}", cache.display()));
     }
-    let label = format!("//crates/{}:{}", plan.dir_name, plan.target_name);
+    let label = format!("//{root_dir}:{target_name}");
     command.arg(&label).current_dir(out_dir);
     if std::env::var_os("RUSTUP_TOOLCHAIN").is_none() {
         command.env("RUSTUP_TOOLCHAIN", "nightly-2026-08-15");
@@ -1325,12 +1325,21 @@ fn remove_method_overrides(source: &str, signature: &str) -> (String, usize) {
     (text, count)
 }
 
-fn should_build(switches: &[String], rattle_dir_flag: bool, rattle_dir_env: bool) -> bool {
-    switches
-        .iter()
-        .any(|item| item == "--build" || item == "--proved")
-        || rattle_dir_flag
-        || rattle_dir_env
+fn reject_import_build_options(
+    flags: &std::collections::HashMap<String, String>,
+    switches: &[String],
+) -> Result<(), String> {
+    if flags.contains_key("rattle-dir")
+        || switches
+            .iter()
+            .any(|item| item == "--build" || item == "--strict")
+    {
+        return Err(
+            "dp import only fetches and writes an import workspace; run `dp import-build <out-dir> --rattle-dir <dir>` as a separate step"
+                .into(),
+        );
+    }
+    Ok(())
 }
 
 pub fn cmd_import(args: &[String]) -> Result<(), String> {
@@ -1353,7 +1362,7 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let spec = positional.first().ok_or_else(|| {
-        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--adapt] [--json] | dp import --diagnose-log FILE [--json]".to_string()
+        "usage: dp import <crate>@<version> [--out DIR] [--platform TARGET] [--proved] [--adapt] [--json] | dp import --diagnose-log FILE [--json] | dp import-build <out-dir> [--rattle-dir DIR] [--strict] [--json]".to_string()
     })?;
     let (name, version) = spec
         .split_once('@')
@@ -1363,19 +1372,14 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
             .join("import")
             .join(safe_dir(name, version))
     });
+    reject_import_build_options(&flags, &switches)?;
     let proved = switches.iter().any(|s| s == "--proved");
-    let strict = switches.iter().any(|s| s == "--strict");
     let adapt = switches.iter().any(|s| s == "--adapt");
     let platform = flags
         .get("platform")
         .cloned()
         .or_else(|| std::env::var("DP_TARGET").ok().filter(|v| !v.is_empty()))
         .unwrap_or_else(|| DEFAULT_PLATFORM.to_string());
-    let rattle_dir_env = std::env::var("RATTLE_DIR")
-        .ok()
-        .filter(|v| !v.is_empty())
-        .is_some();
-    let do_build = should_build(&switches, flags.get("rattle-dir").is_some(), rattle_dir_env);
     validate_out_dir(&out_dir)?;
     let (metadata, tmp) = run_cargo_metadata(name, version, &platform)?;
     let root_id = find_root_package_id(&metadata, name, version)?;
@@ -1433,31 +1437,10 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
     }
     let root_plan =
         root_plan.ok_or_else(|| format!("root crate {name} {version} was not planned"))?;
-    let mut build_status = "skipped".to_string();
-    let mut build_seconds = 0i64;
-    let mut build_detail = String::new();
-    let mut build_diagnostics = Vec::new();
-    if do_build && root_plan.blockers.is_empty() {
-        if let Some(rattle_dir) = find_rattle_dir(flags.get("rattle-dir")) {
-            let (status, text, seconds) = build_probe(&out_dir, &root_plan, proved, &rattle_dir)?;
-            build_status = status;
-            build_seconds = seconds;
-            if build_status == "failed" {
-                build_diagnostics = diagnose_rattle_log(&text);
-            }
-            build_detail = text
-                .lines()
-                .rev()
-                .take(4)
-                .collect::<Vec<_>>()
-                .into_iter()
-                .rev()
-                .collect::<Vec<_>>()
-                .join(" | ");
-        } else {
-            build_status = "no_rattle".into();
-        }
-    }
+    let build_status = "skipped".to_string();
+    let build_seconds = 0i64;
+    let build_detail = String::new();
+    let build_diagnostics: Vec<Value> = Vec::new();
     let verification = verification_status(proved, &build_status);
     let report = json!({
         "schema": "definitely-proved.import.v1",
@@ -1519,9 +1502,95 @@ pub fn cmd_import(args: &[String]) -> Result<(), String> {
         }
     }
     let _ = fs::remove_dir_all(&tmp);
-    if strict && do_build && build_status != "accepted" {
+    Ok(())
+}
+
+pub fn cmd_import_build(args: &[String]) -> Result<(), String> {
+    let (positional, flags, switches) = crate::parse_flags(args);
+    let dir = positional.first().ok_or_else(|| {
+        "usage: dp import-build <out-dir> [--rattle-dir DIR] [--strict] [--json]".to_string()
+    })?;
+    let out_dir = PathBuf::from(dir);
+    if !out_dir.is_dir() || !is_import_workspace(&out_dir) {
         return Err(format!(
-            "strict import failed: build status {build_status} for {name} {version}"
+            "{} is not a dp import workspace (expected MODULE.bazel and import-report.json)",
+            out_dir.display()
+        ));
+    }
+    let report_path = out_dir.join("import-report.json");
+    let raw = read_text(&report_path)?;
+    let mut report: Value =
+        serde_json::from_str(&raw).map_err(|e| format!("import-report.json: {e}"))?;
+    let name = report["crate"].as_str().unwrap_or("?").to_string();
+    let version = report["version"].as_str().unwrap_or("?").to_string();
+    let proved = report["proved"].as_bool().unwrap_or(false);
+    let root_dir = report["root"]["dir"]
+        .as_str()
+        .ok_or_else(|| "import-report.json has no root.dir".to_string())?
+        .to_string();
+    let target_name = report["root"]["target"]
+        .as_str()
+        .ok_or_else(|| "import-report.json has no root.target".to_string())?
+        .to_string();
+    let blockers = report["root"]["blockers"]
+        .as_array()
+        .map(|items| !items.is_empty())
+        .unwrap_or(false);
+    if blockers {
+        return Err(format!(
+            "root package {name} {version} has blockers; cannot build import workspace"
+        ));
+    }
+    let rattle_dir = find_rattle_dir(flags.get("rattle-dir")).ok_or_else(|| {
+        "dp import-build needs --rattle-dir DIR (or RATTLE_DIR)".to_string()
+    })?;
+    let (build_status, text, build_seconds) =
+        build_probe(&out_dir, &root_dir, &target_name, &rattle_dir)?;
+    let build_diagnostics = if build_status == "failed" {
+        diagnose_rattle_log(&text)
+    } else {
+        Vec::new()
+    };
+    let build_detail = text
+        .lines()
+        .rev()
+        .take(4)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect::<Vec<_>>()
+        .join(" | ");
+    let verification = verification_status(proved, &build_status);
+    report["build_status"] = json!(build_status);
+    report["verification_status"] = json!(verification);
+    report["build"] = json!({
+        "status": build_status,
+        "seconds": build_seconds,
+        "detail": build_detail,
+        "diagnostics": build_diagnostics
+    });
+    write_text(
+        &report_path,
+        &(serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n"),
+    )?;
+    if switches.iter().any(|s| s == "--json") {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+        );
+    } else {
+        println!(
+            "built {name} {version}: root {root_dir}:{target_name} build={build_status} ({})",
+            out_dir.display()
+        );
+        if !build_diagnostics.is_empty() {
+            println!("diagnostics: {}", diagnostic_summary(&build_diagnostics));
+        }
+    }
+    let strict = switches.iter().any(|s| s == "--strict");
+    if strict && build_status != "accepted" {
+        return Err(format!(
+            "strict import-build failed: build status {build_status} for {name} {version}"
         ));
     }
     Ok(())
@@ -2285,12 +2354,4 @@ error: unexpected failure
         let _ = fs::remove_dir_all(&base);
     }
 
-    #[test]
-    fn proved_implies_build() {
-        assert!(should_build(&["--proved".into()], false, false));
-        assert!(should_build(&["--build".into()], false, false));
-        assert!(should_build(&[], true, false));
-        assert!(should_build(&[], false, true));
-        assert!(!should_build(&[], false, false));
-    }
 }

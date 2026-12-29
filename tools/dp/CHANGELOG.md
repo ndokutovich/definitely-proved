@@ -6,6 +6,12 @@ GitHub Release notes.
 
 ## [Unreleased]
 
+- Split `dp import` into two operations: `dp import` now only fetches crates and writes the
+  import workspace (no Bazel/Rattle execution; `--build`, `--strict`, and `--rattle-dir` are
+  rejected with a hint), and `dp import-build <out-dir> --rattle-dir DIR [--strict] [--json]`
+  runs the build separately from the existing `import-report.json`. `--proved` only configures
+  generated rules and leaves `build_status: skipped`. This keeps download and subprocess
+  execution out of a single `dp` invocation.
 - Expanded Kani contracts for five benchmark crates: `adler2` streaming/resume checksum, exact
   lowercase `hex` encode output, `byteorder` little-endian `u32` read/write, `ipnet` IPv4
   netmask/hostmask/network/broadcast, and `utf8parse` valid two-byte UTF-8 sequences.

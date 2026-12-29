@@ -56,8 +56,9 @@ fn usage() -> &'static str {
        check <package> --rattle-dir <dir>\n\
        analyze <crate>@<version> [--archive FILE] [--out FILE] [--json]\n\
        coverage [--registry index.json] [--json]\n\
-       import <crate>@<version> [--out DIR] [--platform TARGET] [--rattle-dir DIR] [--proved] [--build] [--strict] [--adapt] [--json]\n\
+       import <crate>@<version> [--out DIR] [--platform TARGET] [--proved] [--adapt] [--json]\n\
        import --diagnose-log FILE [--json]\n\
+       import-build <out-dir> [--rattle-dir DIR] [--strict] [--json]\n\
        native-tests <package>\n\
        check-contribution <package-dir>... | --all [--diff-base <git-ref>] [--replay-rattle --rattle-dir <dir>] [--replay-kani] [--json]\n\
        build-demo\n\
@@ -600,6 +601,7 @@ fn main() {
         "analyze" => analyze::cmd_analyze(rest),
         "coverage" => coverage::cmd_coverage(rest),
         "import" => import::cmd_import(rest),
+        "import-build" => import::cmd_import_build(rest),
         "doctor" => toolchain::cmd_doctor(rest),
         "toolchain" => match rest.first().map(|s| s.as_str()) {
             Some("install") => toolchain::cmd_toolchain_install(&rest[1..]),
