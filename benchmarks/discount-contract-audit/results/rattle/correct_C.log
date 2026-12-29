@@ -1,0 +1,56 @@
+INFO: Analyzed target //_tmp/discount-states/correct_C:discount (1 packages loaded, 5 targets configured).
+INFO: Found 1 target...
+Target //_tmp/discount-states/correct_C:discount up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/library/os/os.rtb
+  bazel-bin/library/access/access.rtb
+  bazel-bin/library/global/global.rtb
+  bazel-bin/library/alloc/alloc.rtb
+  bazel-bin/library/heap/heap.rtb
+  bazel-bin/library/std/std.rtb
+  bazel-bin/_tmp/discount-states/correct_C/discount.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/library/os/os.rts
+  bazel-bin/library/access/access.rts
+  bazel-bin/library/global/global.rts
+  bazel-bin/library/alloc/alloc.rts
+  bazel-bin/library/heap/heap.rts
+  bazel-bin/library/std/std.rts
+  bazel-bin/_tmp/discount-states/correct_C/discount.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/library/os/os.rtg
+  bazel-bin/library/access/access.rtg
+  bazel-bin/library/global/global.rtg
+  bazel-bin/library/alloc/alloc.rtg
+  bazel-bin/library/heap/heap.rtg
+  bazel-bin/library/std/std.rtg
+  bazel-bin/_tmp/discount-states/correct_C/discount.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/library/os/os.rto
+  bazel-bin/library/access/access.rto
+  bazel-bin/library/global/global.rto
+  bazel-bin/library/alloc/alloc.rto
+  bazel-bin/library/heap/heap.rto
+  bazel-bin/library/std/std.rto
+  bazel-bin/_tmp/discount-states/correct_C/discount.rto
+  bazel-bin/_tmp/discount-states/correct_C/discount.rti
+  bazel-bin/_tmp/discount-states/correct_C/discount.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/library/os/os.tests.theorem
+  bazel-bin/library/os/os.typing
+  bazel-bin/library/access/access.tests.theorem
+  bazel-bin/library/access/access.typing
+  bazel-bin/library/global/global.tests.theorem
+  bazel-bin/library/global/global.typing
+  bazel-bin/library/alloc/alloc.tests.theorem
+  bazel-bin/library/alloc/alloc.typing
+  bazel-bin/library/heap/heap.tests.theorem
+  bazel-bin/library/heap/heap.typing
+  bazel-bin/library/std/std.tests.theorem
+  bazel-bin/library/std/std.typing
+  bazel-bin/_tmp/discount-states/correct_C/discount.tests.theorem
+  bazel-bin/_tmp/discount-states/correct_C/discount.typing
+INFO: Elapsed time: 3.959s, Critical Path: 3.46s
+INFO: 9 processes: 1 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 9 total actions

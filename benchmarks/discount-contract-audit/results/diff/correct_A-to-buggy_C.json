@@ -1,0 +1,94 @@
+{
+  "added_mutants": [],
+  "base": "internal/experiments/discount-contract-audit/results/strength/correct_A.json",
+  "comparison": {
+    "comparable": true,
+    "incomparable_reasons": []
+  },
+  "contract_classification": "NOT_EVALUATED",
+  "current": {
+    "baseline": "accepted",
+    "compile_error": 0,
+    "counterexample": 0,
+    "errors": 0,
+    "other": 0,
+    "proof_failures": 0,
+    "proof_inconclusive": 0,
+    "proof_rejected": 0,
+    "semantic_total": 4,
+    "survived": 4,
+    "timeout": 0,
+    "tool_error": 0
+  },
+  "downgraded": [],
+  "gained": [],
+  "head": "internal/experiments/discount-contract-audit/results/strength/buggy_C.json",
+  "lost": [
+    {
+      "current_status": "survived",
+      "description": "halve the discount amount: p*d/100 -> p*d/200",
+      "id": "half_discount_amount",
+      "previous_category": "proof_inconclusive",
+      "previous_status": "proof_inconclusive",
+      "witness": null
+    },
+    {
+      "current_status": "survived",
+      "description": "replace discount amount with zero: p*d/100 -> 0",
+      "id": "no_discount_amount",
+      "previous_category": "proof_inconclusive",
+      "previous_status": "proof_inconclusive",
+      "witness": null
+    },
+    {
+      "current_status": "survived",
+      "description": "reduce discount to one quarter: p*d/100 -> p*d/400",
+      "id": "quarter_discount_amount",
+      "previous_category": "proof_inconclusive",
+      "previous_status": "proof_inconclusive",
+      "witness": null
+    },
+    {
+      "current_status": "survived",
+      "description": "reduce discount to one tenth: p*d/100 -> p*d/1000",
+      "id": "tenth_discount_amount",
+      "previous_category": "proof_inconclusive",
+      "previous_status": "proof_inconclusive",
+      "witness": null
+    }
+  ],
+  "mutation_classification": "WEAKENED",
+  "new_errors": [],
+  "package": "discount",
+  "persisting_errors": [],
+  "plan": {
+    "base_fingerprint": "d94376819c8e3285a629022aedc47151faf8a9a7c3ec87aac80c26794aed8a9e",
+    "changed": false,
+    "changed_mutants": [],
+    "definition_missing_mutants": [],
+    "head_fingerprint": "d94376819c8e3285a629022aedc47151faf8a9a7c3ec87aac80c26794aed8a9e"
+  },
+  "plan_changed": false,
+  "previous": {
+    "baseline": "accepted",
+    "compile_error": 0,
+    "counterexample": 0,
+    "errors": 0,
+    "other": 0,
+    "proof_failures": 4,
+    "proof_inconclusive": 4,
+    "proof_rejected": 0,
+    "semantic_total": 4,
+    "survived": 0,
+    "timeout": 0,
+    "tool_error": 0
+  },
+  "removed_mutants": [],
+  "removed_rejected_mutants": [],
+  "resolved_errors": [],
+  "schema": "definitely-proved.diff.v2",
+  "survived_in_both": 0,
+  "target": "discount",
+  "unchanged_rejected": 0,
+  "upgraded": []
+}

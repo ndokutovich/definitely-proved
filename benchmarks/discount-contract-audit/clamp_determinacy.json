@@ -1,0 +1,456 @@
+{
+  "schema": "definitely-proved.clamp-determinacy.v1",
+  "tool": "z3 5.5.0",
+  "domain": "u32 low, value, high, result with low <= high",
+  "analyzer": "smt_common (shared with discount-contract-audit)",
+  "determinacy": {
+    "A_exact": {
+      "status": "unsat",
+      "determinacy": "DETERMINISTIC"
+    },
+    "B_bounds": {
+      "status": "sat",
+      "determinacy": "AMBIGUOUS",
+      "witness": {
+        "low": 0,
+        "value": 0,
+        "high": 1,
+        "result1": 1,
+        "result2": 0
+      }
+    },
+    "C_lower_bound": {
+      "status": "sat",
+      "determinacy": "AMBIGUOUS",
+      "witness": {
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "result1": 0,
+        "result2": 1
+      }
+    },
+    "D_terminates": {
+      "status": "sat",
+      "determinacy": "AMBIGUOUS",
+      "witness": {
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "result1": 0,
+        "result2": 1
+      }
+    },
+    "E_upper_bound": {
+      "status": "sat",
+      "determinacy": "AMBIGUOUS",
+      "witness": {
+        "low": 0,
+        "value": 0,
+        "high": 1,
+        "result1": 0,
+        "result2": 1
+      }
+    },
+    "F_almost_exact": {
+      "status": "sat",
+      "determinacy": "AMBIGUOUS",
+      "witness": {
+        "low": 0,
+        "value": 42,
+        "high": 0,
+        "result1": 0,
+        "result2": 1
+      }
+    }
+  },
+  "allowed_results": {
+    "A_exact": {
+      "0,1,1": {
+        "status": "ok",
+        "low": 0,
+        "value": 1,
+        "high": 1,
+        "min": 1,
+        "max": 1,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          1
+        ]
+      },
+      "0,42,42": {
+        "status": "ok",
+        "low": 0,
+        "value": 42,
+        "high": 42,
+        "min": 42,
+        "max": 42,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          42
+        ]
+      },
+      "0,0,0": {
+        "status": "ok",
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "min": 0,
+        "max": 0,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          0
+        ]
+      },
+      "0,5,10": {
+        "status": "ok",
+        "low": 0,
+        "value": 5,
+        "high": 10,
+        "min": 5,
+        "max": 5,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          5
+        ]
+      }
+    },
+    "B_bounds": {
+      "0,1,1": {
+        "status": "ok",
+        "low": 0,
+        "value": 1,
+        "high": 1,
+        "min": 0,
+        "max": 1,
+        "count": 2,
+        "interval_complete_checked": true
+      },
+      "0,42,42": {
+        "status": "ok",
+        "low": 0,
+        "value": 42,
+        "high": 42,
+        "min": 0,
+        "max": 42,
+        "count": 43,
+        "interval_complete_checked": true
+      },
+      "0,0,0": {
+        "status": "ok",
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "min": 0,
+        "max": 0,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          0
+        ]
+      },
+      "0,5,10": {
+        "status": "ok",
+        "low": 0,
+        "value": 5,
+        "high": 10,
+        "min": 0,
+        "max": 10,
+        "count": 11,
+        "interval_complete_checked": true
+      }
+    },
+    "C_lower_bound": {
+      "0,1,1": {
+        "status": "ok",
+        "low": 0,
+        "value": 1,
+        "high": 1,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,42,42": {
+        "status": "ok",
+        "low": 0,
+        "value": 42,
+        "high": 42,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,0,0": {
+        "status": "ok",
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,5,10": {
+        "status": "ok",
+        "low": 0,
+        "value": 5,
+        "high": 10,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      }
+    },
+    "D_terminates": {
+      "0,1,1": {
+        "status": "ok",
+        "low": 0,
+        "value": 1,
+        "high": 1,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,42,42": {
+        "status": "ok",
+        "low": 0,
+        "value": 42,
+        "high": 42,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,0,0": {
+        "status": "ok",
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,5,10": {
+        "status": "ok",
+        "low": 0,
+        "value": 5,
+        "high": 10,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      }
+    },
+    "E_upper_bound": {
+      "0,1,1": {
+        "status": "ok",
+        "low": 0,
+        "value": 1,
+        "high": 1,
+        "min": 0,
+        "max": 1,
+        "count": 2,
+        "interval_complete_checked": true
+      },
+      "0,42,42": {
+        "status": "ok",
+        "low": 0,
+        "value": 42,
+        "high": 42,
+        "min": 0,
+        "max": 42,
+        "count": 43,
+        "interval_complete_checked": true
+      },
+      "0,0,0": {
+        "status": "ok",
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "min": 0,
+        "max": 0,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          0
+        ]
+      },
+      "0,5,10": {
+        "status": "ok",
+        "low": 0,
+        "value": 5,
+        "high": 10,
+        "min": 0,
+        "max": 10,
+        "count": 11,
+        "interval_complete_checked": true
+      }
+    },
+    "F_almost_exact": {
+      "0,1,1": {
+        "status": "ok",
+        "low": 0,
+        "value": 1,
+        "high": 1,
+        "min": 1,
+        "max": 1,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          1
+        ]
+      },
+      "0,42,42": {
+        "status": "ok",
+        "low": 0,
+        "value": 42,
+        "high": 42,
+        "min": 0,
+        "max": 4294967295,
+        "count": 4294967296,
+        "interval_complete_checked": true
+      },
+      "0,0,0": {
+        "status": "ok",
+        "low": 0,
+        "value": 0,
+        "high": 0,
+        "min": 0,
+        "max": 0,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          0
+        ]
+      },
+      "0,5,10": {
+        "status": "ok",
+        "low": 0,
+        "value": 5,
+        "high": 10,
+        "min": 5,
+        "max": 5,
+        "count": 1,
+        "interval_complete_checked": true,
+        "allowed": [
+          5
+        ]
+      }
+    }
+  },
+  "pair_comparisons": [
+    {
+      "old": "A_exact",
+      "new": "B_bounds",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "A_exact",
+      "new": "C_lower_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "A_exact",
+      "new": "D_terminates",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "A_exact",
+      "new": "E_upper_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "A_exact",
+      "new": "F_almost_exact",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "B_bounds",
+      "new": "C_lower_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "B_bounds",
+      "new": "D_terminates",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "B_bounds",
+      "new": "E_upper_bound",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "B_bounds",
+      "new": "F_almost_exact",
+      "classification": "INCOMPARABLE",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "sat"
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "D_terminates",
+      "classification": "WEAKENED",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "unsat"
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "E_upper_bound",
+      "classification": "INCOMPARABLE",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "sat"
+    },
+    {
+      "old": "C_lower_bound",
+      "new": "F_almost_exact",
+      "classification": "INCOMPARABLE",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "sat"
+    },
+    {
+      "old": "D_terminates",
+      "new": "E_upper_bound",
+      "classification": "STRENGTHENED",
+      "new_allows_old_forbidden": "unsat",
+      "old_allows_new_forbidden": "sat"
+    },
+    {
+      "old": "D_terminates",
+      "new": "F_almost_exact",
+      "classification": "STRENGTHENED",
+      "new_allows_old_forbidden": "unsat",
+      "old_allows_new_forbidden": "sat"
+    },
+    {
+      "old": "E_upper_bound",
+      "new": "F_almost_exact",
+      "classification": "INCOMPARABLE",
+      "new_allows_old_forbidden": "sat",
+      "old_allows_new_forbidden": "sat"
+    }
+  ],
+  "elapsed_seconds": 0.48
+}

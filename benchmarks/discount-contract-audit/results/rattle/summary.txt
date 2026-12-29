@@ -1,0 +1,12 @@
+correct_A exit=0 seconds=717
+buggy_A exit=1 seconds=5
+buggy_C exit=0 seconds=5
+buggy_G exit=0 seconds=3
+correct_B exit=1 seconds=3
+correct_C exit=0 seconds=4
+correct_F exit=1 seconds=2
+correct_G exit=1 seconds=4
+correct_D exit=0 seconds=4
+alternative_B exit=0 seconds=4
+alternative_F exit=0 seconds=5
+buggy_D exit=1 seconds=3

@@ -1,0 +1,20 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "crate": "discount",
+  "version": "0.1.0",
+  "symbol": "discount",
+  "scope": {
+    "kind": "function",
+    "symbol": "discount"
+  },
+  "contract": {
+    "requires": "percent ≤ 100",
+    "ensures": "result ≤ price ∧ percent ≡ 0 → result ≡ price ∧ percent ≡ 100 → result ≡ 0 ∧ 100 * result ≤ price * (100 - percent) + 99 ∧ price * (100 - percent) ≤ 100 * result + 99",
+    "specs": "specs/Lib.antt"
+  },
+  "experiment": {
+    "implementation": "correct",
+    "contract": "F_rounding_per_call",
+    "state": "correct_F"
+  }
+}

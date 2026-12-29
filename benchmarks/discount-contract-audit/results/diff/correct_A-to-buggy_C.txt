@@ -1,0 +1,14 @@
+discount — MUTATIONS WEAKENED
+contract relation: NOT_EVALUATED (mutation evidence only)
+previous: baseline=accepted proof_failures=4/4 survived=0 errors=0
+current:  baseline=accepted proof_failures=0/4 survived=4 errors=0
+4 previously rejected mutation(s) now survive:
+  half_discount_amount: proof_inconclusive -> survived
+    halve the discount amount: p*d/100 -> p*d/200
+  no_discount_amount: proof_inconclusive -> survived
+    replace discount amount with zero: p*d/100 -> 0
+  quarter_discount_amount: proof_inconclusive -> survived
+    reduce discount to one quarter: p*d/100 -> p*d/400
+  tenth_discount_amount: proof_inconclusive -> survived
+    reduce discount to one tenth: p*d/100 -> p*d/1000
+dp: diff check failed: 4 mutation(s) no longer rejected

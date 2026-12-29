@@ -1,0 +1,104 @@
+{
+  "schema": "definitely-proved.discount-rattle-summary.v1",
+  "states": [
+    {
+      "state": "correct_A",
+      "exit_code": 0,
+      "seconds": 717,
+      "outcome": "accepted",
+      "note": "baseline proved",
+      "log": "results/rattle/correct_A.log"
+    },
+    {
+      "state": "buggy_A",
+      "exit_code": 1,
+      "seconds": 5,
+      "outcome": "proof_not_accepted",
+      "note": "Rattle rejected wrong implementation under exact A",
+      "log": "results/rattle/buggy_A.log"
+    },
+    {
+      "state": "buggy_C",
+      "exit_code": 0,
+      "seconds": 5,
+      "outcome": "accepted",
+      "note": "wrong implementation passes weak bounds C",
+      "log": "results/rattle/buggy_C.log"
+    },
+    {
+      "state": "buggy_G",
+      "exit_code": 0,
+      "seconds": 3,
+      "outcome": "accepted",
+      "note": "wrong implementation passes wrong exact contract G",
+      "log": "results/rattle/buggy_G.log"
+    },
+    {
+      "state": "correct_B",
+      "exit_code": 1,
+      "seconds": 3,
+      "outcome": "proof_not_accepted",
+      "note": "policy A implementation does not satisfy alternative policy B",
+      "log": "results/rattle/correct_B.log"
+    },
+    {
+      "state": "correct_C",
+      "exit_code": 0,
+      "seconds": 4,
+      "outcome": "accepted",
+      "note": "baseline proved (weak bounds contract)",
+      "log": "results/rattle/correct_C.log"
+    },
+    {
+      "state": "correct_F",
+      "exit_code": 1,
+      "seconds": 2,
+      "outcome": "proof_not_accepted",
+      "note": "auto tactic failed on two rounding inequalities; explicit grind_qf also failed; SMT says the implementation satisfies F",
+      "log": "results/rattle/correct_F.log"
+    },
+    {
+      "state": "correct_G",
+      "exit_code": 1,
+      "seconds": 4,
+      "outcome": "proof_not_accepted",
+      "note": "correct implementation rejected by wrong exact G",
+      "log": "results/rattle/correct_G.log"
+    },
+    {
+      "state": "correct_D",
+      "exit_code": 0,
+      "seconds": 4,
+      "outcome": "accepted",
+      "note": "baseline proved",
+      "log": "results/rattle/correct_D.log"
+    },
+    {
+      "state": "alternative_B",
+      "exit_code": 0,
+      "seconds": 4,
+      "outcome": "accepted",
+      "note": "baseline proved",
+      "log": "results/rattle/alternative_B.log"
+    },
+    {
+      "state": "alternative_F",
+      "exit_code": 0,
+      "seconds": 5,
+      "outcome": "accepted",
+      "note": "baseline proved",
+      "log": "results/rattle/alternative_F.log"
+    },
+    {
+      "state": "buggy_D",
+      "exit_code": 1,
+      "seconds": 3,
+      "outcome": "proof_not_accepted",
+      "note": "D endpoints reject wrong implementation (0% returns 0, expected price)",
+      "log": "results/rattle/buggy_D.log"
+    }
+  ],
+  "extra_logs": [
+    "results/rattle/correct_F_explicit-proof.log"
+  ]
+}

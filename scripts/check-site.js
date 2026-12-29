@@ -16,6 +16,9 @@ const files = [
   "assets/rounded-div-error-map.png",
   "assets/lost-bit.png",
   "assets/proof-domain.png",
+  "assets/discount-cover.png",
+  "assets/discount-contract-space.png",
+  "assets/discount-schedules-by-price.png",
   "articles/index.html",
   "articles/rounded-div/index.html",
   "articles/rounded-div/demo-core.js",
@@ -45,6 +48,8 @@ const files = [
   "articles/rattle-beginners-wrong-proof/index.ru.html",
   "articles/clamp-contract-audit/index.html",
   "articles/clamp-contract-audit/index.ru.html",
+  "articles/discount-contract-audit/index.html",
+  "articles/discount-contract-audit/index.ru.html",
   "articles/rust-rattle-compatibility/medium.html",
   "articles/rust-rattle-compatibility/medium.ru.html",
   "favicon.svg",
@@ -135,6 +140,7 @@ for (const target of [
   "articles/rattle-beginners-symbols/",
   "articles/rattle-beginners-wrong-proof/",
   "articles/clamp-contract-audit/",
+  "articles/discount-contract-audit/",
 ]) {
   check(index.includes(target), "landing page does not link " + target);
   check(catalog.includes(target.replace("articles/", "./")), "articles catalog does not link " + target);
@@ -225,6 +231,20 @@ const articleMarkers = {
     "third-party ports rebuilt and probed", "18/18", "adler2-rattle", "utf8parse-rattle",
     "dp strength", "compile_error", "semantic mutants failed proof checking", "Equivalent controls",
     "Not an exhaustive score",
+  ],
+  "articles/discount-contract-audit/index.html": [
+    "We Formally Verified the Wrong Function",
+    "Seven contracts, three implementations, and 2⁹⁹ valid ways to calculate a discount.",
+    "MUTATIONS STRENGTHENED",
+    "NO_AMBIGUITY_FOUND_IN_SAMPLE",
+    "G_wrong_exact",
+    "discount-cover.png",
+    "discount-contract-space.png",
+    "discount-schedules-by-price.png",
+    "benchmarks/discount-contract-audit",
+    "Faisal Haque",
+    "Keith Hughes",
+    "assets/syntax.js",
   ],
   "articles/clamp-contract-audit/index.html": [
     "We Improved Our Mutation Score and Lost a Formal Guarantee",

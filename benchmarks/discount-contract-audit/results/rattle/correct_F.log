@@ -1,0 +1,33 @@
+INFO: Analyzed target //_tmp/discount-states/correct_F:discount (1 packages loaded, 5 targets configured).
+ERROR: /home/xxx/rattle-repo/rattle/_tmp/discount-states/correct_F/BUILD.bazel:3:15: Checking the theorem of //_tmp/discount-states/correct_F:discount failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/discount-states/correct_F:discount) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name discount --output bazel-out/k8-fastbuild/bin/_tmp/discount-states/correct_F/discount.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `discount` has goals that its tactic doesn't prove
+ --> _tmp/discount-states/correct_F/src/lib.rt:2:1
+  |
+2 | pub fn discount(price: u32, percent: u32) -> u64
+  | ^
+      this-call : ThisCall
+      args : { price : ℕ; percent : ℕ; }
+      requires : ⟦percent ≤ 100⟧ where percent = args.percent
+      ranges : { price : args.price < (2 ^ 32); percent : args.percent < (2 ^ 32); }
+      p : { result : ℕ; is : p.result ≡ args.price; range : p.result < (2 ^ 64); }
+      d : { result : ℕ; is : d.result ≡ args.percent; range : d.result < (2 ^ 64); }
+    goal returns-clause-unnamed-4, line 12 : ⟦100 * result ≤ price * (100 - percent) + 99⟧ where price = args.price, percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    goal returns-clause-unnamed-5, line 12 : ⟦price * (100 - percent) ≤ 100 * result + 99⟧ where price = args.price, percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.discount.crate.needs use discount-returns-clause-unnamed-4-goal
+      pub discount-returns-clause-unnamed-4 {𝓁} : discount-returns-clause-unnamed-4-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      discount-returns-clause-unnamed-4 known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //_tmp/discount-states/correct_F:discount failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.785s, Critical Path: 1.99s
+INFO: 3 processes: 5 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

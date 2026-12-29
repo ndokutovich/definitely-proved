@@ -1,0 +1,124 @@
+{
+  "schema": "definitely-proved.discount-schedule-count.v1",
+  "contract": "F_rounding",
+  "method": "exact DP over f[0..100], integer inequalities, Python big ints",
+  "range": {
+    "min_price": 0,
+    "max_price": 1001,
+    "prices_counted": 1002
+  },
+  "formula": "for p >= 100: N(p) = 2 ** (100 - gcd(p, 100))",
+  "formula_range": {
+    "min_price": 100,
+    "max_price": 1001,
+    "checked": 902,
+    "mismatches": []
+  },
+  "contracts_at_price_101": {
+    "A_exact": {
+      "value": "1",
+      "approx": "1.000e+00",
+      "formula": "1",
+      "formula_agrees": true
+    },
+    "B_alternative": {
+      "value": "1",
+      "approx": "1.000e+00",
+      "formula": "1",
+      "formula_agrees": true
+    },
+    "C_bounds": {
+      "value": "73895390406173823478588427558725105963223856610173723023999328506147549025151653285210706868635816779816898257309511153076789740250701550443176623221760740109499816555775497005259072486843535369124708352",
+      "approx": "7.390e+202",
+      "formula": "102^101",
+      "formula_agrees": true
+    },
+    "D_endpoints": {
+      "value": "7102594233580721210936988423560659934950389908705663497116429114393266918988048181969502774763150401750951389591456281533716814710755627685810901885982385631439813202208333045488184591199878447628288",
+      "approx": "7.103e+198",
+      "formula": "102^99",
+      "formula_agrees": true
+    },
+    "E_monotonic": {
+      "value": "89651994709013149668717007007410063242083752153874590932000",
+      "approx": "8.965e+58",
+      "formula": "C(200,99)",
+      "formula_agrees": true
+    },
+    "F_rounding": {
+      "value": "633825300114114700748351602688",
+      "approx": "6.338e+29",
+      "formula": "2^99",
+      "formula_agrees": true
+    },
+    "G_wrong_exact": {
+      "value": "1",
+      "approx": "1.000e+00",
+      "formula": "1",
+      "formula_agrees": true
+    }
+  },
+  "selected_prices": {
+    "0": {
+      "value": "1",
+      "power_of_two_exponent": 0
+    },
+    "1": {
+      "value": "100",
+      "power_of_two_exponent": null
+    },
+    "50": {
+      "value": "1125899906842624",
+      "power_of_two_exponent": 50
+    },
+    "99": {
+      "value": "633825300114114700748351602688",
+      "power_of_two_exponent": 99
+    },
+    "100": {
+      "value": "1",
+      "power_of_two_exponent": 0
+    },
+    "101": {
+      "value": "633825300114114700748351602688",
+      "power_of_two_exponent": 99
+    },
+    "102": {
+      "value": "316912650057057350374175801344",
+      "power_of_two_exponent": 98
+    },
+    "103": {
+      "value": "633825300114114700748351602688",
+      "power_of_two_exponent": 99
+    },
+    "125": {
+      "value": "37778931862957161709568",
+      "power_of_two_exponent": 75
+    },
+    "150": {
+      "value": "1125899906842624",
+      "power_of_two_exponent": 50
+    },
+    "200": {
+      "value": "1",
+      "power_of_two_exponent": 0
+    },
+    "500": {
+      "value": "1",
+      "power_of_two_exponent": 0
+    },
+    "501": {
+      "value": "633825300114114700748351602688",
+      "power_of_two_exponent": 99
+    },
+    "1000": {
+      "value": "1",
+      "power_of_two_exponent": 0
+    },
+    "1001": {
+      "value": "633825300114114700748351602688",
+      "power_of_two_exponent": 99
+    }
+  },
+  "elapsed_seconds": 0.329
+}

@@ -1,0 +1,10 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌/◌
+
+abbrev pub discount_exact : ℕ → ℕ → ℕ
+discount_exact price percent = price - price * percent / 100
+
+abbrev pub discount_alternative : ℕ → ℕ → ℕ
+discount_alternative price percent = price * (100 - percent) / 100
+
+abbrev pub discount_wrong_exact : ℕ → ℕ → ℕ
+discount_wrong_exact price percent = price * percent / 100

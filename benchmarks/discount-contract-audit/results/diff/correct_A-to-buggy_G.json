@@ -1,0 +1,61 @@
+{
+  "added_mutants": [],
+  "base": "internal/experiments/discount-contract-audit/results/strength/correct_A.json",
+  "comparison": {
+    "comparable": true,
+    "incomparable_reasons": []
+  },
+  "contract_classification": "NOT_EVALUATED",
+  "current": {
+    "baseline": "accepted",
+    "compile_error": 0,
+    "counterexample": 0,
+    "errors": 0,
+    "other": 0,
+    "proof_failures": 4,
+    "proof_inconclusive": 4,
+    "proof_rejected": 0,
+    "semantic_total": 4,
+    "survived": 0,
+    "timeout": 0,
+    "tool_error": 0
+  },
+  "downgraded": [],
+  "gained": [],
+  "head": "internal/experiments/discount-contract-audit/results/strength/buggy_G.json",
+  "lost": [],
+  "mutation_classification": "UNCHANGED",
+  "new_errors": [],
+  "package": "discount",
+  "persisting_errors": [],
+  "plan": {
+    "base_fingerprint": "d94376819c8e3285a629022aedc47151faf8a9a7c3ec87aac80c26794aed8a9e",
+    "changed": false,
+    "changed_mutants": [],
+    "definition_missing_mutants": [],
+    "head_fingerprint": "d94376819c8e3285a629022aedc47151faf8a9a7c3ec87aac80c26794aed8a9e"
+  },
+  "plan_changed": false,
+  "previous": {
+    "baseline": "accepted",
+    "compile_error": 0,
+    "counterexample": 0,
+    "errors": 0,
+    "other": 0,
+    "proof_failures": 4,
+    "proof_inconclusive": 4,
+    "proof_rejected": 0,
+    "semantic_total": 4,
+    "survived": 0,
+    "timeout": 0,
+    "tool_error": 0
+  },
+  "removed_mutants": [],
+  "removed_rejected_mutants": [],
+  "resolved_errors": [],
+  "schema": "definitely-proved.diff.v2",
+  "survived_in_both": 0,
+  "target": "discount",
+  "unchanged_rejected": 4,
+  "upgraded": []
+}

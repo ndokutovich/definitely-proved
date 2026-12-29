@@ -1,0 +1,98 @@
+{
+  "correct_A": {
+    "implementation": "correct",
+    "contract": "A_exact",
+    "ensures": [
+      "result ≡ specs.discount_exact price percent"
+    ]
+  },
+  "buggy_A": {
+    "implementation": "buggy",
+    "contract": "A_exact",
+    "ensures": [
+      "result ≡ specs.discount_exact price percent"
+    ]
+  },
+  "buggy_C": {
+    "implementation": "buggy",
+    "contract": "C_bounds",
+    "ensures": [
+      "result ≤ price"
+    ]
+  },
+  "buggy_D": {
+    "implementation": "buggy",
+    "contract": "D_endpoints",
+    "ensures": [
+      "result ≤ price",
+      "percent ≡ 0 → result ≡ price",
+      "percent ≡ 100 → result ≡ 0"
+    ]
+  },
+  "buggy_G": {
+    "implementation": "buggy",
+    "contract": "G_wrong_exact",
+    "ensures": [
+      "result ≡ specs.discount_wrong_exact price percent"
+    ]
+  },
+  "correct_B": {
+    "implementation": "correct",
+    "contract": "B_alternative",
+    "ensures": [
+      "result ≡ specs.discount_alternative price percent"
+    ]
+  },
+  "correct_C": {
+    "implementation": "correct",
+    "contract": "C_bounds",
+    "ensures": [
+      "result ≤ price"
+    ]
+  },
+  "correct_F": {
+    "implementation": "correct",
+    "contract": "F_rounding_per_call",
+    "ensures": [
+      "result ≤ price",
+      "percent ≡ 0 → result ≡ price",
+      "percent ≡ 100 → result ≡ 0",
+      "100 * result ≤ price * (100 - percent) + 99",
+      "price * (100 - percent) ≤ 100 * result + 99"
+    ]
+  },
+  "correct_D": {
+    "implementation": "correct",
+    "contract": "D_endpoints",
+    "ensures": [
+      "result ≤ price",
+      "percent ≡ 0 → result ≡ price",
+      "percent ≡ 100 → result ≡ 0"
+    ]
+  },
+  "alternative_B": {
+    "implementation": "alternative",
+    "contract": "B_alternative",
+    "ensures": [
+      "result ≡ specs.discount_alternative price percent"
+    ]
+  },
+  "alternative_F": {
+    "implementation": "alternative",
+    "contract": "F_rounding_per_call",
+    "ensures": [
+      "result ≤ price",
+      "percent ≡ 0 → result ≡ price",
+      "percent ≡ 100 → result ≡ 0",
+      "100 * result ≤ price * (100 - percent) + 99",
+      "price * (100 - percent) ≤ 100 * result + 99"
+    ]
+  },
+  "correct_G": {
+    "implementation": "correct",
+    "contract": "G_wrong_exact",
+    "ensures": [
+      "result ≡ specs.discount_wrong_exact price percent"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "definitely-proved.contract.v1",
+  "crate": "discount",
+  "version": "0.1.0",
+  "symbol": "discount",
+  "scope": {
+    "kind": "function",
+    "symbol": "discount"
+  },
+  "contract": {
+    "requires": "percent ≤ 100",
+    "ensures": "result ≡ specs.discount_alternative price percent",
+    "specs": "specs/Lib.antt"
+  },
+  "experiment": {
+    "implementation": "correct",
+    "contract": "B_alternative",
+    "state": "correct_B"
+  }
+}

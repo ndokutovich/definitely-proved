@@ -1,0 +1,13 @@
+#[total]
+pub fn discount(price: u32, percent: u32) -> u64
+    requires { percent ≤ 100 }
+    ensures { result ≤ price }
+    ensures { percent ≡ 0 → result ≡ price }
+    ensures { percent ≡ 100 → result ≡ 0 }
+    ensures { 100 * result ≤ price * (100 - percent) + 99 }
+    ensures { price * (100 - percent) ≤ 100 * result + 99 }
+{
+    let p = price as u64;
+    let d = percent as u64;
+    p - p * d / 100
+}

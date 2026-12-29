@@ -1,0 +1,52 @@
+{
+  "schema": "definitely-proved.strength-plan.v1",
+  "target": "discount",
+  "timeout_seconds": 180,
+  "mutants": [
+    {
+      "id": "half_discount_amount",
+      "kind": "semantic",
+      "function": "discount",
+      "description": "halve the discount amount: p*d/100 -> p*d/200",
+      "file": "src/lib.rt",
+      "find": "p * d / 100",
+      "replace": "p * d / 200"
+    },
+    {
+      "id": "tenth_discount_amount",
+      "kind": "semantic",
+      "function": "discount",
+      "description": "reduce discount to one tenth: p*d/100 -> p*d/1000",
+      "file": "src/lib.rt",
+      "find": "p * d / 100",
+      "replace": "p * d / 1000"
+    },
+    {
+      "id": "quarter_discount_amount",
+      "kind": "semantic",
+      "function": "discount",
+      "description": "reduce discount to one quarter: p*d/100 -> p*d/400",
+      "file": "src/lib.rt",
+      "find": "p * d / 100",
+      "replace": "p * d / 400"
+    },
+    {
+      "id": "no_discount_amount",
+      "kind": "semantic",
+      "function": "discount",
+      "description": "replace discount amount with zero: p*d/100 -> 0",
+      "file": "src/lib.rt",
+      "find": "p * d / 100",
+      "replace": "0"
+    },
+    {
+      "id": "equivalent_commute_product",
+      "kind": "equivalent",
+      "function": "discount",
+      "description": "commute p*d to d*p (behavior preserving)",
+      "file": "src/lib.rt",
+      "find": "p * d / 100",
+      "replace": "d * p / 100"
+    }
+  ]
+}

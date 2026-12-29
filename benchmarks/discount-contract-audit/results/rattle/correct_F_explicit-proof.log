@@ -1,0 +1,66 @@
+INFO: Analyzed target //_tmp/discount-states/correct_F:discount (1 packages loaded, 5 targets configured).
+ERROR: /home/xxx/rattle-repo/rattle/_tmp/discount-states/correct_F/BUILD.bazel:3:15: Checking the theorem of //_tmp/discount-states/correct_F:discount failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/discount-states/correct_F:discount) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name discount --output bazel-out/k8-fastbuild/bin/_tmp/discount-states/correct_F/discount.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+ --> _tmp/discount-states/correct_F/proofs/Lib.antt:7:43
+  |
+7 | discount-returns-clause-unnamed-4 known = grind_qf
+  |                                           ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `discount-ensures-unnamed-4 {𝓁} record {} known.this-call known.args.price known.args.percent (known.p.result - known.p.result * known.d.result / 100)`
+      at `known.p.result - known.p.result * known.d.result / 100` = `1`, `known.args.price * (100 - known.args.percent)` = `0`, `known.p.result * known.d.result / 100` = `0`, `known.p.result * known.d.result` = `0`, `100 - known.args.percent` = `100`, `known.args.price` = `1`, `known.args.percent` = `0`, `known.p.result` = `1`, `known.d.result` = `0`, `known.p.result * known.d.result % 100` = `0`
+      (to paste this, add: from Rattle.discount.contracts use discount-ensures-unnamed-4; from RattleGenerated.Prelude use ◌%◌, ◌*◌, ◌-◌, ◌/◌; from RattleLanguage.Target use Target)
+
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> _tmp/discount-states/correct_F/proofs/Lib.antt:10:43
+   |
+10 | discount-returns-clause-unnamed-5 known = grind_qf
+   |                                           ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`. By the other facts alone, the goal fails, where it asks for `discount-ensures-unnamed-5 {𝓁} record {} known.this-call known.args.price known.args.percent (known.p.result - known.p.result * known.d.result / 100)`
+      at `known.p.result - known.p.result * known.d.result / 100` = `0`, `known.args.price * (100 - known.args.percent)` = `100`, `known.p.result * known.d.result / 100` = `0`, `known.p.result * known.d.result` = `0`, `100 - known.args.percent` = `100`, `known.args.price` = `0`, `known.args.percent` = `0`, `known.p.result` = `0`, `known.d.result` = `0`, `known.p.result * known.d.result % 100` = `0`
+      (to paste this, add: from Rattle.discount.contracts use discount-ensures-unnamed-5; from RattleGenerated.Prelude use ◌%◌, ◌*◌, ◌-◌, ◌/◌; from RattleLanguage.Target use Target)
+
+error: `discount` has goals that proofs/ doesn't answer
+ --> _tmp/discount-states/correct_F/src/lib.rt:2:1
+  |
+2 | pub fn discount(price: u32, percent: u32) -> u64
+  | ^
+      this-call : ThisCall
+      args : { price : ℕ; percent : ℕ; }
+      requires : ⟦percent ≤ 100⟧ where percent = args.percent
+      ranges : { price : args.price < (2 ^ 32); percent : args.percent < (2 ^ 32); }
+    goal cast-p, line 10 : args.price < (2 ^ 64)
+      p : { result : ℕ; is : p.result ≡ args.price; range : p.result < (2 ^ 64); }
+    goal cast-d, line 11 : args.percent < (2 ^ 64)
+      d : { result : ℕ; is : d.result ≡ args.percent; range : d.result < (2 ^ 64); }
+    goal overflow_mul-result, line 12 : (p.result * d.result) < (2 ^ 64)
+    goal overflow_sub-result, line 12 : ((p.result * d.result) / 100) ≤ p.result
+    goal returns, line 12 : ⟦result ≤ price⟧ where price = args.price, result = p.result - ((p.result * d.result) / 100)
+    goal returns-clause-unnamed-2, line 12 : ⟦percent ≡ 0 → result ≡ price⟧ where price = args.price, percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    goal returns-clause-unnamed-3, line 12 : ⟦percent ≡ 100 → result ≡ 0⟧ where percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    goal returns-clause-unnamed-4, line 12 : ⟦100 * result ≤ price * (100 - percent) + 99⟧ where price = args.price, percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    goal returns-clause-unnamed-5, line 12 : ⟦price * (100 - percent) ≤ 100 * result + 99⟧ where price = args.price, percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    -- `discount-cast-p` is missing
+    -- `discount-cast-d` is missing
+    -- `discount-overflow_mul-result` is missing
+    -- `discount-overflow_sub-result` is missing
+    -- `discount-returns` is missing
+    -- `discount-returns-clause-unnamed-2` is missing
+    -- `discount-returns-clause-unnamed-3` is missing
+    to have the default tactic try every goal, put this line in proofs/Lib.antt:
+      pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+    or answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.discount.crate.needs use discount-cast-p-goal
+      pub discount-cast-p {𝓁} : discount-cast-p-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      discount-cast-p known = grind_qf
+
+found 3 errors
+INFO: Found 1 target...
+Target //_tmp/discount-states/correct_F:discount failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.967s, Critical Path: 1.96s
+INFO: 3 processes: 5 action cache hit, 2 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully

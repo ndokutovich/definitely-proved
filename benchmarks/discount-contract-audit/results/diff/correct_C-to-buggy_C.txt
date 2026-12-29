@@ -1,0 +1,4 @@
+discount — MUTATIONS UNCHANGED
+contract relation: NOT_EVALUATED (mutation evidence only)
+previous: baseline=accepted proof_failures=0/4 survived=4 errors=0
+current:  baseline=accepted proof_failures=0/4 survived=4 errors=0

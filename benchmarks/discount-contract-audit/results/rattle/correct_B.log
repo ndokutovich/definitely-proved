@@ -1,0 +1,32 @@
+INFO: Analyzed target //_tmp/discount-states/correct_B:discount (1 packages loaded, 5 targets configured).
+ERROR: /home/xxx/rattle-repo/rattle/_tmp/discount-states/correct_B/BUILD.bazel:3:15: Checking the theorem of //_tmp/discount-states/correct_B:discount failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //_tmp/discount-states/correct_B:discount) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name discount --output bazel-out/k8-fastbuild/bin/_tmp/discount-states/correct_B/discount.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `discount` has goals that its tactic doesn't prove
+ --> _tmp/discount-states/correct_B/src/lib.rt:2:1
+  |
+2 | pub fn discount(price: u32, percent: u32) -> u64
+  | ^
+      this-call : ThisCall
+      args : { price : ℕ; percent : ℕ; }
+      requires : ⟦percent ≤ 100⟧ where percent = args.percent
+      ranges : { price : args.price < (2 ^ 32); percent : args.percent < (2 ^ 32); }
+      p : { result : ℕ; is : p.result ≡ args.price; range : p.result < (2 ^ 64); }
+      d : { result : ℕ; is : d.result ≡ args.percent; range : d.result < (2 ^ 64); }
+    goal returns, line 8 : ⟦result ≡ specs.discount_alternative price percent⟧ where price = args.price, percent = args.percent, result = p.result - ((p.result * d.result) / 100)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.discount.crate.needs use discount-returns-goal
+      pub discount-returns {𝓁} : discount-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      discount-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //_tmp/discount-states/correct_B:discount failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.120s, Critical Path: 2.53s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

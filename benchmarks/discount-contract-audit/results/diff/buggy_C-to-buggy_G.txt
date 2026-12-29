@@ -1,0 +1,9 @@
+discount — MUTATIONS STRENGTHENED
+contract relation: NOT_EVALUATED (mutation evidence only)
+previous: baseline=accepted proof_failures=0/4 survived=4 errors=0
+current:  baseline=accepted proof_failures=4/4 survived=0 errors=0
+4 previously surviving mutation(s) are now rejected:
+  half_discount_amount: survived -> proof_inconclusive
+  no_discount_amount: survived -> proof_inconclusive
+  quarter_discount_amount: survived -> proof_inconclusive
+  tenth_discount_amount: survived -> proof_inconclusive

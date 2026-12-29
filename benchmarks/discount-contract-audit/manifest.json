@@ -1,0 +1,64 @@
+{
+  "schema": "definitely-proved.discount-experiment-manifest.v1",
+  "date": "2026-12-29",
+  "experiment": "discount-contract-audit",
+  "toolchain": {
+    "rattle_repo": "https://github.com/anthropics/rattle",
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+    "bazel": "bazel 9.3.1",
+    "z3": "z3 5.5.0",
+    "dp_workspace_version": "0.7.0",
+    "discount_contract_version": "0.1.0"
+  },
+  "timing_seconds": {
+    "rattle_states": {
+      "correct_A": 717,
+      "buggy_A": 5,
+      "buggy_C": 5,
+      "buggy_G": 3,
+      "correct_B": 3,
+      "correct_C": 4,
+      "correct_F": 2,
+      "correct_G": 4,
+      "correct_D": 4,
+      "alternative_B": 4,
+      "alternative_F": 5,
+      "buggy_D": 3
+    },
+    "smt_audit": 6.07,
+    "clamp_determinacy": 0.48,
+    "dp_strength": {
+      "buggy_C": 27.63,
+      "buggy_G": 22.03,
+      "correct_A": 28.45,
+      "correct_C": 25.23
+    },
+    "count_schedules": 0.329
+  },
+  "commands": {
+    "generate_variants": "python generate_variants.py",
+    "rattle_states": "bash run_rattle_states.sh <states...>",
+    "dp_strength": "dp strength variants/<state> --plan plans/shared-plan.json --rattle-dir $RATTLE --out results/strength/<state>.json",
+    "dp_diff": "dp diff results/strength/<a>.json results/strength/<b>.json [--json]",
+    "smt_audit": "PYTHONPATH=$Z3LIB python smt_audit.py smt_results.json 5000",
+    "smt_timeout_probe": "PYTHONPATH=$Z3LIB python smt_audit.py results/smt_timeout_probe.json 1",
+    "clamp_determinacy": "PYTHONPATH=$Z3LIB python clamp_determinacy.py clamp_determinacy.json 5000",
+    "count_schedules": "python count_schedules.py count_schedules.json 1001",
+    "make_assets": "python make_assets.py"
+  },
+  "scope": {
+    "domain": "price u32, percent u32, result u64; 0 <= percent <= 100; intermediate math u64",
+    "contracts": [
+      "A_exact",
+      "B_alternative",
+      "C_bounds",
+      "D_endpoints",
+      "E_monotonic",
+      "F_rounding",
+      "G_wrong_exact"
+    ],
+    "note": "E and F include cross-call monotonicity and are modeled as a function family f[0..100] at fixed price; A-D/G are pointwise. Rattle proves single-call contracts; cross-call monotonicity is checked by SMT only."
+  }
+}
