@@ -203,6 +203,7 @@ dp verify --package <dir> --rattle-dir <dir> [--target NAME]
 dp strength <package> --rattle-dir <dir> [--plan FILE] [--out FILE] [--json] [--strict] [--require-counterexample]
 dp strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]
 dp diff <base-strength-report.json> <head-strength-report.json> [--json] [--strict]
+dp audit <package-dir> [--solver PATH] [--function NAME] [--timeout-ms N] [--out FILE] [--json]
 dp verify --package <dir> --backend kani
 dp verify-adaptation <package> | --all
 dp differential <package> | --all
@@ -283,6 +284,18 @@ dp native-tests <package>
   (`kind`, `inputs`, `confidence`) when available. Human output lists
   lost/gained/downgraded/upgraded mutation ids, evidence labels, plan changes and infrastructure
   errors.
+- `audit <package-dir> [--solver PATH] [--function NAME] [--timeout-ms N] [--out FILE] [--json]`
+  checks whether the package contract is deterministic for a single call. It parses the `pub fn`
+  signature, `requires`/`ensures` blocks from `src/lib.rt`, and non-recursive `specs/Lib.antt`
+  definitions, translates the supported integer/boolean fragment to SMT-LIB, and invokes an
+  external SMT solver (`--solver`, `DP_SOLVER`, `Z3`, or `z3` on PATH, e.g.
+  `dp audit contracts/clamp --solver /path/to/z3`). Output schema `definitely-proved.audit.v1`
+  reports `AMBIGUOUS` with concrete input/result witnesses when two distinct results satisfy the
+  contract, `DETERMINISTIC` when SMT proves no such pair, `UNSATISFIABLE`, or `UNKNOWN` on
+  timeout/solver unknown. Supported fragment: `u8`..`u128`, `+ - * / %`, comparisons, `×`/`∧`/`&&`
+  (and), `∨`, `→`, `cond`, `ltb`/`leb`/`eqb`/`gtb`/`geb`, and the listed spec definitions. It does
+  not handle loops, quantifiers, options/results, field projections, floating point, or recursive
+  specs. Audit checks determinacy, not whether the contract matches developer intent.
 - `verify-adaptation` and `differential` check adapter drift and the bounded Rust-vs-AST oracle.
 - `check <package>` runs ProofSlop-style body mutants and negative checks with Rattle.
 - `check-contribution` is the contributor gate: it checks package layout, path safety, manifest,

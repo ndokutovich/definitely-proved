@@ -1,5 +1,6 @@
 mod adaptation;
 mod analyze;
+mod audit;
 mod ast;
 mod ast_audit;
 mod checked_ops;
@@ -50,6 +51,7 @@ fn usage() -> &'static str {
        generate <package-dir> | --all\n\
        index [--check]\n\
        verify --package <dir> --rattle-dir <dir> [--target NAME]\n       strength <package> --rattle-dir <dir> [--plan FILE] [--out FILE] [--json] [--strict] [--require-counterexample]\n       strength --workspace <dir> --plan <FILE> [--rattle-dir <dir>] [--out FILE] [--json] [--strict] [--require-counterexample]\n       diff <base-strength-report.json> <head-strength-report.json> [--json] [--strict]\n\
+       audit <package-dir> [--solver PATH] [--function NAME] [--timeout-ms N] [--out FILE] [--json]\n\
        verify --package <dir> --backend kani\n\
        verify-adaptation <package> | --all\n\
        differential <package> | --all\n\
@@ -624,6 +626,7 @@ fn main() {
         }
         "strength" => strength::cmd_strength(rest),
         "diff" => diff::cmd_diff(rest),
+        "audit" => audit::cmd_audit(rest),
         "verify" => {
             let (_, flags, _) = parse_flags(rest);
             let package = flags.get("package").ok_or_else(|| "--package is required".to_string());

@@ -1244,6 +1244,22 @@ fn import_separates_fetch_from_build_execution() {
 }
 
 #[test]
+fn audit_command_reports_missing_solver_cleanly() {
+    let tmp = temp_dir("dp-audit-solver");
+    let missing = tmp.join("no-such-z3");
+    let (ok, _, stderr) = run(&[
+        "audit",
+        "contracts/clamp",
+        "--solver",
+        missing.to_str().unwrap(),
+        "--json",
+    ]);
+    assert!(!ok, "audit must fail when the solver cannot start");
+    assert!(stderr.contains("cannot start SMT solver"), "stderr: {stderr}");
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
 fn diff_command_reports_weakened_and_incomparable_contracts() {
     let tmp = temp_dir("dp-diff");
     let report = |statuses: &[(&str, &str)]| {

@@ -354,5 +354,6 @@ PYTHONPATH=$Z3LIB python clamp_determinacy.py clamp_determinacy.json 5000
 python count_schedules.py count_schedules.json 1001
 ```
 
-No public `dp audit` CLI command was added. The generalizable part remains a research script
-until a contract can be analyzed without a function-specific Python file.
+A restricted single-call `dp audit` prototype now parses `requires`/`ensures` and simple
+`specs/Lib.antt` definitions into SMT through an external solver. The cross-call E/F family
+analysis in this experiment still uses the scripts in this benchmark.
