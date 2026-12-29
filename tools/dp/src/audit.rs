@@ -348,6 +348,67 @@ fn translate_expr(
     }
 }
 
+fn strip_comments(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = bytes.to_vec();
+    let mut i = 0usize;
+    let mut depth = 0usize;
+    while i < bytes.len() {
+        if depth > 0 {
+            if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+                depth += 1;
+                out[i] = b' ';
+                out[i + 1] = b' ';
+                i += 2;
+                continue;
+            }
+            if i + 1 < bytes.len() && bytes[i] == b'*' && bytes[i + 1] == b'/' {
+                depth -= 1;
+                out[i] = b' ';
+                out[i + 1] = b' ';
+                i += 2;
+                continue;
+            }
+            if bytes[i] != b'\n' {
+                out[i] = b' ';
+            }
+            i += 1;
+            continue;
+        }
+        if bytes[i] == b'"' {
+            i += 1;
+            while i < bytes.len() {
+                if bytes[i] == b'\\' && i + 1 < bytes.len() {
+                    i += 2;
+                    continue;
+                }
+                if bytes[i] == b'"' {
+                    i += 1;
+                    break;
+                }
+                i += 1;
+            }
+            continue;
+        }
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'/' {
+            while i < bytes.len() && bytes[i] != b'\n' {
+                out[i] = b' ';
+                i += 1;
+            }
+            continue;
+        }
+        if i + 1 < bytes.len() && bytes[i] == b'/' && bytes[i + 1] == b'*' {
+            out[i] = b' ';
+            out[i + 1] = b' ';
+            i += 2;
+            depth = 1;
+            continue;
+        }
+        i += 1;
+    }
+    String::from_utf8(out).unwrap_or_else(|_| text.to_string())
+}
+
 fn extract_blocks(text: &str, keyword: &str) -> Vec<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::new();
@@ -628,13 +689,24 @@ fn package_target(package_dir: &Path) -> Option<String> {
         .map(str::to_string)
 }
 
+fn audit_status(sat_status: &str, determinacy: &str, totality: &str) -> &'static str {
+    match sat_status {
+        "unsat" => "UNSATISFIABLE",
+        "sat" if determinacy == "AMBIGUOUS" => "AMBIGUOUS",
+        "sat" if totality == "INCOMPLETE" => "INCOMPLETE",
+        "sat" if determinacy == "DETERMINISTIC" && totality == "TOTAL" => "DETERMINISTIC",
+        _ => "UNKNOWN",
+    }
+}
+
 pub fn audit_package(package_dir: &Path, wanted_function: Option<&str>, solver: &str, timeout_ms: u64) -> Result<Value, String> {
     let source_path = package_dir.join("src").join("lib.rt");
-    let source = read_text(&source_path).map_err(|e| format!("{}: {e}", source_path.display()))?;
+    let raw_source = read_text(&source_path).map_err(|e| format!("{}: {e}", source_path.display()))?;
+    let source = strip_comments(&raw_source);
     let (signature, function_source) = extract_function(&source, wanted_function)?;
     let specs_path = package_dir.join("specs").join("Lib.antt");
     let specs = if specs_path.is_file() {
-        parse_specs(&read_text(&specs_path)?)?
+        parse_specs(&strip_comments(&read_text(&specs_path)?))?
     } else {
         BTreeMap::new()
     };
@@ -782,14 +854,7 @@ pub fn audit_package(package_dir: &Path, wanted_function: Option<&str>, solver: 
             }
         }
     }
-    let status = match sat_status.as_str() {
-        "unsat" => "UNSATISFIABLE",
-        "unknown" => "UNKNOWN",
-        _ if determinacy == "AMBIGUOUS" => "AMBIGUOUS",
-        _ if totality == "INCOMPLETE" => "INCOMPLETE",
-        _ if determinacy == "UNKNOWN" || totality == "UNKNOWN" => "UNKNOWN",
-        _ => "DETERMINISTIC",
-    };
+    let status = audit_status(&sat_status, &determinacy, &totality);
     Ok(build_report(
         package_dir,
         &signature,
@@ -984,5 +1049,31 @@ mod scope_tests {
         let (g_sig, g_source) = extract_function(source, Some("g")).unwrap();
         assert_eq!(g_sig.name, "g");
         assert_eq!(extract_blocks(&g_source, "ensures"), vec!["result ≡ x"]);
+    }
+}
+
+
+#[cfg(test)]
+mod safety_tests {
+    use super::*;
+
+    #[test]
+    fn commented_clauses_are_ignored() {
+        let source = "pub fn f(x: u32) -> u32\n    ensures { result ≤ x }\n    // ensures { result ≡ x }\n    /* requires { x > 0 } */\n{\n    x\n}\n";
+        let cleaned = strip_comments(source);
+        let (_, scoped) = extract_function(&cleaned, Some("f")).unwrap();
+        assert_eq!(extract_blocks(&scoped, "ensures"), vec!["result ≤ x"]);
+        assert!(extract_blocks(&scoped, "requires").is_empty());
+    }
+
+    #[test]
+    fn positive_status_requires_explicit_solver_confirmation() {
+        assert_eq!(audit_status("sat", "DETERMINISTIC", "TOTAL"), "DETERMINISTIC");
+        assert_eq!(audit_status("sat", "DETERMINISTIC", "INCOMPLETE"), "INCOMPLETE");
+        assert_eq!(audit_status("sat", "AMBIGUOUS", "TOTAL"), "AMBIGUOUS");
+        assert_eq!(audit_status("unsat", "NOT_EVALUATED", "NOT_EVALUATED"), "UNSATISFIABLE");
+        assert_eq!(audit_status("garbage", "DETERMINISTIC", "TOTAL"), "UNKNOWN");
+        assert_eq!(audit_status("sat", "DETERMINISTIC", "UNKNOWN"), "UNKNOWN");
+        assert_eq!(audit_status("unknown", "NOT_EVALUATED", "NOT_EVALUATED"), "UNKNOWN");
     }
 }

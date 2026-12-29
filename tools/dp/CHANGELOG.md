@@ -12,7 +12,8 @@ GitHub Release notes.
   an external solver. Reports satisfiable, determinacy (`AMBIGUOUS`/`DETERMINISTIC` with
   `witness`), and totality (`TOTAL`/`INCOMPLETE` with `incompleteness_witness`), plus top-level
   status `AMBIGUOUS`/`INCOMPLETE`/`DETERMINISTIC`/`UNSATISFIABLE`/`UNKNOWN` under schema
-  `definitely-proved.audit.v1`. This is determinacy/totality analysis, not intent checking.
+  `definitely-proved.audit.v1`; comments are stripped before clause extraction and unrecognized
+  solver replies fall back to `UNKNOWN`. This is determinacy/totality analysis, not intent checking.
 - Split `dp import` into two operations: `dp import` now only fetches crates and writes the
   import workspace (no Bazel/Rattle execution; `--build`, `--strict`, and `--rattle-dir` are
   rejected with a hint), and `dp import-build <out-dir> --rattle-dir DIR [--strict] [--json]`

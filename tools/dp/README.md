@@ -287,13 +287,15 @@ dp native-tests <package>
 - `audit <package-dir> [--solver PATH] [--function NAME] [--timeout-ms N] [--out FILE] [--json]`
   checks satisfiability, determinacy, and totality for one function in `src/lib.rt`. It selects
   the requested `pub fn` and extracts `requires`/`ensures` only from that function (not from
-  sibling functions in the same file), loads non-recursive `specs/Lib.antt` definitions,
+  sibling functions in the same file), ignores `//` and `/* ... */` comments before extraction,
+  loads non-recursive `specs/Lib.antt` definitions,
   translates the supported integer/boolean fragment to SMT-LIB, and invokes an external solver
   (`--solver`, `DP_SOLVER`, `Z3`, or `z3` on PATH; e.g. `dp audit contracts/clamp --solver
   /path/to/z3`). Schema `definitely-proved.audit.v1` reports separate `satisfiable`,
   `determinacy`/`ambiguous`, and `totality`/`complete` fields, plus `witness` (two results for one
   input) and `incompleteness_witness` (an input with no allowed result). Top-level `status` is
-  `AMBIGUOUS`, `INCOMPLETE`, `DETERMINISTIC`, `UNSATISFIABLE`, or `UNKNOWN`. Supported fragment:
+  `AMBIGUOUS`, `INCOMPLETE`, `DETERMINISTIC`, `UNSATISFIABLE`, or `UNKNOWN`; any unrecognized
+  solver reply falls back to `UNKNOWN`. Supported fragment:
   `u8`..`u128`, `+ - * / %`, comparisons, `×`/`∧`/`&&` (and), `∨`, `→`, `cond`,
   `ltb`/`leb`/`eqb`/`gtb`/`geb`, and the listed spec definitions. It does not handle loops,
   quantifiers in source contracts, options/results, field projections, floating point, or
