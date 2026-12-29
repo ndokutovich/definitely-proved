@@ -7,10 +7,12 @@ GitHub Release notes.
 ## [Unreleased]
 
 - Added `dp audit <package-dir> [--solver PATH] [--function NAME] [--timeout-ms N] [--out FILE]
-  [--json]`: parses `src/lib.rt` and `specs/Lib.antt`, encodes the supported integer/boolean
-  contract fragment to SMT-LIB, and calls an external solver to detect underspecification.
-  Reports `AMBIGUOUS` with concrete witnesses, `DETERMINISTIC`, `UNSATISFIABLE`, or `UNKNOWN`
-  under schema `definitely-proved.audit.v1`. This is determinacy analysis, not intent checking.
+  [--json]`: scopes `requires`/`ensures` to the selected `pub fn` in `src/lib.rt`, loads
+  `specs/Lib.antt`, encodes the supported integer/boolean contract fragment to SMT-LIB, and calls
+  an external solver. Reports satisfiable, determinacy (`AMBIGUOUS`/`DETERMINISTIC` with
+  `witness`), and totality (`TOTAL`/`INCOMPLETE` with `incompleteness_witness`), plus top-level
+  status `AMBIGUOUS`/`INCOMPLETE`/`DETERMINISTIC`/`UNSATISFIABLE`/`UNKNOWN` under schema
+  `definitely-proved.audit.v1`. This is determinacy/totality analysis, not intent checking.
 - Split `dp import` into two operations: `dp import` now only fetches crates and writes the
   import workspace (no Bazel/Rattle execution; `--build`, `--strict`, and `--rattle-dir` are
   rejected with a hint), and `dp import-build <out-dir> --rattle-dir DIR [--strict] [--json]`

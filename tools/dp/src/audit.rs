@@ -388,7 +388,30 @@ struct Signature {
     return_type: String,
 }
 
-fn parse_function_signature(source: &str, wanted: Option<&str>) -> Result<Signature, String> {
+fn skip_balanced_braces(text: &str, open: usize) -> Option<usize> {
+    let bytes = text.as_bytes();
+    if bytes.get(open) != Some(&b'{') {
+        return None;
+    }
+    let mut depth = 0i32;
+    let mut i = open;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(i + 1);
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+fn extract_function(source: &str, wanted: Option<&str>) -> Result<(Signature, String), String> {
     let mut search = 0usize;
     loop {
         let Some(rel) = source[search..].find("pub fn ") else {
@@ -397,8 +420,9 @@ fn parse_function_signature(source: &str, wanted: Option<&str>) -> Result<Signat
                 None => "no `pub fn` found in src/lib.rt".into(),
             });
         };
-        let start = search + rel + "pub fn ".len();
-        let rest = &source[start..];
+        let func_start = search + rel;
+        let rest_start = func_start + "pub fn ".len();
+        let rest = &source[rest_start..];
         let Some(paren) = rest.find('(') else {
             return Err("malformed function signature in src/lib.rt".into());
         };
@@ -407,22 +431,24 @@ fn parse_function_signature(source: &str, wanted: Option<&str>) -> Result<Signat
             return Err("malformed function parameters in src/lib.rt".into());
         };
         let inside = &rest[paren + 1..paren + 1 + close];
-        let after = rest[paren + 1 + close + 1..].trim_start();
+        let after_pos = rest_start + paren + 1 + close + 1;
         if let Some(selected) = wanted {
             if name != selected {
-                search = start + paren + close + 1;
+                search = after_pos;
                 continue;
             }
         }
+        let after = &source[after_pos..];
         let Some(arrow) = after.find("->") else {
             return Err("function signature has no return type".into());
         };
-        let ret_part = after[arrow + 2..].trim_start();
-        let return_type: String = ret_part
-            .split(|c: char| c.is_whitespace() || c == '{')
-            .next()
-            .unwrap_or("")
-            .to_string();
+        let ret_tail = &after[arrow + 2..];
+        let ret_trimmed = ret_tail.trim_start();
+        let ret_start = after_pos + arrow + 2 + (ret_tail.len() - ret_trimmed.len());
+        let ret_len = ret_trimmed
+            .find(|c: char| c.is_whitespace() || c == '{')
+            .unwrap_or(ret_trimmed.len());
+        let return_type = ret_trimmed[..ret_len].to_string();
         let mut params = Vec::new();
         for piece in inside.split(',') {
             let piece = piece.trim();
@@ -434,7 +460,41 @@ fn parse_function_signature(source: &str, wanted: Option<&str>) -> Result<Signat
             };
             params.push((pname.trim().to_string(), ptype.trim().to_string()));
         }
-        return Ok(Signature { name, params, return_type });
+        let mut pos = ret_start + ret_len;
+        let bytes = source.as_bytes();
+        let body_open = loop {
+            while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
+                pos += 1;
+            }
+            if source[pos..].starts_with("//") {
+                pos += source[pos..].find('\n').unwrap_or(bytes.len() - pos);
+                continue;
+            }
+            let clause = ["requires", "ensures"]
+                .iter()
+                .find(|keyword| source[pos..].starts_with(**keyword));
+            if let Some(keyword) = clause {
+                pos += keyword.len();
+                while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
+                    pos += 1;
+                }
+                if let Some(next) = skip_balanced_braces(source, pos) {
+                    pos = next;
+                    continue;
+                }
+            }
+            if bytes.get(pos) == Some(&b'{') {
+                break pos;
+            }
+            if pos >= bytes.len() {
+                return Err(format!("function `{name}` has no body in src/lib.rt"));
+            }
+            pos += 1;
+        };
+        let body_end = skip_balanced_braces(source, body_open)
+            .ok_or_else(|| format!("unclosed body for function `{name}` in src/lib.rt"))?;
+        let slice = source[func_start..body_end].to_string();
+        return Ok((Signature { name, params, return_type }, slice));
     }
 }
 
@@ -571,17 +631,21 @@ fn package_target(package_dir: &Path) -> Option<String> {
 pub fn audit_package(package_dir: &Path, wanted_function: Option<&str>, solver: &str, timeout_ms: u64) -> Result<Value, String> {
     let source_path = package_dir.join("src").join("lib.rt");
     let source = read_text(&source_path).map_err(|e| format!("{}: {e}", source_path.display()))?;
-    let signature = parse_function_signature(&source, wanted_function)?;
+    let (signature, function_source) = extract_function(&source, wanted_function)?;
     let specs_path = package_dir.join("specs").join("Lib.antt");
     let specs = if specs_path.is_file() {
         parse_specs(&read_text(&specs_path)?)?
     } else {
         BTreeMap::new()
     };
-    let requires = extract_blocks(&source, "requires");
-    let ensures = extract_blocks(&source, "ensures");
+    let requires = extract_blocks(&function_source, "requires");
+    let ensures = extract_blocks(&function_source, "ensures");
     if ensures.is_empty() {
-        return Err(format!("{}: no ensures clause found in src/lib.rt", package_dir.display()));
+        return Err(format!(
+            "{}: no ensures clause found for function `{}`",
+            package_dir.display(),
+            signature.name
+        ));
     }
     let mut declarations = Vec::new();
     let mut pre_parts = Vec::new();
@@ -620,33 +684,36 @@ pub fn audit_package(package_dir: &Path, wanted_function: Option<&str>, solver: 
     let mut witness_names = param_names.clone();
     witness_names.push("result1".into());
     witness_names.push("result2".into());
+    let header = |script: &mut String| {
+        script.push_str(&format!("(set-option :timeout {timeout_ms})\n"));
+        for decl in &declarations {
+            script.push_str(decl);
+            script.push('\n');
+        }
+    };
 
-    // Satisfiability check: does at least one allowed result exist?
+    // Satisfiability: is there at least one input with an allowed result?
     let mut sat_script = String::new();
-    sat_script.push_str(&format!("(set-option :timeout {timeout_ms})\n"));
-    for decl in &declarations {
-        sat_script.push_str(decl);
-        sat_script.push('\n');
-    }
+    header(&mut sat_script);
     sat_script.push_str("(declare-const result Int)\n");
     sat_script.push_str(&format!("(assert {pre})\n"));
     sat_script.push_str(&format!("(assert (and (>= result {result_lo}) (<= result {result_hi})))\n"));
     sat_script.push_str(&format!("(assert {})\n(check-sat)\n", post("result")?));
-    let sat_out = run_solver(solver, &sat_script)?;
-    let sat_status = first_solver_line(&sat_out);
-
-    let mut ambiguity_status = "UNKNOWN".to_string();
+    let sat_status = first_solver_line(&run_solver(solver, &sat_script)?);
+    let satisfiable = match sat_status.as_str() {
+        "sat" => Some(true),
+        "unsat" => Some(false),
+        _ => None,
+    };
+    let mut determinacy = "NOT_EVALUATED".to_string();
     let mut ambiguous: Option<bool> = None;
-    if sat_status == "unsat" {
-        ambiguity_status = "UNSATISFIABLE".to_string();
-    }
+    let mut witness: Option<Value> = None;
+    let mut totality = "NOT_EVALUATED".to_string();
+    let mut complete: Option<bool> = None;
+    let mut incompleteness_witness: Option<Value> = None;
     if sat_status == "sat" {
         let mut amb_script = String::new();
-        amb_script.push_str(&format!("(set-option :timeout {timeout_ms})\n"));
-        for decl in &declarations {
-            amb_script.push_str(decl);
-            amb_script.push('\n');
-        }
+        header(&mut amb_script);
         amb_script.push_str("(declare-const result1 Int)\n(declare-const result2 Int)\n");
         amb_script.push_str(&format!("(assert {pre})\n"));
         amb_script.push_str(&format!("(assert (and (>= result1 {result_lo}) (<= result1 {result_hi})))\n"));
@@ -654,10 +721,11 @@ pub fn audit_package(package_dir: &Path, wanted_function: Option<&str>, solver: 
         amb_script.push_str(&format!("(assert {})\n", post("result1")?));
         amb_script.push_str(&format!("(assert {})\n", post("result2")?));
         amb_script.push_str("(assert (distinct result1 result2))\n(check-sat)\n");
-        let amb_out = run_solver(solver, &amb_script)?;
-        let first = first_solver_line(&amb_out);
-        match first.as_str() {
+        let amb_status = first_solver_line(&run_solver(solver, &amb_script)?);
+        match amb_status.as_str() {
             "sat" => {
+                determinacy = "AMBIGUOUS".to_string();
+                ambiguous = Some(true);
                 let mut value_script = amb_script.clone();
                 value_script.push_str(&format!("(get-value ({}))\n", witness_names.join(" ")));
                 let value_out = run_solver(solver, &value_script)?;
@@ -666,34 +734,82 @@ pub fn audit_package(package_dir: &Path, wanted_function: Option<&str>, solver: 
                 for name in &param_names {
                     inputs.insert(name.clone(), Value::String(values.get(name).cloned().unwrap_or_default()));
                 }
-                let witness = json!({
+                witness = Some(json!({
                     "inputs": Value::Object(inputs),
                     "results": [values.get("result1").cloned().unwrap_or_default(), values.get("result2").cloned().unwrap_or_default()],
-                });
-                return Ok(build_report(package_dir, &signature, solver, timeout_ms, "AMBIGUOUS", Some(true), Some(true), Some(witness), &requires, &ensures, &specs));
+                }));
             }
             "unsat" => {
+                determinacy = "DETERMINISTIC".to_string();
                 ambiguous = Some(false);
-                ambiguity_status = "DETERMINISTIC".to_string();
             }
             _ => {
+                determinacy = "UNKNOWN".to_string();
                 ambiguous = None;
-                ambiguity_status = "UNKNOWN".to_string();
+            }
+        }
+
+        // Totality: for every allowed input, is there at least one allowed result?
+        let mut total_script = String::new();
+        header(&mut total_script);
+        total_script.push_str(&format!("(assert {pre})\n"));
+        total_script.push_str(&format!(
+            "(assert (forall ((result Int)) (=> (and (>= result {result_lo}) (<= result {result_hi})) (not {}))))\n(check-sat)\n",
+            post("result")?
+        ));
+        let total_status = first_solver_line(&run_solver(solver, &total_script)?);
+        match total_status.as_str() {
+            "unsat" => {
+                totality = "TOTAL".to_string();
+                complete = Some(true);
+            }
+            "sat" => {
+                totality = "INCOMPLETE".to_string();
+                complete = Some(false);
+                let mut value_script = total_script.clone();
+                value_script.push_str(&format!("(get-value ({}))\n", param_names.join(" ")));
+                let value_out = run_solver(solver, &value_script)?;
+                let values = parse_values(&value_out, &param_names);
+                let mut inputs = Map::new();
+                for name in &param_names {
+                    inputs.insert(name.clone(), Value::String(values.get(name).cloned().unwrap_or_default()));
+                }
+                incompleteness_witness = Some(json!({"inputs": Value::Object(inputs)}));
+            }
+            _ => {
+                totality = "UNKNOWN".to_string();
+                complete = None;
             }
         }
     }
-    let _ = ambiguous;
-    let sat = match sat_status.as_str() {
-        "sat" => Some(true),
-        "unsat" => Some(false),
-        _ => None,
+    let status = match sat_status.as_str() {
+        "unsat" => "UNSATISFIABLE",
+        "unknown" => "UNKNOWN",
+        _ if determinacy == "AMBIGUOUS" => "AMBIGUOUS",
+        _ if totality == "INCOMPLETE" => "INCOMPLETE",
+        _ if determinacy == "UNKNOWN" || totality == "UNKNOWN" => "UNKNOWN",
+        _ => "DETERMINISTIC",
     };
-    if sat_status == "unsat" {
-        ambiguity_status = "UNSATISFIABLE".to_string();
-    }
-    Ok(build_report(package_dir, &signature, solver, timeout_ms, &ambiguity_status, sat, ambiguous, None, &requires, &ensures, &specs))
+    Ok(build_report(
+        package_dir,
+        &signature,
+        solver,
+        timeout_ms,
+        status,
+        satisfiable,
+        &determinacy,
+        ambiguous,
+        witness,
+        &totality,
+        complete,
+        incompleteness_witness,
+        &requires,
+        &ensures,
+        &specs,
+    ))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_report(
     package_dir: &Path,
     signature: &Signature,
@@ -701,8 +817,12 @@ fn build_report(
     timeout_ms: u64,
     status: &str,
     satisfiable: Option<bool>,
+    determinacy: &str,
     ambiguous: Option<bool>,
     witness: Option<Value>,
+    totality: &str,
+    complete: Option<bool>,
+    incompleteness_witness: Option<Value>,
     requires: &[String],
     ensures: &[String],
     specs: &BTreeMap<String, SpecDef>,
@@ -713,8 +833,12 @@ fn build_report(
         "function": signature.name,
         "status": status,
         "satisfiable": satisfiable,
+        "determinacy": determinacy,
         "ambiguous": ambiguous,
         "witness": witness,
+        "totality": totality,
+        "complete": complete,
+        "incompleteness_witness": incompleteness_witness,
         "solver": solver,
         "timeout_ms": timeout_ms,
         "domain": {
@@ -725,10 +849,11 @@ fn build_report(
         "ensures": ensures,
         "spec_functions": specs.keys().cloned().collect::<Vec<_>>(),
         "limits": [
+            "Clauses are extracted only from the selected `pub fn` (signature, requires/ensures, and body).",
             "Supported contract fragment: integer types u8..u128, arithmetic + - * / %, comparisons, boolean conjunction ×/∧/&&, disjunction ∨, implication →, cond, ltb/leb/eqb/gtb/geb, and non-recursive specs/Lib.antt definitions.",
-            "SMT uses mathematical integers with explicit type bounds; division and modulo use SMT-LIB div/mod. Floating point, loops, quantifiers, field projections, options/results and recursion are not supported.",
-            "AMBIGUOUS means two distinct results satisfy the encoded requires/ensures for one input. DETERMINISTIC means the solver proved that no such pair exists in the encoded fragment. UNSATISFIABLE means no result satisfies the contract. UNKNOWN covers solver timeouts or unknown answers.",
-            "Audit checks determinacy, not whether the specification matches the developer's intent.",
+            "SMT uses mathematical integers with explicit type bounds; division and modulo use SMT-LIB div/mod. Floating point, loops, quantifiers in source contracts, field projections, options/results and recursive specs are not supported.",
+            "Satisfiable: at least one input has an allowed result. Determinacy: whether one input can have two results. Totality: whether every input satisfying requires has at least one result. UNSATISFIABLE means no allowed call exists; UNKNOWN covers solver timeouts or unknown answers.",
+            "Audit checks determinacy and totality, not whether the specification matches the developer's intent.",
         ],
     })
 }
@@ -739,6 +864,8 @@ fn render_human(report: &Value) -> String {
     let status = report["status"].as_str().unwrap_or("?");
     let mut out = format!("{package}::{function} — {status}\n");
     out.push_str(&format!("solver: {}\n", report["solver"].as_str().unwrap_or("?")));
+    out.push_str(&format!("determinacy: {}\n", report["determinacy"].as_str().unwrap_or("?")));
+    out.push_str(&format!("totality: {}\n", report["totality"].as_str().unwrap_or("?")));
     if let Some(witness) = report.get("witness").filter(|v| !v.is_null()) {
         if let Some(inputs) = witness["inputs"].as_object() {
             let rendered: Vec<String> = inputs.iter().map(|(k, v)| format!("{k}={}", v.as_str().unwrap_or("?"))).collect();
@@ -752,8 +879,18 @@ fn render_human(report: &Value) -> String {
             ));
         }
     }
+    if let Some(witness) = report.get("incompleteness_witness").filter(|v| !v.is_null()) {
+        if let Some(inputs) = witness["inputs"].as_object() {
+            let rendered: Vec<String> = inputs.iter().map(|(k, v)| format!("{k}={}", v.as_str().unwrap_or("?"))).collect();
+            out.push_str(&format!("incomplete inputs: {}\n", rendered.join(", ")));
+        }
+    }
     if status == "DETERMINISTIC" {
-        out.push_str("no two different results satisfy the parsed contract\n");
+        out.push_str("no two different results satisfy the parsed contract and every allowed input has a result\n");
+    } else if status == "AMBIGUOUS" {
+        out.push_str("two different results satisfy the parsed contract for the same input\n");
+    } else if status == "INCOMPLETE" {
+        out.push_str("some allowed inputs have no result satisfying the parsed contract\n");
     } else if status == "UNSATISFIABLE" {
         out.push_str("no result satisfies the parsed contract\n");
     } else if status == "UNKNOWN" {
@@ -801,11 +938,11 @@ mod tests {
     #[test]
     fn parses_clamp_signature_spec_and_blocks_with_unicode() {
         let source = "#[total]\npub fn clamp(low: u32, value: u32, high: u32) -> u32\n    requires { low ≤ high }\n    ensures { result ≡ specs.clamp low value high }\n{\n    value\n}\n";
-        let sig = parse_function_signature(source, Some("clamp")).unwrap();
+        let (sig, scoped) = extract_function(source, Some("clamp")).unwrap();
         assert_eq!(sig.params.len(), 3);
         assert_eq!(sig.return_type, "u32");
-        assert_eq!(extract_blocks(source, "requires"), vec!["low ≤ high"]);
-        assert_eq!(extract_blocks(source, "ensures"), vec!["result ≡ specs.clamp low value high"]);
+        assert_eq!(extract_blocks(&scoped, "requires"), vec!["low ≤ high"]);
+        assert_eq!(extract_blocks(&scoped, "ensures"), vec!["result ≡ specs.clamp low value high"]);
         let specs = parse_specs("abbrev pub clamp : ℕ → ℕ → ℕ → ℕ\nclamp low value high = cond (ltb value low) low (cond (ltb high value) high value)\n").unwrap();
         let expr = parse_expr("result ≡ specs.clamp low value high").unwrap();
         let mut env = BTreeMap::new();
@@ -831,5 +968,21 @@ mod tests {
         let values = parse_values("sat\n((low 0) (value 0) (high 1) (result1 0) (result2 1))\n", &["low".into(), "value".into(), "high".into(), "result1".into(), "result2".into()]);
         assert_eq!(values["low"], "0");
         assert_eq!(values["result2"], "1");
+    }
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::*;
+
+    #[test]
+    fn clauses_are_scoped_to_selected_function() {
+        let source = "pub fn f(x: u32) -> u32\n    ensures { result ≤ x }\n{ x }\n\npub fn g(x: u32) -> u32\n    ensures { result ≡ x }\n{ x }\n";
+        let (f_sig, f_source) = extract_function(source, Some("f")).unwrap();
+        assert_eq!(f_sig.name, "f");
+        assert_eq!(extract_blocks(&f_source, "ensures"), vec!["result ≤ x"]);
+        let (g_sig, g_source) = extract_function(source, Some("g")).unwrap();
+        assert_eq!(g_sig.name, "g");
+        assert_eq!(extract_blocks(&g_source, "ensures"), vec!["result ≡ x"]);
     }
 }
