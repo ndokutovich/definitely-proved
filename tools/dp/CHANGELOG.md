@@ -4,7 +4,7 @@ All notable changes to the `definitely-proved` crate are documented here. The re
 extracts the section matching the pushed tag (`dp-vX.Y.Z` → `## [X.Y.Z]`) and uses it as the
 GitHub Release notes.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-30
 
 - Added `dp audit <package-dir> [--solver PATH] [--function NAME] [--timeout-ms N] [--out FILE]
   [--json]`: scopes `requires`/`ensures` to the selected `pub fn` in `src/lib.rt`, loads

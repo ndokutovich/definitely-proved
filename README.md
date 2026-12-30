@@ -57,7 +57,7 @@ Example output:
 ```text
 Dependency verification report
 lockfile: /path/to/Cargo.lock
-registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.7.0/index.json
+registry: https://raw.githubusercontent.com/ndokutovich/definitely-proved/dp-v0.8.0/index.json
 
 hex 0.4.3
   MODEL_CHECKED Hex encode_to_slice followed by decode_to_slice preserves every byte of a 4-byte input array [kani; attested]
@@ -99,7 +99,7 @@ commands (`dp native-tests`, `dp check <package>`).
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: ndokutovich/definitely-proved@dp-v0.7.0
+  - uses: ndokutovich/definitely-proved@dp-v0.8.0
     with:
       output: dp-report.json
       # args: '--registry index.json --mode attested'
@@ -118,7 +118,7 @@ without weakening contracts.
 
 ## What is in the registry today
 
-The registry is intentionally narrow and version-pinned. On `main` after `dp 0.7.0` it contains **29 registry
+The registry is intentionally narrow and version-pinned. On `main` after `dp 0.8.0` it contains **29 registry
 packages** — 23 external contract packages plus 6 Rattle-native libraries — and **85 recorded
 properties** (44 on external packages, 41 Rattle-native):
 
