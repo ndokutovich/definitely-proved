@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>We Formally Verified the Wrong Function · Definitely Proved</title>
-  <meta name="description" content="Seven contracts, three implementations, and 2^99 valid ways to calculate a discount: Rattle accepted code that charged 20 cents instead of 80, and dp diff reported MUTATIONS STRENGTHENED.">
+  <meta name="description" content="Rattle accepted a checkout that charged 20 cents instead of 80. We built dp audit to find inputs where a contract allows two answers or none at all.">
   <meta property="og:type" content="article">
   <meta property="og:title" content="We Formally Verified the Wrong Function">
-  <meta property="og:description" content="Seven contracts, three implementations, and 2^99 valid ways to calculate a discount.">
+  <meta property="og:description" content="Rattle accepted a checkout that charged 20 cents instead of 80. We built dp audit to find inputs where a contract allows two answers or none at all.">
   <meta property="og:url" content="https://ndokutovich.github.io/definitely-proved/articles/discount-contract-audit/">
   <meta property="og:image" content="https://ndokutovich.github.io/definitely-proved/assets/discount-cover.png">
   <link rel="stylesheet" href="../../assets/site.css">
@@ -37,15 +37,7 @@
         <span class="pill green">MEASURED</span>
       </div>
       <h1>We Formally Verified the Wrong Function</h1>
-      <p class="lede">Seven contracts, three implementations, and 2⁹⁹ valid ways to calculate a discount.</p>
-      <p class="note"><strong>Main question:</strong> how can we tell whether a specification describes what the developer actually intended?</p>
-      <p class="note">
-        <em>Scope up front: one integer function, seven hand-written contracts, and three
-        implementations. Rattle checks individual calls; the cross-call family properties and
-        underspecification checks were modeled in Z3 with a script written for this experiment,
-        not a general product feature yet. The improved schedule counts are exact for the stated
-        domain.</em>
-      </p>
+      <p class="lede">Then we built a tool to find decisions the specification left open.</p>
       <figure>
         <img src="../../assets/discount-cover.png" width="1200" height="630" alt="Cover: a crab cashier holds two verified receipts, 20 cents and 80 cents.">
         <figcaption>Both receipts pass the proof. One still charges the wrong quantity.</figcaption>
@@ -55,7 +47,8 @@
       <p>Take 20% off a dollar. How much should the customer pay?</p>
       <p>We deliberately wrote a function that returns 20 cents. Then we changed just its contract. Our mutation score went from 0/4 to 4/4. The bill still came to 20 cents.</p>
       <p class="note"><em>Disclosure — Definitely Proved is developed with AI coding agents. We used AI to help develop the tools, run the experiment and write this article. The checkout is a toy example. No money changed hands.</em></p>
-      <p>We borrowed the discount example from <a href="https://medium.com/ai-in-plain-english/did-anthropic-just-kill-rust-read-the-warning-label-first-3a144a0f4def">Faisal Haque’s article on Rattle</a>. In the comments, Keith Hughes asked how you know whether a specification captures what you meant. We build <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a>, a toolkit for working with contracts. We wanted to know how far our own tools could get us on that question.</p>
+      <p>We borrowed the discount example from <a href="https://medium.com/ai-in-plain-english/did-anthropic-just-kill-rust-read-the-warning-label-first-3a144a0f4def">Faisal Haque’s article on Rattle</a>. In the comments, Keith Hughes asked how you know whether a specification captures what you meant.</p>
+      <p>We tried asking a smaller question. Could a reviewer see two different receipts for the same purchase, both allowed by the contract? We built <code>dp audit</code> into <a href="https://github.com/ndokutovich/definitely-proved">Definitely Proved</a> to look for exactly that pair. It can also find a purchase for which no receipt would satisfy the rules.</p>
 
       <h2>What improved?</h2>
       <p>Let <code>p</code> be the price in cents and <code>d</code> an integer percentage from 0 to 100. Division rounds down. Our buggy implementation returns <code>p * d / 100</code>. That’s how much the customer saves.</p>
@@ -103,7 +96,7 @@
       <p>The same surprise appears on both sides of every round price: 100, 200, 500 and 1000 cents all allow one list, while adding one cent to any of them yields 2⁹⁹ lists and leaves the specification unchanged.</p>
 
       <h2>How much freedom each rule leaves</h2>
-      <p>We counted the admissible schedules for all seven contracts at price 101 cents, over all 101 discounts. Each additional requirement shrinks the space of permitted behavior, from 10²⁰² down to one:</p>
+      <p>Seven contracts, three implementations, and 2⁹⁹ valid ways to calculate a discount. That last number belongs to contract F at a price of 101 cents. Here’s how many complete lists of bills each contract allows at that same price.</p>
       <figure>
         <img src="../../assets/discount-contract-space.png" width="1000" height="560" loading="lazy" alt="Log-scale bar chart of admissible discount schedules at price 101 for contracts C, D, E, F, A, B, and G, from 102^101 down to 1.">
         <figcaption>Logarithmic scale of admissible schedules at price 101. C → D → E → F is a strengthening chain; A, B, and G are separate deterministic branches and pairwise incomparable as specifications. D and E look identical for one call (101¢, 50% allows 102 outputs), but monotonicity shrinks the whole family by about 10¹⁴⁰×.</figcaption>
@@ -129,7 +122,7 @@
       <p>We tried three implementations and seven contracts in 12 selected combinations. For the two rounding policies, we modeled all four rules in Z3 using integers with explicit range constraints. Prices were unsigned 32-bit values and we widened the arithmetic to 64 bits. Both policies satisfied the model.</p>
       <p>In Rattle we checked the rules about individual calls. We left the comparison across calls to Z3. Rattle proved the rounding bound for the version that rounds the final bill down. For the version that rounds the savings down, two inequalities remained open, even after an explicit proof attempt.</p>
       <p>That’s why we keep the proof status next to the mutation score. Here we had a true property in our model and a failed proof attempt in the same experiment.</p>
-      <p>The Z3 formulas for the cross-call rules were hand-written for this study. The counting script was separate too. Today, <code>dp strength</code> and <code>dp diff</code> cover the mutation part of the experiment, and a restricted single-call <code>dp audit</code> prototype can parse simple integer/boolean contracts into SMT through an external solver; the cross-call E/F family analysis here remains a research script with explicit boundaries.</p>
+      <p>The <code>dp audit</code> prototype reads a subset of Rattle contracts over unsigned integers. It checks one call at a time. To compare bills across discounts, we wrote a separate Z3 model for this experiment. Another script counted the tables.</p>
 
       <h3>Run the audit command</h3>
       <p>With a <code>z3</code> executable on PATH (or <code>--solver /path/to/z3</code>), the single-call properties of contract F can be audited directly from the public benchmark. Key fields of the report:</p>
@@ -144,7 +137,7 @@
     "results": [ "99", "100" ]
   }
 }</code></pre>
-      <p>Z3 picked a different input than the tutorial example: at 101 cents with a 1% discount, both 99 and 100 are within one cent of the exact price. The point is the same: one input, two permitted receipts.</p>
+      <p>In this run Z3 picked 1% off 101 cents. The exact bill is 99.99 cents. Both 99 and 100 satisfy the contract. The audit gives us the two amounts. Now we have a concrete question for the pricing team. <strong>May we charge 99 cents when the exact bill is 99.99?</strong></p>
 
       <p>One more limitation: <code>dp strength</code> only runs when the baseline proof is accepted. Rattle accepted 7 of the 12 states and did not accept 5. Of those five, two reject a buggy implementation (<code>buggy_A</code> and <code>buggy_D</code>); the others are <code>correct_F</code> (a proof-automation failure on a true property), <code>correct_B</code> (rounding policy A checked against alternative policy B), and <code>correct_G</code> (the correct implementation checked against the wrong-quantity G). We ran <code>dp strength</code> on four of the accepted states; the remaining accepted states were checked directly with Rattle, and the five non-accepted states could not have a strength report.</p>
 
@@ -239,7 +232,8 @@ target/debug/dp audit benchmarks/discount-contract-audit/variants/alternative_F 
       <p><strong>“A dollar, 20% off. Do you expect 80 cents or 20?”</strong> This settles which quantity the function returns.</p>
       <p><strong>“101 cents, 50% off. Do you expect 50 cents or 51?”</strong> This forces a decision about rounding. If either answer is acceptable, I’d want to know whether checkout and refunds have to agree.</p>
       <p>I’d keep those decisions in tests reviewed separately from the implementation. If an agent later changes the code and its proof together, it still has to explain why the customer’s bill changed.</p>
-      <p>That’s the part of Keith’s question I think we can automate. A solver can put two different receipts on the table, both allowed by the contract. Someone who knows the business has to say which one they’d send.</p>
+      <p>Here’s my answer to Keith. The audit can flag the rounding choice. It can’t tell us that the 20-cent receipt is wrong. Our contract for the amount saved gives exactly one answer for every valid input. To catch that mistake, we need an independent requirement that the checkout return the amount due.</p>
+      <p><strong>Have a small contract you’d like us to try?</strong> Share a few lines of public code and one expected result in a <a href="https://github.com/ndokutovich/definitely-proved/issues">GitHub issue</a>. We’d like to see what the audit catches in a specification someone else wrote.</p>
       <p class="note">
         Public artifacts: <a href="https://github.com/ndokutovich/definitely-proved/tree/main/benchmarks/discount-contract-audit">benchmarks/discount-contract-audit</a>
         (scripts, twelve Rattle states, mutation plan and reports, Z3 determinacy and pair results, exact schedule counts) and

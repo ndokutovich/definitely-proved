@@ -402,11 +402,17 @@ for (const [file, canonical, lang, titleMarker] of [
   check(ru.includes("Rattle") && ru.includes("300"), "compatibility RU title is missing");
 }
 
+const noMainQuestionBlock = new Set([
+  "articles/discount-contract-audit/index.html",
+  "articles/discount-contract-audit/index.ru.html",
+]);
 for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("index.html") && p !== "articles/index.html")) {
+  if (noMainQuestionBlock.has(rel)) continue;
   const html = fs.readFileSync(path.join(root, rel), "utf8");
   check(html.includes('<p class="note"><strong>Main question:</strong>'), rel + " missing Main question block");
 }
 for (const rel of pages.filter((p) => p.startsWith("articles/") && p.endsWith("index.ru.html") && p !== "articles/index.ru.html")) {
+  if (noMainQuestionBlock.has(rel)) continue;
   const html = fs.readFileSync(path.join(root, rel), "utf8");
   check(html.includes('<p class="note"><strong>\u0413\u043b\u0430\u0432\u043d\u044b\u0439 \u0432\u043e\u043f\u0440\u043e\u0441:</strong>'), rel + " missing RU main-question block");
 }
