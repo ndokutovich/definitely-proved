@@ -80,7 +80,7 @@
         Крейт без зависимостей в этом эксперименте собирался в unproved-режиме примерно в
         <strong>13 раз чаще</strong>, чем крейт с зависимостями (38,5% против 2,9%). Второй главный
         сигнал — в графе падений: из 147 упавших неизменённых многопакетных сборок у
-        <strong>138 корневой крейт отсутствовал среди диагностированных блокирующих пакетов</strong>.
+        <strong>134 корневой крейт отсутствовал среди диагностированных блокирующих пакетов</strong>.
         Диагностика не доказывает, что корень собрался бы после починки зависимостей, но показывает,
         где барьер.
       </p>
@@ -158,7 +158,7 @@
         <code>windows-targets</code>; адаптированная корзина добавляет ещё пять сборок с зависимостями
         (<code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
         <code>libloading</code>, <code>thread_local</code>), всего <strong>10</strong>. Из 147 упавших
-        неизменённых многопакетных сборок у 138 в диагностированных блокирующих пакетах не было
+        неизменённых многопакетных сборок у 134 в диагностированных блокирующих пакетах не было
         корневого крейта: их блокировал сам граф зависимостей. Десять из 33 proved-результатов —
         платформенные пакеты Windows; без 12 крейтов <code>windows*</code> остаётся 23/288 proved и
         45/288 unproved accepted. Неплатформенный срез — более честный взгляд на переносимый Rust-код,
@@ -168,25 +168,26 @@
       <h3>Категории unproved-блокеров (затронутые крейты)</h3>
       <table>
         <tr><th>Категория</th><th>Крейты</th><th>Что означает</th></tr>
-        <tr><td><code>unresolved-name</code></td><td>38</td><td>отсутствующие элементы или макросы в области видимости</td></tr>
-        <tr><td><code>unsized-type</code></td><td>35</td><td>unsized-значения <code>str</code>/срезов/<code>dyn</code> или параметры типов</td></tr>
+        <tr><td><code>unsized-type</code></td><td>42</td><td>unsized-значения <code>str</code>/срезов/<code>dyn</code> или параметры типов</td></tr>
+        <tr><td><code>unresolved-name</code></td><td>40</td><td>отсутствующие элементы или макросы в области видимости</td></tr>
+        <tr><td><code>syntax-unsupported</code></td><td>39</td><td>неподдерживаемые ключевые слова, атрибуты и формы элементов</td></tr>
         <tr><td><code>importer-blocked-dependency</code></td><td>30</td><td>proc-macro пакет заблокирован или не материализован</td></tr>
-        <tr><td><code>syntax-unsupported</code></td><td>26</td><td>неподдерживаемые ключевые слова, атрибуты и формы элементов</td></tr>
-        <tr><td><code>union-unsupported</code></td><td>21</td><td>Rust union'ы пока не поддерживаются</td></tr>
+        <tr><td><code>union-unsupported</code></td><td>25</td><td>Rust union'ы пока не поддерживаются</td></tr>
         <tr><td><code>importer_blocker</code></td><td>20</td><td>корневой пакет — proc-macro или иная неподдерживаемая форма библиотеки</td></tr>
-        <tr><td><code>other</code></td><td>16</td><td>неклассифицированные диагностики диалекта</td></tr>
+        <tr><td><code>other</code></td><td>20</td><td>неклассифицированные диагностики диалекта</td></tr>
+        <tr><td><code>trait-resolution</code></td><td>20</td><td>отсутствующие реализации трейтов или неудовлетворённые bounds</td></tr>
+        <tr><td><code>generic-const</code></td><td>17</td><td>const-значения, зависящие от generic-параметров</td></tr>
         <tr><td><code>drop-bound-unsupported</code></td><td>15</td><td>различия модели drop/ownership Rust-диалекта</td></tr>
-        <tr><td><code>generic-const</code></td><td>15</td><td>const-значения, зависящие от generic-параметров</td></tr>
-        <tr><td><code>trait-resolution</code></td><td>14</td><td>отсутствующие реализации трейтов или неудовлетворённые bounds</td></tr>
-        <tr><td><code>unsupported-attribute</code></td><td>14</td><td>атрибуты, которые Rattle не понимает</td></tr>
+        <tr><td><code>unsized-pointer-cast</code></td><td>15</td><td>приведения с участием указателей на unsized-типы</td></tr>
+        <tr><td><code>unsupported-attribute</code></td><td>15</td><td>атрибуты, которые Rattle не понимает</td></tr>
         <tr><td><code>final-trait-method-override</code></td><td>12</td><td>переопределения финальных/предоставляемых методов трейтов</td></tr>
         <tr><td><code>unsafe-required</code></td><td>12</td><td>extern/FFI или unsafe-поверхность вне безопасного подмножества</td></tr>
       </table>
       <p class="note">
         Категории перекрываются по крейтам; у крейта может быть больше одного блокера. Proved-проход
-        добавляет свои падения: 13 proof failures, 3 unresolved-name, 2 ограничения
-        auto-trait/Send-Sync, 2 other, 1 проблема разрешения файла тестового модуля, 1
-        неклассифицированное, 1 union-unsupported и 1 unsupported-macro.
+        добавляет свои падения: 12 proof failures, 4 unresolved-name, 2 ограничения
+        auto-trait/Send-Sync, 3 other, 1 неклассифицированное, 1 union-unsupported и
+        1 unsupported-macro.
       </p>
 
       <h3>Пакеты, блокирующие больше всего крейтов</h3>
@@ -194,11 +195,11 @@
         <tr><th>Блокирующий пакет</th><th>Крейты</th><th>Примеры</th></tr>
         <tr><td><code>pin-project-lite 0.2.19</code></td><td>15</td><td><code>axum-core</code>, <code>event-listener</code>, <code>futures-executor</code>, <code>h2</code>, <code>http-body-util</code>, <code>hyper</code>, <code>hyper-rustls</code>, <code>hyper-util</code> …</td></tr>
         <tr><td><code>displaydoc 0.2.7</code></td><td>10</td><td><code>icu_collections</code>, <code>icu_locale_core</code>, <code>icu_normalizer</code>, <code>icu_properties</code>, <code>icu_provider</code>, <code>idna</code>, <code>idna_adapter</code>, <code>tinystr</code> …</td></tr>
+        <tr><td><code>itoa 1.0.19</code></td><td>10</td><td><code>http</code>, <code>http-body</code>, <code>http-body-util</code>, <code>hyper</code>, <code>hyper-rustls</code>, <code>hyper-util</code>, <code>itoa</code>, <code>serde_json</code> …</td></tr>
         <tr><td><code>libc 0.2.192</code></td><td>10</td><td><code>errno</code>, <code>getrandom</code>, <code>is_terminal_polyfill</code>, <code>jobserver</code>, <code>libc</code>, <code>nix</code>, <code>num_cpus</code>, <code>ring</code> …</td></tr>
-        <tr><td><code>itoa 1.0.19</code></td><td>6</td><td><code>http</code>, <code>http-body</code>, <code>hyper-util</code>, <code>itoa</code>, <code>serde_json</code>, <code>serde_urlencoded</code></td></tr>
-        <tr><td><code>memchr 2.8.4</code></td><td>6</td><td><code>aho-corasick</code>, <code>memchr</code>, <code>nom</code>, <code>quick-xml</code>, <code>regex</code>, <code>regex-automata</code></td></tr>
-        <tr><td><code>serde_core 1.0.230</code></td><td>6</td><td><code>serde</code>, <code>serde_core</code>, <code>serde_json</code>, <code>serde_spanned</code>, <code>serde_urlencoded</code>, <code>toml</code></td></tr>
-        <tr><td><code>zeroize 1.9.2</code></td><td>6</td><td><code>rustls-native-certs</code>, <code>rustls-pemfile</code>, <code>rustls-pki-types</code>, <code>rustls-webpki</code>, <code>tokio-rustls</code>, <code>zeroize</code></td></tr>
+        <tr><td><code>futures-core 0.3.34</code></td><td>9</td><td><code>axum-core</code>, <code>futures-channel</code>, <code>futures-core</code>, <code>futures-executor</code>, <code>h2</code>, <code>http-body-util</code>, <code>hyper-rustls</code>, <code>tokio-stream</code></td></tr>
+        <tr><td><code>memchr 2.8.4</code></td><td>9</td><td><code>addr2line</code>, <code>aho-corasick</code>, <code>backtrace</code>, <code>memchr</code>, <code>nom</code>, <code>object</code>, <code>quick-xml</code>, <code>regex</code></td></tr>
+        <tr><td><code>zeroize 1.9.2</code></td><td>7</td><td><code>rustls</code>, <code>rustls-native-certs</code>, <code>rustls-pemfile</code>, <code>rustls-pki-types</code>, <code>rustls-webpki</code>, <code>tokio-rustls</code>, <code>zeroize</code></td></tr>
       </table>
       <p>
         Этот рейтинг — практический выход эксперимента: исправление одного высокорычажного пробела
@@ -292,7 +293,7 @@
       <h2>Что дальше</h2>
       <ul>
         <li>Продолжать публиковать <code>unchanged</code>, <code>automatically adapted</code> и <code>manually ported</code> отдельно; снимок на 300 крейтов теперь baseline.</li>
-        <li>Начать с самых рычажных блокеров зависимостей: <code>pin-project-lite</code> (15 крейтов), <code>displaydoc</code> (10), <code>libc</code> (10) и <code>itoa</code>/<code>memchr</code>/<code>serde_core</code>/<code>zeroize</code> (по 6). Для каждого сравнить исправление генерации Bazel, минимальную автоматическую адаптацию исходника и совместимую реализацию с контрактом.</li>
+        <li>Начать с самых рычажных блокеров зависимостей: <code>pin-project-lite</code> (15 крейтов), <code>displaydoc</code>/<code>itoa</code>/<code>libc</code> (по 10), <code>futures-core</code>/<code>memchr</code> (по 9) и <code>zeroize</code> (7). Для каждого сравнить исправление генерации Bazel, минимальную автоматическую адаптацию исходника и совместимую реализацию с контрактом.</li>
         <li>Атаковать пробелы языка за ними: unresolved names, unsized types, proc-macro блокеры импортёра, unions, модули, раскрытые макросами, и переопределения финальных методов трейтов.</li>
         <li>Уменьшать proved-блокеры: proof failures сейчас крупнейшая категория proved-прохода (13 крейтов).</li>
         <li>Попробовать вызвать больше принятых API из Rattle-приложения, прежде чем заявлять более широкую вызываемость.</li>

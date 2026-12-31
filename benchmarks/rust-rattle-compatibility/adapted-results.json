@@ -1,6 +1,6 @@
 {
   "schema": "definitely-proved.compat-benchmark.v1",
-  "generated_at": "2026-12-25T05:52:00.913865+00:00",
+  "generated_at": "2026-12-31T05:46:07.866499+00:00",
   "platform": "x86_64-unknown-linux-gnu",
   "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
   "variant": "automatically_adapted",
@@ -161,8 +161,18 @@
       "version": "1.0.1",
       "import": {
         "status": "ok",
-        "seconds": 1.3,
+        "seconds": 1.9,
         "packages": 2,
+        "resolved_packages": [
+          {
+            "name": "anstyle-parse",
+            "version": "1.0.1"
+          },
+          {
+            "name": "utf8parse",
+            "version": "0.2.2"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -180,17 +190,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 23.2,
+        "seconds": 27.0,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/anstyle-parse-1.0.1/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/anstyle-parse-1.0.1/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 29.0,
+        "seconds": 39.5,
         "categories": [
           "unsupported-macro"
         ],
@@ -207,7 +217,7 @@
             "package": "anstyle-parse-1.0.1"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/anstyle-parse-1.0.1-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/anstyle-parse-1.0.1-proved/build.log"
       }
     },
     {
@@ -215,8 +225,18 @@
       "version": "0.11.1",
       "import": {
         "status": "ok",
-        "seconds": 2.4,
+        "seconds": 1.7,
         "packages": 2,
+        "resolved_packages": [
+          {
+            "name": "bit-set",
+            "version": "0.11.1"
+          },
+          {
+            "name": "bit-vec",
+            "version": "0.10.2"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -241,24 +261,25 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 26.3,
+        "seconds": 29.9,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-set-0.11.1/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/bit-set-0.11.1/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 38.9,
+        "seconds": 69.6,
         "categories": [
           "proof-failure"
         ],
         "packages": [
+          "bit-set-0.11.1",
           "bit-vec-0.10.2"
         ],
-        "root_blocked": false,
+        "root_blocked": true,
         "diagnostics": [
           {
             "category": "proof-failure",
@@ -273,9 +294,79 @@
             "line": 2254,
             "message": "`impl-Iterator-for-Iter-B-nth` has goals that proofs/ doesn't answer",
             "package": "bit-vec-0.10.2"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 234,
+            "message": "`iter-impl-Iterator-for-BlockIter-T-B-count` has goals that proofs/ doesn't answer",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 286,
+            "message": "`iter-impl-Iterator-for-Iter-B-count` has goals that proofs/ doesn't answer",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 303,
+            "message": "`iter-impl-Iterator-for-Union-B-count` has goals that proofs/ doesn't answer",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 330,
+            "message": "`iter-impl-Iterator-for-Intersection-B-count` has goals that proofs/ doesn't answer",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 347,
+            "message": "`iter-impl-Iterator-for-Difference-B-count` has goals that proofs/ doesn't answer",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 364,
+            "message": "`iter-impl-Iterator-for-SymmetricDifference-B-count` has goals that proofs/ doesn't answer",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 53,
+            "message": "no proof can be generated yet for a pointer to a function that needs `T` or its bounds to last; add a bound like `T: 'static`",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 86,
+            "message": "no proof can be generated yet for a pointer to a function that needs `T` or its bounds to last; add a bound like `T: 'static`",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 126,
+            "message": "no proof can be generated yet for a pointer to a function that needs `T` or its bounds to last; add a bound like `T: 'static`",
+            "package": "bit-set-0.11.1"
+          },
+          {
+            "category": "proof-failure",
+            "file": "crates/bit-set-0.11.1/src/iter.rs",
+            "line": 157,
+            "message": "no proof can be generated yet for a pointer to a function that needs `T` or its bounds to last; add a bound like `T: 'static`",
+            "package": "bit-set-0.11.1"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-set-0.11.1-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/bit-set-0.11.1-proved/build.log"
       }
     },
     {
@@ -283,8 +374,14 @@
       "version": "0.10.2",
       "import": {
         "status": "ok",
-        "seconds": 2.1,
+        "seconds": 3.2,
         "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "bit-vec",
+            "version": "0.10.2"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -302,17 +399,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 21.4,
+        "seconds": 30.5,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-vec-0.10.2/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/bit-vec-0.10.2/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 51.8,
+        "seconds": 69.0,
         "categories": [
           "proof-failure"
         ],
@@ -336,7 +433,7 @@
             "package": "bit-vec-0.10.2"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/bit-vec-0.10.2-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/bit-vec-0.10.2-proved/build.log"
       }
     },
     {
@@ -344,7 +441,7 @@
       "version": "0.5.9",
       "import": {
         "status": "ok",
-        "seconds": 1.2,
+        "seconds": 1.8,
         "packages": 1,
         "resolved_packages": [
           {
@@ -369,17 +466,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 26.0,
+        "seconds": 30.3,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/fixedbitset-0.5.9/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/fixedbitset-0.5.9/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 11.9,
+        "seconds": 58.2,
         "categories": [
           "proof-failure"
         ],
@@ -501,7 +598,7 @@
             "package": "fixedbitset-0.5.9"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/fixedbitset-0.5.9-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/fixedbitset-0.5.9-proved/build.log"
       }
     },
     {
@@ -534,17 +631,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 19.4,
+        "seconds": 28.5,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-foldhash/workspaces/foldhash-0.2.0/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/foldhash-0.2.0/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 6.6,
+        "seconds": 41.6,
         "categories": [
           "proof-failure"
         ],
@@ -610,7 +707,7 @@
             "package": "foldhash-0.2.0"
           }
         ],
-        "log": "_tmp/compat-foldhash/workspaces/foldhash-0.2.0-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/foldhash-0.2.0-proved/build.log"
       }
     },
     {
@@ -618,8 +715,18 @@
       "version": "1.2.3",
       "import": {
         "status": "ok",
-        "seconds": 1.3,
+        "seconds": 1.5,
         "packages": 2,
+        "resolved_packages": [
+          {
+            "name": "form_urlencoded",
+            "version": "1.2.3"
+          },
+          {
+            "name": "percent-encoding",
+            "version": "2.3.2"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -644,17 +751,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 23.3,
+        "seconds": 28.5,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/form_urlencoded-1.2.3/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/form_urlencoded-1.2.3/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 29.2,
+        "seconds": 37.7,
         "categories": [
           "other"
         ],
@@ -671,7 +778,7 @@
             "package": "percent-encoding-2.3.2"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/form_urlencoded-1.2.3-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/form_urlencoded-1.2.3-proved/build.log"
       }
     },
     {
@@ -679,7 +786,7 @@
       "version": "1.0.1",
       "import": {
         "status": "ok",
-        "seconds": 1.0,
+        "seconds": 1.6,
         "packages": 1,
         "resolved_packages": [
           {
@@ -704,22 +811,22 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 25.7,
+        "seconds": 30.0,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/ident_case-1.0.1/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/ident_case-1.0.1/build.log"
       },
       "proved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 6.0,
+        "seconds": 32.4,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/ident_case-1.0.1-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/ident_case-1.0.1-proved/build.log"
       }
     },
     {
@@ -727,8 +834,14 @@
       "version": "1.0.19",
       "import": {
         "status": "ok",
-        "seconds": 2.7,
+        "seconds": 2.4,
         "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "itoa",
+            "version": "1.0.19"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -746,17 +859,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 23.2,
+        "seconds": 29.0,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/itoa-1.0.19/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/itoa-1.0.19/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 37.7,
+        "seconds": 38.9,
         "categories": [
           "proof-failure"
         ],
@@ -864,7 +977,7 @@
             "package": "itoa-1.0.19"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/itoa-1.0.19-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/itoa-1.0.19-proved/build.log"
       }
     },
     {
@@ -872,8 +985,14 @@
       "version": "1.5.1",
       "import": {
         "status": "ok",
-        "seconds": 2.7,
+        "seconds": 2.4,
         "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "lazy_static",
+            "version": "1.5.1"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -891,17 +1010,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 22.7,
+        "seconds": 30.5,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/lazy_static-1.5.1/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/lazy_static-1.5.1/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 36.2,
+        "seconds": 42.3,
         "categories": [
           "auto-trait-unsupported",
           "proof-failure"
@@ -933,7 +1052,7 @@
             "package": "lazy_static-1.5.1"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/lazy_static-1.5.1-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/lazy_static-1.5.1-proved/build.log"
       }
     },
     {
@@ -941,8 +1060,18 @@
       "version": "0.9.1",
       "import": {
         "status": "ok",
-        "seconds": 1.2,
+        "seconds": 1.0,
         "packages": 2,
+        "resolved_packages": [
+          {
+            "name": "cfg-if",
+            "version": "1.0.5"
+          },
+          {
+            "name": "libloading",
+            "version": "0.9.1"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -960,17 +1089,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 22.3,
+        "seconds": 26.7,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/libloading-0.9.1/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/libloading-0.9.1/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 34.1,
+        "seconds": 40.1,
         "categories": [
           "other"
         ],
@@ -1015,7 +1144,7 @@
             "package": "libloading-0.9.1"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/libloading-0.9.1-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/libloading-0.9.1-proved/build.log"
       }
     },
     {
@@ -1023,8 +1152,14 @@
       "version": "1.21.4",
       "import": {
         "status": "ok",
-        "seconds": 2.7,
+        "seconds": 2.4,
         "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "once_cell",
+            "version": "1.21.4"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -1042,17 +1177,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 23.1,
+        "seconds": 30.7,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/once_cell-1.21.4/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/once_cell-1.21.4/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 32.0,
+        "seconds": 37.3,
         "categories": [
           "syntax-unsupported"
         ],
@@ -1069,7 +1204,7 @@
             "package": "once_cell-1.21.4"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/once_cell-1.21.4-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/once_cell-1.21.4-proved/build.log"
       }
     },
     {
@@ -1077,8 +1212,14 @@
       "version": "2.3.2",
       "import": {
         "status": "ok",
-        "seconds": 1.3,
+        "seconds": 1.1,
         "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "percent-encoding",
+            "version": "2.3.2"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -1096,17 +1237,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 19.8,
+        "seconds": 30.1,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/percent-encoding-2.3.2/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/percent-encoding-2.3.2/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 32.3,
+        "seconds": 37.2,
         "categories": [
           "other"
         ],
@@ -1123,7 +1264,7 @@
             "package": "percent-encoding-2.3.2"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/percent-encoding-2.3.2-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/percent-encoding-2.3.2-proved/build.log"
       }
     },
     {
@@ -1131,7 +1272,7 @@
       "version": "0.2.19",
       "import": {
         "status": "ok",
-        "seconds": 1.3,
+        "seconds": 2.4,
         "packages": 1,
         "resolved_packages": [
           {
@@ -1156,17 +1297,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 17.7,
+        "seconds": 30.2,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/pin-project-lite-0.2.19/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/pin-project-lite-0.2.19/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 4.3,
+        "seconds": 41.9,
         "categories": [
           "proof-failure"
         ],
@@ -1178,19 +1319,19 @@
           {
             "category": "proof-failure",
             "file": "crates/pin-project-lite-0.2.19/src/lib.rs",
-            "line": 1815,
+            "line": 1809,
             "message": "`__private-impl-Drop-for-UnsafeDropInPlaceGuard-T-drop` has goals that proofs/ doesn't answer",
             "package": "pin-project-lite-0.2.19"
           },
           {
             "category": "proof-failure",
             "file": "crates/pin-project-lite-0.2.19/src/lib.rs",
-            "line": 1838,
+            "line": 1832,
             "message": "`__private-impl-Drop-for-UnsafeOverwriteGuard-T-drop` has goals that proofs/ doesn't answer",
             "package": "pin-project-lite-0.2.19"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/pin-project-lite-0.2.19-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/pin-project-lite-0.2.19-proved/build.log"
       }
     },
     {
@@ -1198,8 +1339,14 @@
       "version": "1.0.6",
       "import": {
         "status": "ok",
-        "seconds": 1.5,
+        "seconds": 1.3,
         "packages": 1,
+        "resolved_packages": [
+          {
+            "name": "same-file",
+            "version": "1.0.6"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -1217,17 +1364,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 18.6,
+        "seconds": 27.8,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/same-file-1.0.6/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/same-file-1.0.6/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 29.3,
+        "seconds": 39.7,
         "categories": [
           "unsupported-macro"
         ],
@@ -1244,7 +1391,7 @@
             "package": "same-file-1.0.6"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/same-file-1.0.6-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/same-file-1.0.6-proved/build.log"
       }
     },
     {
@@ -1252,7 +1399,7 @@
       "version": "0.4.12",
       "import": {
         "status": "ok",
-        "seconds": 1.0,
+        "seconds": 1.6,
         "packages": 1,
         "resolved_packages": [
           {
@@ -1277,17 +1424,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 26.0,
+        "seconds": 29.5,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/slab-0.4.12/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/slab-0.4.12/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 11.3,
+        "seconds": 42.8,
         "categories": [
           "proof-failure"
         ],
@@ -1339,7 +1486,7 @@
             "package": "slab-0.4.12"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/slab-0.4.12-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/slab-0.4.12-proved/build.log"
       }
     },
     {
@@ -1349,6 +1496,16 @@
         "status": "ok",
         "seconds": 1.1,
         "packages": 2,
+        "resolved_packages": [
+          {
+            "name": "cfg-if",
+            "version": "1.0.5"
+          },
+          {
+            "name": "thread_local",
+            "version": "1.1.10"
+          }
+        ],
         "adapted": true,
         "adaptations": [
           {
@@ -1366,17 +1523,17 @@
       "unproved": {
         "status": "accepted",
         "exit_code": 0,
-        "seconds": 14.9,
+        "seconds": 28.0,
         "categories": [],
         "packages": [],
         "root_blocked": false,
         "diagnostics": [],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/thread_local-1.1.10/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/thread_local-1.1.10/build.log"
       },
       "proved": {
         "status": "failed",
         "exit_code": 1,
-        "seconds": 25.4,
+        "seconds": 45.6,
         "categories": [
           "proof-failure"
         ],
@@ -1533,7 +1690,7 @@
             "package": "thread_local-1.1.10"
           }
         ],
-        "log": "_tmp/compat-benchmark-adapted/workspaces/thread_local-1.1.10-proved/build.log"
+        "log": "out/compat-refresh-2026-12-31/adapted/workspaces/thread_local-1.1.10-proved/build.log"
       }
     }
   ]

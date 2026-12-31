@@ -1,6 +1,6 @@
 {
   "schema": "definitely-proved.rattle-port-crosswalk.v1",
-  "generated_at": "2026-12-26T12:08:35+00:00",
+  "generated_at": "2026-12-31T06:00:05+00:00",
   "method": {
     "projects_snapshot": "internal/research/rattle-ecosystem/projects.json",
     "matching": "confirmed: exact repository name <crate>-rattle (case-insensitive, hyphen/underscore preserved); candidate: description naming the exact Rust crate without the repo-name shape; Nix build flakes excluded",

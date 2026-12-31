@@ -1,7 +1,8 @@
 # Rattle port strength probe — public report
 
 This directory publishes the sanitized results of a semantic-mutation probe against nine
-third-party Rattle ports, run with the public `dp strength` runner on 2026-12-26.
+third-party Rattle ports, run with the public `dp strength` runner on 2026-12-26; refreshed
+2026-12-31 with the same port commits.
 
 - `report.json` — per-port commit, target, mutation id, function, description, status,
   diagnostic reason, structured per-goal `witnesses` metadata for counterexamples, full-log
@@ -65,7 +66,7 @@ fail; none survived, and there were no compile errors, timeouts, or tool errors.
 | `hex-rattle` | `2d82edd` | 2/2 failed proof checking | 2 proof rejected | proof rejected |
 | `ipnet-rattle` | `bf79dcf` | 2/2 failed proof checking | 1 counterexample, 1 proof rejected | survived |
 | `rustc-hash-rattle` | `c048b90` | 2/2 failed proof checking | 1 proof rejected, 1 inconclusive | proof rejected |
-| `strsim-rattle` | `953c743` | 2/2 failed proof checking | 1 counterexample, 1 proof rejected | inconclusive |
+| `strsim-rattle` | `953c743` | 2/2 failed proof checking | 1 counterexample, 1 proof rejected | counterexample |
 | `utf8parse-rattle` | `990b828` | 2/2 failed proof checking | 1 counterexample, 1 inconclusive | survived |
 | **Total** | | **18/18 failed proof checking** | **5 counterexample, 8 proof rejected, 5 inconclusive** | **3 survived, 6 rejected** |
 

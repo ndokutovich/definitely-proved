@@ -1,6 +1,6 @@
 # Rust → Rattle compatibility benchmark
 
-Generated: 2026-12-25T05:52:00.913865+00:00. Method: `dp import` on the top 16 crates.io
+Generated: 2026-12-31T05:46:07.866499+00:00. Method: `dp import` on the top 16 crates.io
 crates (fixed list in `benchmarks/rust-rattle-compatibility/adapted-crates.json`), generated Bazel packages from original `.rs`
 sources, unproved Rattle build in WSL with pinned Rattle, then proved build for crates whose
 unproved build was accepted; failures classified by `dp import --diagnose-log`.

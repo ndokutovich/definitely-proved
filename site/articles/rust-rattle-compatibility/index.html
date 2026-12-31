@@ -79,7 +79,7 @@
       <p>
         A dependency-free crate in this experiment was about <strong>13 times more likely</strong> to
         compile unproved than a crate with dependencies (38.5% vs 2.9%). The other dominant signal is
-        in the failure graph: of the 147 failed unchanged multi-package builds, <strong>138 had no
+        in the failure graph: of the 147 failed unchanged multi-package builds, <strong>134 had no
         root crate among the diagnosed blocking packages</strong>. Diagnostics are not proof that the
         root crate would compile after fixing its dependencies, but they show where the barrier is.
       </p>
@@ -166,7 +166,7 @@
         <code>windows-targets</code>; the adapted bucket adds five more dependency builds
         (<code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
         <code>libloading</code>, <code>thread_local</code>), for <strong>10 total</strong>. Of the 147
-        failed unchanged multi-package builds, 138 had no root crate among the diagnosed blocking
+        failed unchanged multi-package builds, 134 had no root crate among the diagnosed blocking
         packages: the dependency graph itself blocked them. Ten of the 33 proved results are Windows
         target packages; excluding the 12 <code>windows*</code> crates leaves 23/288 proved and 45/288
         unproved accepted. The non-platform slice is the more honest view of portable Rust code
@@ -176,25 +176,26 @@
       <h3>Unproved blocker categories (crates affected)</h3>
       <table>
         <tr><th>Category</th><th>Crates</th><th>What it represents</th></tr>
-        <tr><td><code>unresolved-name</code></td><td>38</td><td>missing items or macros in scope</td></tr>
-        <tr><td><code>unsized-type</code></td><td>35</td><td>unsized <code>str</code>/slice/<code>dyn</code> values or type parameters</td></tr>
+        <tr><td><code>unsized-type</code></td><td>42</td><td>unsized <code>str</code>/slice/<code>dyn</code> values or type parameters</td></tr>
+        <tr><td><code>unresolved-name</code></td><td>40</td><td>missing items or macros in scope</td></tr>
+        <tr><td><code>syntax-unsupported</code></td><td>39</td><td>unsupported keywords, attributes, and item shapes</td></tr>
         <tr><td><code>importer-blocked-dependency</code></td><td>30</td><td>proc-macro package blocked or not materialized</td></tr>
-        <tr><td><code>syntax-unsupported</code></td><td>26</td><td>unsupported keywords, attributes, and item shapes</td></tr>
-        <tr><td><code>union-unsupported</code></td><td>21</td><td>Rust unions are not supported yet</td></tr>
+        <tr><td><code>union-unsupported</code></td><td>25</td><td>Rust unions are not supported yet</td></tr>
         <tr><td><code>importer_blocker</code></td><td>20</td><td>root package is a proc-macro or otherwise unsupported library shape</td></tr>
-        <tr><td><code>other</code></td><td>16</td><td>uncategorised dialect diagnostics</td></tr>
+        <tr><td><code>other</code></td><td>20</td><td>uncategorised dialect diagnostics</td></tr>
+        <tr><td><code>trait-resolution</code></td><td>20</td><td>missing trait impls or unsatisfied bounds</td></tr>
+        <tr><td><code>generic-const</code></td><td>17</td><td>const values depending on generic parameters</td></tr>
         <tr><td><code>drop-bound-unsupported</code></td><td>15</td><td>Rust-dialect drop/ownership model differences</td></tr>
-        <tr><td><code>generic-const</code></td><td>15</td><td>const values depending on generic parameters</td></tr>
-        <tr><td><code>trait-resolution</code></td><td>14</td><td>missing trait impls or unsatisfied bounds</td></tr>
-        <tr><td><code>unsupported-attribute</code></td><td>14</td><td>attributes Rattle does not understand</td></tr>
+        <tr><td><code>unsized-pointer-cast</code></td><td>15</td><td>casts involving unsized pointer types</td></tr>
+        <tr><td><code>unsupported-attribute</code></td><td>15</td><td>attributes Rattle does not understand</td></tr>
         <tr><td><code>final-trait-method-override</code></td><td>12</td><td>overrides of final/provided trait methods</td></tr>
         <tr><td><code>unsafe-required</code></td><td>12</td><td>extern/FFI or unsafe surface not in the safe subset</td></tr>
       </table>
       <p class="note">
         Categories overlap per crate; a crate can have more than one blocker. The proved pass adds
-        its own failures: 13 proof failures, 3 unresolved-name failures, 2 auto-trait/Send-Sync
-        limitations, 2 other failures, 1 test-module file-resolution issue, 1 unclassified failure,
-        1 union-unsupported failure, and 1 unsupported-macro failure.
+        its own failures: 12 proof failures, 4 unresolved-name failures, 2 auto-trait/Send-Sync
+        limitations, 3 other failures, 1 unclassified failure, 1 union-unsupported failure, and
+        1 unsupported-macro failure.
       </p>
 
       <h3>Packages blocking the most crates</h3>
@@ -202,11 +203,11 @@
         <tr><th>Blocking package</th><th>Crates</th><th>Samples</th></tr>
         <tr><td><code>pin-project-lite 0.2.19</code></td><td>15</td><td><code>axum-core</code>, <code>event-listener</code>, <code>futures-executor</code>, <code>h2</code>, <code>http-body-util</code>, <code>hyper</code>, <code>hyper-rustls</code>, <code>hyper-util</code> …</td></tr>
         <tr><td><code>displaydoc 0.2.7</code></td><td>10</td><td><code>icu_collections</code>, <code>icu_locale_core</code>, <code>icu_normalizer</code>, <code>icu_properties</code>, <code>icu_provider</code>, <code>idna</code>, <code>idna_adapter</code>, <code>tinystr</code> …</td></tr>
+        <tr><td><code>itoa 1.0.19</code></td><td>10</td><td><code>http</code>, <code>http-body</code>, <code>http-body-util</code>, <code>hyper</code>, <code>hyper-rustls</code>, <code>hyper-util</code>, <code>itoa</code>, <code>serde_json</code> …</td></tr>
         <tr><td><code>libc 0.2.192</code></td><td>10</td><td><code>errno</code>, <code>getrandom</code>, <code>is_terminal_polyfill</code>, <code>jobserver</code>, <code>libc</code>, <code>nix</code>, <code>num_cpus</code>, <code>ring</code> …</td></tr>
-        <tr><td><code>itoa 1.0.19</code></td><td>6</td><td><code>http</code>, <code>http-body</code>, <code>hyper-util</code>, <code>itoa</code>, <code>serde_json</code>, <code>serde_urlencoded</code></td></tr>
-        <tr><td><code>memchr 2.8.4</code></td><td>6</td><td><code>aho-corasick</code>, <code>memchr</code>, <code>nom</code>, <code>quick-xml</code>, <code>regex</code>, <code>regex-automata</code></td></tr>
-        <tr><td><code>serde_core 1.0.230</code></td><td>6</td><td><code>serde</code>, <code>serde_core</code>, <code>serde_json</code>, <code>serde_spanned</code>, <code>serde_urlencoded</code>, <code>toml</code></td></tr>
-        <tr><td><code>zeroize 1.9.2</code></td><td>6</td><td><code>rustls-native-certs</code>, <code>rustls-pemfile</code>, <code>rustls-pki-types</code>, <code>rustls-webpki</code>, <code>tokio-rustls</code>, <code>zeroize</code></td></tr>
+        <tr><td><code>futures-core 0.3.34</code></td><td>9</td><td><code>axum-core</code>, <code>futures-channel</code>, <code>futures-core</code>, <code>futures-executor</code>, <code>h2</code>, <code>http-body-util</code>, <code>hyper-rustls</code>, <code>tokio-stream</code></td></tr>
+        <tr><td><code>memchr 2.8.4</code></td><td>9</td><td><code>addr2line</code>, <code>aho-corasick</code>, <code>backtrace</code>, <code>memchr</code>, <code>nom</code>, <code>object</code>, <code>quick-xml</code>, <code>regex</code></td></tr>
+        <tr><td><code>zeroize 1.9.2</code></td><td>7</td><td><code>rustls</code>, <code>rustls-native-certs</code>, <code>rustls-pemfile</code>, <code>rustls-pki-types</code>, <code>rustls-webpki</code>, <code>tokio-rustls</code>, <code>zeroize</code></td></tr>
       </table>
       <p>
         This ranking is the practical output of the experiment: fixing one high-leverage dialect gap or
@@ -297,7 +298,7 @@
       <h2>What comes next</h2>
       <ul>
         <li>Keep publishing <code>unchanged</code>, <code>automatically adapted</code>, and <code>manually ported</code> results separately; the 300-crate snapshot is now the baseline.</li>
-        <li>Start with the highest-leverage dependency blockers: <code>pin-project-lite</code> (15 crates), <code>displaydoc</code> (10), <code>libc</code> (10), and <code>itoa</code>/<code>memchr</code>/<code>serde_core</code>/<code>zeroize</code> (6 each). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
+        <li>Start with the highest-leverage dependency blockers: <code>pin-project-lite</code> (15 crates), <code>displaydoc</code>/<code>itoa</code>/<code>libc</code> (10 each), <code>futures-core</code>/<code>memchr</code> (9 each), and <code>zeroize</code> (7). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
         <li>Attack language gaps behind them: unresolved names, unsized types, proc-macro importer blockers, unions, macro-expanded modules, and final-trait-method overrides.</li>
         <li>Reduce proved blockers: proof failures are now the largest proved-pass category (13 crates).</li>
         <li>Try calling more accepted APIs from a Rattle app before claiming broader callability.</li>

@@ -22,7 +22,7 @@
     "with_dependencies_total": 170,
     "with_dependencies_unproved": 5,
     "multi_package_failures": 147,
-    "multi_package_without_root_blocker": 138,
+    "multi_package_without_root_blocker": 134,
     "api_calls_verified": 20
   },
   "ports": {

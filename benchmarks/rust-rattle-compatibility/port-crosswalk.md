@@ -1,6 +1,6 @@
 # Rattle port crosswalk
 
-Generated: 2026-12-26T12:08:35+00:00. Source snapshot: `internal/research/rattle-ecosystem/projects.json`.
+Generated: 2026-12-31T06:00:05+00:00. Source snapshot: `internal/research/rattle-ecosystem/projects.json`.
 
 This maps crates in our 300-crate benchmark and registry to independent public Rattle port
 repositories. A port is a rewrite/proof project, not an upstream contract; presence of a port

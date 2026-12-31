@@ -172,7 +172,7 @@ const articleMarkers = {
     "Rattle Compatibility Index",
     "unsized-type",
     "union-unsupported",
-    "serde_core",
+    "futures-core",
     "const_eval = True",
   ],
   "articles/adaptation-rules/index.html": [

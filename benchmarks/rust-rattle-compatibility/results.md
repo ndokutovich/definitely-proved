@@ -1,6 +1,6 @@
 # Rust → Rattle compatibility benchmark
 
-Generated: 2026-12-25T05:52:00.919766+00:00. Method: `dp import` on the top 300 crates.io
+Generated: 2026-12-31T05:40:45.598406+00:00. Method: `dp import` on the top 300 crates.io
 crates (fixed list in `benchmarks/rust-rattle-compatibility/crates-300.json`), generated Bazel packages from original `.rs`
 sources, unproved Rattle build in WSL with pinned Rattle, then proved build for crates whose
 unproved build was accepted; failures classified by `dp import --diagnose-log`.
@@ -11,7 +11,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 - Unproved build accepted: **55/300**
 - Proved build accepted: **33/300**
 - Unproved failures: 225, blockers: 20, timeouts: 0
-- Root vs dependency attribution (failed/blocked/timeout): {'root': 107, 'dependency': 138, 'unknown': 0}
+- Root vs dependency attribution (failed/blocked/timeout): {'root': 111, 'dependency': 134, 'unknown': 0}
 
 ### Compatibility by dependency graph and platform
 
@@ -21,7 +21,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | With dependencies (`>1` imported packages) | 170 | 5 | 1 |
 | Non-platform (excluding `windows*`) | 288 | 45 | 23 |
 
-- Multi-package unproved failures: 147; without a root-package blocker: 138.
+- Multi-package unproved failures: 147; without a root-package blocker: 134.
 - The only accepted crate with dependencies: crc32fast, utf8_iter, want, wasm-bindgen-shared, windows-targets.
 
 ### Published buckets
@@ -36,37 +36,35 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 
 | Category | Crates |
 |---|---:|
-| `unresolved-name` | 38 |
-| `unsized-type` | 35 |
+| `unsized-type` | 42 |
+| `unresolved-name` | 40 |
+| `syntax-unsupported` | 39 |
 | `importer-blocked-dependency` | 30 |
-| `syntax-unsupported` | 26 |
-| `union-unsupported` | 21 |
+| `union-unsupported` | 25 |
 | `importer_blocker` | 20 |
-| `other` | 16 |
+| `other` | 20 |
+| `trait-resolution` | 20 |
+| `generic-const` | 17 |
 | `drop-bound-unsupported` | 15 |
-| `generic-const` | 15 |
-| `trait-resolution` | 14 |
-| `unsupported-attribute` | 14 |
+| `unsized-pointer-cast` | 15 |
+| `unsupported-attribute` | 15 |
 | `final-trait-method-override` | 12 |
 | `unsafe-required` | 12 |
-| `unsized-pointer-cast` | 8 |
 | `unsupported-macro` | 7 |
 | `dependent-error` | 6 |
 | `macro-module` | 6 |
 | `missing-method` | 6 |
-| `pointer-type-mismatch` | 3 |
+| `pointer-type-mismatch` | 4 |
 | `closure-type` | 1 |
-| `module-file-missing` | 1 |
 
 ### Proved blocker categories (crates affected)
 
 | Category | Crates |
 |---|---:|
-| `proof-failure` | 13 |
-| `unresolved-name` | 3 |
+| `proof-failure` | 12 |
+| `unresolved-name` | 4 |
+| `other` | 3 |
 | `auto-trait-unsupported` | 2 |
-| `other` | 2 |
-| `module-file-missing` | 1 |
 | `unclassified` | 1 |
 | `union-unsupported` | 1 |
 | `unsupported-macro` | 1 |
@@ -77,45 +75,45 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 |---|---:|---|
 | `pin-project-lite-0.2.19` | 15 | axum-core, event-listener, futures-executor, h2, http-body-util, hyper, hyper-rustls, hyper-util |
 | `displaydoc-0.2.7` | 10 | icu_collections, icu_locale_core, icu_normalizer, icu_properties, icu_provider, idna, idna_adapter, tinystr |
+| `itoa-1.0.19` | 10 | http, http-body, http-body-util, hyper, hyper-rustls, hyper-util, itoa, serde_json |
 | `libc-0.2.192` | 10 | errno, getrandom, is_terminal_polyfill, jobserver, libc, nix, num_cpus, ring |
-| `itoa-1.0.19` | 6 | http, http-body, hyper-util, itoa, serde_json, serde_urlencoded |
-| `memchr-2.8.4` | 6 | aho-corasick, memchr, nom, quick-xml, regex, regex-automata |
+| `futures-core-0.3.34` | 9 | axum-core, futures-channel, futures-core, futures-executor, h2, http-body-util, hyper-rustls, tokio-stream |
+| `memchr-2.8.4` | 9 | addr2line, aho-corasick, backtrace, memchr, nom, object, quick-xml, regex |
+| `zeroize-1.9.2` | 7 | rustls, rustls-native-certs, rustls-pemfile, rustls-pki-types, rustls-webpki, tokio-rustls, zeroize |
+| `bytes-1.12.2` | 6 | bytes, http, http-body, hyper, hyper-util, tower-http |
+| `crossbeam-utils-0.8.23` | 6 | crossbeam-channel, crossbeam-deque, crossbeam-epoch, crossbeam-utils, rayon, rayon-core |
+| `log-0.4.35` | 6 | env_logger, hyper-rustls, log, mio, tokio-rustls, tracing-log |
 | `serde_core-1.0.230` | 6 | serde, serde_core, serde_json, serde_spanned, serde_urlencoded, toml |
-| `zeroize-1.9.2` | 6 | rustls-native-certs, rustls-pemfile, rustls-pki-types, rustls-webpki, tokio-rustls, zeroize |
-| `crossbeam-utils-0.8.23` | 5 | crossbeam-channel, crossbeam-deque, crossbeam-epoch, crossbeam-utils, rayon-core |
+| `anstyle-parse-1.0.1` | 5 | anstream, anstyle-parse, clap, clap_builder, env_logger |
 | `num-traits-0.2.19` | 5 | chrono, num-bigint, num-integer, num-traits, ordered-float |
 | `once_cell-1.21.4` | 5 | ahash, once_cell, tempfile, tokio-rustls, tracing-log |
+| `proc-macro2-1.0.113` | 5 | darling_core, quote, syn, synstructure, wasm-bindgen-macro-support |
+| `smallvec-1.16.7` | 5 | addr2line, hyper-rustls, parking_lot, parking_lot_core, smallvec |
 | `typenum-1.20.1` | 5 | block-buffer, crypto-common, digest, sha1, typenum |
-| `log-0.4.35` | 4 | env_logger, log, mio, tracing-log |
+| `const-oid-0.10.3` | 4 | const-oid, pkcs8, sha2, spki |
 | `miniz_oxide-0.9.1` | 4 | backtrace, flate2, miniz_oxide, object |
-| `proc-macro2-1.0.107` | 4 | proc-macro2, quote, syn, synstructure |
-| `smallvec-1.16.7` | 4 | addr2line, parking_lot, parking_lot_core, smallvec |
+| `percent-encoding-2.3.2` | 4 | form_urlencoded, percent-encoding, serde_urlencoded, tower-http |
+| `anstream-1.0.1` | 3 | anstream, clap, env_logger |
 | `clap_lex-1.1.2` | 3 | clap, clap_builder, clap_lex |
-| `const-oid-0.10.3` | 3 | const-oid, pkcs8, spki |
 | `cpufeatures-0.3.2` | 3 | cpufeatures, rand, sha2 |
 | `either-1.19.0` | 3 | either, itertools, rayon |
 | `futures-sink-0.3.34` | 3 | futures-sink, h2, tokio-util |
 | `hashbrown-0.17.2` | 3 | indexmap, proc-macro-crate, toml_edit |
 | `lazy_static-1.5.1` | 3 | lazy_static, sharded-slab, tracing-subscriber |
-| `percent-encoding-2.3.2` | 3 | form_urlencoded, percent-encoding, serde_urlencoded |
-| `siphasher-1.0.5` | 3 | phf_generator, phf_shared, siphasher |
+| `phf_shared-0.14.0` | 3 | phf, phf_generator, phf_shared |
+| `siphasher-1.0.6` | 3 | phf, phf_generator, phf_shared |
 | `slab-0.4.12` | 3 | futures-executor, h2, slab |
-| `stable_deref_trait-1.2.1` | 3 | gimli, stable_deref_trait, yoke |
-| `subtle-2.6.1` | 3 | rustls, subtle, tokio-rustls |
-| `anstyle-parse-1.0.1` | 2 | anstream, anstyle-parse |
-| `bit-vec-0.10.2` | 2 | bit-set, bit-vec |
-| `bumpalo-3.20.4` | 2 | bumpalo, wasm-bindgen-macro-support |
 
 ## Matrix
 
 | Crate | Version | Deps | Unproved | Unproved blockers | Proved | Proved blockers |
 |---|---|---:|---|---|---|---|
-| `addr2line` | 0.27.1 | 19 | failed | syntax-unsupported, union-unsupported, unsized-type | — | — |
+| `addr2line` | 0.27.1 | 19 | failed | other, syntax-unsupported, union-unsupported, unsized-type | — | — |
 | `adler2` | 2.0.1 | 1 | accepted | — | accepted | — |
 | `ahash` | 0.8.17 | 6 | failed | final-trait-method-override | — | — |
 | `aho-corasick` | 1.1.5 | 2 | failed | union-unsupported | — | — |
 | `allocator-api2` | 0.2.22 | 1 | failed | unresolved-name | — | — |
-| `anstream` | 1.0.1 | 7 | failed | unsized-pointer-cast, unsized-type | — | — |
+| `anstream` | 1.0.1 | 7 | failed | syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
 | `anstyle` | 1.0.15 | 1 | accepted | — | failed | proof-failure |
 | `anstyle-parse` | 1.0.1 | 2 | failed | unsized-pointer-cast, unsized-type | — | — |
 | `anstyle-query` | 1.1.6 | 1 | accepted | — | accepted | — |
@@ -125,13 +123,13 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `atomic-waker` | 1.1.2 | 1 | accepted | — | failed | proof-failure |
 | `autocfg` | 1.5.2 | 1 | failed | syntax-unsupported | — | — |
 | `axum` | 0.8.9 | 46 | failed | importer-blocked-dependency | — | — |
-| `axum-core` | 0.5.6 | 12 | failed | drop-bound-unsupported, other, unresolved-name | — | — |
-| `backtrace` | 0.3.77 | 10 | failed | missing-method, unsized-type | — | — |
+| `axum-core` | 0.5.6 | 12 | failed | drop-bound-unsupported, other, trait-resolution, unresolved-name | — | — |
+| `backtrace` | 0.3.77 | 10 | failed | missing-method, union-unsupported, unsized-type | — | — |
 | `base64` | 0.23.1 | 1 | failed | unsupported-attribute | — | — |
 | `base64ct` | 1.8.3 | 1 | accepted | — | failed | other |
 | `bit-set` | 0.11.1 | 2 | failed | final-trait-method-override | — | — |
 | `bit-vec` | 0.10.2 | 1 | failed | final-trait-method-override | — | — |
-| `bitflags` | 2.13.2 | 1 | accepted | — | failed | module-file-missing |
+| `bitflags` | 2.13.2 | 1 | accepted | — | failed | other |
 | `block-buffer` | 0.12.3 | 3 | failed | dependent-error, generic-const | — | — |
 | `bumpalo` | 3.20.4 | 1 | failed | unresolved-name | — | — |
 | `byteorder` | 1.5.1 | 1 | accepted | — | failed | unresolved-name |
@@ -140,8 +138,8 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `cfg-if` | 1.0.5 | 1 | accepted | — | accepted | — |
 | `cfg_aliases` | 0.2.2 | 1 | accepted | — | accepted | — |
 | `chrono` | 0.4.46 | 3 | failed | generic-const | — | — |
-| `clap` | 4.6.10 | 11 | failed | unsized-type | — | — |
-| `clap_builder` | 4.6.10 | 10 | failed | unsized-type | — | — |
+| `clap` | 4.6.10 | 11 | failed | syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
+| `clap_builder` | 4.6.10 | 10 | failed | unsized-pointer-cast, unsized-type | — | — |
 | `clap_derive` | 4.6.9 | 6 | blocked | importer_blocker | — | — |
 | `clap_lex` | 1.1.2 | 1 | failed | unsized-type | — | — |
 | `colorchoice` | 1.0.6 | 1 | accepted | — | accepted | — |
@@ -167,21 +165,21 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `displaydoc` | 0.2.7 | 5 | blocked | importer_blocker | — | — |
 | `either` | 1.19.0 | 1 | failed | unsized-type | — | — |
 | `encoding_rs` | 0.8.44 | 6 | failed | importer-blocked-dependency | — | — |
-| `env_logger` | 0.11.13 | 17 | failed | syntax-unsupported | — | — |
+| `env_logger` | 0.11.13 | 17 | failed | syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
 | `equivalent` | 1.0.3 | 1 | accepted | — | accepted | — |
 | `errno` | 0.3.15 | 2 | failed | unsafe-required, unsupported-attribute | — | — |
 | `event-listener` | 5.4.2 | 3 | failed | drop-bound-unsupported | — | — |
 | `fastrand` | 2.5.0 | 1 | accepted | — | accepted | — |
 | `find-msvc-tools` | 0.1.18 | 1 | failed | unresolved-name | — | — |
 | `fixedbitset` | 0.5.9 | 1 | failed | final-trait-method-override | — | — |
-| `flate2` | 1.1.11 | 6 | failed | missing-method, trait-resolution, unsized-type | — | — |
+| `flate2` | 1.1.11 | 6 | failed | missing-method, other, trait-resolution, unsized-type | — | — |
 | `fnv` | 1.0.7 | 1 | accepted | — | accepted | — |
 | `foldhash` | 0.2.0 | 1 | failed | unresolved-name | — | — |
 | `form_urlencoded` | 1.2.3 | 2 | failed | pointer-type-mismatch, unsized-type | — | — |
 | `futures` | 0.3.34 | 16 | failed | importer-blocked-dependency | — | — |
 | `futures-channel` | 0.3.34 | 2 | failed | trait-resolution | — | — |
 | `futures-core` | 0.3.34 | 1 | failed | trait-resolution | — | — |
-| `futures-executor` | 0.3.34 | 6 | failed | drop-bound-unsupported, final-trait-method-override | — | — |
+| `futures-executor` | 0.3.34 | 6 | failed | drop-bound-unsupported, final-trait-method-override, trait-resolution, unsized-type | — | — |
 | `futures-io` | 0.3.34 | 1 | failed | trait-resolution | — | — |
 | `futures-macro` | 0.3.34 | 5 | blocked | importer_blocker | — | — |
 | `futures-sink` | 0.3.34 | 1 | failed | trait-resolution | — | — |
@@ -189,23 +187,23 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `futures-util` | 0.3.34 | 10 | failed | importer-blocked-dependency | — | — |
 | `generic-array` | 1.4.5 | 3 | failed | importer-blocked-dependency | — | — |
 | `getrandom` | 0.4.4 | 3 | failed | unsafe-required, unsupported-attribute | — | — |
-| `gimli` | 0.34.1 | 6 | failed | module-file-missing, other | — | — |
+| `gimli` | 0.34.1 | 6 | failed | other | — | — |
 | `glob` | 0.3.4 | 1 | failed | unsized-type | — | — |
 | `h2` | 0.4.21 | 18 | failed | drop-bound-unsupported, final-trait-method-override, trait-resolution | — | — |
 | `half` | 2.7.1 | 8 | failed | importer-blocked-dependency | — | — |
-| `hashbrown` | 0.17.2 | 4 | failed | closure-type | — | — |
+| `hashbrown` | 0.17.2 | 4 | failed | closure-type, unresolved-name | — | — |
 | `heck` | 0.5.0 | 1 | failed | unsized-type | — | — |
 | `hermit-abi` | 0.6.0 | 1 | failed | unsafe-required | — | — |
 | `hex` | 0.4.3 | 1 | accepted | — | failed | unresolved-name |
 | `hmac` | 0.13.0 | 8 | failed | unresolved-name | — | — |
-| `http` | 1.6.0 | 3 | failed | unsized-pointer-cast, unsized-type | — | — |
-| `http-body` | 1.1.0 | 4 | failed | unsized-pointer-cast, unsized-type | — | — |
-| `http-body-util` | 0.1.5 | 7 | failed | drop-bound-unsupported | — | — |
+| `http` | 1.6.0 | 3 | failed | syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
+| `http-body` | 1.1.0 | 4 | failed | syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
+| `http-body-util` | 0.1.5 | 7 | failed | drop-bound-unsupported, trait-resolution, unsized-pointer-cast, unsized-type | — | — |
 | `httparse` | 1.10.1 | 1 | failed | other, unsized-type | — | — |
 | `httpdate` | 1.0.4 | 1 | accepted | — | accepted | — |
-| `hyper` | 1.13.1 | 7 | failed | drop-bound-unsupported | — | — |
-| `hyper-rustls` | 0.27.11 | 38 | failed | drop-bound-unsupported | — | — |
-| `hyper-util` | 0.1.22 | 8 | failed | drop-bound-unsupported, unsized-pointer-cast, unsized-type | — | — |
+| `hyper` | 1.13.1 | 7 | failed | drop-bound-unsupported, syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
+| `hyper-rustls` | 0.27.11 | 39 | failed | drop-bound-unsupported, other, syntax-unsupported, trait-resolution, union-unsupported, unsized-pointer-cast, unsized-type | — | — |
+| `hyper-util` | 0.1.22 | 8 | failed | drop-bound-unsupported, syntax-unsupported, unsized-pointer-cast, unsized-type | — | — |
 | `iana-time-zone` | 0.1.65 | 1 | accepted | — | failed | proof-failure |
 | `icu_collections` | 2.4.0 | 17 | failed | importer-blocked-dependency | — | — |
 | `icu_locale_core` | 2.4.0 | 9 | failed | importer-blocked-dependency | — | — |
@@ -232,7 +230,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `litemap` | 0.8.3 | 1 | failed | unsized-type | — | — |
 | `lock_api` | 0.5.0 | 2 | failed | generic-const | — | — |
 | `log` | 0.4.35 | 1 | failed | syntax-unsupported | — | — |
-| `matchers` | 0.2.0 | 3 | failed | trait-resolution | — | — |
+| `matchers` | 0.2.0 | 3 | failed | syntax-unsupported | — | — |
 | `matchit` | 0.9.2 | 1 | accepted | — | failed | auto-trait-unsupported, proof-failure |
 | `memchr` | 2.8.4 | 1 | failed | union-unsupported | — | — |
 | `memoffset` | 0.9.1 | 1 | accepted | — | failed | union-unsupported |
@@ -248,18 +246,18 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `num-integer` | 0.1.47 | 2 | failed | generic-const | — | — |
 | `num-traits` | 0.2.19 | 1 | failed | generic-const | — | — |
 | `num_cpus` | 1.17.0 | 2 | failed | unsafe-required, unsupported-attribute | — | — |
-| `object` | 0.41.1 | 10 | failed | missing-method, trait-resolution, unsized-type | — | — |
+| `object` | 0.41.1 | 10 | failed | missing-method, other, trait-resolution, union-unsupported, unsized-type | — | — |
 | `once_cell` | 1.21.4 | 1 | failed | final-trait-method-override | — | — |
 | `openssl-probe` | 0.2.2 | 1 | failed | unresolved-name | — | — |
 | `ordered-float` | 5.5.1 | 2 | failed | generic-const | — | — |
-| `parking_lot` | 0.13.0 | 6 | failed | syntax-unsupported, union-unsupported | — | — |
+| `parking_lot` | 0.13.0 | 6 | failed | generic-const, syntax-unsupported, union-unsupported | — | — |
 | `parking_lot_core` | 0.10.0 | 3 | failed | syntax-unsupported, union-unsupported | — | — |
 | `paste` | 1.0.15 | 1 | blocked | importer_blocker | — | — |
 | `percent-encoding` | 2.3.2 | 1 | failed | pointer-type-mismatch, unsized-type | — | — |
 | `petgraph` | 0.8.3 | 7 | failed | importer-blocked-dependency | — | — |
-| `phf` | 0.14.0 | 3 | failed | syntax-unsupported | — | — |
+| `phf` | 0.14.0 | 3 | failed | syntax-unsupported, unresolved-name | — | — |
 | `phf_generator` | 0.14.0 | 4 | failed | syntax-unsupported, unresolved-name | — | — |
-| `phf_shared` | 0.14.0 | 2 | failed | unresolved-name | — | — |
+| `phf_shared` | 0.14.0 | 2 | failed | syntax-unsupported, unresolved-name | — | — |
 | `pin-project` | 1.2.0 | 6 | failed | importer-blocked-dependency | — | — |
 | `pin-project-internal` | 1.2.0 | 5 | blocked | importer_blocker | — | — |
 | `pin-project-lite` | 0.2.19 | 1 | failed | drop-bound-unsupported | — | — |
@@ -279,10 +277,10 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `quick-xml` | 0.43.0 | 2 | failed | union-unsupported | — | — |
 | `quote` | 1.0.47 | 3 | failed | unresolved-name | — | — |
 | `r-efi` | 7.2.0 | 1 | failed | other, union-unsupported | — | — |
-| `rand` | 0.10.5 | 7 | failed | unsupported-macro | — | — |
+| `rand` | 0.10.5 | 7 | failed | trait-resolution, unsupported-macro | — | — |
 | `rand_chacha` | 0.10.1 | 4 | failed | trait-resolution | — | — |
 | `rand_core` | 0.1.1 | 1 | failed | syntax-unsupported | — | — |
-| `rayon` | 1.12.0 | 6 | failed | unsized-type | — | — |
+| `rayon` | 1.12.0 | 6 | failed | union-unsupported, unsized-type | — | — |
 | `rayon-core` | 1.13.0 | 4 | failed | union-unsupported | — | — |
 | `redox_syscall` | 0.10.0 | 2 | failed | unresolved-name | — | — |
 | `regex` | 1.13.2 | 5 | failed | union-unsupported | — | — |
@@ -294,7 +292,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `rustc-hash` | 2.1.5 | 1 | accepted | — | accepted | — |
 | `rustc_version` | 0.4.1 | 2 | failed | unresolved-name | — | — |
 | `rustix` | 1.1.7 | 3 | failed | union-unsupported | — | — |
-| `rustls` | 0.24.0-dev.4 | 9 | failed | drop-bound-unsupported, unresolved-name | — | — |
+| `rustls` | 0.24.0-dev.4 | 9 | failed | drop-bound-unsupported, syntax-unsupported, unresolved-name | — | — |
 | `rustls-native-certs` | 0.8.5 | 4 | failed | unresolved-name | — | — |
 | `rustls-pemfile` | 2.2.0 | 3 | failed | unresolved-name | — | — |
 | `rustls-pki-types` | 1.16.0 | 2 | failed | unresolved-name | — | — |
@@ -312,7 +310,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `serde_spanned` | 1.1.3 | 2 | failed | macro-module | — | — |
 | `serde_urlencoded` | 0.7.1 | 7 | failed | macro-module, pointer-type-mismatch, unsized-pointer-cast, unsized-type | — | — |
 | `sha1` | 0.10.7 | 8 | failed | dependent-error, generic-const | — | — |
-| `sha2` | 0.11.3 | 9 | failed | unsupported-macro | — | — |
+| `sha2` | 0.11.3 | 9 | failed | unsized-type, unsupported-macro | — | — |
 | `sharded-slab` | 0.1.7 | 2 | failed | unresolved-name | — | — |
 | `shlex` | 2.0.1 | 1 | failed | missing-method | — | — |
 | `signal-hook-registry` | 1.4.9 | 3 | failed | unsafe-required, unsupported-attribute | — | — |
@@ -346,21 +344,21 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `tinyvec_macros` | 0.1.1 | 1 | accepted | — | accepted | — |
 | `tokio` | 1.55.0 | 2 | failed | drop-bound-unsupported | — | — |
 | `tokio-macros` | 2.7.2 | 5 | blocked | importer_blocker | — | — |
-| `tokio-rustls` | 0.26.6 | 13 | failed | drop-bound-unsupported, final-trait-method-override, other, unresolved-name | — | — |
-| `tokio-stream` | 0.1.19 | 4 | failed | drop-bound-unsupported | — | — |
+| `tokio-rustls` | 0.26.6 | 13 | failed | drop-bound-unsupported, final-trait-method-override, other, syntax-unsupported, unresolved-name | — | — |
+| `tokio-stream` | 0.1.19 | 4 | failed | drop-bound-unsupported, trait-resolution | — | — |
 | `tokio-util` | 0.7.20 | 6 | failed | drop-bound-unsupported, trait-resolution | — | — |
 | `toml` | 1.2.3+spec-1.1.0 | 7 | failed | macro-module | — | — |
 | `toml_datetime` | 1.1.3+spec-1.1.0 | 1 | accepted | — | accepted | — |
 | `toml_edit` | 0.25.22+spec-1.1.0 | 8 | failed | unsized-type | — | — |
 | `tower` | 0.5.3 | 3 | failed | trait-resolution | — | — |
-| `tower-http` | 0.7.1 | 9 | failed | drop-bound-unsupported | — | — |
+| `tower-http` | 0.7.1 | 9 | failed | drop-bound-unsupported, pointer-type-mismatch, syntax-unsupported, trait-resolution, unsized-pointer-cast, unsized-type | — | — |
 | `tower-layer` | 0.3.3 | 1 | failed | trait-resolution | — | — |
 | `tower-service` | 0.3.3 | 1 | accepted | — | accepted | — |
 | `tracing` | 0.1.45 | 8 | failed | importer-blocked-dependency | — | — |
 | `tracing-attributes` | 0.1.32 | 5 | blocked | importer_blocker | — | — |
 | `tracing-core` | 0.1.37 | 1 | failed | syntax-unsupported | — | — |
 | `tracing-log` | 0.2.0 | 4 | failed | final-trait-method-override, syntax-unsupported | — | — |
-| `tracing-subscriber` | 0.3.24 | 11 | failed | unresolved-name | — | — |
+| `tracing-subscriber` | 0.3.24 | 11 | failed | generic-const, unresolved-name, unsupported-attribute | — | — |
 | `try-lock` | 0.2.5 | 1 | accepted | — | failed | proof-failure |
 | `typenum` | 1.20.1 | 1 | failed | dependent-error, generic-const | — | — |
 | `unicode-bidi` | 0.3.18 | 1 | failed | syntax-unsupported | — | — |
@@ -377,7 +375,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `vcpkg` | 0.2.15 | 1 | failed | unresolved-name | — | — |
 | `version_check` | 0.9.5 | 1 | failed | unresolved-name | — | — |
 | `walkdir` | 3.1.1 | 3 | failed | syntax-unsupported | — | — |
-| `want` | 0.3.2 | 2 | accepted | — | failed | proof-failure |
+| `want` | 0.3.2 | 2 | accepted | — | failed | unresolved-name |
 | `wasi` | 0.14.7+wasi-0.2.4 | 4 | failed | unsupported-attribute | — | — |
 | `wasm-bindgen` | 0.2.130 | 10 | failed | importer-blocked-dependency | — | — |
 | `wasm-bindgen-macro` | 0.2.130 | 8 | blocked | importer_blocker | — | — |
@@ -399,7 +397,7 @@ unproved build was accepted; failures classified by `dp import --diagnose-log`.
 | `windows_x86_64_msvc` | 0.53.1 | 1 | accepted | — | accepted | — |
 | `winnow` | 1.0.5 | 1 | failed | syntax-unsupported | — | — |
 | `writeable` | 0.6.4 | 1 | failed | other | — | — |
-| `yoke` | 0.8.4 | 3 | failed | other | — | — |
+| `yoke` | 0.8.4 | 3 | failed | other, syntax-unsupported | — | — |
 | `yoke-derive` | 0.8.4 | 6 | blocked | importer_blocker | — | — |
 | `zerocopy` | 0.8.66 | 1 | failed | union-unsupported | — | — |
 | `zerocopy-derive` | 0.8.66 | 5 | blocked | importer_blocker | — | — |

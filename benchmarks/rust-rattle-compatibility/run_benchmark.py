@@ -94,11 +94,16 @@ def run_build(bazel: str, rattle_dir: str, disk_cache: str, workdir: pathlib.Pat
     finally:
         subprocess.run([bazel, "clean", "--expunge"], cwd=str(workdir),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    resolved_log = log_path.resolve()
+    try:
+        log_ref = str(resolved_log.relative_to(ROOT.resolve())).replace("\\", "/")
+    except ValueError:
+        log_ref = str(resolved_log)
     return {
         "status": status,
         "exit_code": exit_code,
         "seconds": round(time.monotonic() - started, 1),
-        "log": str(log_path.resolve().relative_to(ROOT.resolve())).replace("\\", "/") if log_path.is_file() else None,
+        "log": log_ref if log_path.is_file() else None,
     }
 
 

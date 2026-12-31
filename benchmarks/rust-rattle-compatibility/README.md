@@ -48,7 +48,8 @@ fixed input list, raw results, adapted follow-up, and scripts used to produce th
 6. For the automatically adapted bucket, rerun `adapted-crates.json` with `--adapt`. Rules are
    version-pinned, deterministic, generated-copy-only, and recorded under `adaptations` in import
    reports; no public API is removed and no build script or proc-macro is emulated.
-7. Write `results.json` + `results.md`, then run `render_site.py` to update the public page data.
+7. Run `combine_results.py` to merge the adapted bucket and combined scoreboard into `results.json`
+   and `results.md`, then run `render_site.py` to update the public page data.
 
 ## Results snapshot (300 crates)
 
@@ -62,7 +63,7 @@ fixed input list, raw results, adapted follow-up, and scripts used to produce th
 - Manually ported: **0** counted (kept separate by policy)
 - Dependency split (unchanged): dependency-free 130 total (50 unproved / 32 proved); with
   dependencies 170 total (5 unproved / 1 proved); non-platform excluding 12 `windows*` crates 288
-  total (45 unproved / 23 proved); multi-package unproved failures 147, of which 138 had no
+  total (45 unproved / 23 proved); multi-package unproved failures 147, of which 134 had no
   root-package blocker
 
 Adapted crates: `anstyle-parse 1.0.1`, `bit-set 0.11.1`, `bit-vec 0.10.2`, `form_urlencoded 1.2.3`,
@@ -84,11 +85,12 @@ Dependency-build blocklist for the combined scoreboard: unchanged — `crc32fast
 `want`, `wasm-bindgen-shared`, `windows-targets`; adapted — `anstyle-parse`, `bit-set`,
 `form_urlencoded`, `libloading`, `thread_local`.
 
-Top unchanged blocker categories (crates affected): `unresolved-name` (38), `unsized-type` (35),
-`importer-blocked-dependency` (30), `syntax-unsupported` (26), `union-unsupported` (21),
-`importer_blocker` (20), `drop-bound-unsupported` (15), `generic-const` (15), `trait-resolution`
-(14), `unsupported-attribute` (14). Top blocking packages: `pin-project-lite` (15), `displaydoc`
-(10), `libc` (10), `itoa` (6), `memchr` (6), `serde_core` (6), `zeroize` (6).
+Top unchanged blocker categories (crates affected): `unsized-type` (42), `unresolved-name` (40),
+`syntax-unsupported` (39), `importer-blocked-dependency` (30), `union-unsupported` (25),
+`importer_blocker` (20), `other` (20), `trait-resolution` (20), `generic-const` (17),
+`drop-bound-unsupported` (15), `unsized-pointer-cast` (15), `unsupported-attribute` (15). Top
+blocking packages: `pin-project-lite` (15), `displaydoc` (10), `itoa` (10), `libc` (10),
+`futures-core` (9), `memchr` (9), `zeroize` (7).
 
 ## Run it
 

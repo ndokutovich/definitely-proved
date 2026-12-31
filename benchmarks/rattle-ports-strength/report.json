@@ -1,16 +1,16 @@
 {
   "schema": "definitely-proved.port-strength-report.v2",
-  "date": "2026-12-26",
+  "date": "2026-12-31",
   "method": "dp strength --workspace on shallow clones of nine public Rattle ports; baseline proved first, then one declared source replacement per mutant in an isolated sibling copy. Semantic mutants are wrong implementations; equivalent controls are behavior-preserving rewrites.",
   "toolchain": {
     "bazel": "bazel 9.3.1",
     "bootstrap": "full bootstrap stages 0-5: Cargo-built AnTT -> reference stage1 -> stage2 full compiler -> dev stage3 -> O3 stage4 and stage5; stage4 and stage5 matched byte for byte and build/rattle is stage5",
-    "cargo": "cargo 1.93.1 (083ac5135 2025-12-15)",
+    "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
     "rattle_binary": "build/rattle",
     "rattle_binary_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
     "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
     "rattle_repo": "https://github.com/anthropics/rattle",
-    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+    "rustc": "rustc 1.99.0-nightly (d453bdd8f 2026-08-14)"
   },
   "status_meaning": {
     "counterexample": "Rattle displayed a concrete witness or goal-failure assignment.",
@@ -39,14 +39,14 @@
     },
     "controls": {
       "total": 9,
-      "counterexample": 0,
+      "counterexample": 1,
       "proof_rejected": 4,
-      "proof_inconclusive": 2,
+      "proof_inconclusive": 1,
       "survived": 3,
       "compile_error": 0,
       "timeout": 0,
       "tool_error": 0,
-      "counterexample_confirmed": 0,
+      "counterexample_confirmed": 1,
       "counterexample_candidate": 0,
       "proof_failures": 6
     }
@@ -154,7 +154,7 @@
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "108e483310cbaee842bf5b6d692245a4345119babad2d01f55b89edacfe9e65d"
+          "log_sha256": "468a6318e5f6ca31b32cf2ed73f5f307442ccd1a3ff18d2da3d10a889dcd56b4"
         },
         {
           "id": "chunk_wrong_modulus",
@@ -167,7 +167,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "e8256847834f304765126c0ad6685e4b55aabd6feac698e4863475c0567503a6"
+          "log_sha256": "61ce1a050902a59854fe297f649f67cf7cccce324b966ed2c65d649dfe4446d6"
         },
         {
           "id": "control_add_operands_commuted",
@@ -180,7 +180,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "e0be812d66d9c88edb7313c543736fc68d95345b3fe0d6d9bcc2f0e097522e6e"
+          "log_sha256": "07256ddac0f9321878c1a4360c48c2e863e6df0cdd4b9d930a92da400e0a0c7e"
         }
       ]
     },
@@ -241,7 +241,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "d4d4710edd9a8733d8d78e99f174342151b7ccc921669ab44ccff7d6198221d7"
+          "log_sha256": "25caaef5670937ab0e3806c0f4e029a091d5825b4b163ad861eb3bd6c501abbb"
         },
         {
           "id": "swap_all_is_noop",
@@ -254,7 +254,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "70c2b3aa38935e9963557f1e4fdd538d2d80789bbd4edc96a69e81823d100bf0"
+          "log_sha256": "992fbc82b400afc6b2a1b6303bc44d59bbcba9ce56b9a04f4b6a520e56101115"
         },
         {
           "id": "control_alpha_rename_swap_loop",
@@ -267,7 +267,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "2013b6e0fdb95b94594121115a45f3607311581345bba9f5dc894f91f25a9af5"
+          "log_sha256": "217345a9243ca0a1e77cfedc7740d462b864baa99cf50942f8755bd9198ada40"
         }
       ]
     },
@@ -328,7 +328,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "dcbc9518d73a15be35dd88d5f7712d9507d6d2ef16f24636c3f2e99cfcfc1214"
+          "log_sha256": "768408ada26bf54f2dbc37ab7096c47b95532d6a22386b89041b01530ebfb101"
         },
         {
           "id": "default_wrong_offset",
@@ -357,7 +357,7 @@
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "aea38666971398333aa41f1658911636aec37f6598bf6d2b909de90ce10612f6"
+          "log_sha256": "7c8983b4af70bc32994f4207285cd3842512edbff10c18469a4713da35ab7571"
         },
         {
           "id": "control_xor_operands_commuted",
@@ -370,7 +370,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "5c1f1b60f5ed8810a15ac54cdcf15b264c6f247fe55a823af29c7b9eaa0e4c24"
+          "log_sha256": "bb21c77c3616929ee063d578016558e695627161e081eb10ff60f673facfcbc2"
         }
       ]
     },
@@ -431,7 +431,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "2bff5d56940ae1cdd0ef5f9e9b4c7285653855bdd1fa6e915f1b5942afd1a311"
+          "log_sha256": "d390249196d467c03ee514566c9a94bc5c84f37814de1300912b6e006b3fbcfe"
         },
         {
           "id": "word_wrong_endian",
@@ -444,7 +444,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "b0dd6a2b287daffd9501d1abcd4a82af361998d558a079fd2ba45511e3bf91f7"
+          "log_sha256": "17b246643a3510f43fef5e35e6fbb0eedca9cbf90bceb5900254e2659617d5d0"
         },
         {
           "id": "control_xor_halves_commuted",
@@ -457,7 +457,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "7e2fcbd8dd2dbb3a83d955a997efb5f2fe7559faaf672a33f7e217b51fb57c7b"
+          "log_sha256": "9acd07bbc3af38ae2110d1de55e3a0f9ecf553a56ab5a06dacd0f125c77530aa"
         }
       ]
     },
@@ -518,7 +518,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "905e6792e21446cdbc63824395d1dcb6ec2d91d32f9380faf9c0a26ff98c0c80"
+          "log_sha256": "5e81b1ff908f768ae2def404979f1ec3952b67731fc9ba9645eec80582746474"
         },
         {
           "id": "decode_drops_high_nibble",
@@ -531,7 +531,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "7ebdf8f5b0a1e0e2f536b9c0facc756f0121b036ef8070ef596cdd3b67069b97"
+          "log_sha256": "9774aea914af28117939065f0fe8f9a54779f9cae6aae0921a88f4242f4e9782"
         },
         {
           "id": "control_or_operands_commuted",
@@ -544,7 +544,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "68dc5063d04493729ca3fd2d18e618a5f4497d37b05668a35a5ff2f69b241570"
+          "log_sha256": "6fbb3c0f35efc55314aedb42516f9d8382a48d59f9a7504ec79fe53ca7df401d"
         }
       ]
     },
@@ -605,7 +605,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "1bd3b71080d9e9fd384cca117e2ab13d15784a47962436bae42e3e705327037f"
+          "log_sha256": "5f15315ce32d3a28dc7efa8219c2877b7974addd1aed7907dca8d4acb9d5e393"
         },
         {
           "id": "netmask_always_all_ones",
@@ -658,7 +658,7 @@
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "08136c308b928308ac85ac8e9e7cd7d96429bfe8500e062fb634eb710d133d80"
+          "log_sha256": "f99387e6de69991675cb4fc644e43e67e320fe61ed5686c96fd836a10d102b51"
         },
         {
           "id": "control_netmask_local_binding",
@@ -671,7 +671,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "75199ef0baaf20737ec016bcca498e6bfa22140e080001bb954bf9bd3855bee3"
+          "log_sha256": "13798208e7d46b6e35bc023ba35b20852950fa37fd7c9264fa8057eb0e5b8c93"
         }
       ]
     },
@@ -732,7 +732,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "fcbef85e939892370f9c233e8d202c66f3a073ffa912dd4962b0b92f6c971bd2"
+          "log_sha256": "37639884147fd9e0e3ad5d02c78dc8daa78d4badccce63e9071cb9e017d4815c"
         },
         {
           "id": "long_word_wrong_endian",
@@ -745,7 +745,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "b875ed2b27982bcdaba8625aae2ef0a6ad4a72a45cc6842c2c60a33b8c06594e"
+          "log_sha256": "b1b1b76b6cb2df48bff602638dc48ac6d965825307f97407a890800b0c92d384"
         },
         {
           "id": "control_xor_halves_commuted",
@@ -758,7 +758,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "b56e1f50342f7a068f3b3f5dd17b34b41c6b565241919d5e0402839fa998e820"
+          "log_sha256": "940ad26b1b0b206e4f1f7999429747d15da9a4e74c29f8a5cedc28fde22ff096"
         }
       ]
     },
@@ -772,22 +772,22 @@
         "compile_error": 0,
         "controls": {
           "compile_error": 0,
-          "counterexample": 0,
+          "counterexample": 1,
           "counterexample_candidate": 0,
-          "counterexample_confirmed": 0,
+          "counterexample_confirmed": 1,
           "proof_failures": 1,
-          "proof_inconclusive": 1,
+          "proof_inconclusive": 0,
           "proof_rejected": 0,
           "survived": 0,
           "timeout": 0,
           "tool_error": 0,
           "total": 1
         },
-        "counterexample": 1,
+        "counterexample": 2,
         "counterexample_candidate": 1,
-        "counterexample_confirmed": 0,
+        "counterexample_confirmed": 1,
         "proof_failures": 3,
-        "proof_inconclusive": 1,
+        "proof_inconclusive": 0,
         "proof_rejected": 1,
         "semantic": {
           "compile_error": 0,
@@ -897,7 +897,7 @@
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "b8a8202416b33922a1904944c0faf8eeaa4f4eb9e4603dba9c85ae05ed890d78"
+          "log_sha256": "2f6ee133ef15aa289246fa8ec44882f7305e7db773a9d640496906a67c1f30ad"
         },
         {
           "id": "levenshtein_drops_insert_delete",
@@ -910,20 +910,51 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "1bfcb2dfcc8994f82c11a0801b02501caf81970082b2dc0cae41b779b106f3cf"
+          "log_sha256": "963d9ccebaca8e36d4f128a5a5abb7f6b51566065ec77f922c51d77225fa8c91"
         },
         {
           "id": "control_min_operands_commuted",
           "kind": "equivalent",
           "function": "next_levenshtein",
           "description": "reorder the symmetric min arguments in the Levenshtein recurrence",
-          "status": "proof_inconclusive",
-          "category": "proof_inconclusive",
+          "status": "counterexample",
+          "category": "counterexample",
           "diagnostic": "error: under `only` the hypotheses are just those that the goal binds: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.columns.left` = 18446744073709551615, `address_space known.target` = 18446744073709551616. It read 4 hypotheses about numbers. 3 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`",
-          "witnesses": [],
-          "witness_source": null,
+          "witnesses": [
+            {
+              "ambiguous": false,
+              "assignment_entries": [],
+              "assignments": {},
+              "conflicts": {},
+              "goal": null,
+              "goal_id": 1,
+              "independently_replayed": false,
+              "inputs": {},
+              "kind": "constant_contradiction",
+              "preconditions_validated": false,
+              "raw": "error: under `only` the hypotheses are just those that the goal binds: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.columns.left` = 18446744073709551615, `address_space known.target` = 18446744073709551616. It read 4 hypotheses about numbers. 3 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`\n   --> strsim/proofs/Lib.antt:131:5\n    |\n131 |     omega only (known.requires.small, known.wide_words.address_space,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors; list the hypothesis that the call needs, or take `only` out\n      these don't unfold here, and an `unfolding` line may name them: `levenshtein`\n      (to paste this, add: from RattleLanguage.Target use address_space)",
+              "verifier_caveat": false,
+              "witness_confidence": "verifier_confirmed"
+            },
+            {
+              "ambiguous": false,
+              "assignment_entries": [],
+              "assignments": {},
+              "conflicts": {},
+              "goal": null,
+              "goal_id": 2,
+              "independently_replayed": false,
+              "inputs": {},
+              "kind": "constant_contradiction",
+              "preconditions_validated": false,
+              "raw": "error: under `only` the hypotheses are just those that the goal binds: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.element-row.value` = 18446744073709551615, `address_space known.target` = 18446744073709551616. It read 4 hypotheses about numbers. 3 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`\n   --> strsim/proofs/Lib.antt:137:5\n    |\n137 |     omega only (known.requires.small, known.wide_words.address_space,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors; list the hypothesis that the call needs, or take `only` out\n      (to paste this, add: from RattleLanguage.Target use address_space)",
+              "verifier_caveat": false,
+              "witness_confidence": "verifier_confirmed"
+            }
+          ],
+          "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "9c77118a6ad698b43f111071e73cdda6aeb6f76e2d91ba2d05378cce168748e1"
+          "log_sha256": "1ab39173908b900cff3a20878ea3e9395a03d13c7030b9ce22de2481c7d9c4e4"
         }
       ]
     },
@@ -984,7 +1015,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "e474e7410817a908b9d54fafcf1e0e70947a759f7755ed1959571f5d2fc78a3a"
+          "log_sha256": "3c0d428e8df35088e7556c28c0e81fd481801ab47a0c0d249c35db183073ca56"
         },
         {
           "id": "tail_predicate_wrong_range",
@@ -1037,7 +1068,7 @@
           ],
           "witness_source": "verifier",
           "independently_replayed": false,
-          "log_sha256": "42cde31bb3800fef7b4359ce149065613ca65652fab16e021f37ca5d4541c4e5"
+          "log_sha256": "5a078b71721bda7f18feb6d176f71c83da4e41845b05a3789b258f4abbe46ecb"
         },
         {
           "id": "control_ascii_bound_rewritten",
@@ -1050,7 +1081,7 @@
           "witnesses": [],
           "witness_source": null,
           "independently_replayed": false,
-          "log_sha256": "e1b5133fcc4494ccb8bee4e078a550a7970602ccffee0a2f63731cd02ec8f221"
+          "log_sha256": "18aea08c7367ee5d920103fa5b768bb72af948e2da45fefd16cac8fd56bfa501"
         }
       ]
     }

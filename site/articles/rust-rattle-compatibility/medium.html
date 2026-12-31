@@ -48,7 +48,7 @@
       <p>
         A dependency-free crate in this experiment was about <strong>13 times more likely</strong> to
         compile unproved than a crate with dependencies (38.5% vs 2.9%). The other dominant signal is
-        in the failure graph: of the 147 failed unchanged multi-package builds, <strong>138 had no
+        in the failure graph: of the 147 failed unchanged multi-package builds, <strong>134 had no
         root crate among the diagnosed blocking packages</strong>. Diagnostics are not proof that the
         root crate would compile after fixing its dependencies, but they show where the barrier is.
       </p>
@@ -130,7 +130,7 @@
         <code>windows-targets</code>; the adapted bucket adds five more dependency builds
         (<code>anstyle-parse</code>, <code>bit-set</code>, <code>form_urlencoded</code>,
         <code>libloading</code>, <code>thread_local</code>), for <strong>10 total</strong>. Of the 147
-        failed unchanged multi-package builds, 138 had no root crate among the diagnosed blocking
+        failed unchanged multi-package builds, 134 had no root crate among the diagnosed blocking
         packages: the dependency graph itself blocked them. Ten of the 33 proved results are Windows
         target packages; excluding the 12 <code>windows*</code> crates leaves 23/288 proved and 45/288
         unproved accepted. The non-platform slice is the more honest view of portable Rust code
@@ -141,9 +141,9 @@
       <figure><img src="https://ndokutovich.github.io/definitely-proved/articles/rust-rattle-compatibility/medium/en/table-3.png" alt="Table: Category | Crates | What it represents"></figure>
       <p>
         Categories overlap per crate; a crate can have more than one blocker. The proved pass adds
-        its own failures: 13 proof failures, 3 unresolved-name failures, 2 auto-trait/Send-Sync
-        limitations, 2 other failures, 1 test-module file-resolution issue, 1 unclassified failure,
-        1 union-unsupported failure, and 1 unsupported-macro failure.
+        its own failures: 12 proof failures, 4 unresolved-name failures, 2 auto-trait/Send-Sync
+        limitations, 3 other failures, 1 unclassified failure, 1 union-unsupported failure, and
+        1 unsupported-macro failure.
       </p>
 
       <h3>Packages blocking the most crates</h3>
@@ -232,7 +232,7 @@
       <h2>What comes next</h2>
       <ul>
         <li>Keep publishing <code>unchanged</code>, <code>automatically adapted</code>, and <code>manually ported</code> results separately; the 300-crate snapshot is now the baseline.</li>
-        <li>Start with the highest-leverage dependency blockers: <code>pin-project-lite</code> (15 crates), <code>displaydoc</code> (10), <code>libc</code> (10), and <code>itoa</code>/<code>memchr</code>/<code>serde_core</code>/<code>zeroize</code> (6 each). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
+        <li>Start with the highest-leverage dependency blockers: <code>pin-project-lite</code> (15 crates), <code>displaydoc</code>/<code>itoa</code>/<code>libc</code> (10 each), <code>futures-core</code>/<code>memchr</code> (9 each), and <code>zeroize</code> (7). For each, compare a Bazel-generation fix, minimal automatic source adaptation, and a contract-backed compatible implementation.</li>
         <li>Attack language gaps behind them: unresolved names, unsized types, proc-macro importer blockers, unions, macro-expanded modules, and final-trait-method overrides.</li>
         <li>Reduce proved blockers: proof failures are now the largest proved-pass category (13 crates).</li>
         <li>Try calling more accepted APIs from a Rattle app before claiming broader callability.</li>
